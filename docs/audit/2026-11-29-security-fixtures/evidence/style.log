@@ -1,0 +1,174 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/C:/apache-maven-3.9.6/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/apache-maven-3.9.6/lib/guava-32.0.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] astral                                                             [pom]
+[INFO] astral-common                                                      [jar]
+[INFO] astral-schema                                             [maven-plugin]
+[INFO] astral-dao                                                         [jar]
+[INFO] astral-log                                                         [jar]
+[INFO] astral-plugin-api                                                  [jar]
+[INFO] astral-auth                                                        [jar]
+[INFO] astral-job                                                         [jar]
+[INFO] astral-system                                                      [jar]
+[INFO] astral-monitor                                                     [jar]
+[INFO] astral-sequence                                                    [jar]
+[INFO] astral-plugin                                                      [jar]
+[INFO] astral-server                                                      [jar]
+[INFO]
+[INFO] -------------------------< com.astral:astral >--------------------------
+[INFO] Building astral 1.0.0                                             [1/13]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO]
+[INFO] --- checkstyle:3.6.0:checkstyle-aggregate (default-cli) @ astral ---
+[WARNING] Unable to find a URL to the parent project. The parent menu will NOT be added.
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.0.0-M9 skin
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for astral 1.0.0:
+[INFO]
+[INFO] astral ............................................. FAILURE [10:11 min]
+[INFO] astral-common ...................................... SKIPPED
+[INFO] astral-schema ...................................... SKIPPED
+[INFO] astral-dao ......................................... SKIPPED
+[INFO] astral-log ......................................... SKIPPED
+[INFO] astral-plugin-api .................................. SKIPPED
+[INFO] astral-auth ........................................ SKIPPED
+[INFO] astral-job ......................................... SKIPPED
+[INFO] astral-system ...................................... SKIPPED
+[INFO] astral-monitor ..................................... SKIPPED
+[INFO] astral-sequence .................................... SKIPPED
+[INFO] astral-plugin ...................................... SKIPPED
+[INFO] astral-server ...................................... SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10:13 min
+[INFO] Finished at: 2026-11-29T18:55:08+08:00
+[INFO] ------------------------------------------------------------------------
+---------------------------------------------------
+constituent[0]: file:/C:/apache-maven-3.9.6/conf/logging/
+constituent[1]: file:/C:/apache-maven-3.9.6/lib/aopalliance-1.0.jar
+constituent[2]: file:/C:/apache-maven-3.9.6/lib/commons-cli-1.5.0.jar
+constituent[3]: file:/C:/apache-maven-3.9.6/lib/commons-codec-1.16.0.jar
+constituent[4]: file:/C:/apache-maven-3.9.6/lib/commons-lang3-3.12.0.jar
+constituent[5]: file:/C:/apache-maven-3.9.6/lib/failureaccess-1.0.1.jar
+constituent[6]: file:/C:/apache-maven-3.9.6/lib/guava-32.0.1-jre.jar
+constituent[7]: file:/C:/apache-maven-3.9.6/lib/guice-5.1.0.jar
+constituent[8]: file:/C:/apache-maven-3.9.6/lib/httpclient-4.5.14.jar
+constituent[9]: file:/C:/apache-maven-3.9.6/lib/httpcore-4.4.16.jar
+constituent[10]: file:/C:/apache-maven-3.9.6/lib/jansi-2.4.0.jar
+constituent[11]: file:/C:/apache-maven-3.9.6/lib/javax.annotation-api-1.3.2.jar
+constituent[12]: file:/C:/apache-maven-3.9.6/lib/javax.inject-1.jar
+constituent[13]: file:/C:/apache-maven-3.9.6/lib/jcl-over-slf4j-1.7.36.jar
+constituent[14]: file:/C:/apache-maven-3.9.6/lib/maven-artifact-3.9.6.jar
+constituent[15]: file:/C:/apache-maven-3.9.6/lib/maven-builder-support-3.9.6.jar
+constituent[16]: file:/C:/apache-maven-3.9.6/lib/maven-compat-3.9.6.jar
+constituent[17]: file:/C:/apache-maven-3.9.6/lib/maven-core-3.9.6.jar
+constituent[18]: file:/C:/apache-maven-3.9.6/lib/maven-embedder-3.9.6.jar
+constituent[19]: file:/C:/apache-maven-3.9.6/lib/maven-model-3.9.6.jar
+constituent[20]: file:/C:/apache-maven-3.9.6/lib/maven-model-builder-3.9.6.jar
+constituent[21]: file:/C:/apache-maven-3.9.6/lib/maven-plugin-api-3.9.6.jar
+constituent[22]: file:/C:/apache-maven-3.9.6/lib/maven-repository-metadata-3.9.6.jar
+constituent[23]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-api-1.9.18.jar
+constituent[24]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-connector-basic-1.9.18.jar
+constituent[25]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-impl-1.9.18.jar
+constituent[26]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-named-locks-1.9.18.jar
+constituent[27]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-provider-3.9.6.jar
+constituent[28]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-spi-1.9.18.jar
+constituent[29]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-transport-file-1.9.18.jar
+constituent[30]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-transport-http-1.9.18.jar
+constituent[31]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-transport-wagon-1.9.18.jar
+constituent[32]: file:/C:/apache-maven-3.9.6/lib/maven-resolver-util-1.9.18.jar
+constituent[33]: file:/C:/apache-maven-3.9.6/lib/maven-settings-3.9.6.jar
+constituent[34]: file:/C:/apache-maven-3.9.6/lib/maven-settings-builder-3.9.6.jar
+constituent[35]: file:/C:/apache-maven-3.9.6/lib/maven-shared-utils-3.3.4.jar
+constituent[36]: file:/C:/apache-maven-3.9.6/lib/maven-slf4j-provider-3.9.6.jar
+constituent[37]: file:/C:/apache-maven-3.9.6/lib/org.eclipse.sisu.inject-0.9.0.M2.jar
+constituent[38]: file:/C:/apache-maven-3.9.6/lib/org.eclipse.sisu.plexus-0.9.0.M2.jar
+constituent[39]: file:/C:/apache-maven-3.9.6/lib/plexus-cipher-2.0.jar
+constituent[40]: file:/C:/apache-maven-3.9.6/lib/plexus-component-annotations-2.1.0.jar
+constituent[41]: file:/C:/apache-maven-3.9.6/lib/plexus-interpolation-1.26.jar
+constituent[42]: file:/C:/apache-maven-3.9.6/lib/plexus-sec-dispatcher-2.0.jar
+constituent[43]: file:/C:/apache-maven-3.9.6/lib/plexus-utils-3.5.1.jar
+constituent[44]: file:/C:/apache-maven-3.9.6/lib/slf4j-api-1.7.36.jar
+constituent[45]: file:/C:/apache-maven-3.9.6/lib/wagon-file-3.5.3.jar
+constituent[46]: file:/C:/apache-maven-3.9.6/lib/wagon-http-3.5.3.jar
+constituent[47]: file:/C:/apache-maven-3.9.6/lib/wagon-http-shared-3.5.3.jar
+constituent[48]: file:/C:/apache-maven-3.9.6/lib/wagon-provider-api-3.5.3.jar
+---------------------------------------------------
+Exception in thread "main" java.lang.Error: Error was thrown while processing F:\qtMusic\astral\astral-plugin\src\main\java\com\astral\storage\service\UploadOperationService.java
+	at com.puppycrawl.tools.checkstyle.Checker.processFiles(Checker.java:313)
+	at com.puppycrawl.tools.checkstyle.Checker.process(Checker.java:224)
+	at org.apache.maven.plugins.checkstyle.exec.DefaultCheckstyleExecutor.executeCheckstyle(DefaultCheckstyleExecutor.java:182)
+	at org.apache.maven.plugins.checkstyle.AbstractCheckstyleReport.executeReport(AbstractCheckstyleReport.java:533)
+	at org.apache.maven.reporting.AbstractMavenReport.generate(AbstractMavenReport.java:358)
+	at org.apache.maven.reporting.AbstractMavenReport.reportToSite(AbstractMavenReport.java:266)
+	at org.apache.maven.reporting.AbstractMavenReport.execute(AbstractMavenReport.java:212)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:206)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348)
+Caused by: java.lang.OutOfMemoryError: Java heap space
+	at java.base/java.util.BitSet.initWords(BitSet.java:171)
+	at java.base/java.util.BitSet.<init>(BitSet.java:148)
+	at org.antlr.v4.runtime.atn.PredictionMode.getConflictingAltSubsets(PredictionMode.java:551)
+	at org.antlr.v4.runtime.atn.ParserATNSimulator.execATNWithFullContext(ParserATNSimulator.java:684)
+	at org.antlr.v4.runtime.atn.ParserATNSimulator.execATN(ParserATNSimulator.java:505)
+	at org.antlr.v4.runtime.atn.ParserATNSimulator.adaptivePredict(ParserATNSimulator.java:393)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.expr(JavaLanguageParser.java:9216)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.expr(JavaLanguageParser.java:9406)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.expression(JavaLanguageParser.java:8637)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.parExpression(JavaLanguageParser.java:8538)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.statement(JavaLanguageParser.java:6650)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.blockStatement(JavaLanguageParser.java:6100)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.block(JavaLanguageParser.java:6007)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.methodBody(JavaLanguageParser.java:2897)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.methodDeclaration(JavaLanguageParser.java:2856)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.memberDeclaration(JavaLanguageParser.java:2704)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.classBodyDeclaration(JavaLanguageParser.java:2631)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.classBody(JavaLanguageParser.java:2442)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.classDeclaration(JavaLanguageParser.java:1084)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.types(JavaLanguageParser.java:744)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.typeDeclaration(JavaLanguageParser.java:659)
+	at com.puppycrawl.tools.checkstyle.grammar.java.JavaLanguageParser.compilationUnit(JavaLanguageParser.java:411)
+	at com.puppycrawl.tools.checkstyle.JavaParser.parse(JavaParser.java:99)
+	at com.puppycrawl.tools.checkstyle.TreeWalker.processFiltered(TreeWalker.java:152)
+	at com.puppycrawl.tools.checkstyle.api.AbstractFileSetCheck.process(AbstractFileSetCheck.java:87)
+	at com.puppycrawl.tools.checkstyle.Checker.processFile(Checker.java:331)
+	at com.puppycrawl.tools.checkstyle.Checker.processFiles(Checker.java:292)
+	at com.puppycrawl.tools.checkstyle.Checker.process(Checker.java:224)
+	at org.apache.maven.plugins.checkstyle.exec.DefaultCheckstyleExecutor.executeCheckstyle(DefaultCheckstyleExecutor.java:182)
+	at org.apache.maven.plugins.checkstyle.AbstractCheckstyleReport.executeReport(AbstractCheckstyleReport.java:533)
+	at org.apache.maven.reporting.AbstractMavenReport.generate(AbstractMavenReport.java:358)
+	at org.apache.maven.reporting.AbstractMavenReport.reportToSite(AbstractMavenReport.java:266)

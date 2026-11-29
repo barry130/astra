@@ -1,0 +1,445 @@
+{
+  "baseline": "967235c5ae04b95fd10891f1b366e444d555a388",
+  "includesUncommittedFixes": true,
+  "changedRuntimeSources": false,
+  "scope": {
+    "schemaDdlSites": 59,
+    "tableIdentifierSites": 6,
+    "credentialFixture": "AdminHttpAcceptanceTest"
+  },
+  "sourceGuardRed": {
+    "baseline": "967235c5ae04b95fd10891f1b366e444d555a388",
+    "sourceFiles": 215,
+    "tests": 2,
+    "failedEntrypoints": 65,
+    "errors": 0,
+    "exit": 1
+  },
+  "pythonRegression": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0
+  },
+  "javaRegression": {
+    "suites": 33,
+    "tests": 416,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "exit": 0
+  },
+  "finalFixtureReview": {
+    "changedFiles": [
+      "astral-server/src/test/java/com/astral/server/migration/SqlIdentifiersPostgresTest.java"
+    ],
+    "reason": "Keep the injected second statement harmless even if the validator regresses; cleanup remains confined to the owned schema",
+    "rerun": "SqlIdentifiersPostgresTest",
+    "inheritance": "Other backend inputs unchanged, verified by comparing manifests; repeated suite counted once"
+  },
+  "backendCompileAndCodeGeneration": "PASS: Maven reactor test lifecycle",
+  "spotless": "PASS: full reactor spotless:check",
+  "checkstyle": {
+    "scope": "Configured production Java sources; test sources excluded by existing POM",
+    "severityCounts": {
+      "warning": 785
+    },
+    "changedProductionJavaFiles": 0
+  },
+  "checkstyleInitialFailure": "512 MiB heap exhausted while parsing unchanged UploadOperationService; retried with 4 GiB",
+  "remoteCnbScan": "NOT_RUN: authenticated security report unavailable; 154 reported findings not fully enumerated",
+  "dockerAndFrontends": "NOT_RUN: no runtime, frontend, Dockerfile or dependency inputs changed",
+  "liveExternalCheckin": "NOT_RUN",
+  "serviceShutdown": {
+    "checkedAt": "2026-11-29T19:01:53.5238183+08:00",
+    "checkedPorts": [
+      3000,
+      3001,
+      27000,
+      5432,
+      6379,
+      29685,
+      29686
+    ],
+    "remainingListeners": [],
+    "remainingFixtureProcesses": [],
+    "previewServicesRemainStopped": true,
+    "systemProxyUntouched": true,
+    "dataPreserved": true
+  },
+  "evidence": [
+    {
+      "path": "evidence/affected-command.json",
+      "sha256": "9bfad450bd715bbe2e9137ff155ad501a6feac5389a3f5d4f3dd7bd89c295c83",
+      "originalSha256": "13b433732fdfc02f1f0d5177c6d15588d1864c3a448517c1ec1fc0392094d9bc",
+      "bytes": 1384
+    },
+    {
+      "path": "evidence/affected-inputs.json",
+      "sha256": "58a61d40f720861bf3bfff5dba610de67b436f1ed1ec1e97ef5b781026842a2d",
+      "originalSha256": "75e80f2f006ecfb526aedcea2abf8d9f245c74553da38109f3d850e1ce9320f5",
+      "bytes": 233324
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinBrowserAuthorizationWakePostgresTest.xml",
+      "sha256": "332a23252155a43f6fad491c533f990bcf8c8b7c0bc55e859dfd240962761ae0",
+      "originalSha256": "970633dee9e9d206a2c53cc9513812ccb6f2e7a50a5a14c53c6660f6184b5c2c",
+      "bytes": 1970
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinBrowserJobHandlerPostgresTest.xml",
+      "sha256": "f8af43e5c6fd8e5b0a47240fdb36708bcd11349060f58eed34b2508d91ed53f7",
+      "originalSha256": "57d9e3d360e791b7c963c1ff3099b26d74c3bfe5516df1b3ee883638ad187c95",
+      "bytes": 2045
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinCoverageConcurrencyPostgresTest.xml",
+      "sha256": "ec980e6e31de30c260d982048eedcd22c223f891ab239617585c8aa30ccd3f4c",
+      "originalSha256": "5fd2a2c0929acbf5e3b3546e434e0f67e71cf1bc20f9ba689b5aa88108d88fd5",
+      "bytes": 1095
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinCoverageReplayPostgresTest.xml",
+      "sha256": "47aa9dfccc16139b961d5c150db43b6d5b3a86e46e8028891fac9d0feaf94433",
+      "originalSha256": "14368ee1ece3c1c122fa541cf6180018a9971c44684248c2e2b968e075c766ad",
+      "bytes": 2802
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinDailySummaryPostgresTest.xml",
+      "sha256": "c312be93e8c53fb2c2422deaee38d0796252609453d39d1e340855be1edb342c",
+      "originalSha256": "55e3d04826c6c675c0fd5e3f4cc0a6b7cc49819dea25f61bdbd1b073eda086fa",
+      "bytes": 1542
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinDeviceExecutionPostgresTest.xml",
+      "sha256": "e9f4ed9dd26a155c52e0d94db14d6eeb0afd2548cbc573cb24db92a2cf659088",
+      "originalSha256": "324a3cd411fbcab6ac9f2d4213143f694b03fe366443b5ab2c64172768e89b1e",
+      "bytes": 2452
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinDeviceFlowPersistenceTest.xml",
+      "sha256": "ae18ce6fc3a192fb6d57c9824eee21cc5624ce2315a1bddf853ccc32aa4def02",
+      "originalSha256": "4ad97fb614a30b8d97d0e2dcdcd9f6e9fc1f0400d4f2ceb8129e0b6c0bca588d",
+      "bytes": 3753
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinJobHandlerPersistenceTest.xml",
+      "sha256": "917bb66f6bc419ca75fa0def56438cb5135575c199faaed4ed380b547c8482ba",
+      "originalSha256": "1e747c9bd77303ad7f51dbb69c4dc78111a8648a663da2ff9ea1d52f5edf3b7e",
+      "bytes": 552
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinJobTemplatePostgresTest.xml",
+      "sha256": "7ea56a87473c97fd28881e47c376335fbaa3f1ea090e7a94ce38d885ac6ba006",
+      "originalSha256": "2a68530bbade26afb72d7936b997ea9a1d89ef62c4a3eda7553fd1448113cb95",
+      "bytes": 2015
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinProviderPostgresTest.xml",
+      "sha256": "bdb9b82b304011052b4a9d8de8cc48d116e7ab5c9da9879d61a76bc41296ca6a",
+      "originalSha256": "3e1c3736fdbb916870f3e0e9928245335891f7394115066c795e1f00ae5db984",
+      "bytes": 2066
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinRetentionParticipantPostgresTest.xml",
+      "sha256": "6fcf0bb0efad8ee40c4620ca1648a158cd9f83ca11cd3f6d95c084a139bdcfef",
+      "originalSha256": "1e88d06852e3634edcf274f15244742384d9e248ac946301af6c3671b0cff55d",
+      "bytes": 1935
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.CheckinStatisticsPostgresTest.xml",
+      "sha256": "d9ba0582f8e3eb10aad7eebf5b1c85f21ca05677d17e84bfb6e391d27814c4a2",
+      "originalSha256": "b10d6f974185fee48ca5242451dd21ecf83fcadd8eacfece14473729dd2ad31e",
+      "bytes": 2803
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.checkin.proxy.CheckinProxyPostgresTest.xml",
+      "sha256": "d5d432d3f946f710fe7ea573c5bb9b322c78fdacf3f1a0255c3ae184da19a12b",
+      "originalSha256": "dca6c812d2bc5c4bbb53220febf7e1bbbf296905da1908fc42f095fe98916136",
+      "bytes": 3819
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.common.util.SqlIdentifiersTest.xml",
+      "sha256": "06e2f2a865f554a1aea0ed7db9eba1af7bd48afe8a23703bd0099016d25aed05",
+      "originalSha256": "341f80bda1b77a6e13a6aa95a507592cd840eef7df77d9816903b6c4febd4f21",
+      "bytes": 4254
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.artifact.JobArtifactPostgresTest.xml",
+      "sha256": "7289c0575e6a1cc79189c45f81bc00a00595563c27659bd5ba1ab9e80bd8135e",
+      "originalSha256": "80acbc857cadbaa7338439433c36948cdbfbad2b9517ce6e377d921ebd933e27",
+      "bytes": 5797
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.delivery.JobAlertPostgresTest.xml",
+      "sha256": "467db2336ed22d52d1edf8b442c2eb68633fc49d815287455f050cb9dee82075",
+      "originalSha256": "916d42cca2739bc618c2a6088dfb079ebb8bcb5eefe9cef5b5d8cb8bc25360c2",
+      "bytes": 1952
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.delivery.JobDeliveryPostgresTest.xml",
+      "sha256": "708e82aba45228ccbdedb695dbae64321d1f6464dc48d0cf7ee93604bca95afe",
+      "originalSha256": "09b65731e0d02fd17fbefee222dfb9278ddc004890a11f5f3051726788dd83c1",
+      "bytes": 5981
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.execution.JobAcceptanceMatrixPostgresTest.xml",
+      "sha256": "59d3f911473c894ccdfd50c06dd876c1c8d90555279934eefbdd709912c2b35a",
+      "originalSha256": "0eabd5456643bd9bbe1750c22456a27c07d2145c0fd928f77f04f6aff70e730d",
+      "bytes": 1453
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.execution.JobAuthorizationWakePostgresTest.xml",
+      "sha256": "a0d464326bc81b616fde73e5afed5f697fb85e90ebfd4e46c2593e6be3db8037",
+      "originalSha256": "0e62a5adb14b83d583e7aba19aa1818a09d17f340e643f9f3a466cbcd736d73d",
+      "bytes": 1121
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.execution.JobExecutionKernelPostgresTest.xml",
+      "sha256": "111ebc5474685a0e370beb812d906d58cd3b5dd3ef694d2e35589f7e040f79ee",
+      "originalSha256": "4e2b0a1c511babb8bf3510c8e5d94ed8676a5792cc89b909ee66bcdec9238fe8",
+      "bytes": 10963
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.execution.JobLogConcurrencyPostgresTest.xml",
+      "sha256": "6dab7a260d7d437d398b5081a1f6489a51ffcb097df87d4d981e2329f583da9b",
+      "originalSha256": "fb66896cf44238f0407f3f2895f484bda62fdba45d809e7855515f3b88d4fd19",
+      "bytes": 1245
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.operations.JobOperationsPostgresTest.xml",
+      "sha256": "448b43e4707b0cd49f072aa4ddddb74929687e921197b20e819784e3d88ab0ea",
+      "originalSha256": "88c5004e5899d93bfdfa9d4ef3825cc9d2291f3426b4d14e417c3f9a534721e3",
+      "bytes": 1867
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.retention.JobRetentionHandlerPostgresTest.xml",
+      "sha256": "dbe66dae4de54baf2462bd3a52ae89ca04c33f8996c9d90fadc2d00f8318e95a",
+      "originalSha256": "2c90a6f0bd3a42b2e63d19a121e86be4a25c06eab996b143a00e3087db1cf087",
+      "bytes": 1377
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.retention.JobRetentionLedgerPostgresTest.xml",
+      "sha256": "d28a39acd46173c1fde9e80916f921f02784a473a3244ebbf75e330ccfb6270f",
+      "originalSha256": "ce578a16bbb4f1e5b8c0c4930f1e0b5ecbb9ab70c0959bc08f568782ea24cd87",
+      "bytes": 2810
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.schedule.JobScheduleCommandPostgresTest.xml",
+      "sha256": "48fb1cfc9310060f2b8d7448da045ebe9e68917e59079313b28be7f44583500c",
+      "originalSha256": "d4484416dd5a8be3071138c4eabc0e021decce86b3d7ebb9a3885943e1f45ea9",
+      "bytes": 748
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.schedule.JobSchedulePreviewTest.xml",
+      "sha256": "5309aeb1b3e17542decabbf561dafd41e0f04521b56906a37202ca50aca6ae2c",
+      "originalSha256": "37f6163c96d9532438dcf677b875e427e2919955da0d3dfc9f32dfb5d7bd7010",
+      "bytes": 1840
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.job.schedule.JobTriggerPlannerTest.xml",
+      "sha256": "1a611af8f864a90c5aa2d3b3ee6657f19bfd89213fab9e4d61847fb036170a09",
+      "originalSha256": "23f87ae35a12fd143c3753d84a0e59871248030e19c7892e746d495c7f92755a",
+      "bytes": 2741
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.server.acceptance.AdminHttpAcceptanceTest.xml",
+      "sha256": "4885af4c77f5bafce727d0d185741527b8cb3d7309f9353b08c73a13601df5a7",
+      "originalSha256": "ddc6af85a75edb8bd6c488763294f4b9ee9cc6fc0ec2a579e3f6e70fe6ae0785",
+      "bytes": 2475
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.server.acceptance.CapacityMetricsRecorderTest.xml",
+      "sha256": "40668a0b19ce6dfd54f5c195f4c7825ca8489aa69f01320838362bb72d3256d7",
+      "originalSha256": "b3fbd0ec5d0f8cdb04e6e9783d14838181210257483a5846ff00627fae12189c",
+      "bytes": 1707
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.server.migration.JobCheckinSeedMigrationTest.xml",
+      "sha256": "cd4d9933a3ae1ac2714296cc4607324b341c08a899b3f875babf3b077077c4d7",
+      "originalSha256": "766747bdd864c7c40dfbf0203e3b4c768a015446a559ecb67a3b1dfbc17da101",
+      "bytes": 253030
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.server.migration.SqlIdentifiersPostgresTest.xml",
+      "sha256": "21172baad05258906c8596f10013bcaa36ab2db1a37553c712cebc132dd75848",
+      "originalSha256": "cbfbb358104eefad9be1354500d79177e4760c3729e1d5dcd05b80e81a65b836",
+      "bytes": 554
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.storage.service.JobArtifactStorageBridgePostgresTest.xml",
+      "sha256": "a806a82f1f625857f222bea5afa62ec43c728ccee4891a8ffcb27cc6d2910426",
+      "originalSha256": "e6bd22762f36ada8f8632243748affb1031640dd93f027468d0342b75c7ea699",
+      "bytes": 3710
+    },
+    {
+      "path": "evidence/affected-reports/TEST-com.astral.system.notify.ReliableNotificationBridgeTest.xml",
+      "sha256": "cd677fb021320653e649ba29a2dc65d43473a4802aef4ae2de7ca27ff11cd0aa",
+      "originalSha256": "dc1977fc7f9bd8e86644401acf2a5eea7884c9913a3b756769ea34d06eb77f0a",
+      "bytes": 1730
+    },
+    {
+      "path": "evidence/affected-results.json",
+      "sha256": "b8f66372f468c7518135810fd0430f3d25c23fc661290fbf9b4adcdb7c26404a",
+      "originalSha256": "0b64a6a4c33c0f410f2df9b740aa6e2e20f12f1e5d5c0c584cde2e682e19520e",
+      "bytes": 5692
+    },
+    {
+      "path": "evidence/affected.log",
+      "sha256": "103d2be59b19e68fcd002d817f0886036461cae3f76d4c4b57923f9b3d06330d",
+      "originalSha256": "b521d4932262c2c2c8a1d703b9ac9b82feb31535331599b4477044e7e2af77d1",
+      "bytes": 287111
+    },
+    {
+      "path": "evidence/fixtures-stopped.json",
+      "sha256": "f1e181f240f922892da7115b3fd4fe054715c58b7b2064ecf7142c7a2e129db6",
+      "originalSha256": "f83ccf4e7bd459ef30a463d69ae6981385980404f7af4c31add700d5cf16ce21",
+      "bytes": 79
+    },
+    {
+      "path": "evidence/fixtures.json",
+      "sha256": "4c2b14d7fc7a84fe023aa6cd89fad47cebc6ac641084c04fe19544f8e4ff8fcd",
+      "originalSha256": "0a077657bc84de1c561a8cfd44f1d8d2a2521ef7376a2df70e6ec98d0b163529",
+      "bytes": 500
+    },
+    {
+      "path": "evidence/full-check-command.json",
+      "sha256": "0ba13dbb04647de9a25938228ecb8ff320d0945e48c479ae692444ebc888f3c5",
+      "originalSha256": "a351d8d1366218dce79ca9d2cf9a3c8612a3e0eb2503f5f12339b93d609ead11",
+      "bytes": 80
+    },
+    {
+      "path": "evidence/full-check-final-command.json",
+      "sha256": "0ba13dbb04647de9a25938228ecb8ff320d0945e48c479ae692444ebc888f3c5",
+      "originalSha256": "a351d8d1366218dce79ca9d2cf9a3c8612a3e0eb2503f5f12339b93d609ead11",
+      "bytes": 80
+    },
+    {
+      "path": "evidence/full-check-final-results.json",
+      "sha256": "2abf13847c9432b329a1a39a43bbb2834329f3548c7efde64f92dbc0fc3d7f2a",
+      "originalSha256": "0e08244455ff9d33203b68aaebc7972025750d4b9297f410b4c27fcf1e30b809",
+      "bytes": 131
+    },
+    {
+      "path": "evidence/full-check-final.log",
+      "sha256": "93438c7fe1c93eb044725b1364cc3a4ea20c56a5f8447b89ef0704762dc82ab2",
+      "originalSha256": "b1f19b67e9e3d6f9057775bd14fbb6cf321afb33c7f61ed03a318847df64c55b",
+      "bytes": 10207
+    },
+    {
+      "path": "evidence/full-check-results.json",
+      "sha256": "6db9d11fcd6a2c669cbb9dfb9714891faebe2af99491c50dd06f8997dbf0a9b2",
+      "originalSha256": "2fe846fcbebb8db09d7d17fe49290fbc7dbf8a7c7dcf923920be5d73a3dede6f",
+      "bytes": 124
+    },
+    {
+      "path": "evidence/full-check.log",
+      "sha256": "5bb716d3eff82696cde5ae7c33e5404abb08fa9ce2e6292074dcc0d428fa0900",
+      "originalSha256": "3726a65dc269e0641f39b13be2383ae4339a28a7796eefb4faeaf31fdd658cfc",
+      "bytes": 10207
+    },
+    {
+      "path": "evidence/scripts-green.log",
+      "sha256": "8c371fda49834deb65ff99e354030ca7efce5824e0110686a5a2fa5a05620b7d",
+      "originalSha256": "4aaacfc53971f29ddcd532ec0424543e3c073332679508e197caa2627a97790e",
+      "bytes": 430
+    },
+    {
+      "path": "evidence/services-final.json",
+      "sha256": "7ab0cd1a7000a63ce96c4410df044c5c1ac13d7ea23b01d268c40293be100a73",
+      "originalSha256": "209845355bca6a1b39a50820d8100f339ccba278c2fc2967b6f2590c485b8c2a",
+      "bytes": 312
+    },
+    {
+      "path": "evidence/source-baseline-red.json",
+      "sha256": "966ddf8c2307d8d752149cce9b4e4391893d1da2a705709da9631890883f58c4",
+      "originalSha256": "f658a3bbf0474bc8507a3769e8d1de1879f12c696dfe19268b14f70ce4e2b0a2",
+      "bytes": 152
+    },
+    {
+      "path": "evidence/source-baseline-red.log",
+      "sha256": "898c780f1ccf911d170d3376005fce6b8341917cf8ac7282139adeb5983ccfc7",
+      "originalSha256": "9d6bea0cf0b7cdf2c8a802f963e259b5eea0d0342355507d1347e6c01bc44f30",
+      "bytes": 49221
+    },
+    {
+      "path": "evidence/sql-command.json",
+      "sha256": "2f8759fc2e25580e346b24ac3206ca7b40036d8c2b5430c267aa469aac66e346",
+      "originalSha256": "28802eb74fedcf1459a517b7a5a8ed156a59a3daed4617a965465e60a32e5a66",
+      "bytes": 416
+    },
+    {
+      "path": "evidence/sql-inputs.json",
+      "sha256": "eeaddebbc954619c5b9f29a79280979fcd8ad8b9dfd029cdeb751cda6dfd020a",
+      "originalSha256": "831e6d65c287447ddac772bcf379e016542c99bd870b24b8195582c17d1f20ef",
+      "bytes": 233324
+    },
+    {
+      "path": "evidence/sql-reports/TEST-com.astral.server.migration.SqlIdentifiersPostgresTest.xml",
+      "sha256": "c963de22b30b556ffff5bf4983247d869b6e21348bf3d080374203700c232719",
+      "originalSha256": "a3412bcf4067093d1164fd94f8755d2245d9d1f21fd93f538326eebfe4dda2a7",
+      "bytes": 555
+    },
+    {
+      "path": "evidence/sql-results.json",
+      "sha256": "9770e982efd1bc9d0d470066185640a58a2d3d61e4ce2c290ca09a798af00c54",
+      "originalSha256": "a954205e53576fd3219a7ae06574d3e48fae7e004d44c6e92de8e0bd46fa5ede",
+      "bytes": 290
+    },
+    {
+      "path": "evidence/sql.log",
+      "sha256": "aff56c255f50025b65dfe590fbd8582d9039a042584ffb5f120772fd92fd7a01",
+      "originalSha256": "a69f769a0041ed617e89da7779fdb7f54bb509a1f35b0300d5484893cd3f0952",
+      "bytes": 20423
+    },
+    {
+      "path": "evidence/style-command.json",
+      "sha256": "965124b5b29e4404988b550092d13697e878f075c0216c5624933cc65dfae9d9",
+      "originalSha256": "4dca31ec07fc4a10267afd775327f76b0680c481f8c7c8da0ea4b4ce3632ac85",
+      "bytes": 97
+    },
+    {
+      "path": "evidence/style-results.json",
+      "sha256": "871d340b55821625b6edc1f99d4d3d6e766603953f0f182655e7d6ecb9a56558",
+      "originalSha256": "4786511412347ff52a180bd2ebecc112d898d0328657669d272ef19cc6457b9e",
+      "bytes": 119
+    },
+    {
+      "path": "evidence/style-retry-command.json",
+      "sha256": "965124b5b29e4404988b550092d13697e878f075c0216c5624933cc65dfae9d9",
+      "originalSha256": "4dca31ec07fc4a10267afd775327f76b0680c481f8c7c8da0ea4b4ce3632ac85",
+      "bytes": 97
+    },
+    {
+      "path": "evidence/style-retry-results.json",
+      "sha256": "8dc95c583439d9142c6f4c0c029ee4076bd8b0e70ead025f321b6ab25b5ba014",
+      "originalSha256": "5e556cf5d43d9596e13228c01ef6a562121f2c8f457b2ef8c361ff5558999fb5",
+      "bytes": 125
+    },
+    {
+      "path": "evidence/style-retry-runtime.json",
+      "sha256": "d4a4d4afbea8967693aa23571b782e6f7bf3802c8f5469e000b11fb5b992a290",
+      "originalSha256": "41fbd9220745edeed64aac3cea42646e1fd89b7f34399e21621d92aff6930337",
+      "bytes": 139
+    },
+    {
+      "path": "evidence/style-retry.log",
+      "sha256": "73dcd92fcd461a40305211ef223579622147d9b7ed0d076667b461619e6fd269",
+      "originalSha256": "1426a11ce0053765908315d3c05af40ffedd3a1bcf2c08bf2ae7c4c377e20faa",
+      "bytes": 146938
+    },
+    {
+      "path": "evidence/style-summary.json",
+      "sha256": "a61460c3e404c835ee253a1742a97384f7b26dac033e406b18f3ad51158d07ef",
+      "originalSha256": "59fc855680b927d4441afb26afab4eaa03874995c11d86fdf12f9ffb6aa6a889",
+      "bytes": 172
+    },
+    {
+      "path": "evidence/style.log",
+      "sha256": "f682208948dfc253184f85f1334f0bf5dcfd019bdb2dd65bbe2b7c7477227b41",
+      "originalSha256": "0e7652d13799f9882124138f1ac244487cb30a0f353ccdc3a34d2f0559d777a3",
+      "bytes": 13976
+    }
+  ],
+  "evidenceNormalization": "UTF-8, LF and trailing whitespace only; original snapshots retained in local logs"
+}

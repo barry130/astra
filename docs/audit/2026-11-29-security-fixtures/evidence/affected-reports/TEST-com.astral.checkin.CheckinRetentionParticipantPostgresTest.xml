@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinRetentionParticipantPostgresTest" time="26.307" tests="8" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="detachPreservesExecutionRefsAndFirstIndependentExpiry" classname="com.astral.checkin.CheckinRetentionParticipantPostgresTest" time="6.606" />
+  <testcase name="confirmedOperationIsRetainedWhileItsIndependentDailyResultStillReferencesIt" classname="com.astral.checkin.CheckinRetentionParticipantPostgresTest" time="3.025" />
+  <testcase name="unconfirmedOperationProtectsExecutionAndEvenExpiredDailyEvidence" classname="com.astral.checkin.CheckinRetentionParticipantPostgresTest" time="2.814" />
+  <testcase name="activeAndUnknownAuthAreProtectedButExpiredTerminalSecretsAreDeleted" classname="com.astral.checkin.CheckinRetentionParticipantPostgresTest" time="2.685" />
+  <testcase name="liveArtifactEvidenceReferenceIsRecognizedWithoutGuessingObjectKeys" classname="com.astral.checkin.CheckinRetentionParticipantPostgresTest" time="2.346" />
+  <testcase name="failedIndependentLedgerCandidateDoesNotSkipItsCursor" classname="com.astral.checkin.CheckinRetentionParticipantPostgresTest" time="3.026">
+    <system-out>18:53:45.708 [main] WARN com.astral.checkin.CheckinRetentionParticipant -- Checkin retention deferred ledger=OPERATIONS id=40 cause=UncategorizedSQLException
+</system-out>
+  </testcase>
+  <testcase name="expiredDailyResultThenConfirmedOperationAreActuallyDeleted" classname="com.astral.checkin.CheckinRetentionParticipantPostgresTest" time="3.413" />
+  <testcase name="permanentCommandReceiptPinsItsExpiredTerminalAuthAttempt" classname="com.astral.checkin.CheckinRetentionParticipantPostgresTest" time="2.387" />
+</testsuite>

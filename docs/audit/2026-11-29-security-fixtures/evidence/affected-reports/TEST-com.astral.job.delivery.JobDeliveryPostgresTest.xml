@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.job.delivery.JobDeliveryPostgresTest" time="82.147" tests="35" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="replayWaitsForQuotaCompensationAndNeverRefundsUnknownReservation" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.849">
+    <system-out>18:40:45.402 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.5.Final
+</system-out>
+  </testcase>
+  <testcase name="expiredOwnerCannotSendAfterLeaseRecovery" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.821" />
+  <testcase name="suppressedFailureKeepsAnExplicitReceiptAndSkipsRuleResolution" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.474" />
+  <testcase name="retentionChangesInvalidateReplayVersionsAndReplaysClearSiblingExpiryVersions" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.225" />
+  <testcase name="inappRollbackLeavesNoticeAndQuotaUnconsumed" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.491" />
+  <testcase name="newReplayRejectsDeliveryCleanupAfterTheInitialHintWithoutCreatingAReceipt" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.473" />
+  <testcase name="expiredFinishCannotConsumeOrRefundQuotaAfterRemoteTransmission" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.147" />
+  <testcase name="replayHonorsReceiptTombstonesAndOriginalTargetExistence" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.348" />
+  <testcase name="planningFailuresHaveDurableBoundedBackoffWithoutChangingPayload" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="3.694" />
+  <testcase name="internalFailureEventsUseRegisteredNotificationContracts" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.053" />
+  <testcase name="expiredSendingLeaseIsUnknownAndCannotReenterSend" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.572" />
+  <testcase name="hostRecipientLimitStopsPlanningImmediatelyWithOriginalEventIntact" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.354" />
+  <testcase name="expandsOnePlanOnceAndKeepsUnknownQuotaReservedUntilReplay" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.402" />
+  <testcase name="excessiveRecipientPlanPreservesImmutableEventAndNeverPartiallySends" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.125" />
+  <testcase name="failedFinalAggregationDoesNotExtendRetentionAndReplayClearsBothExpiries" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.883" />
+  <testcase name="pendingQuotaPreventsPrematureSentAggregate" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.524" />
+  <testcase name="permanentEventRetentionAndUnknownProtectionRemainIndependentOfGlobalDefaults" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.734" />
+  <testcase name="confirmedRejectedReleaseFailureCompensatesWithoutResending" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.361" />
+  <testcase name="fifthNotSentAttemptIsFinalAndNoSixthClaim" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="10.241" />
+  <testcase name="confirmedSentSettlementFailureIsCompensatedWithoutResending" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.497" />
+  <testcase name="internalSuccessExpandsDependenciesWithoutCallingUnregisteredNotifications" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.956" />
+  <testcase name="retryableDeliveryHasBoundedAttemptsAndDependencyOldVersionSkips" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.557" />
+  <testcase name="replayAuditFailureRollsBackGenerationAndCommandReceipt" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.958" />
+  <testcase name="quotaDeniedDoesNotSendAndLeavesDurableRetry" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.571" />
+  <testcase name="outboxAggregateDistinguishesSentSkippedAndUnknownItems" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="3.619" />
+  <testcase name="lostReservationReceiptIsRediscoveredWithoutSending" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.713" />
+  <testcase name="independentKindsCannotStealEachOthersDeliveries" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.491" />
+  <testcase name="inappTransportFailureRollsBackReceiptAndKeepsSendingLeaseForRecovery" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.859" />
+  <testcase name="parallelReplayCreatesOneGenerationAndOneAuditAcrossConnections" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.635" />
+  <testcase name="retainedReplayReceiptSurvivesEventCleanupButNewReplayCannotRecreateExpiredEvent" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.769" />
+  <testcase name="noNotificationRulesProduceSkippedBranchWithoutSuppressingDependencies" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.273" />
+  <testcase name="replayIsAuditedOnceAndReasonChangesReturnTheOriginalReceipt" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.814" />
+  <testcase name="eventRetentionStartsAfterEveryDeliverySettlesAndUsesFrozenDays" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="2.031" />
+  <testcase name="deferredReceiptFailureRollsBackNoticeBeforeAnyQuotaConsumption" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.76" />
+  <testcase name="retainedReceiptWinsWhenDeliveryCleanupCommitsAfterTheInitialHint" classname="com.astral.job.delivery.JobDeliveryPostgresTest" time="1.836" />
+</testsuite>

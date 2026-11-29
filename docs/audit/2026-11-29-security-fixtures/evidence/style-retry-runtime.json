@@ -1,0 +1,4 @@
+{
+  "JAVA_HOME": "C:/Users/canace/.jdks/temurin-25.0.4.1",
+  "MAVEN_OPTS": "-Xmx4g -XX:MaxMetaspaceSize=512m -XX:ActiveProcessorCount=4"
+}

@@ -1,0 +1,16 @@
+{
+  "postgres": {
+    "port": 29685,
+    "pid": 38000,
+    "data": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\pgdata",
+    "executable": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe"
+  },
+  "redis": {
+    "port": 29686,
+    "launcherPid": 9352,
+    "data": "F:\\qtMusic\\local\\astral-preview\\logs\\security-20261129\\redis",
+    "executable": "F:\\qtMusic\\local\\redis8\\Redis-8.10.3-Windows-x64-msys2\\redis-server.exe",
+    "persistent": false,
+    "database": 15
+  }
+}

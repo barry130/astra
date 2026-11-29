@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.job.artifact.JobArtifactPostgresTest" time="79.847" tests="27" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="failedDeletionRetainsLocatorAndRetriesWithANewEpoch" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="8.244">
+    <system-err>Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\canace\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</system-err>
+  </testcase>
+  <testcase name="verifiedUploadPublishesStorageOnlyInsideTheFencedArtifactTransaction" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.572">
+    <system-out>18:39:22.983 [main] WARN io.micrometer.core.instrument.MeterRegistry -- This Gauge has been already registered (MeterId{name='astral.job.database.active', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+</system-out>
+  </testcase>
+  <testcase name="openAlertLastOriginalEventProtectsArtifact" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="3.234" />
+  <testcase name="staleUploadCannotPublishStorageRegistrationAfterEpochLoss" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.573" />
+  <testcase name="activeUnknownPendingAndReferencedEvidenceRemainProtected" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="3.119" />
+  <testcase name="permanentArtifactRetentionNeverClaimsTheObject" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.774" />
+  <testcase name="coldExecutionParentDoesNotHoldArtifactCleanupBeyondLockBudget" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="3.043">
+    <system-out>18:39:37.606 [main] WARN com.astral.job.artifact.JobArtifactService -- Artifact cleanup deferred: id=1000004, cause=UncategorizedSQLException
+</system-out>
+  </testcase>
+  <testcase name="uploadedObjectCanBeRecoveredAfterRegistrationFailureWithoutReupload" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.31" />
+  <testcase name="cleanupLocalSqlBudgetsAreEnforcedBeforeStorageMutation" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="3.096" />
+  <testcase name="failedArtifactDoesNotAdvanceCursorOrDeleteLaterCandidate" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="3.553" />
+  <testcase name="openLogStreamProtectsExpiredArtifactAfterBusinessTermination" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.542" />
+  <testcase name="unknownDeliveryProtectsArtifactEvenAfterOutboxAggregation" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.765" />
+  <testcase name="sameEpochForgedLocatorOrPrincipalCannotTriggerRemoteIo" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.568" />
+  <testcase name="expiredOldDeleteCannotCommitAfterNewOwnerTakesItsLease" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.912" />
+  <testcase name="auditArtifactIdPrefixIsNotAnActualEvidenceReference" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.722" />
+  <testcase name="runtimeFenceIsCheckedAfterRemoteDeleteBeforeAnyLocalCompletion" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="3.082" />
+  <testcase name="cursorProgressesPastProtectedOldestArtifactToAnotherExpiredObject" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="3.529" />
+  <testcase name="latePutAfterFirst404IsFoundAndDeletedByDurableCompensation" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="3.189" />
+  <testcase name="referenceWriterHoldingExecutionParentWinsAgainstCleanupClaim" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.338" />
+  <testcase name="privateReadChecksExecutionIdentityAndAdminPermission" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.387" />
+  <testcase name="uploadCannotPublishAfterCapturedExecutionEpochWasRevoked" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.303" />
+  <testcase name="confirmedRemoteAbsencePrecedesFencedLocalUnbinding" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.813" />
+  <testcase name="structuredAuditArtifactIdentityIsProtectedWithoutTextPrefixGuessing" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.444" />
+  <testcase name="cleanupClaimHoldingExecutionParentRejectsAnyNewEvidenceReference" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.392" />
+  <testcase name="deferredArtifactRetryKeepsCursorBeforeFailureAndExposesWakeupTime" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.529" />
+  <testcase name="pendingOriginalOutboxProtectsExpiredArtifact" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.517" />
+  <testcase name="uploadIsPrivateIdempotentAndFreezesItsExecutionRetention" classname="com.astral.job.artifact.JobArtifactPostgresTest" time="2.226" />
+</testsuite>

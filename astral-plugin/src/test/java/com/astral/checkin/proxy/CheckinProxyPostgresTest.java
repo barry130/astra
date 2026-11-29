@@ -991,7 +991,7 @@ class CheckinProxyPostgresTest {
         Fixture() throws Exception {
             String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
             admin = new JdbcTemplate(new DriverManagerDataSource(url, "astral_audit", ""));
-            admin.execute("CREATE SCHEMA " + schema);
+            admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
             var source = new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", "");
             jdbc = new JdbcTemplate(source);
             Path migrations = Path.of(
@@ -1161,7 +1161,7 @@ class CheckinProxyPostgresTest {
 
         @Override
         public void close() {
-            admin.execute("DROP SCHEMA " + schema + " CASCADE");
+            admin.execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(schema)));
         }
     }
 }

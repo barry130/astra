@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="29.7" tests="12" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="pendingCommandReceiptAndPermanentCompletedReceiptAreRetained" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.449" />
+  <testcase name="expiredLogsAreDeletedWithoutDeletingTheirPermanentlyRetainedExecution" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.519" />
+  <testcase name="eventCleanupWaitsForDeliveryAndOpenAlertThenLeavesNoReplaySource" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.962" />
+  <testcase name="unknownAuditEvidenceSurvivesItsOwnFiniteExpiry" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.18" />
+  <testcase name="historicalPreviewCannotMutateAndApplyOnlyQueuesASeparateBoundPlan" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.821" />
+  <testcase name="unknownExecutionProtectsItsExpiredLogsAndManualGeneration" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.699" />
+  <testcase name="runtimeFenceIsCheckedBetweenEveryIndependentLedgerCandidate" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.459" />
+  <testcase name="manualDedupActuallyDeletesExpiredTerminalGenerationAndKeepsPermanentReceipt" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.577" />
+  <testcase name="historyPreviewVersionDriftRejectsThePlanWithoutWritingAReceipt" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="1.887" />
+  <testcase name="failedLedgerCandidateDoesNotAdvanceItsCursorOrDeleteLaterRows" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.308">
+    <system-out>18:46:14.893 [main] WARN com.astral.job.retention.JobRetentionLedgerService -- Retention ledger candidate deferred phase=MANUAL_DEDUP id=1000004 cause=UncategorizedSQLException
+</system-out>
+  </testcase>
+  <testcase name="coldDefinitionContentionReturnsWithinBudgetAndRetriesTheSameGeneration" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.792">
+    <system-out>18:46:17.444 [main] WARN com.astral.job.retention.JobRetentionLedgerService -- Retention ledger candidate deferred phase=MANUAL_DEDUP id=1000004 cause=UncategorizedSQLException
+</system-out>
+  </testcase>
+  <testcase name="migrationSeedsDaily0330UtcAboveLeasedIdHighWatermarks" classname="com.astral.job.retention.JobRetentionLedgerPostgresTest" time="2.042" />
+</testsuite>

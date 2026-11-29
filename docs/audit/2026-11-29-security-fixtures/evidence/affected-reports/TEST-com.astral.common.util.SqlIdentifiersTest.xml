@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.common.util.SqlIdentifiersTest" time="0.261" tests="27" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="acceptsSingleAsciiIdentifiers(String)[1]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.05" />
+  <testcase name="acceptsSingleAsciiIdentifiers(String)[2]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="acceptsSingleAsciiIdentifiers(String)[3]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="acceptsSingleAsciiIdentifiers(String)[4]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[1]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.004" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[2]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[3]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.003" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[4]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[5]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[6]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.003" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[7]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[8]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[9]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.004" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[10]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[11]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[12]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[13]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[14]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[15]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[16]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[17]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[18]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[19]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.002" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[20]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[21]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="rejectsInjectionSyntaxAndAmbiguousIdentifiers(String)[22]" classname="com.astral.common.util.SqlIdentifiersTest" time="0.001" />
+  <testcase name="enforcesPostgresIdentifierLengthWithoutTruncation" classname="com.astral.common.util.SqlIdentifiersTest" time="0.004" />
+</testsuite>

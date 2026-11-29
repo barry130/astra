@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 
 import com.astral.auth.security.PermissionChecker;
 import com.astral.common.exception.BusinessException;
+import com.astral.common.util.SqlIdentifiers;
 import com.astral.dao.entity.JobAttempt;
 import com.astral.dao.entity.JobDefinition;
 import com.astral.dao.entity.JobExecution;
@@ -588,7 +589,7 @@ class JobArtifactPostgresTest {
                     System.getProperty("audit.postgres.port"), "Use the isolated real PostgreSQL fixture property");
             String url = "jdbc:postgresql://127.0.0.1:" + port + "/postgres";
             admin = new JdbcTemplate(new DriverManagerDataSource(url, "astral_audit", ""));
-            admin.execute("CREATE SCHEMA " + schema);
+            admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
             try {
                 var source = new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", "");
                 jdbc = new JdbcTemplate(source);
@@ -694,7 +695,7 @@ class JobArtifactPostgresTest {
                         beans.getBeanProvider(JobOwnerPolicy.class),
                         beans.getBeanProvider(JobArtifactService.ReferencePolicy.class));
             } catch (RuntimeException | Error failure) {
-                admin.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+                admin.execute(String.format("DROP SCHEMA IF EXISTS %s CASCADE", SqlIdentifiers.requireSafe(schema)));
                 throw failure;
             }
         }
@@ -771,7 +772,7 @@ class JobArtifactPostgresTest {
 
         @Override
         public void close() {
-            admin.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+            admin.execute(String.format("DROP SCHEMA IF EXISTS %s CASCADE", SqlIdentifiers.requireSafe(schema)));
         }
     }
 

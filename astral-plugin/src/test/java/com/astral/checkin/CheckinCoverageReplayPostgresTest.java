@@ -8,6 +8,7 @@ import com.astral.checkin.CheckinCoverageReplay.Baseline;
 import com.astral.checkin.CheckinCoverageReplay.Change;
 import com.astral.checkin.CheckinCoverageReplay.Result;
 import com.astral.checkin.CheckinCoverageReplay.TableBaseline;
+import com.astral.common.util.SqlIdentifiers;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -350,7 +351,7 @@ class CheckinCoverageReplayPostgresTest {
             created = day.minusDays(2).atStartOfDay();
             String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
             admin = new JdbcTemplate(new DriverManagerDataSource(url, "astral_audit", ""));
-            admin.execute("CREATE SCHEMA " + schema);
+            admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
             var source = new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", "");
             jdbc = new JdbcTemplate(source);
             tx = new TransactionTemplate(new DataSourceTransactionManager(source));
@@ -453,7 +454,7 @@ class CheckinCoverageReplayPostgresTest {
 
         @Override
         public void close() {
-            admin.execute("DROP SCHEMA " + schema + " CASCADE");
+            admin.execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(schema)));
         }
     }
 }

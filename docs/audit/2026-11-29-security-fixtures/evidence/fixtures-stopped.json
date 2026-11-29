@@ -1,0 +1,5 @@
+{
+  "postgresStopped": true,
+  "redisStopped": true,
+  "dataPreserved": true
+}

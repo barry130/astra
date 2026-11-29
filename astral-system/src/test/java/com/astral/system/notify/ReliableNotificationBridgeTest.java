@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.astral.common.util.SqlIdentifiers;
 import com.astral.dao.mapper.RoleMapper;
 import com.astral.dao.mapper.SysMailTemplateMapper;
 import com.astral.dao.mapper.SysNoticeMapper;
@@ -282,7 +283,8 @@ class ReliableNotificationBridgeTest {
                             + field.path("jdbcType").asString().replace("TINYINT", "SMALLINT")
                             + (field.path("isPrimaryKey").asBoolean(false) ? " PRIMARY KEY" : ""));
                 }
-                jdbc.execute("CREATE TABLE " + table + " (" + String.join(",", columns) + ")");
+                jdbc.execute(String.format(
+                        "CREATE TABLE %s (%s)", SqlIdentifiers.requireSafe(table), String.join(",", columns)));
             }
             jdbc.execute(
                     "INSERT INTO sys_notify_rule(id,rule_name,event_code,enabled) VALUES(1,'Fixture','jobExecutionFailed',1)");

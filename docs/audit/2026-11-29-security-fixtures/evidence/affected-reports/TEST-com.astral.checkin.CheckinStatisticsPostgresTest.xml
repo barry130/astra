@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinStatisticsPostgresTest" time="63.113" tests="16" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="lateBindingClipsPreCreationFiresInsteadOfFabricatingExpected" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="3.916" />
+  <testcase name="unbindInsideWindowForcesIncompleteCoverageWithNullRate" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="2.732" />
+  <testcase name="archivedOrPausedTriggerForcesIncompleteCoverage" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="5.217" />
+  <testcase name="dailySeriesIsDenseWithAccountCellsAndIndependentOfExecutions" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="3.432" />
+  <testcase name="todayAttributesBySnapshotAndCountsStatesCoverageAndStreaks" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="4.04" />
+  <testcase name="perAccountStreaksAvoidUnionFabricationAndHonorCalendarExclusion" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="5.276" />
+  <testcase name="triggerScheduleRevisionProvenByFrozenExecutionVersionForcesIncomplete" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="3.895" />
+  <testcase name="overviewUsesMomentWindowsAcrossTimezones" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="7.313" />
+  <testcase name="disabledAccountWithoutTimestampForcesIncompleteCoverage" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="3.72" />
+  <testcase name="summaryValidatesRangeAndListsExtraCoveredPairs" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="4.772" />
+  <testcase name="overviewFlagsSiteArchivedInsideWindowAsIncomplete" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="4.709" />
+  <testcase name="coverageCompleteIsLedgerGatedFalseOnAllWindowsWhileCountsStayFaithful" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="3.935" />
+  <testcase name="fixedDelayCohortIsEmpiricalAndIncomplete" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="2.726" />
+  <testcase name="calendarDenyRemovesPlannedOpportunityWithoutFabricatingCoverage" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="4.024" />
+  <testcase name="dailyRowsReportFaithfulCountsWithCoverageUnprovableOnAllDays" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="2.049" />
+  <testcase name="pluginGateBlocksAllStatisticsWhenDisabled" classname="com.astral.checkin.CheckinStatisticsPostgresTest" time="1.342" />
+</testsuite>

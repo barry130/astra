@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="79.991" tests="22" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="externallyBumpedCredentialVersionRejectsLateGrantAsStale" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.231" />
+  <testcase name="startRejectsSameRequestIdWithDifferentBodyOrActor" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.054" />
+  <testcase name="stagedAttemptsExpireThroughSweepWithoutProviderCall" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.197" />
+  <testcase name="expiredExchangeCandidateIsTerminalAndPreservesOldCredentials" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.247" />
+  <testcase name="grantedCandidateVerifiesBeforeCredentialActivationAndOutboxCommit" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.691" />
+  <testcase name="manualRefreshRotatesOnceAndReplaySkipsSecondRotation" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.641" />
+  <testcase name="poolExhaustionRetainsCandidateAndKeepsBoundedRetryWithoutGate" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="11.765" />
+  <testcase name="subjectMismatchLeavesExistingCredentialsUntouched" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.543" />
+  <testcase name="refreshReplayPrecedesLiveVersionAndRefreshTokenChecks" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.011" />
+  <testcase name="startReplaySurvivesChangedAdmissionAndAccountVersion" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.556" />
+  <testcase name="cancellingAttemptPersistsOneReplayableReceiptAndAudit" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.227" />
+  <testcase name="refreshReDriveAfterCrashFinalizesSingleRow" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="4.99" />
+  <testcase name="startReplayReturnsSameAttemptWithoutSecondProviderBegin" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.053" />
+  <testcase name="secondWorkerCannotClaimPollHeldByFirstWorker" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="5.605" />
+  <testcase name="activeAuthorizationIsRequesterScopedAndClosesAfterCancellation" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.556" />
+  <testcase name="workerRefreshClaimsOnlyDueHealthyAccounts" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.215" />
+  <testcase name="transportFailureBacksOffPersistedIntervalAndNextPoll" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.763" />
+  <testcase name="getSuppressesVerificationForExpiredOrSupersededAttempts" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.426" />
+  <testcase name="terminalReceiptExpiryAndTombstoneNeverReopenAuthorization" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.936" />
+  <testcase name="zeroDedupDaysRetainsTerminalAuthorizationReceiptPermanently" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.67" />
+  <testcase name="cancelDuringInFlightPollPreventsLateGrantPersistence" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.989" />
+  <testcase name="staleCandidateEpochCancelsWithoutChangingCredentials" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.599" />
+</testsuite>

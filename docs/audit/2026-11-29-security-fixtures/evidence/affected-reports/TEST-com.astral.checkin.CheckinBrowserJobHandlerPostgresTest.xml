@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="90.392" tests="10" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="responseModeRejectsWrongIdentityAndLostResponsesAreNeverReplayed" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="6.112" />
+  <testcase name="successfulResponseCannotBeAttributedToChangedIdentity" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="6.099" />
+  <testcase name="unknownAndLiveAttemptsProtectExpiredCandidateFromRetention" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="10.053" />
+  <testcase name="apiReceiptChecksIdentityHeadersAndBusinessResponseAndDoesNotResubmitToday" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="9.347" />
+  <testcase name="unknownNeverResubmitsAndReadonlyReconcileConfirmsDurableOperation" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="13.626" />
+  <testcase name="alreadyDoneProvesRemoteDateAndSubjectWithoutSubmitting" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="4.513" />
+  <testcase name="realDomSuccessAtomicallyPersistsOperationDailyAndRotatedSession" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="9.112" />
+  <testcase name="http200WithRejectedOrHtmlResponseNeverCountsAsSuccess" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="13.704" />
+  <testcase name="newerCredentialImportCannotBeOverwrittenByOldBrowserCompletion" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="8.682" />
+  <testcase name="staleOwnerEpochCannotActivateCandidateEvenWithMatchingCredentialVersion" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="9.124" />
+</testsuite>

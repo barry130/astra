@@ -1,0 +1,15 @@
+{
+  "phase": "sql",
+  "exit": 0,
+  "started": 1795950012.3382113,
+  "finished": 1795950034.1511788,
+  "results": [
+    {
+      "name": "com.astral.server.migration.SqlIdentifiersPostgresTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ]
+}

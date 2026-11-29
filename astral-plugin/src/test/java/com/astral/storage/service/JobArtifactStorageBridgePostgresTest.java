@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import com.astral.common.exception.BusinessException;
+import com.astral.common.util.SqlIdentifiers;
 import com.astral.job.api.JobArtifactStorage;
 import com.astral.storage.mapper.StorageConfigMapper;
 import com.astral.storage.mapper.StorageFileMapper;
@@ -530,7 +531,7 @@ class JobArtifactStorageBridgePostgresTest {
                     Objects.requireNonNull(System.getProperty("audit.postgres.port"), "Use isolated real PG fixture");
             String url = "jdbc:postgresql://127.0.0.1:" + port + "/postgres";
             admin = new JdbcTemplate(new DriverManagerDataSource(url, "astral_audit", ""));
-            admin.execute("CREATE SCHEMA " + schema);
+            admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
             try {
                 server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
                 server.createContext("/", exchange -> {
@@ -694,7 +695,7 @@ class JobArtifactStorageBridgePostgresTest {
                         mock(StorageUploadOperationMapper.class),
                         mock(LegacyUploadReceiptService.class));
             } catch (Exception failure) {
-                admin.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+                admin.execute(String.format("DROP SCHEMA IF EXISTS %s CASCADE", SqlIdentifiers.requireSafe(schema)));
                 throw new IllegalStateException(failure);
             }
         }
@@ -747,7 +748,7 @@ class JobArtifactStorageBridgePostgresTest {
         @Override
         public void close() {
             server.stop(0);
-            admin.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+            admin.execute(String.format("DROP SCHEMA IF EXISTS %s CASCADE", SqlIdentifiers.requireSafe(schema)));
         }
     }
 }

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.job.execution.JobLogConcurrencyPostgresTest" time="7.579" tests="5" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="failedClosingTransactionKeepsAdmissionSealedThroughoutItsRetry" classname="com.astral.job.execution.JobLogConcurrencyPostgresTest" time="1.436" />
+  <testcase name="terminalSnapshotSealsAdmissionAndFlushesAlreadyAcceptedDetailBeforeClosed" classname="com.astral.job.execution.JobLogConcurrencyPostgresTest" time="1.234" />
+  <testcase name="twoIndividuallyFastInsertsOverTheBatchBudgetRollbackBothLogsAndSequences" classname="com.astral.job.execution.JobLogConcurrencyPostgresTest" time="2.206" />
+  <testcase name="failingSynchronousFallbackMustPublishLossBeforeTerminalAdmissionCanSeal" classname="com.astral.job.execution.JobLogConcurrencyPostgresTest" time="1.568" />
+  <testcase name="successfulSynchronousFallbackMustCommitBeforeTerminalAdmissionCanSeal" classname="com.astral.job.execution.JobLogConcurrencyPostgresTest" time="1.131" />
+</testsuite>

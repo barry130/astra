@@ -67,6 +67,15 @@ mvn spotbugs:spotbugs
 
 HTTP 夹具会启动真实 `AstralApplication.main` 子 JVM，排除 `test-classes`，使用随机 schema、独立运行目录和受控配置。局部 `@SpringBootTest`、MockMvc 或手工 `new` 不能替代它。修改构建/打包/运行入口时还须验证实际交付 JAR 或容器，而非只验证测试 classpath。
 
+### 3.1.1 SQL 与测试凭据安全回归
+
+测试库的随机 schema 名也须在执行 DDL 前调用 `com.astral.common.util.SqlIdentifiers.requireSafe`。该白名单仅接受以 ASCII 字母或下划线开头、最长 63 字符的单个标识符；动态值仍必须通过 JDBC 参数绑定。`String.format` 本身不提供注入防护，不能只替换字符串拼接语法。
+
+- `python -m unittest discover -s scripts -p test_sql_fixture_safety.py` 检查 schema DDL 和测试表名查询是否遗漏标识符校验；这是源码约束检查，不替代数据库回归。
+- `SqlIdentifiersTest` 覆盖长度边界、分隔符、引号、注释、控制字符和非 ASCII 输入；`SqlIdentifiersPostgresTest` 在隔离 PG 验证合法创建/删除、恶意标识符拒绝以及拒绝后原 schema 保留。
+- `AdminHttpAcceptanceTest` 在隔离 schema 完成迁移后，以参数绑定写入当次随机管理员密码的 BCrypt 摘要，再走真实加密 HTTP 登录。不得把默认密码拆成字符数组来规避扫描，也不得修改历史种子迁移的 checksum。
+- 静态扫描告警需关联具体提交和输入来源。仅来自固定常量或随机测试夹具的告警不直接证明生产可利用；缺少完整远端告警清单或未复扫时，不报告全部清零，不全局排除测试目录。
+
 ### 3.2 管理前端与博客
 
 管理端使用 `package-lock.json` / npm，博客使用 `pnpm-lock.yaml` / pnpm；统一使用 Node 24 LTS。干净依赖安装分别使用 `npm ci`、`pnpm install --frozen-lockfile`，不生成另一套锁，不为绕过镜像失败修改 manifest/锁文件。

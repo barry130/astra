@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-29T19:01:53.5238183+08:00",
+  "checkedPorts": [
+    3000,
+    3001,
+    27000,
+    5432,
+    6379,
+    29685,
+    29686
+  ],
+  "remainingListeners": [],
+  "remainingFixtureProcesses": [],
+  "previewServicesRemainStopped": true,
+  "systemProxyUntouched": true,
+  "dataPreserved": true
+}

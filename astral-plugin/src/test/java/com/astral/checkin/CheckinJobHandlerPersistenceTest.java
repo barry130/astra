@@ -15,6 +15,7 @@ import com.astral.checkin.CheckinExecutionPersistence.CheckinProxyGroupMapper;
 import com.astral.checkin.CheckinExecutionPersistence.CheckinProxyLeaseMapper;
 import com.astral.checkin.CheckinExecutionPersistence.CheckinProxyNodeMapper;
 import com.astral.checkin.proxy.CheckinProxyService;
+import com.astral.common.util.SqlIdentifiers;
 import com.astral.dao.mapper.JobAuditEventMapper;
 import com.astral.job.api.JobContext;
 import com.astral.job.api.JobResult;
@@ -116,7 +117,7 @@ class CheckinJobHandlerPersistenceTest {
         Fixture() throws Exception {
             String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
             admin = new JdbcTemplate(new DriverManagerDataSource(url, "astral_audit", ""));
-            admin.execute("CREATE SCHEMA " + schema);
+            admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
             DriverManagerDataSource source =
                     new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", "");
             jdbc = new JdbcTemplate(source);
@@ -274,7 +275,7 @@ class CheckinJobHandlerPersistenceTest {
 
         @Override
         public void close() {
-            admin.execute("DROP SCHEMA " + schema + " CASCADE");
+            admin.execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(schema)));
         }
     }
 }

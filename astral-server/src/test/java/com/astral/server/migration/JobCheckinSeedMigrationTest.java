@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.astral.common.util.SqlIdentifiers;
 import com.astral.job.execution.ExecutionState;
 import com.astral.job.schedule.ConcurrencyPolicy;
 import com.astral.job.schedule.MisfirePolicy;
@@ -469,7 +470,7 @@ class JobCheckinSeedMigrationTest {
 
         @Override
         public void close() {
-            admin.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+            admin.execute(String.format("DROP SCHEMA IF EXISTS %s CASCADE", SqlIdentifiers.requireSafe(schema)));
         }
     }
 }

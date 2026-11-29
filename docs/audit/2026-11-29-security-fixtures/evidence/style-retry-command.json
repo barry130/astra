@@ -1,0 +1,6 @@
+[
+  "C:/apache-maven-3.9.6/bin/mvn.cmd",
+  "-B",
+  "-ntp",
+  "checkstyle:checkstyle-aggregate"
+]

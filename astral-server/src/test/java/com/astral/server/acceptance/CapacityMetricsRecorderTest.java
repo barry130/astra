@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 
+import com.astral.common.util.SqlIdentifiers;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -56,7 +57,7 @@ class CapacityMetricsRecorderTest {
         String schema = "capacity_metrics_" + UUID.randomUUID().toString().replace("-", "");
         String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
         var admin = new JdbcTemplate(new DriverManagerDataSource(url, "astral_audit", ""));
-        admin.execute("CREATE SCHEMA " + schema);
+        admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
         try {
             var jdbc =
                     new JdbcTemplate(new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", ""));
@@ -75,7 +76,7 @@ class CapacityMetricsRecorderTest {
                 assertEquals(2.0, recorder.materializationLatency(10, 10).get("p95"));
             }
         } finally {
-            admin.execute("DROP SCHEMA " + schema + " CASCADE");
+            admin.execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(schema)));
         }
     }
 }

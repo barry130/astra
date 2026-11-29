@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinJobTemplatePostgresTest" time="22.292" tests="11" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="equalStartAtEndAtKeepWithoutScheduleChurn" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="2.57" />
+  <testcase name="missingDefinitionIsCollectedAsConflictNotThrownEarly" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="1.199" />
+  <testcase name="requestIdReplaysStoredResultAndRejectsDivergentReuse" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="1.439" />
+  <testcase name="sharedCircuitReadsThePersistedSiteTemplate" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="1.236" />
+  <testcase name="archivedSameNameTriggerIsRecreatedNotUpdated" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="2.117" />
+  <testcase name="offsetTimestampsCompareByInstantAndNormalizeBeforeScheduling" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="2.019" />
+  <testcase name="implicitFixedRateAnchorIsKeptOnRepeatAndIntervalEdit" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="1.981" />
+  <testcase name="keepSemanticsSkipUnchangedTargetWithoutVersionBump" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="2.857" />
+  <testcase name="saveRoundtripVersionConflictAndUnconfiguredPreviewRejection" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="2.83" />
+  <testcase name="applyCreatesTriggerWithAuthoritativeVersionAfterCacheWarmup" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="1.788" />
+  <testcase name="staleFrozenVersionConflictsRollBackTheWholeBatch" classname="com.astral.checkin.CheckinJobTemplatePostgresTest" time="2.237" />
+</testsuite>

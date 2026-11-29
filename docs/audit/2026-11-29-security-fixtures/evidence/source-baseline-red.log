@@ -1,0 +1,525 @@
+test_fixture_table_queries_do_not_concatenate_unvalidated_table_names (fixture_safety.SqlFixtureSafetyTest) ... test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) ...
+======================================================================
+FAIL: test_fixture_table_queries_do_not_concatenate_unvalidated_table_names (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\retention\\JobRetentionLedgerPostgresTest.java')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 30, in test_fixture_table_queries_do_not_concatenate_unvalidated_table_names
+    self.assertIsNone(unguarded.search(source.read_text(encoding='utf-8')))
+AssertionError: <re.Match object; span=(26176, 26223), match='.queryForObject("SELECT COUNT(*) FROM " + table'> is not None
+
+======================================================================
+FAIL: test_fixture_table_queries_do_not_concatenate_unvalidated_table_names (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinBrowserJobHandlerPostgresTest.java')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 30, in test_fixture_table_queries_do_not_concatenate_unvalidated_table_names
+    self.assertIsNone(unguarded.search(source.read_text(encoding='utf-8')))
+AssertionError: <re.Match object; span=(21899, 21946), match='.queryForObject("SELECT COUNT(*) FROM " + table'> is not None
+
+======================================================================
+FAIL: test_fixture_table_queries_do_not_concatenate_unvalidated_table_names (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinDailySummaryPostgresTest.java')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 30, in test_fixture_table_queries_do_not_concatenate_unvalidated_table_names
+    self.assertIsNone(unguarded.search(source.read_text(encoding='utf-8')))
+AssertionError: <re.Match object; span=(26288, 26335), match='.queryForObject("SELECT COUNT(*) FROM " + table'> is not None
+
+======================================================================
+FAIL: test_fixture_table_queries_do_not_concatenate_unvalidated_table_names (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinDeviceExecutionPostgresTest.java')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 30, in test_fixture_table_queries_do_not_concatenate_unvalidated_table_names
+    self.assertIsNone(unguarded.search(source.read_text(encoding='utf-8')))
+AssertionError: <re.Match object; span=(50769, 50816), match='.queryForObject("SELECT COUNT(*) FROM " + table'> is not None
+
+======================================================================
+FAIL: test_fixture_table_queries_do_not_concatenate_unvalidated_table_names (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinRetentionParticipantPostgresTest.java')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 30, in test_fixture_table_queries_do_not_concatenate_unvalidated_table_names
+    self.assertIsNone(unguarded.search(source.read_text(encoding='utf-8')))
+AssertionError: <re.Match object; span=(13129, 13176), match='.queryForObject("SELECT COUNT(*) FROM " + table'> is not None
+
+======================================================================
+FAIL: test_fixture_table_queries_do_not_concatenate_unvalidated_table_names (fixture_safety.SqlFixtureSafetyTest) (source='astral-system\\src\\test\\java\\com\\astral\\system\\notify\\ReliableNotificationBridgeTest.java')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 30, in test_fixture_table_queries_do_not_concatenate_unvalidated_table_names
+    self.assertIsNone(unguarded.search(source.read_text(encoding='utf-8')))
+AssertionError: <re.Match object; span=(15197, 15229), match='.execute("CREATE TABLE " + table'> is not None
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\artifact\\JobArtifactPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\artifact\\JobArtifactPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\artifact\\JobArtifactPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\delivery\\JobAlertPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\delivery\\JobAlertPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\delivery\\JobDeliveryPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\delivery\\JobDeliveryPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\execution\\JobAcceptanceMatrixPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\execution\\JobAcceptanceMatrixPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\execution\\JobAuthorizationWakePostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\execution\\JobAuthorizationWakePostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\execution\\JobExecutionKernelPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\execution\\JobExecutionKernelPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\execution\\JobLogConcurrencyPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\execution\\JobLogConcurrencyPostgresTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\operations\\JobOperationsPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\operations\\JobOperationsPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\retention\\JobRetentionHandlerPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\retention\\JobRetentionHandlerPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\retention\\JobRetentionHandlerPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\retention\\JobRetentionLedgerPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\retention\\JobRetentionLedgerPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\retention\\JobRetentionLedgerPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\schedule\\JobScheduleCommandPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\schedule\\JobScheduleCommandPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\schedule\\JobSchedulePreviewTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\schedule\\JobSchedulePreviewTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\schedule\\JobTriggerPlannerTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-job\\src\\test\\java\\com\\astral\\job\\schedule\\JobTriggerPlannerTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinBrowserAuthorizationWakePostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinBrowserAuthorizationWakePostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinBrowserJobHandlerPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinBrowserJobHandlerPostgresTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinCoverageConcurrencyPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinCoverageConcurrencyPostgresTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinCoverageReplayPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinCoverageReplayPostgresTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinDailySummaryPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinDailySummaryPostgresTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinDeviceExecutionPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinDeviceExecutionPostgresTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinDeviceFlowPersistenceTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinJobHandlerPersistenceTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinJobHandlerPersistenceTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinJobTemplatePostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinProviderPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinProviderPostgresTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinRetentionParticipantPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinRetentionParticipantPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinRetentionParticipantPostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\CheckinStatisticsPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\proxy\\CheckinProxyPostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\checkin\\proxy\\CheckinProxyPostgresTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\storage\\service\\JobArtifactStorageBridgePostgresTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\storage\\service\\JobArtifactStorageBridgePostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-plugin\\src\\test\\java\\com\\astral\\storage\\service\\JobArtifactStorageBridgePostgresTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-server\\src\\test\\java\\com\\astral\\server\\acceptance\\CapacityMetricsRecorderTest.java', statement='.execute("CREATE SCHEMA " + schema);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("CREATE SCHEMA " + schema);'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-server\\src\\test\\java\\com\\astral\\server\\acceptance\\CapacityMetricsRecorderTest.java', statement='.execute("DROP SCHEMA " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA " + schema + " CASCADE");'
+
+======================================================================
+FAIL: test_schema_ddl_validates_dynamic_identifiers_at_execution (fixture_safety.SqlFixtureSafetyTest) (source='astral-server\\src\\test\\java\\com\\astral\\server\\migration\\JobCheckinSeedMigrationTest.java', statement='.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "F:\qtMusic\astral\scripts\test_sql_fixture_safety.py", line 21, in test_schema_ddl_validates_dynamic_identifiers_at_execution
+    self.assertIn('SqlIdentifiers.requireSafe(', statement.group())
+AssertionError: 'SqlIdentifiers.requireSafe(' not found in '.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.189s
+
+FAILED (failures=65)

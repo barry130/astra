@@ -1,0 +1,7 @@
+{
+  "scope": "Configured production Java sources; test sources excluded by existing POM",
+  "severityCounts": {
+    "warning": 785
+  },
+  "changedProductionJavaFiles": 0
+}

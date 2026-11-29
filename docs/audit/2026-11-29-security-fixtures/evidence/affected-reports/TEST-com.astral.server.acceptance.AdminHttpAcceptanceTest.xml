@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="54.975" tests="13" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="invalidRequestsUseTheDocumentedTransportAndBusinessCodes" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="1.121" />
+  <testcase name="userProfilePatchKeepsCredentialsIdentityAndOmittedFields" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.814" />
+  <testcase name="cookieLoginRestoresSessionAndLogoutRevokesIt" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.252" />
+  <testcase name="smsPartialWritesPreserveConfigurationAndNeverExposeCredentials" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.253" />
+  <testcase name="checkinProviderConfigurationUsesFullDetailVersioningAndIndependentClear" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.939" />
+  <testcase name="sourceRetryUsesFrozenExecutionAndReplaysThroughTheRealHttpBoundary" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="1.244" />
+  <testcase name="jobSettingsUseVersionedWritesAndRejectGenericConfigurationBypass" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.68" />
+  <testcase name="appIdentityCannotUseAdminRoutesEvenWithAnAssignedAdminRole" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.494" />
+  <testcase name="roleWritesRequireCsrfAndPreserveOmittedAndProtectedFields" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.148" />
+  <testcase name="checkinAccountWritesPreserveOwnershipAndRejectStaleOrUnverifiedChanges" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="1.105" />
+  <testcase name="jobOperationsReadsExposeBoundedSafeViewsAndValidateCommands" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.604" />
+  <testcase name="checkinSiteAndWorkflowWritesPreserveVersionAndPublishedContent" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.365" />
+  <testcase name="permissionGrantsAndRevocationsApplyToTheExistingSession" classname="com.astral.server.acceptance.AdminHttpAcceptanceTest" time="0.777" />
+</testsuite>

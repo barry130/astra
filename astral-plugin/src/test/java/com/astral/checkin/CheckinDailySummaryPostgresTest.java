@@ -13,6 +13,7 @@ import com.astral.checkin.CheckinCoveragePersistence.CheckinCoveragePlanMapper;
 import com.astral.checkin.CheckinCoveragePersistence.CheckinCoverageSettlementMapper;
 import com.astral.checkin.CheckinPersistence.CheckinAccountMapper;
 import com.astral.checkin.CheckinPersistence.CheckinSiteMapper;
+import com.astral.common.util.SqlIdentifiers;
 import com.astral.dao.mapper.JobAuditEventMapper;
 import com.astral.dao.mapper.JobCalendarDateMapper;
 import com.astral.dao.mapper.JobCalendarMapper;
@@ -238,7 +239,7 @@ class CheckinDailySummaryPostgresTest {
         Fixture(boolean history) throws Exception {
             String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
             admin = new JdbcTemplate(new DriverManagerDataSource(url, "astral_audit", ""));
-            admin.execute("CREATE SCHEMA " + schema);
+            admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
             var source = new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", "");
             jdbc = new JdbcTemplate(source);
             var manager = new DataSourceTransactionManager(source);
@@ -482,7 +483,8 @@ class CheckinDailySummaryPostgresTest {
         }
 
         int count(String table) {
-            return jdbc.queryForObject("SELECT COUNT(*) FROM " + table, Integer.class);
+            return jdbc.queryForObject(
+                    String.format("SELECT COUNT(*) FROM %s", SqlIdentifiers.requireSafe(table)), Integer.class);
         }
 
         LocalDateTime now() {
@@ -494,7 +496,7 @@ class CheckinDailySummaryPostgresTest {
             try {
                 validation.close();
             } finally {
-                admin.execute("DROP SCHEMA " + schema + " CASCADE");
+                admin.execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(schema)));
             }
         }
     }

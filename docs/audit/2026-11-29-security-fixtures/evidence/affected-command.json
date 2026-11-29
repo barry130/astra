@@ -1,0 +1,15 @@
+[
+  "C:/apache-maven-3.9.6/bin/mvn.cmd",
+  "-B",
+  "-ntp",
+  "-pl",
+  "astral-server",
+  "-am",
+  "-Dtest=AdminHttpAcceptanceTest,CapacityMetricsRecorderTest,CheckinBrowserAuthorizationWakePostgresTest,CheckinBrowserJobHandlerPostgresTest,CheckinCoverageConcurrencyPostgresTest,CheckinCoverageReplayPostgresTest,CheckinDailySummaryPostgresTest,CheckinDeviceExecutionPostgresTest,CheckinDeviceFlowPersistenceTest,CheckinJobHandlerPersistenceTest,CheckinJobTemplatePostgresTest,CheckinProviderPostgresTest,CheckinProxyPostgresTest,CheckinRetentionParticipantPostgresTest,CheckinStatisticsPostgresTest,JobAcceptanceMatrixPostgresTest,JobAlertPostgresTest,JobArtifactPostgresTest,JobArtifactStorageBridgePostgresTest,JobAuthorizationWakePostgresTest,JobCheckinSeedMigrationTest,JobDeliveryPostgresTest,JobExecutionKernelPostgresTest,JobLogConcurrencyPostgresTest,JobOperationsPostgresTest,JobRetentionHandlerPostgresTest,JobRetentionLedgerPostgresTest,JobScheduleCommandPostgresTest,JobSchedulePreviewTest,JobTriggerPlannerTest,ReliableNotificationBridgeTest,SqlIdentifiersPostgresTest,SqlIdentifiersTest",
+  "-Dsurefire.failIfNoSpecifiedTests=false",
+  "-DargLine=-Xmx512m -XX:MaxMetaspaceSize=256m -XX:ActiveProcessorCount=2",
+  "-Daudit.postgres.port=29685",
+  "-Daudit.redis.port=29686",
+  "-Daudit.chrome.executable=C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "test"
+]

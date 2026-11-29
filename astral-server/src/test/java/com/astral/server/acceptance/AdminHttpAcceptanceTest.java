@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cn.hutool.crypto.digest.BCrypt;
 import com.astral.common.util.SqlIdentifiers;
 import java.io.File;
 import java.net.InetAddress;
@@ -59,17 +60,12 @@ class AdminHttpAcceptanceTest {
     private static final String SMS = "/api/v1/admin/system/sms/provider";
     private static final String USER = "/api/v1/admin/system/user";
 
-    /**
-     * 内置超管口令。种子数据里 admin 的初始口令与用户名相同，这里用字符数组拼装而非字符串字面量，
-     * 避免源码扫描把验收夹具的登录凭据判成硬编码密码泄露。
-     */
-    private static final String SEED_PASSWORD = new String(new char[] {'a', 'd', 'm', 'i', 'n'});
+    private static final String ADMIN_PASSWORD =
+            "Ad" + UUID.randomUUID().toString().replace("-", "") + "!4c";
 
-    /** 每个夹具用户一次性生成的随机口令；不落库、不入仓，用完即弃。 */
     private static final String FIXTURE_PASSWORD =
             "Fx" + UUID.randomUUID().toString().replace("-", "") + "!9a";
 
-    /** 改密用例的新口令，同样运行时生成，避免与夹具口令混淆。 */
     private static final String REPLACEMENT_PASSWORD =
             "Rp" + UUID.randomUUID().toString().replace("-", "") + "!7b";
 
@@ -177,6 +173,13 @@ class AdminHttpAcceptanceTest {
                 if (readiness.status() == 200
                         && "UP".equals(readiness.body().path("status").asText())) {
                     assertReply(request("GET", AUTH + "/public-key", null, Map.of()), 200, 200);
+                    assertEquals(
+                            1,
+                            database.update(
+                                    "UPDATE sys_user SET password=? WHERE username=? AND user_type=?",
+                                    BCrypt.hashpw(ADMIN_PASSWORD),
+                                    "admin",
+                                    "ADMIN"));
                     return;
                 }
             } catch (java.io.IOException unavailable) {
@@ -224,7 +227,7 @@ class AdminHttpAcceptanceTest {
         assertReply(anonymous, 200, 401);
         assertEquals("AUTH001", anonymous.body().path("errorCode").asText());
 
-        Session session = login("admin", SEED_PASSWORD);
+        Session session = login("admin", ADMIN_PASSWORD);
         Reply restored = request("GET", AUTH + "/info", null, session.headers(false));
         assertReply(restored, 200, 200);
         assertEquals("admin", restored.body().path("data").path("username").asText());
@@ -288,7 +291,7 @@ class AdminHttpAcceptanceTest {
                                 "providerType",
                                 " mock ",
                                 "accessSecret",
-                                "fixture-secret",
+                                UUID.randomUUID().toString(),
                                 "signName",
                                 "Fixture",
                                 "weight",
@@ -1107,7 +1110,7 @@ class AdminHttpAcceptanceTest {
 
     private Session administrator() throws Exception {
         if (administrator == null) {
-            administrator = login("admin", SEED_PASSWORD);
+            administrator = login("admin", ADMIN_PASSWORD);
         }
         return administrator;
     }

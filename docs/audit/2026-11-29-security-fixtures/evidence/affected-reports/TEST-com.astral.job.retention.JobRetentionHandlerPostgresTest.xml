@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.job.retention.JobRetentionHandlerPostgresTest" time="12.924" tests="6" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="artifactCursorSurvivesHandlerReconstructionAndYield" classname="com.astral.job.retention.JobRetentionHandlerPostgresTest" time="2.275" />
+  <testcase name="lostRuntimeFenceAbortsBeforeTheHandlerReturnsAnotherCheckpoint" classname="com.astral.job.retention.JobRetentionHandlerPostgresTest" time="1.396" />
+  <testcase name="executionPhaseResumesItsDurableCursorAndAllIndependentPhasesComplete" classname="com.astral.job.retention.JobRetentionHandlerPostgresTest" time="2.84" />
+  <testcase name="failedArtifactPageRetriesTheSamePersistedBoundary" classname="com.astral.job.retention.JobRetentionHandlerPostgresTest" time="2.675" />
+  <testcase name="deferredArtifactRetryYieldsUntilExactUtcWakeupWithoutAdvancingPhase" classname="com.astral.job.retention.JobRetentionHandlerPostgresTest" time="1.765" />
+  <testcase name="oneArtifactPageReceivesBoundedLimitAndTransactionFreeRuntimeFence" classname="com.astral.job.retention.JobRetentionHandlerPostgresTest" time="1.968" />
+</testsuite>

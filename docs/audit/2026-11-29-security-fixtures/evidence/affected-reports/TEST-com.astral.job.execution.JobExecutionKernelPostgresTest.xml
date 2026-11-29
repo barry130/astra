@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.job.execution.JobExecutionKernelPostgresTest" time="151.939" tests="58" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="logGapRangesFollowTheCommittedPageBeyondFiveHundredEntries" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.303" />
+  <testcase name="twoNodesAcceptOneManualIdentityAndClaimItOnlyOnce" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.97" />
+  <testcase name="semanticHashIgnoresNestedObjectOrderAndRetainedReceiptSurvivesDetailRemoval" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.821" />
+  <testcase name="retryRenewsExecutionTimeoutButNeverExtendsFrozenBusinessWindow" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.666" />
+  <testcase name="maintenanceMarksOverdueOpenTerminalLogsIncompleteWithoutInventingDropCounts" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.876" />
+  <testcase name="committedExecutionPublishesBoundedOperationalMetricsWithoutIdentityTags" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.041">
+    <system-out>18:42:54.431 [main] WARN io.micrometer.core.instrument.composite.CompositeMeterRegistry -- A MeterRegistry is being added to this CompositeMeterRegistry that already has registered Meters. Meter recordings (e.g. increments, recordings) that occurred before this registry was added will not be reflected in it. If adding the registry after registering meters was not intentional, update your configuration to add all MeterRegistries to the composite before registering any Meters. Note that subsequent logs will be logged at debug level.
+</system-out>
+  </testcase>
+  <testcase name="maintenanceRevokesLostOwnerAndDoesNotPretendLeaseExpiryProvesPhysicalStop" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.009" />
+  <testcase name="disabledResourceStopsNewRequestsButAllowsRecordingACompletedAttempt" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.461" />
+  <testcase name="timedOutQueryCannotBeManuallyResolvedUntilItsTransportAndThreadHaveStopped" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="3.731" />
+  <testcase name="retentionPreviewUsesTheSameProtectionChecksWithoutMutatingRows" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="3.742" />
+  <testcase name="synchronousWarningFailurePausesEffectsAndRecordsLossBeforeRecovery" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.116" />
+  <testcase name="fixedDelayResetAnchorRejectsLateOldPeriodTerminalPointerAdvance" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.24" />
+  <testcase name="sourceRetryPreservesFrozenConfigurationAndReplaysBeforeLiveVersionChecks" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.476" />
+  <testcase name="resolutionNeedsStoredStopProofAndEvidenceAndDoesNotReleaseEarly" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.593" />
+  <testcase name="preparedEffectAndDomainCallbackRollBackTogether" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.928" />
+  <testcase name="cancelCommandRetriesUseOriginalReceiptAndDifferentSemanticsConflict" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.737" />
+  <testcase name="lostHalfOpenProbeRevokesItsCycleButKeepsThePhysicalPermitQuarantined" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="3.131" />
+  <testcase name="calendarPreviewHashIsCanonicalAndBoundToCalendarIdentity" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.792" />
+  <testcase name="concurrentPersistentOnceMaterializationCreatesOneInstanceAndRollsBackCursorTogether" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.583" />
+  <testcase name="shutdownDrainsMoreThanOneBatchAndRejectsLateProducerCalls" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.025" />
+  <testcase name="terminalOutboxFreezesRetentionAndCreatesFailureAggregationBucket" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.725" />
+  <testcase name="backgroundMetricsExposeQueueDrainAndPendingDeliveryFromPostgres" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="6.977" />
+  <testcase name="expiredCircuitFailureWindowGetsANewStartTime" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.418" />
+  <testcase name="settingsCasAndAuditRollBackTogetherAndRejectFractionalRanges" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.402" />
+  <testcase name="unconfirmedEffectOverridesHandlerSuccessAndRetainsRecoverableJournal" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.846" />
+  <testcase name="everyReadRequestConsumesSharedBudgetAndTheNextExecutionWaits" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.74" />
+  <testcase name="transientDatabaseFailureRetriesOnlyBeforeAnUnconfirmedEffect" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="4.054" />
+  <testcase name="retryCreatesOneChildAcrossConnectionsAndAuditFailureRollsBackItsReceipt" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.166" />
+  <testcase name="concurrentNodesRespectSharedHalfOpenProbeCapacity" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="4.465" />
+  <testcase name="circuitOpensBlocksAndRecoversThroughAPersistentProbe" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.831" />
+  <testcase name="staleEpochAndExpiredLeaseRejectHeartbeatAndCompletion" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.019" />
+  <testcase name="oldWorkerCanReportStopAfterEpochLossButCannotPersistBusinessResults" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="3.178" />
+  <testcase name="definitionArchiveRequiresPauseAndDrainedExecutions" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.659" />
+  <testcase name="stepLogsDoNotWaitForTheExecutionRowAndCloseWithSanitizedBoundedDetails" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.786" />
+  <testcase name="ownedDraftAndMetadataAuditJoinCallerTransactionAndPatchCanClearDescription" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.807" />
+  <testcase name="fullLogQueueDropsDebugBeforeUsefulProgressAndPersistsExactLoss" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.769" />
+  <testcase name="logRetentionUsesTheFrozenExecutionPolicyForCriticalAndAsyncEntries" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.364" />
+  <testcase name="oldCircuitPolicyClaimCannotAffectNewPolicyCountersOrIssueNewRequests" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.917" />
+  <testcase name="disabledCalendarKeepsDueCursorAndResumeAppliesOriginalMisfire" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.358" />
+  <testcase name="lockedDefinitionDoesNotBlockAnIndependentReadyExecution" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.699" />
+  <testcase name="fixedDelayCalendarExclusionSkipsDirectlyToNextAllowedLocalDay" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.091" />
+  <testcase name="failedRetentionCandidateRollsBackAuditAndDoesNotAdvanceItsCursor" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="4.047">
+    <system-out>18:44:28.688 [main] WARN com.astral.job.retention.JobRetentionService -- Retention candidate failed executionId=1000012 type=UncategorizedSQLException sqlState=P0001
+</system-out>
+  </testcase>
+  <testcase name="retentionStopsBeforeTheNextCandidateWhenItsRuntimeFenceIsLost" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="3.283" />
+  <testcase name="staleQueuedEpochCannotAppendDetailsAndNormalClosurePreservesItsGap" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.933" />
+  <testcase name="queryDeadlineClosesManagedTransportAndLateResultCannotOverwrite" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.75" />
+  <testcase name="reconciliationCanOnlyQueryExistingEffectsAndNeedsEveryEffectConfirmed" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.394" />
+  <testcase name="fixedDelayOnlyAdvancesAfterActualTerminalAndManualRunsCannotMoveItsPointer" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.188" />
+  <testcase name="retrySharesManualIdentityProtectsLiveGenerationsAndRetainsTombstoneReceipts" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.433" />
+  <testcase name="dependencyCycleIsRejectedIncludingPausedEdgesAndSubscriptionVersionsArePersistent" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.998" />
+  <testcase name="sharedResourceInsertFillsIdsAndDoesNotOverwriteExistingLimits" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.628" />
+  <testcase name="retentionDeletesExpiredDetailsButPreservesPermanentReceiptsAndIndependentAudit" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="3.638" />
+  <testcase name="checksPriorHashBeforeVersionAndProtectsActiveGenerationsPastTheirDeadline" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="1.98" />
+  <testcase name="manualOverridesCannotRemoveFrozenResourceAndUnknownRetainsItsIsolation" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="3.027" />
+  <testcase name="calendarImportNeedsMatchingPreviewAndAllowOverridesExcludedWeekdays" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.675" />
+  <testcase name="aRejectedLogBatchRollsBackSequencesAndStopsNewEffectsUntilTheBatchCommits" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="3.499" />
+  <testcase name="retentionProtectsUnknownPendingDeliveryAndUnconfirmedArtifactDeletion" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="5.211" />
+  <testcase name="sourceRetryRejectsOriginalIdentityExpiredBusinessDayAndNonRetryableStates" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="3.05" />
+  <testcase name="failedReconciliationRemainsUnknownAndMarksQueryAttemptFailed" classname="com.astral.job.execution.JobExecutionKernelPostgresTest" time="2.631" />
+</testsuite>

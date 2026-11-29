@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.system.notify.ReliableNotificationBridgeTest" time="11.55" tests="8" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="excessiveRecipientPlanFailsAsAWholeAndRejectsAmbientTransaction" classname="com.astral.system.notify.ReliableNotificationBridgeTest" time="3.398" />
+  <testcase name="changedTemplateCannotRewriteFrozenNoticeAndRollbackCannotLeaveAnOrphan" classname="com.astral.system.notify.ReliableNotificationBridgeTest" time="0.869" />
+  <testcase name="repeatedQuotaReservationAndCompensationSpendAtMostOneUnit" classname="com.astral.system.notify.ReliableNotificationBridgeTest" time="2.886" />
+  <testcase name="rolePopulationGrowthCannotRewriteFrozenTargetsAndWithdrawalRevokesMembership" classname="com.astral.system.notify.ReliableNotificationBridgeTest" time="0.821" />
+  <testcase name="inappReceiptTransactionSerializesWithRuleTemplateAndUserRevocation" classname="com.astral.system.notify.ReliableNotificationBridgeTest" time="2.671" />
+  <testcase name="savingUnchangedRuleWithReplacementChannelIdsKeepsItsFrozenRecipientIdentity" classname="com.astral.system.notify.ReliableNotificationBridgeTest" time="0.266" />
+  <testcase name="payloadTextCannotBecomeASecondTemplateExpression" classname="com.astral.system.notify.ReliableNotificationBridgeTest" time="0.267" />
+  <testcase name="disablingRuleOrWithdrawingRecipientRevokesTheFrozenDelivery" classname="com.astral.system.notify.ReliableNotificationBridgeTest" time="0.318" />
+</testsuite>

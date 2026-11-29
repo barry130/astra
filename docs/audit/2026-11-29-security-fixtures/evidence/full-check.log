@@ -1,0 +1,151 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/C:/apache-maven-3.9.6/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/apache-maven-3.9.6/lib/guava-32.0.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] astral                                                             [pom]
+[INFO] astral-common                                                      [jar]
+[INFO] astral-schema                                             [maven-plugin]
+[INFO] astral-dao                                                         [jar]
+[INFO] astral-log                                                         [jar]
+[INFO] astral-plugin-api                                                  [jar]
+[INFO] astral-auth                                                        [jar]
+[INFO] astral-job                                                         [jar]
+[INFO] astral-system                                                      [jar]
+[INFO] astral-monitor                                                     [jar]
+[INFO] astral-sequence                                                    [jar]
+[INFO] astral-plugin                                                      [jar]
+[INFO] astral-server                                                      [jar]
+[INFO]
+[INFO] -------------------------< com.astral:astral >--------------------------
+[INFO] Building astral 1.0.0                                             [1/13]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral ---
+[INFO]
+[INFO] ----------------------< com.astral:astral-common >----------------------
+[INFO] Building astral-common 1.0.0                                      [2/13]
+[INFO]   from astral-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-common ---
+[INFO] Spotless.Java is keeping 29 files clean - 0 needs changes to be clean, 0 were already clean, 29 were skipped because caching determined they were already clean
+[INFO]
+[INFO] ----------------------< com.astral:astral-schema >----------------------
+[INFO] Building astral-schema 1.0.0                                      [3/13]
+[INFO]   from astral-schema\pom.xml
+[INFO] ----------------------------[ maven-plugin ]----------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-schema ---
+[INFO] Spotless.Java is keeping 17 files clean - 0 needs changes to be clean, 0 were already clean, 17 were skipped because caching determined they were already clean
+[INFO]
+[INFO] -----------------------< com.astral:astral-dao >------------------------
+[INFO] Building astral-dao 1.0.0                                         [4/13]
+[INFO]   from astral-dao\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-dao ---
+[INFO] Spotless.Java is keeping 106 files clean - 0 needs changes to be clean, 0 were already clean, 106 were skipped because caching determined they were already clean
+[INFO]
+[INFO] -----------------------< com.astral:astral-log >------------------------
+[INFO] Building astral-log 1.0.0                                         [5/13]
+[INFO]   from astral-log\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-log ---
+[INFO] Spotless.Java is keeping 14 files clean - 0 needs changes to be clean, 0 were already clean, 14 were skipped because caching determined they were already clean
+[INFO]
+[INFO] --------------------< com.astral:astral-plugin-api >--------------------
+[INFO] Building astral-plugin-api 1.0.0                                  [6/13]
+[INFO]   from astral-plugin-api\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-plugin-api ---
+[INFO] Spotless.Java is keeping 5 files clean - 0 needs changes to be clean, 0 were already clean, 5 were skipped because caching determined they were already clean
+[INFO]
+[INFO] -----------------------< com.astral:astral-auth >-----------------------
+[INFO] Building astral-auth 1.0.0                                        [7/13]
+[INFO]   from astral-auth\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-auth ---
+[INFO] Spotless.Java is keeping 40 files clean - 0 needs changes to be clean, 0 were already clean, 40 were skipped because caching determined they were already clean
+[INFO]
+[INFO] -----------------------< com.astral:astral-job >------------------------
+[INFO] Building astral-job 1.0.0                                         [8/13]
+[INFO]   from astral-job\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-job ---
+[INFO] Spotless.Java is keeping 69 files clean - 0 needs changes to be clean, 0 were already clean, 69 were skipped because caching determined they were already clean
+[INFO]
+[INFO] ----------------------< com.astral:astral-system >----------------------
+[INFO] Building astral-system 1.0.0                                      [9/13]
+[INFO]   from astral-system\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-system ---
+[INFO] Spotless.Java is keeping 122 files clean - 0 needs changes to be clean, 0 were already clean, 122 were skipped because caching determined they were already clean
+[INFO]
+[INFO] ---------------------< com.astral:astral-monitor >----------------------
+[INFO] Building astral-monitor 1.0.0                                    [10/13]
+[INFO]   from astral-monitor\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-monitor ---
+[INFO] Spotless.Java is keeping 46 files clean - 0 needs changes to be clean, 0 were already clean, 46 were skipped because caching determined they were already clean
+[INFO]
+[INFO] ---------------------< com.astral:astral-sequence >---------------------
+[INFO] Building astral-sequence 1.0.0                                   [11/13]
+[INFO]   from astral-sequence\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-sequence ---
+[INFO] Spotless.Java is keeping 35 files clean - 0 needs changes to be clean, 0 were already clean, 35 were skipped because caching determined they were already clean
+[INFO]
+[INFO] ----------------------< com.astral:astral-plugin >----------------------
+[INFO] Building astral-plugin 1.0.0                                     [12/13]
+[INFO]   from astral-plugin\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-plugin ---
+[INFO] Spotless.Java is keeping 528 files clean - 0 needs changes to be clean, 0 were already clean, 528 were skipped because caching determined they were already clean
+[INFO]
+[INFO] ----------------------< com.astral:astral-server >----------------------
+[INFO] Building astral-server 1.0.0                                     [13/13]
+[INFO]   from astral-server\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-server ---
+[INFO] Spotless.Java is keeping 34 files clean - 0 needs changes to be clean, 0 were already clean, 34 were skipped because caching determined they were already clean
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for astral 1.0.0:
+[INFO]
+[INFO] astral ............................................. SUCCESS [  0.684 s]
+[INFO] astral-common ...................................... SUCCESS [  0.119 s]
+[INFO] astral-schema ...................................... SUCCESS [  0.106 s]
+[INFO] astral-dao ......................................... SUCCESS [  0.132 s]
+[INFO] astral-log ......................................... SUCCESS [  0.095 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  0.089 s]
+[INFO] astral-auth ........................................ SUCCESS [  0.102 s]
+[INFO] astral-job ......................................... SUCCESS [  0.109 s]
+[INFO] astral-system ...................................... SUCCESS [  0.130 s]
+[INFO] astral-monitor ..................................... SUCCESS [  0.100 s]
+[INFO] astral-sequence .................................... SUCCESS [  0.089 s]
+[INFO] astral-plugin ...................................... SUCCESS [  0.257 s]
+[INFO] astral-server ...................................... SUCCESS [  0.095 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.740 s
+[INFO] Finished at: 2026-11-29T18:44:53+08:00
+[INFO] ------------------------------------------------------------------------

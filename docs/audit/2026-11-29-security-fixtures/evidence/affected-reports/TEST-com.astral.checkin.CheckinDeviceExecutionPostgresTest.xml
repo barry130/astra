@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="43.895" tests="13" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="transportFailureAfterSendRecordsUnknownOperationWithoutResend" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="4.113" />
+  <testcase name="successWithProxyPoolJournalsLeaseIdAndKeepsLeaseUntilDurableEvidence" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="8.57" />
+  <testcase name="lateConfirmCannotOverwriteTerminalOperationRecord" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="1.732" />
+  <testcase name="unknownAfterSendQuarantinesLeaseAndJournalsProxyLeaseId" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="6.177" />
+  <testcase name="concurrentSameDayPersistKeepsSingleRowAndBothTransactionsStayCommittable" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="2.224" />
+  <testcase name="poolWithoutUsableNodeBlocksAsProxyUnavailable" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="2.036" />
+  <testcase name="todaySubjectMismatchBlocksBeforeAnyWrite" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="2.228" />
+  <testcase name="identityMismatchStopsBeforeAnyWrite" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="1.919" />
+  <testcase name="transientDatabaseFenceFailureReachesTheKernelWithoutSendingAnAction" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="1.681" />
+  <testcase name="reconcileConfirmsUnknownOperationAndPersistsDailyResultSameBusinessDay" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="3.11" />
+  <testcase name="revokedGroupIsAuthGateFailureNeverPoolUnavailable" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="4.081" />
+  <testcase name="deviceBearerSuccessJournalsFencedOperationAndPersistsSingleDailyResult" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="3.735" />
+  <testcase name="revokedBearerBeforeActionLeavesNotSentOperationAndNoDailyResult" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="2.277" />
+</testsuite>

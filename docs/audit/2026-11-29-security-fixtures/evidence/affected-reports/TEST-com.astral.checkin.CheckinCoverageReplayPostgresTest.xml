@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="20.989" tests="15" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="eventIdGapsAreLegitimateWhenTheirExplicitPredecessorMatches" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="2.11" />
+  <testcase name="aRealSecondConnectionFenceNeverIncludesAnUncommittedCapturedEvent" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.876" />
+  <testcase name="captureBeforeMidnightAndObservationAfterMidnightLeaveBothDaysUncertain" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.273" />
+  <testcase name="missingPredecessorOrChangedBeforeImageCannotProducePositiveProof" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.067" />
+  <testcase name="fullDatabaseBaselineAndNoChangeDayProducePositiveDensePlan" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.19" />
+  <testcase name="aChangeObservedBeforeDayStartAllowsTheFollowingStableDayToBeProved" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.049" />
+  <testcase name="atomicTransactionDoesNotExposeEnabledAccountWithAnIntermediateActiveTrigger" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.289" />
+  <testcase name="deletedAccountRemainsInHistoricalDenseCohort" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.185" />
+  <testcase name="noonPauseCannotEraseTheEarlierMorningOpportunity" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.246" />
+  <testcase name="noonEnableCannotCreateAnAlreadyPassedMorningOpportunity" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.379" />
+  <testcase name="calendarAllowExceptionAndOwnTimezoneOverrideExcludedWeekday" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.567" />
+  <testcase name="dstBusinessDaysUseTheNextLocalResetInsteadOfUtcPlusOneDay" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="2.265" />
+  <testcase name="laterAllowedTriggerStillPlansWhenTheFirstTriggerIsCalendarExcluded" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.068" />
+  <testcase name="sameDayObservationCannotProveWhichSideOfACronFireAChangeCommitted" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.169" />
+  <testcase name="partialObservationAndRandomWindowChangeRemainUnprovable" classname="com.astral.checkin.CheckinCoverageReplayPostgresTest" time="1.245" />
+</testsuite>

@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="50.975" tests="19" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="genericStorageCannotReadArtifactByUploadIdentityOrExposeItInLists" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="4.243" />
+  <testcase name="privateDirectoryGuardRunsUnderTheSameTreeLockAsNewArtifactRegistration" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.125" />
+  <testcase name="reservedArtifactConfigurationRemainsPrivateAndCannotBeDeletedBeforeFirstUpload" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="1.998" />
+  <testcase name="deletionOnlyCommitsWhenExactVersionIsConfirmedAbsent" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="3.179" />
+  <testcase name="retainedArtifactLocatorProtectsConfigurationWhenRegistrationIsMissing" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="3.903" />
+  <testcase name="delayedHealthProbeCannotRestoreCredentialsRotatedWhileRequestWasInFlight" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.36" />
+  <testcase name="configurationMutationWaitsForConcurrentArtifactRegistrationAndRechecksReferences" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="1.835" />
+  <testcase name="dedicatedDirectoryCannotBePublishedEvenBeforeItsFirstArtifactExists" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="1.904" />
+  <testcase name="verificationAloneCannotPublishTheStorageRegistration" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.591" />
+  <testcase name="publicationRequiresTransactionAndRollsBackWithTheArtifact" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.847" />
+  <testcase name="anotherStorageRegistrationReferencingTheObjectPreventsPhysicalDeletion" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.552" />
+  <testcase name="genericConfigurationCannotRedirectOrPublishRetainedArtifacts" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="1.843" />
+  <testcase name="deletionClaimRollsBackWithTheOwningArtifact" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.333" />
+  <testcase name="credentialRotationKeepsRetainedArtifactReadableAndInvalidatesOnlyAfterCommit" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="3.384" />
+  <testcase name="publicBackendAndEndpointMutationFailClosed" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.835" />
+  <testcase name="publicationRechecksConfigurationAndCannotReviveADeletingRegistration" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.927" />
+  <testcase name="permissionErrorIsNeverMisclassifiedAsAnAbsentObject" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.587" />
+  <testcase name="localRegistrationMissingStillRequiresActualRemoteDeletionAnd404" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.801" />
+  <testcase name="privateUploadUsesConditionalPutAndExactVersionDownload" classname="com.astral.storage.service.JobArtifactStorageBridgePostgresTest" time="2.716" />
+</testsuite>

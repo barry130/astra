@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinDailySummaryPostgresTest" time="16.655" tests="7" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="siteResetAndDstFreezeThePreviousCompletedBusinessDayRatherThanTheRetryDate" classname="com.astral.checkin.CheckinDailySummaryPostgresTest" time="1.645" />
+  <testcase name="notificationInsertFailureRollsBackSettlementPlanAndFenceTogether" classname="com.astral.checkin.CheckinDailySummaryPostgresTest" time="3.232" />
+  <testcase name="summaryConfigurationUsesOneVersionedDefinitionAndResetPlusThirtyMinuteTrigger" classname="com.astral.checkin.CheckinDailySummaryPostgresTest" time="2.986" />
+  <testcase name="staleExecutionOwnerCannotCommitASummaryEvenWhenProofExists" classname="com.astral.checkin.CheckinDailySummaryPostgresTest" time="2.175" />
+  <testcase name="absentHistoricalEvidenceDoesNotPublishAnUnprovenSummary" classname="com.astral.checkin.CheckinDailySummaryPostgresTest" time="2.102" />
+  <testcase name="plannedFailedWaitingUnknownAndMissedAccountsAreNotDoubleCounted" classname="com.astral.checkin.CheckinDailySummaryPostgresTest" time="2.626" />
+  <testcase name="verifiedCompletedDayCreatesOneReliableEventAndRepeatedAttemptCannotDuplicateIt" classname="com.astral.checkin.CheckinDailySummaryPostgresTest" time="1.881" />
+</testsuite>

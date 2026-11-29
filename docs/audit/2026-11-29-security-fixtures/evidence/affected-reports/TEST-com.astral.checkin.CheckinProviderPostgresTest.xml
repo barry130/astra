@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinProviderPostgresTest" time="16.848" tests="12" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="detailRoundTripsConfigurationWithoutSecretMaterial" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.505" />
+  <testcase name="createRejectsInvalidPayloadFamily" classname="com.astral.checkin.CheckinProviderPostgresTest" time="0.906" />
+  <testcase name="createPersistsFullConfigurationAuditAndHonorsEnabled" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.204" />
+  <testcase name="auditFailureRollsBackConfigurationVersionAndSecretRotation" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.182" />
+  <testcase name="updateRejectsStaleExpectedVersion" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.119" />
+  <testcase name="updateKeepsBlankSecretAndBumpsVersionWithAudit" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.279" />
+  <testcase name="createRejectsDuplicateProviderCode" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.452" />
+  <testcase name="clearSecretNullsCipherBumpsVersionAndAudits" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.783" />
+  <testcase name="competingUpdatesCommitExactlyOneVersionAndAudit" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.678" />
+  <testcase name="updateRotatesSecretThroughVault" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.439" />
+  <testcase name="updateCanEnableAStagedProviderWithFullConfiguration" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.494" />
+  <testcase name="createStagesDisabledWithoutDeviceFlowAndRejectsEnabledWithoutDeviceFlow" classname="com.astral.checkin.CheckinProviderPostgresTest" time="1.795" />
+</testsuite>

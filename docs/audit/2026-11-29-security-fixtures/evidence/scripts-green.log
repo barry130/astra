@@ -1,0 +1,8 @@
+..warning: in the working copy of 'scripts/pack.bat', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/pack.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/pack.sh', LF will be replaced by CRLF the next time Git touches it
+....
+----------------------------------------------------------------------
+Ran 6 tests in 10.979s
+
+OK

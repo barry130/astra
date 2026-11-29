@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.job.delivery.JobAlertPostgresTest" time="12.828" tests="8" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="reasonBusinessDateAndFrozenPolicyVersionsAreIndependentAndUnknownIsNeverSuppressed" classname="com.astral.job.delivery.JobAlertPostgresTest" time="2.061" />
+  <testcase name="firstFailureIsImmediateAndRestartEmitsOneSuppressedSummary" classname="com.astral.job.delivery.JobAlertPostgresTest" time="1.798" />
+  <testcase name="concurrentTerminalTransactionsShareTheDefinitionParentAndLoseNoFailures" classname="com.astral.job.delivery.JobAlertPostgresTest" time="1.974" />
+  <testcase name="failedOriginalEventInsertRollsBackTheSuppressedCount" classname="com.astral.job.delivery.JobAlertPostgresTest" time="1.309" />
+  <testcase name="aFailureAfterExpiryClosesThePriorWindowAndStartsANewImmediateWindow" classname="com.astral.job.delivery.JobAlertPostgresTest" time="1.229" />
+  <testcase name="failedSummaryInsertRollsBackClosureAndCanRecoverAfterRestart" classname="com.astral.job.delivery.JobAlertPostgresTest" time="1.523">
+    <system-out>18:40:41.859 [main] WARN com.astral.job.delivery.JobAlertService -- Alert bucket 1000001 remains open after DataIntegrityViolationException
+</system-out>
+  </testcase>
+  <testcase name="aMalformedOriginalCannotStarveAnIndependentDueBucket" classname="com.astral.job.delivery.JobAlertPostgresTest" time="1.495">
+    <system-out>18:40:43.450 [main] WARN com.astral.job.delivery.JobAlertService -- Alert bucket 1000001 remains open after StreamReadException
+</system-out>
+  </testcase>
+  <testcase name="competingNodesCloseTheSameBucketOnlyOnce" classname="com.astral.job.delivery.JobAlertPostgresTest" time="1.428" />
+</testsuite>

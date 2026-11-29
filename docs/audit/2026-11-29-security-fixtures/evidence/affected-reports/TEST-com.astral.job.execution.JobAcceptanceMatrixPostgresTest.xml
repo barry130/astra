@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.job.execution.JobAcceptanceMatrixPostgresTest" time="22.119" tests="6" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="anUnknownPredecessorIsNeverBypassedAndTheReconcilerCannotAttestThePriorStop" classname="com.astral.job.execution.JobAcceptanceMatrixPostgresTest" time="3.962" />
+  <testcase name="skipIfRunningSkipsEveryLateEnqueueWithTheSameTerminalOutcome" classname="com.astral.job.execution.JobAcceptanceMatrixPostgresTest" time="3.116" />
+  <testcase name="agingPromotesAcrossRoundsCapsAtNineAndNeverBypassesTheSerialHead" classname="com.astral.job.execution.JobAcceptanceMatrixPostgresTest" time="3.606" />
+  <testcase name="dependencyRecipientSnapshotIsVersionBoundLateEventsNeverRequeueAndCyclesAreBlockedBothWays" classname="com.astral.job.execution.JobAcceptanceMatrixPostgresTest" time="4.877" />
+  <testcase name="thirdReplacementCancelsTheQueuedReplacerAndTheChainCompletesAfterConfirmation" classname="com.astral.job.execution.JobAcceptanceMatrixPostgresTest" time="3.157" />
+  <testcase name="serialQueueFrontHoldsWhileTheHeadWaitsForAuthorizationAndOrdersTheQueue" classname="com.astral.job.execution.JobAcceptanceMatrixPostgresTest" time="3.394" />
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.job.schedule.JobTriggerPlannerTest" time="5.028" tests="16" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="fixedRateUsesAnchorAndSkipsElapsedSlots" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.001" />
+  <testcase name="exactGraceBoundaryIsStillEligible" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.001" />
+  <testcase name="cronUsesEarlierOffsetOnceDuringAutumnOverlap" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.003" />
+  <testcase name="savedFiveFieldCronAndPublicPreviewUseTheSameNormalizedExpression" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="2.069" />
+  <testcase name="dailyWindowRejectsCrossMidnightConfiguration" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.001" />
+  <testcase name="retryBackoffIsFullJitterWithinCappedExponentialWindow" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.001" />
+  <testcase name="invalidCronRetainsTheExpressionFieldAndSevenFieldsAreRejected" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.003" />
+  <testcase name="lastDayOfMonthAndLeapDayKeepTheirExactUtcSuccessors" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.004" />
+  <testcase name="fiveYearPreviewHorizonDoesNotMislabelTheNextLeapCenturyOccurrence" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.002" />
+  <testcase name="misfirePoliciesKeepWithinGraceAndApplyBoundedCatchUp" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.002" />
+  <testcase name="impossibleCalendarDateIsNoNextFireRatherThanSearchLimit" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.005" />
+  <testcase name="dstGapExhaustsCandidateBudgetWithoutClaimingThereCanNeverBeAFire" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.001" />
+  <testcase name="cronSkipsNonexistentLocalTimeDuringSpringGap" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.001" />
+  <testcase name="dailyWindowSkipsLocalTimeThatDoesNotExist" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.001" />
+  <testcase name="fiveAndSixFieldCronNormalizeAndReturnTheSameSavedAndPreviewedInstant" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="0.001" />
+  <testcase name="reconstructedServicesReuseDailyWindowAndCommittedJitterWithoutChangingTheExecutionKey" classname="com.astral.job.schedule.JobTriggerPlannerTest" time="2.92" />
+</testsuite>
