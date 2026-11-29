@@ -118,7 +118,15 @@ export function FormCard({
  * `[&_td]` 选择器优先级高于单元格自带的 py-2.5，无需逐个改 TableCell。
  */
 export function CmsTable({ className, ...props }: React.ComponentProps<typeof Table>) {
-  return <Table className={cn('[&_th]:bg-muted/40 [&_td]:py-3', className)} {...props} />;
+  return (
+    <Table
+      className={cn(
+        '[&_th]:bg-muted/40 [&_td]:py-3 [&:has([data-table-state=empty])_thead]:hidden',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 /** 首屏骨架：统一复用全局表格骨架屏 */
@@ -152,7 +160,10 @@ export function TableStateRow({
   emptyAction?: React.ReactNode;
 }) {
   return (
-    <TableRow className="hover:bg-transparent">
+    <TableRow
+      className="hover:bg-transparent"
+      data-table-state={loading ? 'loading' : error ? 'error' : 'empty'}
+    >
       <TableCell colSpan={colSpan} className="px-4 py-0 whitespace-normal">
         {loading ? (
           <TableSkeletonRows />

@@ -27,6 +27,10 @@
         </dependency>
         <dependency>
             <groupId>com.astral</groupId>
+            <artifactId>astral-job</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.astral</groupId>
             <artifactId>astral-log</artifactId>
         </dependency>
         <dependency>

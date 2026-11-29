@@ -1,0 +1,14 @@
+✔ URL import previews all nodes then confirms the exact snapshot without sending credentials again (1488.2285ms)
+✔ editing the source invalidates preview and hidden source drafts do not enter payload (569.0288ms)
+✔ saved subscription update requires no secret readback and failed fetch preserves retry (650.9401ms)
+✔ switching groups ignores an old preview and unmount aborts outstanding requests (618.4194ms)
+✔ unknown import response retries the same token and prevents changing the draft (606.985ms)
+✔ unsupported-only preview cannot import and invalid URL never reaches the server (454.4691ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5240.0218

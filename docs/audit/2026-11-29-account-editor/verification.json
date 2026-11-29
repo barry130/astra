@@ -1,0 +1,544 @@
+{
+  "date": "2026-11-29",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "uncommittedInputsIncluded": true,
+  "gitStatusSha256": "dc1035649fa626b6e3ab91f2a435fca1e73e8fe5568d6204545e208346dfdb7d",
+  "backend": {
+    "status": "PASS",
+    "suites": {
+      "com.astral.checkin.CheckinDeviceFlowPersistenceTest": {
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.astral.checkin.CheckinHttpTransportTest": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.astral.checkin.CheckinReadBoundaryTest": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.astral.checkin.CheckinWritePersistenceTest": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "artifact": {
+      "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-d9d5e866dbe93192.jar",
+      "sha256": "d9d5e866dbe931923858963a30b88b14bab156222a0a3d997b08bf2a8cb257a3",
+      "inputs": 1291
+    }
+  },
+  "frontend": {
+    "status": "PASS",
+    "tests": 260,
+    "failed": 0,
+    "skipped": 0,
+    "newAccountEditorTests": 7,
+    "inputs": 284
+  },
+  "http": {
+    "status": "PASS",
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/sites",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+        "http": 200,
+        "code": 320
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000001/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/sites/1002004",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/sites/1002004/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/sites",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+        "http": 200,
+        "code": 320
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1000002/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/sites/1002005",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/sites/1002005/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/logout",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 401
+      }
+    ],
+    "dispatcherEnabled": false,
+    "externalSiteRequested": false,
+    "userAccountsChanged": false
+  },
+  "browser": {
+    "status": "PASS",
+    "browser": "ChatGPT in-app browser",
+    "browserId": "2",
+    "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+    "observations": [
+      "AnyRouter is configured for HTTP execution and has no published workflow",
+      "New account dialog no longer exposes the site adapter free-text input",
+      "Cookie authorization hides the provider field and explains the separate Cookie import action",
+      "Device authorization displays the authorization service select and its scope notice",
+      "Switching back to Cookie hides the provider field",
+      "Enabling the proxy option exposes the existing proxy group choices",
+      "Desktop screenshot shows the complete dialog and action buttons without clipping",
+      "Dialog cancelled and user account configuration left unchanged"
+    ],
+    "submittedUserAccount": false,
+    "importedCredentials": false,
+    "externalRequest": false,
+    "mobile": "NOT_RUN"
+  },
+  "services": {
+    "DataPreserved": true,
+    "TestPostgresStopped": true,
+    "Services": [
+      {
+        "Port": 3000,
+        "Pid": 34928,
+        "Executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe"
+      },
+      {
+        "Port": 27000,
+        "Pid": 32084,
+        "Executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe"
+      },
+      {
+        "Port": 5432,
+        "Pid": 43516,
+        "Executable": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe"
+      },
+      {
+        "Port": 6379,
+        "Pid": 19248,
+        "Executable": "F:\\qtMusic\\local\\redis8\\Redis-8.10.3-Windows-x64-msys2\\redis-server.exe"
+      }
+    ]
+  },
+  "limitations": [
+    "AnyRouter/Linux DO authentication and check-in not run",
+    "AnyRouter workflow unpublished",
+    "Mobile browser not tested",
+    "Dispatcher remains disabled"
+  ],
+  "evidence": [
+    {
+      "path": "evidence/artifact.json",
+      "sha256": "f77d5cc51b8b394f530a319a3b2ca43a5c2dbdf8051c8077a285d9558bc9a161"
+    },
+    {
+      "path": "evidence/backend-before-restart.json",
+      "sha256": "4d5d576c6d757ab8b1471395a0d0cc6bb2ba0eaf8d8fbf1542af280d0ee6127d"
+    },
+    {
+      "path": "evidence/browser.json",
+      "sha256": "ed37067a36bf5eed88791369d2e3d905c9d61cc9bc08dad7a2760163d8c63002"
+    },
+    {
+      "path": "evidence/frontend-inputs.json",
+      "sha256": "b099269e78e5e979da116d9d3dd058efdca79e6ca51b4ef4931ed97646dcd089"
+    },
+    {
+      "path": "evidence/green-build.command.json",
+      "sha256": "5b6013870d878ba13fdb97a1a8ae401ad20cc6b9a0650e6137b4d54325fbb4f4"
+    },
+    {
+      "path": "evidence/green-build.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green-build.log",
+      "sha256": "b32f730021da5515d82b859cff544205befbfc25c8018530477f534aa7b66297"
+    },
+    {
+      "path": "evidence/green-check-java.command.json",
+      "sha256": "84a99e7733bf4a0be1b049baeb9028322c324ee12c4e3756f5c8abadeb48de7a"
+    },
+    {
+      "path": "evidence/green-check-java.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green-check-java.log",
+      "sha256": "a8877c47a6b1b3fdde45128d13458909ca2382b8cf571692a2a6af99a19046b3"
+    },
+    {
+      "path": "evidence/green-focused-back-inputs.json",
+      "sha256": "3ee4240d39f2d72883d9cf0d243e69dcec1fb550bb7ed92de9f0ca78ca4ade92"
+    },
+    {
+      "path": "evidence/green-focused-back.command.json",
+      "sha256": "1ad0c1ece39a9e3c652ed68b3948ecc70db20e56a0d26c9e923313c5b5f21a20"
+    },
+    {
+      "path": "evidence/green-focused-back.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/green-focused-back.log",
+      "sha256": "49f80865ac9c48d55150a3b25751972bc3db79f17fdc5a953a58f81f0c4ce6ad"
+    },
+    {
+      "path": "evidence/green-focused-front.command.json",
+      "sha256": "afa980141597de283c06aa46c6099a6aff5fb2d27b23575dd579dc848b2cba42"
+    },
+    {
+      "path": "evidence/green-focused-front.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green-focused-front.log",
+      "sha256": "83ae6db823d391a67c239ef342a743fb35bcc29dbee61cca5ab753e9cd3433e2"
+    },
+    {
+      "path": "evidence/green-format-java.command.json",
+      "sha256": "133371b4b2ee86818b3a78fa6e4f293c973b9c2170c70c998de848e0cc0be9bd"
+    },
+    {
+      "path": "evidence/green-format-java.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green-format-java.log",
+      "sha256": "0e4584047e8f97f6e2bc670dbf63e9817f84fc7d1d16ce47f15eb2dd00f135b7"
+    },
+    {
+      "path": "evidence/green-format.command.json",
+      "sha256": "5439c13c20623b63624ea66b108226a678c2bfdb758c64d089d60e2aaf73854f"
+    },
+    {
+      "path": "evidence/green-format.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green-format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "evidence/green-lint.command.json",
+      "sha256": "2f201e3309886d73b5e1d3d67f234cc8f0125a16b640be1bc17abfdacc16910f"
+    },
+    {
+      "path": "evidence/green-lint.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/green-package-inputs.json",
+      "sha256": "fb6b8734f63ad946b9fd424c0e97d7375e9bb02025a563829b496b8fab2b5082"
+    },
+    {
+      "path": "evidence/green-package.command.json",
+      "sha256": "c4add81c2e4ebf315a17ba865ba2bc4cd0ad90d439bd0bbd1241322540716bed"
+    },
+    {
+      "path": "evidence/green-package.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green-package.log",
+      "sha256": "9147edc8027663f772ead670b74760755005ca22dc1c3e9a4f45e3744d1c6987"
+    },
+    {
+      "path": "evidence/green-tests.command.json",
+      "sha256": "f1bd94d13082da2f0c82a103abc0bddf3669f92ab3b003464d048c1df45b7552"
+    },
+    {
+      "path": "evidence/green-tests.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green-tests.log",
+      "sha256": "b65d4402aece5d78ff34e9fcea6aad7e534cbef2afcbb317e2628e6d1ade9d93"
+    },
+    {
+      "path": "evidence/green-types.command.json",
+      "sha256": "5c2ba2b2f48604ec1c505190909c0ed1d5b878935e5dcdf2601731aa25224b24"
+    },
+    {
+      "path": "evidence/green-types.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/green2-focused-back-inputs.json",
+      "sha256": "fb6b8734f63ad946b9fd424c0e97d7375e9bb02025a563829b496b8fab2b5082"
+    },
+    {
+      "path": "evidence/green2-focused-back.command.json",
+      "sha256": "1ad0c1ece39a9e3c652ed68b3948ecc70db20e56a0d26c9e923313c5b5f21a20"
+    },
+    {
+      "path": "evidence/green2-focused-back.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/green2-focused-back.log",
+      "sha256": "4503bd955d9761af45362287f37fee4065735d7bb844da564bf183c2b706ee6e"
+    },
+    {
+      "path": "evidence/http-fixture-browser.json",
+      "sha256": "f6b33e5145e6a23adb5a9940e2fa242bb3fee9d4eb730d6b7fe66124932d2c9d"
+    },
+    {
+      "path": "evidence/http-fixture-http.json",
+      "sha256": "e9cd1e4487c695d89fe0fe42e3979bc813cdcd0754f38fb108774e0cb7519b78"
+    },
+    {
+      "path": "evidence/http.json",
+      "sha256": "0b70fd3aedfdab8b6ac8b7b56f510e6be77bc9f6720c7b527f8523c8c1aaedcc"
+    },
+    {
+      "path": "evidence/red-focused-back-inputs.json",
+      "sha256": "9062088858ff1a0932fef0b3ab1213a57af0c7a88455d915e672e7a8db705c5b"
+    },
+    {
+      "path": "evidence/red-focused-back.command.json",
+      "sha256": "1ad0c1ece39a9e3c652ed68b3948ecc70db20e56a0d26c9e923313c5b5f21a20"
+    },
+    {
+      "path": "evidence/red-focused-back.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/red-focused-back.log",
+      "sha256": "92630e9ffc6f985ef373c067b81962d163a747491e06acd7d5f4215752100a4e"
+    },
+    {
+      "path": "evidence/red-focused-front.command.json",
+      "sha256": "afa980141597de283c06aa46c6099a6aff5fb2d27b23575dd579dc848b2cba42"
+    },
+    {
+      "path": "evidence/red-focused-front.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/red-focused-front.log",
+      "sha256": "9e6b75ad2e44e640e4e407a90c9250d84c6f4eb5534614635fed7fcce5edd71b"
+    },
+    {
+      "path": "evidence/services.json",
+      "sha256": "233113512770e861bdb80658d294c4ecd76ebd20a66fbc02dbe03ba202523bfa"
+    },
+    {
+      "path": "evidence/test-postgres-before-stop.json",
+      "sha256": "8230b48dd0c103b0f8614720518cf90323d5360bba63e6c3b01525fc20f12ece"
+    },
+    {
+      "path": "evidence/green-focused-back-reports/TEST-com.astral.checkin.CheckinWritePersistenceTest.xml",
+      "sha256": "d307d22c8dbf5d196cd95de42fe8d308441606fc0d2c424d5d676652bb8837b6"
+    },
+    {
+      "path": "evidence/green-package-reports/TEST-com.astral.checkin.CheckinDeviceFlowPersistenceTest.xml",
+      "sha256": "9e028fd6add643c7634097d6482b8a208775374eae75c17d69b1edc5e308f3af"
+    },
+    {
+      "path": "evidence/green-package-reports/TEST-com.astral.checkin.CheckinHttpTransportTest.xml",
+      "sha256": "fdead221d15b50cb436c88d7f7362e454229dc081a121d1d9cc76dbe950a4ffb"
+    },
+    {
+      "path": "evidence/green-package-reports/TEST-com.astral.checkin.CheckinReadBoundaryTest.xml",
+      "sha256": "864fcadd1d21659ab79ef3fd7d1e90c6279cb23d9c1c119db952fc87abb4dcfb"
+    },
+    {
+      "path": "evidence/green-package-reports/TEST-com.astral.checkin.CheckinWritePersistenceTest.xml",
+      "sha256": "94e964264e9189bdfd3396654cfff87a7df15aeff12f435b7ea3f38877de36b8"
+    },
+    {
+      "path": "evidence/green2-focused-back-reports/TEST-com.astral.checkin.CheckinWritePersistenceTest.xml",
+      "sha256": "87c7008b143d32c5307824ce469e3af705f7da480dfe1b66c170fc7cd6df08e6"
+    },
+    {
+      "path": "evidence/red-focused-back-reports/TEST-com.astral.checkin.CheckinWritePersistenceTest.xml",
+      "sha256": "84841663d69d449749d8a56aff6c87af0d7a958329669734ba6a9e9b6e2491c1"
+    },
+    {
+      "path": "evidence/context/account-editor-front-red.log",
+      "sha256": "e4be2842b8f0c5b980d420f7515dfd39f5d8a0ec3aaa8ecde99ac1db92742b7e"
+    },
+    {
+      "path": "evidence/context/account-editor-postgres.log",
+      "sha256": "d176f9c70e48818eb82d312d708ec869ab1a3ea0b06e8895c01279f5ebfae7dc"
+    },
+    {
+      "path": "evidence/context/account-editor-red-focused-back.log",
+      "sha256": "0501cb748d2cebb68db8fd3f59f05634f93517222f3911acfac81c0d816b0301"
+    },
+    {
+      "path": "evidence/context/verify_account_editor.py",
+      "sha256": "a75e48b9e6bc829866af1a48128c7d71033ca3872aa6fd73631ba9cdc7fe02e9"
+    },
+    {
+      "path": "evidence/context/verify_account_editor_http.cjs",
+      "sha256": "64b1e766a41bd3d4de87b6505ec96c94f77ea8689b4d741f56f9bc5a8698c6ae"
+    },
+    {
+      "path": "evidence/context/record_account_editor.py",
+      "sha256": "080620ed8f43747acc849c0a64f803cba6d1dc2c4ee6bbd04cf9043ed002312a"
+    }
+  ]
+}

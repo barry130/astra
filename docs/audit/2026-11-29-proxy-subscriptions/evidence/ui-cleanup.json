@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "groupId": "1001005",
+  "archived": true,
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups?pageSize=100",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1001005/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1001005",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003014/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003014",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003014/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003015/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003015",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003015/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1001005/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1001005/archive",
+      "http": 200,
+      "code": 200
+    }
+  ]
+}

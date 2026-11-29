@@ -29,7 +29,7 @@ import dayjs, { type Dayjs } from 'dayjs';
 import { Check, ChevronDown, Eye, EyeOff, Loader2, Search, X } from 'lucide-react';
 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
 /* ================================================================ 通用样式 */
@@ -43,6 +43,20 @@ const SIZE_H: Record<string, string> = {
 
 const FIELD_BASE =
   'w-full min-w-0 rounded-xl border border-[color:var(--color-border)] bg-card px-3.5 py-1 text-[color:var(--color-text)] shadow-[0_1px_2px_rgba(16,32,26,0.03)] outline-none transition-[color,box-shadow,border-color] placeholder:text-[color:var(--color-text-tertiary)] hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)] disabled:cursor-not-allowed disabled:bg-[var(--color-bg-tint)] disabled:opacity-60';
+
+function inputClasses(className?: string) {
+  const layout: string[] = [];
+  const field: string[] = [];
+  for (const token of className?.split(/\s+/) ?? []) {
+    const target = /(?:^|:)-?(?:w-|min-w-|max-w-|basis-|flex-|grow|shrink|m[trblxyse]?-)/.test(
+      token,
+    )
+      ? layout
+      : field;
+    target.push(token);
+  }
+  return { layout: layout.join(' '), field: field.join(' ') };
+}
 
 /* ================================================================ Input */
 
@@ -109,11 +123,13 @@ function InputBase({
   onClear,
   ...aria
 }: InputProps) {
+  const fieldRef = useRef<HTMLInputElement>(null);
   const [inner, setInner] = useState<string>(
     defaultValue === undefined ? '' : String(defaultValue),
   );
   const controlled = value !== undefined;
   const current = controlled ? (value === null || value === undefined ? '' : String(value)) : inner;
+  const classes = inputClasses(className);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (!controlled) setInner(e.target.value);
@@ -134,6 +150,7 @@ function InputBase({
 
   const inputEl = (
     <input
+      ref={fieldRef}
       id={id}
       name={name}
       title={title}
@@ -142,7 +159,7 @@ function InputBase({
       onChange={handleChange}
       onKeyDown={(e) => {
         onKeyDown?.(e);
-        if (e.key === 'Enter') onPressEnter?.(e);
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing) onPressEnter?.(e);
       }}
       onBlur={onBlur}
       onFocus={onFocus}
@@ -153,18 +170,22 @@ function InputBase({
       autoFocus={autoFocus}
       autoComplete={autoComplete}
       {...Object.fromEntries(Object.entries(aria).filter(([key]) => key.startsWith('aria-')))}
-      className={cn(FIELD_BASE, SIZE_H[size] ?? SIZE_H.middle, className)}
+      className={cn(FIELD_BASE, SIZE_H[size] ?? SIZE_H.middle, classes.field)}
       style={restStyle}
     />
   );
 
-  const clearable = allowClear && !disabled && current !== '';
-  const hasAffix = prefix || suffix || clearable || addonBefore || addonAfter;
+  const clearable = allowClear && !disabled && !readOnly && current !== '';
+  const hasAffix = prefix || suffix || allowClear || addonBefore || addonAfter;
 
   if (!hasAffix) {
     return (
       <span
-        className={cn('relative inline-flex w-full', status === 'error' && 'text-destructive')}
+        className={cn(
+          'relative inline-flex w-full min-w-0',
+          status === 'error' && 'text-destructive',
+          classes.layout,
+        )}
         style={widthStyle}
       >
         {inputEl}
@@ -184,23 +205,28 @@ function InputBase({
           'w-full',
           prefix && '[&>input]:pl-8',
           (suffix || clearable) && '[&>input]:pr-8',
+          suffix && clearable && '[&>input]:pr-16',
         )}
       >
         {inputEl}
       </span>
       {suffix ? (
-        <span className="text-muted-foreground pointer-events-none absolute right-2.5 flex">
-          {suffix}
-        </span>
+        <span className="text-muted-foreground absolute right-2.5 flex">{suffix}</span>
       ) : null}
       {clearable ? (
         <button
           type="button"
           aria-label="清空"
-          className="text-muted-foreground/60 hover:text-foreground absolute right-2 cursor-pointer rounded-sm"
+          className={cn(
+            'text-muted-foreground/60 hover:text-foreground absolute cursor-pointer rounded-sm',
+            suffix ? 'right-9' : 'right-2',
+          )}
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
+            if (!controlled) setInner('');
             onChange?.({ target: { value: '' } } as unknown as ChangeEvent<HTMLInputElement>);
             onClear?.();
+            fieldRef.current?.focus();
           }}
         >
           <X className="size-3.5" />
@@ -212,14 +238,17 @@ function InputBase({
   if (!addonBefore && !addonAfter) {
     // 同上：宽度由这个包装层决定（无 style 时 w-full 填满，有 style.width 时按调用方）
     return (
-      <span className="relative inline-flex w-full" style={widthStyle}>
+      <span
+        className={cn('relative inline-flex w-full min-w-0', classes.layout)}
+        style={widthStyle}
+      >
         {box}
       </span>
     );
   }
 
   return (
-    <span className="flex w-full items-stretch" style={widthStyle}>
+    <span className={cn('flex w-full min-w-0 items-stretch', classes.layout)} style={widthStyle}>
       {addonBefore ? (
         <span className="border-input bg-muted text-muted-foreground inline-flex items-center rounded-l-md border border-r-0 px-3 text-sm">
           {addonBefore}
@@ -255,9 +284,9 @@ export function InputPassword(props: InputProps) {
         <button
           type="button"
           aria-label={visible ? '隐藏密码' : '显示密码'}
-          className="cursor-pointer"
+          className="focus-visible:ring-ring cursor-pointer rounded-sm focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed"
           onClick={() => setVisible((v) => !v)}
-          tabIndex={-1}
+          disabled={props.disabled}
         >
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>
@@ -375,6 +404,7 @@ export function InputSearch({
   );
   const controlled = rest.value !== undefined;
   const current = controlled ? String(rest.value ?? '') : inner;
+  const classes = inputClasses(rest.className);
 
   const trigger = (v: string) => onSearch?.(v);
 
@@ -391,14 +421,18 @@ export function InputSearch({
 
   return (
     <span
-      className={cn('inline-flex items-stretch', width === undefined && 'w-full')}
+      className={cn(
+        'inline-flex min-w-0 items-stretch',
+        width === undefined && 'w-full',
+        classes.layout,
+      )}
       style={outerStyle}
     >
       <span className="min-w-0 flex-1">
         <InputBase
           {...rest}
           // 与右侧搜索按钮拼成一体：左边圆角保留，右边直角（否则两个圆角之间露缝）
-          className={cn('rounded-r-none', rest.className)}
+          className={cn('rounded-r-none', classes.field)}
           style={innerStyle}
           allowClear={allowClear}
           prefix={rest.prefix ?? <Search className="size-3.5" />}
@@ -407,13 +441,16 @@ export function InputSearch({
             if (!controlled) setInner(e.target.value);
             rest.onChange?.(e);
           }}
-          onPressEnter={() => trigger(current)}
+          onPressEnter={(event) => {
+            rest.onPressEnter?.(event);
+            if (!event.defaultPrevented && !loading) trigger(current);
+          }}
         />
       </span>
       <button
         type="button"
         aria-label="搜索"
-        disabled={rest.disabled}
+        disabled={rest.disabled || loading}
         onClick={() => trigger(current)}
         className={cn(
           'border-input bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground ml-[-1px] inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-r-[10px] border px-3 text-sm transition-colors disabled:opacity-50',
@@ -1224,6 +1261,7 @@ export const Radio = Object.assign(RadioBase, { Group: RadioGroup, Button: Radio
 /* ================================================================ AutoComplete */
 
 export interface AutoCompleteProps {
+  id?: string;
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
@@ -1254,9 +1292,11 @@ export function AutoComplete({
   filterOption,
   style,
   className,
+  id,
 }: AutoCompleteProps) {
   const [inner, setInner] = useState(defaultValue ?? '');
   const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const controlled = value !== undefined;
   const current = controlled ? (value ?? '') : inner;
 
@@ -1279,9 +1319,10 @@ export function AutoComplete({
 
   return (
     <Popover open={disabled ? false : open && visible.length > 0} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <span className="w-full" style={style}>
+      <PopoverAnchor asChild>
+        <span ref={anchorRef} className="w-full" style={style}>
           <InputBase
+            id={id}
             value={current}
             onChange={(e) => {
               setValue(e.target.value);
@@ -1296,10 +1337,17 @@ export function AutoComplete({
             className={className}
           />
         </span>
-      </PopoverTrigger>
+      </PopoverAnchor>
       <PopoverContent
         align="start"
         className="w-auto p-1"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+        onInteractOutside={(event) => {
+          if (event.target instanceof Node && anchorRef.current?.contains(event.target)) {
+            event.preventDefault();
+          }
+        }}
         style={{
           minWidth: 'max(var(--radix-popover-trigger-width, 10rem), 10rem)',
           maxWidth: 'min(420px, calc(100vw - 2rem))',
@@ -1310,10 +1358,12 @@ export function AutoComplete({
             <button
               key={`${String(o.value)}-${i}`}
               type="button"
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => {
                 const v = String(o.value ?? '');
                 setValue(v);
                 onSelect?.(v, o);
+                anchorRef.current?.querySelector('input')?.focus();
                 setOpen(false);
               }}
               className="hover:bg-accent w-full cursor-pointer rounded-sm px-2 py-1.5 text-left text-sm break-words whitespace-normal"

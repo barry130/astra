@@ -1,0 +1,360 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/C:/apache-maven-3.9.6/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/apache-maven-3.9.6/lib/guava-32.0.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] astral                                                             [pom]
+[INFO] astral-common                                                      [jar]
+[INFO] astral-schema                                             [maven-plugin]
+[INFO] astral-dao                                                         [jar]
+[INFO] astral-log                                                         [jar]
+[INFO] astral-plugin-api                                                  [jar]
+[INFO] astral-auth                                                        [jar]
+[INFO] astral-job                                                         [jar]
+[INFO] astral-system                                                      [jar]
+[INFO] astral-plugin                                                      [jar]
+[INFO] 
+[INFO] -------------------------< com.astral:astral >--------------------------
+[INFO] Building astral 1.0.0                                             [1/10]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------------< com.astral:astral-common >----------------------
+[INFO] Building astral-common 1.0.0                                      [2/10]
+[INFO]   from astral-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ astral-common ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-common ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-common ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-common\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-common ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ astral-common ---
+[INFO] 
+[INFO] ----------------------< com.astral:astral-schema >----------------------
+[INFO] Building astral-schema 1.0.0                                      [3/10]
+[INFO]   from astral-schema\pom.xml
+[INFO] ----------------------------[ maven-plugin ]----------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ astral-schema ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 54 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-schema ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- plugin:3.16.0:descriptor (default-descriptor) @ astral-schema ---
+[INFO] Using 'UTF-8' encoding to read mojo source files.
+[INFO] java-annotations mojo extractor found 1 mojo descriptor.
+[INFO] java-javadoc mojo extractor found 0 mojo descriptor.
+[INFO] ant mojo extractor found 0 mojo descriptor.
+[INFO] bsh mojo extractor found 0 mojo descriptor.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-schema ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-schema\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-schema ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ astral-schema ---
+[INFO] 
+[INFO] -----------------------< com.astral:astral-dao >------------------------
+[INFO] Building astral-dao 1.0.0                                         [4/10]
+[INFO]   from astral-dao\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- astral-schema:1.0.0:generate (generate-entity) @ astral-dao ---
+[INFO] Found 53 schemas, generating Entity classes...
+[INFO]   Generated Entity: JobAlertBucket.java
+[INFO]   Generated Entity: JobArtifact.java
+[INFO]   Generated Entity: JobAttempt.java
+[INFO]   Generated Entity: JobAuditEvent.java
+[INFO]   Generated Entity: JobCalendar.java
+[INFO]   Generated Entity: JobCalendarDate.java
+[INFO]   Generated Entity: JobCircuit.java
+[INFO]   Generated Entity: JobCommandReceipt.java
+[INFO]   Generated Entity: JobDedup.java
+[INFO]   Generated Entity: JobDefinition.java
+[INFO]   Generated Entity: JobDependencySubscription.java
+[INFO]   Generated Entity: JobEventDelivery.java
+[INFO]   Generated Entity: JobExecution.java
+[INFO]   Generated Entity: JobNode.java
+[INFO]   Generated Entity: JobOutbox.java
+[INFO]   Generated Entity: JobPermit.java
+[INFO]   Generated Entity: JobResource.java
+[INFO]   Generated Entity: JobRunLog.java
+[INFO]   Generated Entity: JobTrigger.java
+[INFO]   Generated Entity: SequenceConfig.java
+[INFO]   Generated Entity: SequenceHistory.java
+[INFO]   Generated Entity: SequenceSegment.java
+[INFO]   Generated Entity: SequenceStatistics.java
+[INFO]   Generated Entity: StatApiHourly.java
+[INFO]   Generated Entity: StatDevice.java
+[INFO]   Generated Entity: StatErrorLog.java
+[INFO]   Generated Entity: StatMetricHourly.java
+[INFO]   Generated Entity: StatPageHourly.java
+[INFO]   Generated Entity: AlertChannel.java
+[INFO]   Generated Entity: AlertRecord.java
+[INFO]   Generated Entity: AlertRule.java
+[INFO]   Generated Entity: SysConfig.java
+[INFO]   Generated Entity: DictData.java
+[INFO]   Generated Entity: DictType.java
+[INFO]   Generated Entity: LoginLog.java
+[INFO]   Generated Entity: SysMailAccount.java
+[INFO]   Generated Entity: SysMailLog.java
+[INFO]   Generated Entity: SysMailTemplate.java
+[INFO]   Generated Entity: SysMenu.java
+[INFO]   Generated Entity: SysNotice.java
+[INFO]   Generated Entity: SysNotifyRule.java
+[INFO]   Generated Entity: SysNotifyRuleChannel.java
+[INFO]   Generated Entity: SysNotifyRuleRecipient.java
+[INFO]   Generated Entity: OperateLog.java
+[INFO]   Generated Entity: Permission.java
+[INFO]   Generated Entity: SysPlugin.java
+[INFO]   Generated Entity: Role.java
+[INFO]   Generated Entity: RolePermission.java
+[INFO]   Generated Entity: SysSmsLog.java
+[INFO]   Generated Entity: SysSmsProvider.java
+[INFO]   Generated Entity: SysSmsTemplate.java
+[INFO]   Generated Entity: User.java
+[INFO]   Generated Entity: UserRole.java
+[INFO] Entity generation complete: 53 files.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ astral-dao ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-dao ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-dao ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-dao\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-dao ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ astral-dao ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] -----------------------< com.astral:astral-log >------------------------
+[INFO] Building astral-log 1.0.0                                         [5/10]
+[INFO]   from astral-log\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ astral-log ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-log ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-log ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-log\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-log ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ astral-log ---
+[INFO] 
+[INFO] --------------------< com.astral:astral-plugin-api >--------------------
+[INFO] Building astral-plugin-api 1.0.0                                  [6/10]
+[INFO]   from astral-plugin-api\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ astral-plugin-api ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-plugin-api\src\main\resources
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-plugin-api\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-plugin-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-plugin-api ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-plugin-api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-plugin-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ astral-plugin-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] -----------------------< com.astral:astral-auth >-----------------------
+[INFO] Building astral-auth 1.0.0                                        [7/10]
+[INFO]   from astral-auth\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ astral-auth ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-auth ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-auth ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-auth\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-auth ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ astral-auth ---
+[INFO] 
+[INFO] -----------------------< com.astral:astral-job >------------------------
+[INFO] Building astral-job 1.0.0                                         [8/10]
+[INFO]   from astral-job\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ astral-job ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-job\src\main\resources
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-job\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-job ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-job ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-job\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-job ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ astral-job ---
+[INFO] 
+[INFO] ----------------------< com.astral:astral-system >----------------------
+[INFO] Building astral-system 1.0.0                                      [9/10]
+[INFO]   from astral-system\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ astral-system ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-system ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-system ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-system\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-system ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ astral-system ---
+[INFO] 
+[INFO] ----------------------< com.astral:astral-plugin >----------------------
+[INFO] Building astral-plugin 1.0.0                                     [10/10]
+[INFO]   from astral-plugin\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ astral-plugin ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 80 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-plugin ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 401 source files with javac [debug parameters release 25] to target\classes
+[INFO] /F:/qtMusic/astral/astral-plugin/src/main/java/com/astral/ai/service/AiAgentService.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /F:/qtMusic/astral/astral-plugin/src/main/java/com/astral/ai/service/AiAgentService.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /F:/qtMusic/astral/astral-plugin/src/main/java/com/astral/ai/tool/MusicToolProvider.java: F:\qtMusic\astral\astral-plugin\src\main\java\com\astral\ai\tool\MusicToolProvider.java使用了未经检查或不安全的操作。
+[INFO] /F:/qtMusic/astral/astral-plugin/src/main/java/com/astral/ai/tool/MusicToolProvider.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-plugin ---
+[INFO] skip non existing resourceDirectory F:\qtMusic\astral\astral-plugin\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-plugin ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 125 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] /F:/qtMusic/astral/astral-plugin/src/test/java/com/astral/ai/service/AiAgentConcurrencyTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /F:/qtMusic/astral/astral-plugin/src/test/java/com/astral/ai/service/AiAgentConcurrencyTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /F:/qtMusic/astral/astral-plugin/src/test/java/com/astral/ai/tool/AdminToolProviderPermissionCodeTest.java: 某些输入文件使用了未经检查或不安全的操作。
+[INFO] /F:/qtMusic/astral/astral-plugin/src/test/java/com/astral/ai/tool/AdminToolProviderPermissionCodeTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ astral-plugin ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.astral.checkin.proxy.CheckinProxyPostgresTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\canace\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+14:02:56.338 [main] WARN io.micrometer.core.instrument.MeterRegistry -- This Gauge has been already registered (MeterId{name='astral.job.database.active', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+[ERROR] Tests run: 21, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 115.2 s <<< FAILURE! -- in com.astral.checkin.proxy.CheckinProxyPostgresTest
+[ERROR] com.astral.checkin.proxy.CheckinProxyPostgresTest.echSubscriptionImportPreservesEncryptedConfigurationAndRejectsInvalidUpdates -- Time elapsed: 2.918 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "vless://11111111-1111-4111-8111-111111111111@proxy.example:443?type=ws&security=tls&sni=tls.example&host=cdn.example&path=%2Fsocket&alpn=&ech=ech.example%2Bhttps%3A%2F%2Fdns.example%2Fdns-query"
+ but was: "vless://11111111-1111-4111-8111-111111111111@proxy.example:443?type=ws&security=tls&sni=tls.example&host=cdn.example&path=%2Fsocket&alpn=&ech=ech.example%2Bhttps%3A%2F%2Fdns.example%2Fdns-query#ECH"
+	at com.astral.checkin.proxy.CheckinProxyPostgresTest.echSubscriptionImportPreservesEncryptedConfigurationAndRejectsInvalidUpdates(CheckinProxyPostgresTest.java:872)
+
+[INFO] Running com.astral.checkin.proxy.Hysteria2ProfileTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s -- in com.astral.checkin.proxy.Hysteria2ProfileTest
+[INFO] Running com.astral.checkin.proxy.Hysteria2TunnelTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.089 s -- in com.astral.checkin.proxy.Hysteria2TunnelTest
+[INFO] Running com.astral.checkin.proxy.ProxyProtocolsTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.355 s -- in com.astral.checkin.proxy.ProxyProtocolsTest
+[INFO] Running com.astral.checkin.proxy.ProxySubscriptionParserTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.090 s -- in com.astral.checkin.proxy.ProxySubscriptionParserTest
+[INFO] Running com.astral.checkin.proxy.VlessProfileTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in com.astral.checkin.proxy.VlessProfileTest
+[INFO] Running com.astral.checkin.proxy.XrayTunnelTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.330 s -- in com.astral.checkin.proxy.XrayTunnelTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   CheckinProxyPostgresTest.echSubscriptionImportPreservesEncryptedConfigurationAndRejectsInvalidUpdates:872 
+expected: "vless://11111111-1111-4111-8111-111111111111@proxy.example:443?type=ws&security=tls&sni=tls.example&host=cdn.example&path=%2Fsocket&alpn=&ech=ech.example%2Bhttps%3A%2F%2Fdns.example%2Fdns-query"
+ but was: "vless://11111111-1111-4111-8111-111111111111@proxy.example:443?type=ws&security=tls&sni=tls.example&host=cdn.example&path=%2Fsocket&alpn=&ech=ech.example%2Bhttps%3A%2F%2Fdns.example%2Fdns-query#ECH"
+[INFO] 
+[ERROR] Tests run: 58, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for astral 1.0.0:
+[INFO] 
+[INFO] astral ............................................. SUCCESS [  0.003 s]
+[INFO] astral-common ...................................... SUCCESS [  0.886 s]
+[INFO] astral-schema ...................................... SUCCESS [  1.557 s]
+[INFO] astral-dao ......................................... SUCCESS [  1.044 s]
+[INFO] astral-log ......................................... SUCCESS [  0.727 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  0.035 s]
+[INFO] astral-auth ........................................ SUCCESS [  0.537 s]
+[INFO] astral-job ......................................... SUCCESS [  0.477 s]
+[INFO] astral-system ...................................... SUCCESS [  0.603 s]
+[INFO] astral-plugin ...................................... FAILURE [02:34 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:40 min
+[INFO] Finished at: 2026-11-29T14:04:58+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project astral-plugin: There are test failures.
+[ERROR] 
+[ERROR] See F:\qtMusic\astral\astral-plugin\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :astral-plugin

@@ -1,0 +1,169 @@
+{
+  "tableName": "job_permit",
+  "tableComment": "任务资源许可",
+  "moduleName": "job",
+  "className": "JobPermit",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "resource_id",
+      "fieldName": "resourceId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "execution_id",
+      "fieldName": "executionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "attempt_id",
+      "fieldName": "attemptId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "owner_epoch",
+      "fieldName": "ownerEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true
+    },
+    {
+      "columnName": "lease_until",
+      "fieldName": "leaseUntil",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "released_at",
+      "fieldName": "releasedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "reason",
+      "fieldName": "reason",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "idx_job_permit_1",
+      "columns": [
+        "state",
+        "lease_until",
+        "resource_id",
+        "attempt_id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "uk_job_permit_active",
+      "columns": [
+        "resource_id",
+        "attempt_id"
+      ],
+      "isUnique": true,
+      "predicate": {
+        "op": "IN",
+        "column": "state",
+        "literals": [
+          {
+            "type": "STRING",
+            "value": "ACTIVE"
+          },
+          {
+            "type": "STRING",
+            "value": "QUARANTINED"
+          }
+        ]
+      }
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_job_permit_attempt",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "attempt_id"
+      ],
+      "validatorId": "job.foreignKey"
+    },
+    {
+      "name": "fk_job_permit_execution",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "execution_id"
+      ],
+      "validatorId": "job.foreignKey"
+    },
+    {
+      "name": "fk_job_permit_resource",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "resource_id"
+      ],
+      "validatorId": "job.foreignKey"
+    }
+  ]
+}

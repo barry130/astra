@@ -28,7 +28,15 @@ for (const name of ['src', 'public']) {
     });
   else fs.mkdirSync(destination);
 }
-fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'junction');
+const dependencyMode = process.platform === 'win32' ? 'copy' : 'symlink';
+if (dependencyMode === 'copy') {
+  fs.cpSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), {
+    recursive: true,
+    dereference: true,
+  });
+} else {
+  fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
+}
 const temp = path.join(fixture, 'temp');
 fs.mkdirSync(temp);
 const env = {
@@ -55,7 +63,7 @@ if (process.env.AUDIT_PUBLIC_BUILD === 'true') {
 // Guard the app's actual fetch boundary even if Next attempts an optional prerender read.
 const preload = path.join(__dirname, 'loopback-fetch.cjs');
 env.NODE_OPTIONS = `${process.env.NODE_OPTIONS || ''} --require=${preload}`.trim();
-const command = [path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next'), 'build', fixture];
+const command = [path.join(fixture, 'node_modules', 'next', 'dist', 'bin', 'next'), 'build', fixture];
 console.log(`ISOLATED_FIXTURE=${fixture}`);
 const build = spawnSync(process.execPath, command, { cwd: fixture, env, stdio: 'inherit' });
 if (build.error) throw build.error;
@@ -66,6 +74,7 @@ const receipt = {
   node: process.version,
   next: require(path.join(root, 'node_modules/next/package.json')).version,
   react: require(path.join(root, 'node_modules/react/package.json')).version,
+  dependencyMode,
   realEnvCopied: false,
   publicSiteUrl: env.NEXT_PUBLIC_SITE_URL,
   publicAdminUrl: env.NEXT_PUBLIC_ADMIN_URL,

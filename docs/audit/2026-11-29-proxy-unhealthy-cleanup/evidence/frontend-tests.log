@@ -1,0 +1,1504 @@
+TAP version 13
+# Subtest: actual dictionary option reader preserves dictionary labels, raw zero and color
+ok 1 - actual dictionary option reader preserves dictionary labels, raw zero and color
+  ---
+  duration_ms: 254.1918
+  type: 'test'
+  ...
+# Subtest: HTTP 200 dictionary business failure cannot resolve as a successful empty option set
+ok 2 - HTTP 200 dictionary business failure cannot resolve as a successful empty option set
+  ---
+  duration_ms: 55.2862
+  type: 'test'
+  ...
+# Subtest: required dictionary options reject a missing success payload
+ok 3 - required dictionary options reject a missing success payload
+  ---
+  duration_ms: 44.4384
+  type: 'test'
+  ...
+# Subtest: required dictionary options reject an empty dictionary instead of enabling dependent writes
+ok 4 - required dictionary options reject an empty dictionary instead of enabling dependent writes
+  ---
+  duration_ms: 34.5724
+  type: 'test'
+  ...
+# Subtest: SSE frames survive CRLF boundaries split between network chunks
+ok 5 - SSE frames survive CRLF boundaries split between network chunks
+  ---
+  duration_ms: 78.9591
+  type: 'test'
+  ...
+# Subtest: pending confirmation is actionable and resumed messages render under their new IDs
+ok 6 - pending confirmation is actionable and resumed messages render under their new IDs
+  ---
+  duration_ms: 335.3787
+  type: 'test'
+  ...
+# Subtest: late send and cancellation responses cannot replace the conversation selected afterwards
+ok 7 - late send and cancellation responses cannot replace the conversation selected afterwards
+  ---
+  duration_ms: 93.7232
+  type: 'test'
+  ...
+# Subtest: history restoration blocks a competing send and consumes events completed after the message snapshot
+ok 8 - history restoration blocks a competing send and consumes events completed after the message snapshot
+  ---
+  duration_ms: 78.6319
+  type: 'test'
+  ...
+# Subtest: document editor waits for full content and ignores a closed editor response on reopen
+ok 9 - document editor waits for full content and ignores a closed editor response on reopen
+  ---
+  duration_ms: 1268.8777
+  type: 'test'
+  ...
+# Subtest: durable index job is restored, cancelled and retried without claiming early completion
+ok 10 - durable index job is restored, cancelled and retried without claiming early completion
+  ---
+  duration_ms: 535.5336
+  type: 'test'
+  ...
+# Subtest: refresh after a job error cannot strand a pending cancellation in the busy state
+ok 11 - refresh after a job error cannot strand a pending cancellation in the busy state
+  ---
+  duration_ms: 455.1542
+  type: 'test'
+  ...
+# Subtest: old approval completion cannot refresh a reopened detail for the same request
+ok 12 - old approval completion cannot refresh a reopened detail for the same request
+  ---
+  duration_ms: 1500.8718
+  type: 'test'
+  ...
+# Subtest: enter while conversation history loads preserves the draft and sends nothing
+ok 13 - enter while conversation history loads preserves the draft and sends nothing
+  ---
+  duration_ms: 427.5842
+  type: 'test'
+  ...
+# Subtest: late knowledge bindings from a previous version cannot be saved to the current draft
+ok 14 - late knowledge bindings from a previous version cannot be saved to the current draft
+  ---
+  duration_ms: 473.1899
+  type: 'test'
+  ...
+# Subtest: an old UNKNOWN usage can be located by date and reconciled with actual tokens and a note
+ok 15 - an old UNKNOWN usage can be located by date and reconciled with actual tokens and a note
+  ---
+  duration_ms: 453.2629
+  type: 'test'
+  ...
+# Subtest: tool reconciliation submits only the observed outcome and note and never approves or resends
+ok 16 - tool reconciliation submits only the observed outcome and note and never approves or resends
+  ---
+  duration_ms: 445.302
+  type: 'test'
+  ...
+# Subtest: explicit AI content reads use the separately permission-gated endpoint
+ok 17 - explicit AI content reads use the separately permission-gated endpoint
+  ---
+  duration_ms: 317.73
+  type: 'test'
+  ...
+# Subtest: a gateway HTTP401 with a Result message redirects protected pages and preserves that message
+ok 18 - a gateway HTTP401 with a Result message redirects protected pages and preserves that message
+  ---
+  duration_ms: 152.1033
+  type: 'test'
+  ...
+# Subtest: clearing a session while CSRF refresh is pending prevents late token restoration and replay
+ok 19 - clearing a session while CSRF refresh is pending prevents late token restoration and replay
+  ---
+  duration_ms: 55.0005
+  type: 'test'
+  ...
+# Subtest: a previous session AUTH013 response cannot replay its write using a newly logged-in session
+ok 20 - a previous session AUTH013 response cannot replay its write using a newly logged-in session
+  ---
+  duration_ms: 37.7165
+  type: 'test'
+  ...
+# Subtest: concurrent AUTH013 responses share one same-session token refresh
+ok 21 - concurrent AUTH013 responses share one same-session token refresh
+  ---
+  duration_ms: 46.2358
+  type: 'test'
+  ...
+# Subtest: a session change while the public retry interceptor waits prevents actual cross-account dispatch
+ok 22 - a session change while the public retry interceptor waits prevents actual cross-account dispatch
+  ---
+  duration_ms: 35.8259
+  type: 'test'
+  ...
+# Subtest: business 401 does not mistake a dashboard-like sibling for the protected route
+ok 23 - business 401 does not mistake a dashboard-like sibling for the protected route
+  ---
+  duration_ms: 30.5325
+  type: 'test'
+  ...
+# Subtest: a late business 401 from session A cannot redirect the newly logged-in session B
+ok 24 - a late business 401 from session A cannot redirect the newly logged-in session B
+  ---
+  duration_ms: 24.3533
+  type: 'test'
+  ...
+# Subtest: gateway 401 does not mistake a dashboard-like sibling for the protected route
+ok 25 - gateway 401 does not mistake a dashboard-like sibling for the protected route
+  ---
+  duration_ms: 27.4491
+  type: 'test'
+  ...
+# Subtest: a late gateway 401 from session A cannot redirect the newly logged-in session B
+ok 26 - a late gateway 401 from session A cannot redirect the newly logged-in session B
+  ---
+  duration_ms: 20.4553
+  type: 'test'
+  ...
+# Subtest: a config-less interceptor rejection cannot end a different active request
+ok 27 - a config-less interceptor rejection cannot end a different active request
+  ---
+  duration_ms: 19.3967
+  type: 'test'
+  ...
+# Subtest: malformed successful transport responses reject with a useful contract error
+ok 28 - malformed successful transport responses reject with a useful contract error
+  ---
+  duration_ms: 22.9749
+  type: 'test'
+  ...
+# Subtest: backend success envelopes serialize errorCode as explicit null and must be accepted
+ok 29 - backend success envelopes serialize errorCode as explicit null and must be accepted
+  ---
+  duration_ms: 20.3567
+  type: 'test'
+  ...
+# Subtest: a malformed CSRF cookie cannot block requests and falls back to the response cache
+ok 30 - a malformed CSRF cookie cannot block requests and falls back to the response cache
+  ---
+  duration_ms: 18.1
+  type: 'test'
+  ...
+# Subtest: an explicit CSV download uses the shared axios origin, credentials, headers and loading ownership
+ok 31 - an explicit CSV download uses the shared axios origin, credentials, headers and loading ownership
+  ---
+  duration_ms: 20.8764
+  type: 'test'
+  ...
+# Subtest: a JSON business failure received as a Blob cannot be downloaded and preserves auth feedback
+ok 32 - a JSON business failure received as a Blob cannot be downloaded and preserves auth feedback
+  ---
+  duration_ms: 23.6399
+  type: 'test'
+  ...
+# Subtest: a non-2xx JSON Blob preserves the gateway message and code instead of a generic download error
+ok 33 - a non-2xx JSON Blob preserves the gateway message and code instead of a generic download error
+  ---
+  duration_ms: 17.3654
+  type: 'test'
+  ...
+# Subtest: an empty declared file type is rejected before dispatch rather than accepting an untyped Blob
+ok 34 - an empty declared file type is rejected before dispatch rather than accepting an untyped Blob
+  ---
+  duration_ms: 19.3748
+  type: 'test'
+  ...
+# Subtest: an oversized JSON download failure is rejected without decoding its Blob contents
+ok 35 - an oversized JSON download failure is rejected without decoding its Blob contents
+  ---
+  duration_ms: 16.9092
+  type: 'test'
+  ...
+# Subtest: AuthProvider SSR has a neutral stable snapshot and performs no authentication side effects
+ok 36 - AuthProvider SSR has a neutral stable snapshot and performs no authentication side effects
+  ---
+  duration_ms: 275.4599
+  type: 'test'
+  ...
+# Subtest: the user snapshot omits reusable credentials without changing the fresh login result
+ok 37 - the user snapshot omits reusable credentials without changing the fresh login result
+  ---
+  duration_ms: 313.8889
+  type: 'test'
+  ...
+# Subtest: a string permission payload is rejected instead of becoming a logged-in snapshot
+ok 38 - a string permission payload is rejected instead of becoming a logged-in snapshot
+  ---
+  duration_ms: 67.1649
+  type: 'test'
+  ...
+# Subtest: an older restore cannot replace a newer login identity or CSRF snapshot
+ok 39 - an older restore cannot replace a newer login identity or CSRF snapshot
+  ---
+  duration_ms: 348.0472
+  type: 'test'
+  ...
+# Subtest: login cannot dispatch before an earlier cookie-mutating logout finishes
+ok 40 - login cannot dispatch before an earlier cookie-mutating logout finishes
+  ---
+  duration_ms: 70.5769
+  type: 'test'
+  ...
+# Subtest: a remounted provider waits for the old logout without invalidating its active CSRF generation
+ok 41 - a remounted provider waits for the old logout without invalidating its active CSRF generation
+  ---
+  duration_ms: 84.4376
+  type: 'test'
+  ...
+# Subtest: storage accepts exact legal boundaries and preserves data without evaluation
+ok 42 - storage accepts exact legal boundaries and preserves data without evaluation
+  ---
+  duration_ms: 2.1533
+  type: 'test'
+  ...
+# Subtest: storage rejects non-whitelisted origins, duplicate keys, wrong shapes and unknown fields
+ok 43 - storage rejects non-whitelisted origins, duplicate keys, wrong shapes and unknown fields
+  ---
+  duration_ms: 1.0208
+  type: 'test'
+  ...
+# Subtest: storage limits origins, keys and UTF8 bytes rather than character count
+ok 44 - storage limits origins, keys and UTF8 bytes rather than character count
+  ---
+  duration_ms: 1.3586
+  type: 'test'
+  ...
+# Subtest: summary permissions prevent reads without view and provide a read-only view without edit
+ok 45 - summary permissions prevent reads without view and provide a read-only view without edit
+  ---
+  duration_ms: 1415.8857
+  type: 'test'
+  ...
+# Subtest: unconfigured summary loads its default and creates with only site version, local time and enabled
+ok 46 - unconfigured summary loads its default and creates with only site version, local time and enabled
+  ---
+  duration_ms: 539.9366
+  type: 'test'
+  ...
+# Subtest: save conflicts preserve confirmed state and draft while single-flight prevents duplicate writes
+ok 47 - save conflicts preserve confirmed state and draft while single-flight prevents duplicate writes
+  ---
+  duration_ms: 334.2796
+  type: 'test'
+  ...
+# Subtest: changing sites aborts an old read and a late response cannot replace the new site
+ok 48 - changing sites aborts an old read and a late response cannot replace the new site
+  ---
+  duration_ms: 374.1513
+  type: 'test'
+  ...
+# Subtest: changing sites aborts an old save and does not apply its response or notice to the next site
+ok 49 - changing sites aborts an old save and does not apply its response or notice to the next site
+  ---
+  duration_ms: 358.2859
+  type: 'test'
+  ...
+# Subtest: read failures and cross-site payloads are errors and never enable a save
+ok 50 - read failures and cross-site payloads are errors and never enable a save
+  ---
+  duration_ms: 356.7032
+  type: 'test'
+  ...
+# Subtest: clearing time sends explicit null and pausing keeps definition and trigger versions
+ok 51 - clearing time sends explicit null and pausing keeps definition and trigger versions
+  ---
+  duration_ms: 328.4671
+  type: 'test'
+  ...
+# Subtest: next schedule uses explicit UTC for old database timestamps and respects the DTO timezone across DST
+ok 52 - next schedule uses explicit UTC for old database timestamps and respects the DTO timezone across DST
+  ---
+  duration_ms: 301.4044
+  type: 'test'
+  ...
+# Subtest: losing edit permission aborts an in-flight save and cannot restore a writable session
+ok 53 - losing edit permission aborts an in-flight save and cannot restore a writable session
+  ---
+  duration_ms: 352.516
+  type: 'test'
+  ...
+# Subtest: a failed refresh retains confirmed config and draft but disables writes until a successful reload
+ok 54 - a failed refresh retains confirmed config and draft but disables writes until a successful reload
+  ---
+  duration_ms: 316.3986
+  type: 'test'
+  ...
+# Subtest: Hysteria2 creation uses the share link and leaves hidden credentials out of the request
+ok 55 - Hysteria2 creation uses the share link and leaves hidden credentials out of the request
+  ---
+  duration_ms: 1221.3686
+  type: 'test'
+  ...
+# Subtest: editing Hysteria2 retains its saved link and reports an unavailable core separately
+ok 56 - editing Hysteria2 retains its saved link and reports an unavailable core separately
+  ---
+  duration_ms: 384.2584
+  type: 'test'
+  ...
+# Subtest: enabled group creation requires a probe URL and sends it after validation
+ok 57 - enabled group creation requires a probe URL and sends it after validation
+  ---
+  duration_ms: 362.6336
+  type: 'test'
+  ...
+# Subtest: probe URL rejection preserves the draft and disabled drafts may omit a URL
+ok 58 - probe URL rejection preserves the draft and disabled drafts may omit a URL
+  ---
+  duration_ms: 355.8432
+  type: 'test'
+  ...
+# Subtest: editing loads authoritative settings and explicitly clears a disabled group URL
+ok 59 - editing loads authoritative settings and explicitly clears a disabled group URL
+  ---
+  duration_ms: 308.2725
+  type: 'test'
+  ...
+# Subtest: unchanged probe settings are omitted and a failed save can be corrected and retried
+ok 60 - unchanged probe settings are omitted and a failed save can be corrected and retried
+  ---
+  duration_ms: 308.5349
+  type: 'test'
+  ...
+# Subtest: a failed settings read offers retry without allowing an incomplete save
+ok 61 - a failed settings read offers retry without allowing an incomplete save
+  ---
+  duration_ms: 313.0624
+  type: 'test'
+  ...
+# Subtest: switching group while reading ignores the previous group settings
+ok 62 - switching group while reading ignores the previous group settings
+  ---
+  duration_ms: 326.2374
+  type: 'test'
+  ...
+# Subtest: nodes use supported protocol values and reject an incomplete authentication pair
+ok 63 - nodes use supported protocol values and reject an incomplete authentication pair
+  ---
+  duration_ms: 325.2255
+  type: 'test'
+  ...
+# Subtest: SOCKS5 creation keeps protocol and enforces the UTF-8 credential limit
+ok 64 - SOCKS5 creation keeps protocol and enforces the UTF-8 credential limit
+  ---
+  duration_ms: 331.0311
+  type: 'test'
+  ...
+# Subtest: VLESS link creation excludes hidden credentials and displays core availability
+ok 65 - VLESS link creation excludes hidden credentials and displays core availability
+  ---
+  duration_ms: 321.1834
+  type: 'test'
+  ...
+# Subtest: VLESS edit preserves an omitted link and switching to SOCKS5 discards the hidden link
+ok 66 - VLESS edit preserves an omitted link and switching to SOCKS5 discards the hidden link
+  ---
+  duration_ms: 292.7394
+  type: 'test'
+  ...
+# Subtest: switching the edited node discards the previous secret and endpoint drafts
+ok 67 - switching the edited node discards the previous secret and endpoint drafts
+  ---
+  duration_ms: 304.8511
+  type: 'test'
+  ...
+# Subtest: node edits preserve blank credentials and reject invalid host or weight without losing input
+ok 68 - node edits preserve blank credentials and reject invalid host or weight without losing input
+  ---
+  duration_ms: 291.3887
+  type: 'test'
+  ...
+# Subtest: viewing nodes opens a named dialog and child editors return to the same group
+ok 69 - viewing nodes opens a named dialog and child editors return to the same group
+  ---
+  duration_ms: 842.5349
+  type: 'test'
+  ...
+# Subtest: closing node details cancels its read and a later group cannot show stale nodes
+ok 70 - closing node details cancels its read and a later group cannot show stale nodes
+  ---
+  duration_ms: 667.8383
+  type: 'test'
+  ...
+# Subtest: group probing sends one request for all pages, reports acceptance and prevents duplicate clicks
+ok 71 - group probing sends one request for all pages, reports acceptance and prevents duplicate clicks
+  ---
+  duration_ms: 682.43
+  type: 'test'
+  ...
+# Subtest: probe failures can retry and pending responses are cancelled when the dialog closes
+ok 72 - probe failures can retry and pending responses are cancelled when the dialog closes
+  ---
+  duration_ms: 612.6658
+  type: 'test'
+  ...
+# Subtest: archived group restore uses current settings and can select latency priority
+ok 73 - archived group restore uses current settings and can select latency priority
+  ---
+  duration_ms: 255.6101
+  type: 'test'
+  ...
+# Subtest: unhealthy deletion confirms the whole group, suppresses duplicates and resets an emptied last page
+ok 74 - unhealthy deletion confirms the whole group, suppresses duplicates and resets an emptied last page
+  ---
+  duration_ms: 621.9821
+  type: 'test'
+  ...
+# Subtest: unhealthy deletion can retry a rejection and handles zero matching nodes without a refresh
+ok 75 - unhealthy deletion can retry a rejection and handles zero matching nodes without a refresh
+  ---
+  duration_ms: 695.415
+  type: 'test'
+  ...
+# Subtest: unmounting the node view aborts unhealthy deletion and ignores its late response
+ok 76 - unmounting the node view aborts unhealthy deletion and ignores its late response
+  ---
+  duration_ms: 722.5841
+  type: 'test'
+  ...
+# Subtest: archived VLESS restore requires a replacement link and submits an enabled node
+ok 77 - archived VLESS restore requires a replacement link and submits an enabled node
+  ---
+  duration_ms: 271.9592
+  type: 'test'
+  ...
+# Subtest: archived group deletion removes it after confirmation and retains the list on failure
+ok 78 - archived group deletion removes it after confirmation and retains the list on failure
+  ---
+  duration_ms: 582.4144
+  type: 'test'
+  ...
+# Subtest: archived node deletion removes it after confirmation and retains the list on failure
+ok 79 - archived node deletion removes it after confirmation and retains the list on failure
+  ---
+  duration_ms: 594.8864
+  type: 'test'
+  ...
+# Subtest: group archive accepts a successful empty response and refreshes the list
+ok 80 - group archive accepts a successful empty response and refreshes the list
+  ---
+  duration_ms: 597.7406
+  type: 'test'
+  ...
+# Subtest: node archive accepts a successful empty response and refreshes the list
+ok 81 - node archive accepts a successful empty response and refreshes the list
+  ---
+  duration_ms: 654.8247
+  type: 'test'
+  ...
+# Subtest: Hysteria2 import remains available when its core needs setup and confirms only the snapshot
+ok 82 - Hysteria2 import remains available when its core needs setup and confirms only the snapshot
+  ---
+  duration_ms: 938.8165
+  type: 'test'
+  ...
+# Subtest: URL import previews all nodes then confirms the exact snapshot without sending credentials again
+ok 83 - URL import previews all nodes then confirms the exact snapshot without sending credentials again
+  ---
+  duration_ms: 352.3596
+  type: 'test'
+  ...
+# Subtest: editing the source invalidates preview and hidden source drafts do not enter payload
+ok 84 - editing the source invalidates preview and hidden source drafts do not enter payload
+  ---
+  duration_ms: 302.5044
+  type: 'test'
+  ...
+# Subtest: URL visibility toggles locally and resets to hidden after changing the source
+ok 85 - URL visibility toggles locally and resets to hidden after changing the source
+  ---
+  duration_ms: 284.0012
+  type: 'test'
+  ...
+# Subtest: saved subscription update requires no secret readback and failed fetch preserves retry
+ok 86 - saved subscription update requires no secret readback and failed fetch preserves retry
+  ---
+  duration_ms: 292.0133
+  type: 'test'
+  ...
+# Subtest: download error preserves the URL and retries the download without refreshing settings
+ok 87 - download error preserves the URL and retries the download without refreshing settings
+  ---
+  duration_ms: 309.2223
+  type: 'test'
+  ...
+# Subtest: failed URL download offers content import and keeps the URL draft when switching back
+ok 88 - failed URL download offers content import and keeps the URL draft when switching back
+  ---
+  duration_ms: 315.5009
+  type: 'test'
+  ...
+# Subtest: switching groups ignores an old preview and unmount aborts outstanding requests
+ok 89 - switching groups ignores an old preview and unmount aborts outstanding requests
+  ---
+  duration_ms: 312.2423
+  type: 'test'
+  ...
+# Subtest: unknown import response retries the same token and prevents changing the draft
+ok 90 - unknown import response retries the same token and prevents changing the draft
+  ---
+  duration_ms: 329.6168
+  type: 'test'
+  ...
+# Subtest: unsupported-only preview cannot import and invalid URL never reaches the server
+ok 91 - unsupported-only preview cannot import and invalid URL never reaches the server
+  ---
+  duration_ms: 305.0479
+  type: 'test'
+  ...
+# Subtest: dashboard labels unavailable host samples without claiming healthy zero usage
+ok 92 - dashboard labels unavailable host samples without claiming healthy zero usage
+  ---
+  duration_ms: 480.1831
+  type: 'test'
+  ...
+# Subtest: actual dictionary admin writes whitelist form fields and preserve numeric zero and explicit null
+ok 93 - actual dictionary admin writes whitelist form fields and preserve numeric zero and explicit null
+  ---
+  duration_ms: 249.6442
+  type: 'test'
+  ...
+# Subtest: dictionary keyword filtering covers the complete all endpoint locally and clamps invalid pages
+ok 94 - dictionary keyword filtering covers the complete all endpoint locally and clamps invalid pages
+  ---
+  duration_ms: 57.9281
+  type: 'test'
+  ...
+# Subtest: checked dictionary pages reject absent or foreign data and an absent owner before dispatch
+ok 95 - checked dictionary pages reject absent or foreign data and an absent owner before dispatch
+  ---
+  duration_ms: 51.6145
+  type: 'test'
+  ...
+# Subtest: real keyed admin caches deduplicate reads and do not let invalidated success or finally replace a fresh read
+ok 96 - real keyed admin caches deduplicate reads and do not let invalidated success or finally replace a fresh read
+  ---
+  duration_ms: 39.8183
+  type: 'test'
+  ...
+# Subtest: cache invalidation suppresses old failures, cancels undispatched work and permits independent keys
+ok 97 - cache invalidation suppresses old failures, cancels undispatched work and permits independent keys
+  ---
+  duration_ms: 40.2538
+  type: 'test'
+  ...
+# Subtest: two unnamed forms have distinct valid label/control IDs
+ok 98 - two unnamed forms have distinct valid label/control IDs
+  ---
+  duration_ms: 17.6942
+  type: 'test'
+  ...
+# Subtest: validating one corrected field preserves errors on other fields
+ok 99 - validating one corrected field preserves errors on other fields
+  ---
+  duration_ms: 2.7411
+  type: 'test'
+  ...
+# Subtest: invalid compatibility inputs expose required state and a linked error to assistive technology
+ok 100 - invalid compatibility inputs expose required state and a linked error to assistive technology
+  ---
+  duration_ms: 269.3186
+  type: 'test'
+  ...
+# Subtest: ordinary help is descriptive text, not an error, and remains linked beside extra text
+ok 101 - ordinary help is descriptive text, not an error, and remains linked beside extra text
+  ---
+  duration_ms: 82.9104
+  type: 'test'
+  ...
+# Subtest: changing an invalid field runs its validator again and handles the expected rejection
+ok 102 - changing an invalid field runs its validator again and handles the expected rejection
+  ---
+  duration_ms: 65.3641
+  type: 'test'
+  ...
+# Subtest: conditional custom validators receive an empty field value
+ok 103 - conditional custom validators receive an empty field value
+  ---
+  duration_ms: 0.2971
+  type: 'test'
+  ...
+# Subtest: removing a field rule removes its old validation requirement
+ok 104 - removing a field rule removes its old validation requirement
+  ---
+  duration_ms: 1.0951
+  type: 'test'
+  ...
+# Subtest: a late async validation result cannot overwrite a newer field value and validation
+ok 105 - a late async validation result cannot overwrite a newer field value and validation
+  ---
+  duration_ms: 0.6846
+  type: 'test'
+  ...
+# Subtest: a newer failed validation wins even when an earlier async validation later succeeds
+ok 106 - a newer failed validation wins even when an earlier async validation later succeeds
+  ---
+  duration_ms: 0.5452
+  type: 'test'
+  ...
+# Subtest: form paths do not treat prototype properties as submitted fields
+ok 107 - form paths do not treat prototype properties as submitted fields
+  ---
+  duration_ms: 0.2842
+  type: 'test'
+  ...
+# Subtest: an explicitly selected optional field can be validated without rules
+ok 108 - an explicitly selected optional field can be validated without rules
+  ---
+  duration_ms: 0.5773
+  type: 'test'
+  ...
+# Subtest: prototype-named fields have ordinary validation errors
+ok 109 - prototype-named fields have ordinary validation errors
+  ---
+  duration_ms: 0.3624
+  type: 'test'
+  ...
+# Subtest: selected nested form values preserve the request object shape
+ok 110 - selected nested form values preserve the request object shape
+  ---
+  duration_ms: 0.1299
+  type: 'test'
+  ...
+# Subtest: unmounted channel fields stop blocking saves while their draft values survive remounting
+ok 111 - unmounted channel fields stop blocking saves while their draft values survive remounting
+  ---
+  duration_ms: 42.4532
+  type: 'test'
+  ...
+# Subtest: validation from an unmounted field cannot publish an error after the field remounts
+ok 112 - validation from an unmounted field cannot publish an error after the field remounts
+  ---
+  duration_ms: 4.1444
+  type: 'test'
+  ...
+# Subtest: replacing a field with another control at the same path preserves the replacement rule
+ok 113 - replacing a field with another control at the same path preserves the replacement rule
+  ---
+  duration_ms: 3.0971
+  type: 'test'
+  ...
+# Subtest: file handoff keeps its object URL live until a later task and removes the temporary anchor
+ok 114 - file handoff keeps its object URL live until a later task and removes the temporary anchor
+  ---
+  duration_ms: 72.4087
+  type: 'test'
+  ...
+# Subtest: the owned object URL is released even when the browser cannot attach the handoff anchor
+ok 115 - the owned object URL is released even when the browser cannot attach the handoff anchor
+  ---
+  duration_ms: 8.1001
+  type: 'test'
+  ...
+# Subtest: calendar requires preview and an uncertain retry retains the exact command identity and snapshot
+ok 116 - calendar requires preview and an uncertain retry retains the exact command identity and snapshot
+  ---
+  duration_ms: 1075.0802
+  type: 'test'
+  ...
+# Subtest: calendar version conflict invalidates the old preview and requires a new preview
+ok 117 - calendar version conflict invalidates the old preview and requires a new preview
+  ---
+  duration_ms: 388.0556
+  type: 'test'
+  ...
+# Subtest: dependency replay requires event id and posts trigger and definition versions
+ok 118 - dependency replay requires event id and posts trigger and definition versions
+  ---
+  duration_ms: 98.4769
+  type: 'test'
+  ...
+# Subtest: browser import requires cookies and accepts optional validated local storage
+ok 119 - browser import requires cookies and accepts optional validated local storage
+  ---
+  duration_ms: 331.2174
+  type: 'test'
+  ...
+# Subtest: proxy route change explicitly revokes and saves disabled using returned account version
+ok 120 - proxy route change explicitly revokes and saves disabled using returned account version
+  ---
+  duration_ms: 312.3607
+  type: 'test'
+  ...
+# Subtest: statistics matrix shows positive complete evidence numerically and null coverage as uncomputed
+ok 121 - statistics matrix shows positive complete evidence numerically and null coverage as uncomputed
+  ---
+  duration_ms: 69.6675
+  type: 'test'
+  ...
+# Subtest: delivery replay availability follows server eligibility even when state suggests otherwise
+ok 122 - delivery replay availability follows server eligibility even when state suggests otherwise
+  ---
+  duration_ms: 268.0534
+  type: 'test'
+  ...
+# Subtest: execution cancellation forwards the optional reason and keeps a cancellation-in-progress state
+ok 123 - execution cancellation forwards the optional reason and keeps a cancellation-in-progress state
+  ---
+  duration_ms: 248.5932
+  type: 'test'
+  ...
+# Subtest: log gaps display exact server attempt times and counts including unknown without inventing sequence ranges
+ok 124 - log gaps display exact server attempt times and counts including unknown without inventing sequence ranges
+  ---
+  duration_ms: 258.9957
+  type: 'test'
+  ...
+# Subtest: switching execution ids ignores a late log response from the previous execution
+ok 125 - switching execution ids ignores a late log response from the previous execution
+  ---
+  duration_ms: 258.0394
+  type: 'test'
+  ...
+# Subtest: typed preview keeps partial moments and displays the server normalization and bounded-search reason
+ok 126 - typed preview keeps partial moments and displays the server normalization and bounded-search reason
+  ---
+  duration_ms: 263.8759
+  type: 'test'
+  ...
+# Subtest: all trigger preview payloads include only the selected type fields
+ok 127 - all trigger preview payloads include only the selected type fields
+  ---
+  duration_ms: 274.8487
+  type: 'test'
+  ...
+# Subtest: preview shows the selected timezone and preserves random candidate ranges
+ok 128 - preview shows the selected timezone and preserves random candidate ranges
+  ---
+  duration_ms: 283.2063
+  type: 'test'
+  ...
+# Subtest: changing a preview draft aborts its request and rejects a late response without hiding the new result
+ok 129 - changing a preview draft aborts its request and rejects a late response without hiding the new result
+  ---
+  duration_ms: 300.8205
+  type: 'test'
+  ...
+# Subtest: malformed detailed preview is an error instead of a successful empty list
+ok 130 - malformed detailed preview is an error instead of a successful empty list
+  ---
+  duration_ms: 272.1078
+  type: 'test'
+  ...
+# Subtest: dispatcher-disabled settings explain that queued manual jobs wait for re-enabling
+ok 131 - dispatcher-disabled settings explain that queued manual jobs wait for re-enabling
+  ---
+  duration_ms: 251.5254
+  type: 'test'
+  ...
+# Subtest: daily schedule validates hours and keeps custom cron drafts when switching presets
+ok 132 - daily schedule validates hours and keeps custom cron drafts when switching presets
+  ---
+  duration_ms: 301.0075
+  type: 'test'
+  ...
+# Subtest: saving the visible scheduler control preserves collapsed policy fields and version
+ok 133 - saving the visible scheduler control preserves collapsed policy fields and version
+  ---
+  duration_ms: 305.3774
+  type: 'test'
+  ...
+# Subtest: statistics with no sites shows configuration guidance instead of a perpetual loading state
+ok 134 - statistics with no sites shows configuration guidance instead of a perpetual loading state
+  ---
+  duration_ms: 125.4175
+  type: 'test'
+  ...
+# Subtest: read tables distinguish loading, errors and empty states and retain data on refresh failure
+ok 135 - read tables distinguish loading, errors and empty states and retain data on refresh failure
+  ---
+  duration_ms: 222.3046
+  type: 'test'
+  ...
+# Subtest: monitor sections load on first expansion and preserve the queue filter when collapsed
+ok 136 - monitor sections load on first expansion and preserve the queue filter when collapsed
+  ---
+  duration_ms: 325.0156
+  type: 'test'
+  ...
+# Subtest: an uncertain retry preserves the original callback, arguments and request identity
+ok 137 - an uncertain retry preserves the original callback, arguments and request identity
+  ---
+  duration_ms: 1.7718
+  type: 'test'
+  ...
+# Subtest: two clicks before React rerenders start only one network operation
+ok 138 - two clicks before React rerenders start only one network operation
+  ---
+  duration_ms: 0.2359
+  type: 'test'
+  ...
+# Subtest: abort signals the transport and a late completion cannot clear a newer operation
+ok 139 - abort signals the transport and a late completion cannot clear a newer operation
+  ---
+  duration_ms: 0.2796
+  type: 'test'
+  ...
+# Subtest: a definite business rejection permits a new corrected command identity
+ok 140 - a definite business rejection permits a new corrected command identity
+  ---
+  duration_ms: 0.25
+  type: 'test'
+  ...
+# Subtest: an unexpected server failure remains uncertain and cannot change the original command
+ok 141 - an unexpected server failure remains uncertain and cannot change the original command
+  ---
+  duration_ms: 0.2194
+  type: 'test'
+  ...
+# Subtest: forms without frozen command payloads can correct local validation before sending
+ok 142 - forms without frozen command payloads can correct local validation before sending
+  ---
+  duration_ms: 0.1934
+  type: 'test'
+  ...
+# Subtest: changing the definition while its details are pending never submits the previous draft to the new id
+ok 143 - changing the definition while its details are pending never submits the previous draft to the new id
+  ---
+  duration_ms: 1332.1417
+  type: 'test'
+  ...
+# Subtest: reopening the same definition starts a fresh read and ignores the previous opening response
+ok 144 - reopening the same definition starts a fresh read and ignores the previous opening response
+  ---
+  duration_ms: 458.565
+  type: 'test'
+  ...
+# Subtest: a save response from a closed editor cannot close or update the reopened editor
+ok 145 - a save response from a closed editor cannot close or update the reopened editor
+  ---
+  duration_ms: 405.7544
+  type: 'test'
+  ...
+# Subtest: new task wizard generates a system identity and waits for its schedule before completing
+ok 146 - new task wizard generates a system identity and waits for its schedule before completing
+  ---
+  duration_ms: 422.7907
+  type: 'test'
+  ...
+# Subtest: a missing schedule receipt keeps the saved task visible and prevents duplicate creation
+ok 147 - a missing schedule receipt keeps the saved task visible and prevents duplicate creation
+  ---
+  duration_ms: 346.0307
+  type: 'test'
+  ...
+# Subtest: one creation entry offers website setup in the same center without writing a duplicate task
+ok 148 - one creation entry offers website setup in the same center without writing a duplicate task
+  ---
+  duration_ms: 1601.569
+  type: 'test'
+  ...
+# Subtest: system choice opens the existing scheduling wizard inside the unified center
+ok 149 - system choice opens the existing scheduling wizard inside the unified center
+  ---
+  duration_ms: 664.9199
+  type: 'test'
+  ...
+# Subtest: website-only permissions default to website setup and never request host task or settings APIs
+ok 150 - website-only permissions default to website setup and never request host task or settings APIs
+  ---
+  duration_ms: 660.8404
+  type: 'test'
+  ...
+# Subtest: deep links restore execution records and reject unknown sections to an available section
+ok 151 - deep links restore execution records and reject unknown sections to an available section
+  ---
+  duration_ms: 1027.4217
+  type: 'test'
+  ...
+# Subtest: the legacy website route redirects into the same task center
+ok 152 - the legacy website route redirects into the same task center
+  ---
+  duration_ms: 3.1646
+  type: 'test'
+  ...
+# Subtest: host and plugin navigation share one sidebar entry and search result
+ok 153 - host and plugin navigation share one sidebar entry and search result
+  ---
+  duration_ms: 187.739
+  type: 'test'
+  ...
+# Subtest: plugin navigation still supplies the unified entry when the host menu is not permitted
+ok 154 - plugin navigation still supplies the unified entry when the host menu is not permitted
+  ---
+  duration_ms: 117.9274
+  type: 'test'
+  ...
+# Subtest: an empty website list offers one creation action without a table or pagination
+ok 155 - an empty website list offers one creation action without a table or pagination
+  ---
+  duration_ms: 761.1804
+  type: 'test'
+  ...
+# Subtest: a populated task list prioritizes tasks without setup instructions or single-page controls
+ok 156 - a populated task list prioritizes tasks without setup instructions or single-page controls
+  ---
+  duration_ms: 507.7686
+  type: 'test'
+  ...
+# Subtest: empty execution records do not render an empty table or pagination
+ok 157 - empty execution records do not render an empty table or pagination
+  ---
+  duration_ms: 507.3671
+  type: 'test'
+  ...
+# Subtest: calendar empty state keeps a single create action and opens its editor
+ok 158 - calendar empty state keeps a single create action and opens its editor
+  ---
+  duration_ms: 435.9634
+  type: 'test'
+  ...
+# Subtest: pending website reads do not flash the first-site prompt or an empty table
+ok 159 - pending website reads do not flash the first-site prompt or an empty table
+  ---
+  duration_ms: 688.478
+  type: 'test'
+  ...
+# Subtest: failed website reads offer retry and only show onboarding after a successful empty response
+ok 160 - failed website reads offer retry and only show onboarding after a successful empty response
+  ---
+  duration_ms: 716.2671
+  type: 'test'
+  ...
+# Subtest: existing websites keep their list and actions when refresh fails
+ok 161 - existing websites keep their list and actions when refresh fails
+  ---
+  duration_ms: 633.8181
+  type: 'test'
+  ...
+# Subtest: an empty page with a nonzero total retains pagination instead of first-site onboarding
+ok 162 - an empty page with a nonzero total retains pagination instead of first-site onboarding
+  ---
+  duration_ms: 604.9862
+  type: 'test'
+  ...
+# Subtest: same-parent menu moves recompute destination index and never mutate or duplicate writes
+ok 163 - same-parent menu moves recompute destination index and never mutate or duplicate writes
+  ---
+  duration_ms: 68.4307
+  type: 'test'
+  ...
+# Subtest: cross-parent menu moves preserve descendants and renumber only touched siblings
+ok 164 - cross-parent menu moves preserve descendants and renumber only touched siblings
+  ---
+  duration_ms: 16.3952
+  type: 'test'
+  ...
+# Subtest: menu plans reject cycles and virtual rows without mutating source data
+ok 165 - menu plans reject cycles and virtual rows without mutating source data
+  ---
+  duration_ms: 9.9304
+  type: 'test'
+  ...
+# Subtest: keyboard menu targets match the same real sibling order and never target virtual rows
+ok 166 - keyboard menu targets match the same real sibling order and never target virtual rows
+  ---
+  duration_ms: 9.5625
+  type: 'test'
+  ...
+# Subtest: menu persistence checks business failures, stops later writes, and reports partial persistence
+ok 167 - menu persistence checks business failures, stops later writes, and reports partial persistence
+  ---
+  duration_ms: 170.4879
+  type: 'test'
+  ...
+# Subtest: menu persistence dispatches each real axios write only after its predecessor confirms
+ok 168 - menu persistence dispatches each real axios write only after its predecessor confirms
+  ---
+  duration_ms: 46.0233
+  type: 'test'
+  ...
+# Subtest: statistics civil dates reject invalid and reversed ranges without changing timezone or silently normalizing
+ok 169 - statistics civil dates reject invalid and reversed ranges without changing timezone or silently normalizing
+  ---
+  duration_ms: 256.5388
+  type: 'test'
+  ...
+# Subtest: statistics publishes one checked snapshot from three concurrent real axios requests using an immutable common filter
+ok 170 - statistics publishes one checked snapshot from three concurrent real axios requests using an immutable common filter
+  ---
+  duration_ms: 51.2141
+  type: 'test'
+  ...
+# Subtest: statistics rejects business and missing-data responses instead of synthesizing zero counts and empty lists
+ok 171 - statistics rejects business and missing-data responses instead of synthesizing zero counts and empty lists
+  ---
+  duration_ms: 50.9469
+  type: 'test'
+  ...
+# Subtest: public message-template saves project write fields and preserve independently preconfigured channels
+ok 172 - public message-template saves project write fields and preserve independently preconfigured channels
+  ---
+  duration_ms: 49.4639
+  type: 'test'
+  ...
+# Subtest: template previews snapshot the chosen row and preserve own variable keys without consulting another editor
+ok 173 - template previews snapshot the chosen row and preserve own variable keys without consulting another editor
+  ---
+  duration_ms: 50.6499
+  type: 'test'
+  ...
+# Subtest: mail-center route helpers normalize aliases on every read and preserve unrelated query parameters
+ok 174 - mail-center route helpers normalize aliases on every read and preserve unrelated query parameters
+  ---
+  duration_ms: 5.2539
+  type: 'test'
+  ...
+# Subtest: message template variable declarations reject malformed JSON rather than silently erasing declared variables
+ok 175 - message template variable declarations reject malformed JSON rather than silently erasing declared variables
+  ---
+  duration_ms: 47.7865
+  type: 'test'
+  ...
+# Subtest: SMS-only saves ignore stale hidden mail fields while selected render channels still validate them
+ok 176 - SMS-only saves ignore stale hidden mail fields while selected render channels still validate them
+  ---
+  duration_ms: 41.0261
+  type: 'test'
+  ...
+# Subtest: actual notice writes and page filters whitelist editable fields and preserve numeric zero and explicit clearing
+ok 177 - actual notice writes and page filters whitelist editable fields and preserve numeric zero and explicit clearing
+  ---
+  duration_ms: 400.0274
+  type: 'test'
+  ...
+# Subtest: actual notice form projection preserves mixed legacy platforms, unknown enums, future display bits and one-sided dates
+ok 178 - actual notice form projection preserves mixed legacy platforms, unknown enums, future display bits and one-sided dates
+  ---
+  duration_ms: 257.0502
+  type: 'test'
+  ...
+# Subtest: disclaimer protocol enforces six App platforms, splash and closability without losing zero or ordinary nonclosable notices
+ok 179 - disclaimer protocol enforces six App platforms, splash and closability without losing zero or ordinary nonclosable notices
+  ---
+  duration_ms: 149.9601
+  type: 'test'
+  ...
+# Subtest: notice dictionary metadata checks business failure and does not mislabel unknown types or channels
+ok 180 - notice dictionary metadata checks business failure and does not mislabel unknown types or channels
+  ---
+  duration_ms: 67.1912
+  type: 'test'
+  ...
+# Subtest: an older successful notice dictionary refresh cannot overwrite the latest public cache
+ok 181 - an older successful notice dictionary refresh cannot overwrite the latest public cache
+  ---
+  duration_ms: 60.2314
+  type: 'test'
+  ...
+# Subtest: new row confirmation remains reachable after the editor closes without a page reload
+ok 182 - new row confirmation remains reachable after the editor closes without a page reload
+  ---
+  duration_ms: 182.7751
+  type: 'test'
+  ...
+# Subtest: new row more-actions menu remains usable after an unrelated editor closes
+ok 183 - new row more-actions menu remains usable after an unrelated editor closes
+  ---
+  duration_ms: 42.5907
+  type: 'test'
+  ...
+# Subtest: a select outside a closing editor keeps its options selectable
+ok 184 - a select outside a closing editor keeps its options selectable
+  ---
+  duration_ms: 45.3668
+  type: 'test'
+  ...
+# Subtest: an input-anchored autocomplete outside an editor remains connected after closing it
+ok 185 - an input-anchored autocomplete outside an editor remains connected after closing it
+  ---
+  duration_ms: 34.4645
+  type: 'test'
+  ...
+# Subtest: nested dialog confirmation portals into its own dialog and works after reopening
+ok 186 - nested dialog confirmation portals into its own dialog and works after reopening
+  ---
+  duration_ms: 117.4016
+  type: 'test'
+  ...
+# Subtest: drawer selection stays inside the scroll-lock subtree on every open
+ok 187 - drawer selection stays inside the scroll-lock subtree on every open
+  ---
+  duration_ms: 111.6712
+  type: 'test'
+  ...
+# Subtest: dialog content continues forwarding object refs and callback-ref cleanup
+ok 188 - dialog content continues forwarding object refs and callback-ref cleanup
+  ---
+  duration_ms: 31.9347
+  type: 'test'
+  ...
+# Subtest: the real source release page creates, publishes, edits and withdraws without reloading
+ok 189 - the real source release page creates, publishes, edits and withdraws without reloading
+  ---
+  duration_ms: 1259.1621
+  type: 'test'
+  ...
+# Subtest: the real system configuration page can confirm deletion directly after creation
+ok 190 - the real system configuration page can confirm deletion directly after creation
+  ---
+  duration_ms: 609.8802
+  type: 'test'
+  ...
+# Subtest: clear supports uncontrolled input and controlled callbacks without mutating readonly values
+ok 191 - clear supports uncontrolled input and controlled callbacks without mutating readonly values
+  ---
+  duration_ms: 62.2926
+  type: 'test'
+  ...
+# Subtest: search ignores composition and loading, and respects an enter handler cancelling submission
+ok 192 - search ignores composition and loading, and respects an enter handler cancelling submission
+  ---
+  duration_ms: 16.591
+  type: 'test'
+  ...
+# Subtest: password visibility control toggles and obeys disabled
+ok 193 - password visibility control toggles and obeys disabled
+  ---
+  duration_ms: 16.3936
+  type: 'test'
+  ...
+# Subtest: tabs skip disabled items, connect accessible panels and retain visited content
+ok 194 - tabs skip disabled items, connect accessible panels and retain visited content
+  ---
+  duration_ms: 13.2092
+  type: 'test'
+  ...
+# Subtest: single page pagination stays quiet, while an out of range page retains a way back
+ok 195 - single page pagination stays quiet, while an out of range page retains a way back
+  ---
+  duration_ms: 8.1559
+  type: 'test'
+  ...
+# Subtest: empty tables do not leave wide headers; loading and out of range pagination remain distinct
+ok 196 - empty tables do not leave wide headers; loading and out of range pagination remain distinct
+  ---
+  duration_ms: 16.1106
+  type: 'test'
+  ...
+# Subtest: child pages resolve the closest registered navigation without matching sibling prefixes
+ok 197 - child pages resolve the closest registered navigation without matching sibling prefixes
+  ---
+  duration_ms: 0.3677
+  type: 'test'
+  ...
+# Subtest: log navigation ignores stale pages and exposes recoverable read failures
+ok 198 - log navigation ignores stale pages and exposes recoverable read failures
+  ---
+  duration_ms: 736.6672
+  type: 'test'
+  ...
+# Subtest: clearable inputs retain their DOM node and keyboard focus as text appears and disappears
+ok 199 - clearable inputs retain their DOM node and keyboard focus as text appears and disappears
+  ---
+  duration_ms: 7.604
+  type: 'test'
+  ...
+# Subtest: autocomplete suggestions preserve typing focus and restore it after an option is selected
+ok 200 - autocomplete suggestions preserve typing focus and restore it after an option is selected
+  ---
+  duration_ms: 93.5474
+  type: 'test'
+  ...
+# Subtest: empty chat guidance stays at the top and returning from message history resets its scroll
+ok 201 - empty chat guidance stays at the top and returning from message history resets its scroll
+  ---
+  duration_ms: 432.8904
+  type: 'test'
+  ...
+# Subtest: sequence history actually paginates, and configuration preserves zero and server type labels
+ok 202 - sequence history actually paginates, and configuration preserves zero and server type labels
+  ---
+  duration_ms: 466.5302
+  type: 'test'
+  ...
+# Subtest: sequence search keeps the latest configuration response when requests finish out of order
+ok 203 - sequence search keeps the latest configuration response when requests finish out of order
+  ---
+  duration_ms: 388.9085
+  type: 'test'
+  ...
+# Subtest: system entity sequences expose readonly state while custom sequences remain editable
+ok 204 - system entity sequences expose readonly state while custom sequences remain editable
+  ---
+  duration_ms: 374.2168
+  type: 'test'
+  ...
+# Subtest: clearing a sequence business key invalidates an in-flight type lookup without cancelling the other form
+ok 205 - clearing a sequence business key invalidates an in-flight type lookup without cancelling the other form
+  ---
+  duration_ms: 394.9496
+  type: 'test'
+  ...
+# Subtest: buildProfile rejects http endpoints before any request is made
+ok 206 - buildProfile rejects http endpoints before any request is made
+  ---
+  duration_ms: 1.7869
+  type: 'test'
+  ...
+# Subtest: buildProfile only emits backend-supported PNG/JPEG MIME types
+ok 207 - buildProfile only emits backend-supported PNG/JPEG MIME types
+  ---
+  duration_ms: 0.5825
+  type: 'test'
+  ...
+# Subtest: buildProfile keeps approved origins and preserves unmanaged response pointers
+ok 208 - buildProfile keeps approved origins and preserves unmanaged response pointers
+  ---
+  duration_ms: 1.1664
+  type: 'test'
+  ...
+# Subtest: referencedSecretsFromForm scans BASIC names and ${secret:...} references in all rows
+ok 209 - referencedSecretsFromForm scans BASIC names and ${secret:...} references in all rows
+  ---
+  duration_ms: 0.3978
+  type: 'test'
+  ...
+# Subtest: configured but unreferenced secret is cleared instead of KEEP
+ok 210 - configured but unreferenced secret is cleared instead of KEEP
+  ---
+  duration_ms: 15.472
+  type: 'test'
+  ...
+# Subtest: SET requires a value and a live profile reference
+ok 211 - SET requires a value and a live profile reference
+  ---
+  duration_ms: 24.3852
+  type: 'test'
+  ...
+# Subtest: endpoint binding change rejects KEEP for a configured referenced secret
+ok 212 - endpoint binding change rejects KEEP for a configured referenced secret
+  ---
+  duration_ms: 9.3052
+  type: 'test'
+  ...
+# Subtest: SET/CLEAR/KEEP produce the exact three-state payload
+ok 213 - SET/CLEAR/KEEP produce the exact three-state payload
+  ---
+  duration_ms: 12.1503
+  type: 'test'
+  ...
+# Subtest: HTTP 200/code 300 STORAGE045 is shown immediately and retained in the queue
+ok 214 - HTTP 200/code 300 STORAGE045 is shown immediately and retained in the queue
+  ---
+  duration_ms: 155.7465
+  type: 'test'
+  ...
+# Subtest: concurrent batch failures update one popup without losing individual errors
+ok 215 - concurrent batch failures update one popup without losing individual errors
+  ---
+  duration_ms: 37.6727
+  type: 'test'
+  ...
+# Subtest: successful batch does not display a failure popup
+ok 216 - successful batch does not display a failure popup
+  ---
+  duration_ms: 32.8228
+  type: 'test'
+  ...
+# Subtest: an explicit retry starts a fresh popup instead of suppressing the same error
+ok 217 - an explicit retry starts a fresh popup instead of suppressing the same error
+  ---
+  duration_ms: 27.4742
+  type: 'test'
+  ...
+# Subtest: locked upload queues the batch without starting a second batch or error popup
+ok 218 - locked upload queues the batch without starting a second batch or error popup
+  ---
+  duration_ms: 32.5176
+  type: 'test'
+  ...
+# Subtest: queued batch drains automatically after the current batch finishes
+ok 219 - queued batch drains automatically after the current batch finishes
+  ---
+  duration_ms: 32.2395
+  type: 'test'
+  ...
+# Subtest: failure popup appears before another concurrent upload finishes
+ok 220 - failure popup appears before another concurrent upload finishes
+  ---
+  duration_ms: 34.1797
+  type: 'test'
+  ...
+# Subtest: only COMMITTED is treated as success
+ok 221 - only COMMITTED is treated as success
+  ---
+  duration_ms: 94.795
+  type: 'test'
+  ...
+# Subtest: contentAccepted with a non-terminal operation is polled until COMMITTED
+ok 222 - contentAccepted with a non-terminal operation is polled until COMMITTED
+  ---
+  duration_ms: 38.4451
+  type: 'test'
+  ...
+# Subtest: UNKNOWN_OUTCOME reports a non-retryable message without resending or re-creating
+ok 223 - UNKNOWN_OUTCOME reports a non-retryable message without resending or re-creating
+  ---
+  duration_ms: 33.2691
+  type: 'test'
+  ...
+# Subtest: PUT network timeout is surfaced as unknown outcome instead of a plain failure
+ok 224 - PUT network timeout is surfaced as unknown outcome instead of a plain failure
+  ---
+  duration_ms: 22.9337
+  type: 'test'
+  ...
+# Subtest: create business failure is thrown before content is sent
+ok 225 - create business failure is thrown before content is sent
+  ---
+  duration_ms: 33.4526
+  type: 'test'
+  ...
+# Subtest: duplicate create that cannot send content polls the existing operation
+ok 226 - duplicate create that cannot send content polls the existing operation
+  ---
+  duration_ms: 22.4584
+  type: 'test'
+  ...
+# Subtest: the production admin request lane ignores older success and older finally
+ok 227 - the production admin request lane ignores older success and older finally
+  ---
+  duration_ms: 82.3202
+  type: 'test'
+  ...
+# Subtest: public role API updates only metadata and cannot submit a super-role grant
+ok 228 - public role API updates only metadata and cannot submit a super-role grant
+  ---
+  duration_ms: 282.508
+  type: 'test'
+  ...
+# Subtest: numeric Switch form bindings render zero as false and serialize booleans as numbers
+ok 229 - numeric Switch form bindings render zero as false and serialize booleans as numbers
+  ---
+  duration_ms: 154.9492
+  type: 'test'
+  ...
+# Subtest: admin queries distinguish clearing a filter from preserving an omitted filter
+ok 230 - admin queries distinguish clearing a filter from preserving an omitted filter
+  ---
+  duration_ms: 5.9534
+  type: 'test'
+  ...
+# Subtest: invalidating an admin request suppresses success, errors, and finalizers
+ok 231 - invalidating an admin request suppresses success, errors, and finalizers
+  ---
+  duration_ms: 7.6729
+  type: 'test'
+  ...
+# Subtest: mutation lanes acquire their lock synchronously before validation and release on failure
+ok 232 - mutation lanes acquire their lock synchronously before validation and release on failure
+  ---
+  duration_ms: 7.7178
+  type: 'test'
+  ...
+# Subtest: SMS edits omit blank secrets and server fields
+ok 233 - SMS edits omit blank secrets and server fields
+  ---
+  duration_ms: 56.4785
+  type: 'test'
+  ...
+# Subtest: mail edits omit blank credentials and server fields while preserving disabled state
+ok 234 - mail edits omit blank credentials and server fields while preserving disabled state
+  ---
+  duration_ms: 48.9026
+  type: 'test'
+  ...
+# Subtest: menu updates send only writable fields, never entity identity or a child tree
+ok 235 - menu updates send only writable fields, never entity identity or a child tree
+  ---
+  duration_ms: 88.6348
+  type: 'test'
+  ...
+# Subtest: user CSV export uses the actual shared binary request and rejects Result JSON with its business message
+ok 236 - user CSV export uses the actual shared binary request and rejects Result JSON with its business message
+  ---
+  duration_ms: 298.0272
+  type: 'test'
+  ...
+# Subtest: permission traversal includes rows beyond 1000 and preserves explicit page parameters
+ok 237 - permission traversal includes rows beyond 1000 and preserves explicit page parameters
+  ---
+  duration_ms: 69.9269
+  type: 'test'
+  ...
+# Subtest: permission traversal deduplicates overlap and rejects no-progress rather than returning partial data
+ok 238 - permission traversal deduplicates overlap and rejects no-progress rather than returning partial data
+  ---
+  duration_ms: 53.4673
+  type: 'test'
+  ...
+# Subtest: permission traversal refuses a missing successful page instead of fabricating an empty permission set
+ok 239 - permission traversal refuses a missing successful page instead of fabricating an empty permission set
+  ---
+  duration_ms: 52.6462
+  type: 'test'
+  ...
+# Subtest: permission grouping skips side segments, trims declared domains and excludes wildcard grants
+ok 240 - permission grouping skips side segments, trims declared domains and excludes wildcard grants
+  ---
+  duration_ms: 49.0244
+  type: 'test'
+  ...
+# Subtest: public role filtering is local, clamps pages and has finite bounds for malformed pagination
+ok 241 - public role filtering is local, clamps pages and has finite bounds for malformed pagination
+  ---
+  duration_ms: 32.7798
+  type: 'test'
+  ...
+# Subtest: public user profile save projects writable fields and never silently changes an omitted type
+ok 242 - public user profile save projects writable fields and never silently changes an omitted type
+  ---
+  duration_ms: 45.7452
+  type: 'test'
+  ...
+# Subtest: non-super user type changes fail before either public request is dispatched
+ok 243 - non-super user type changes fail before either public request is dispatched
+  ---
+  duration_ms: 39.2068
+  type: 'test'
+  ...
+# Subtest: user type second-step failure reports the confirmed profile write, not an atomic all-or-nothing result
+ok 244 - user type second-step failure reports the confirmed profile write, not an atomic all-or-nothing result
+  ---
+  duration_ms: 32.8132
+  type: 'test'
+  ...
+# Subtest: system theme changes do not silently turn into a saved user preference
+ok 245 - system theme changes do not silently turn into a saved user preference
+  ---
+  duration_ms: 62.7538
+  type: 'test'
+  ...
+# Subtest: unavailable storage still follows the system until a user makes an explicit choice
+ok 246 - unavailable storage still follows the system until a user makes an explicit choice
+  ---
+  duration_ms: 11.9971
+  type: 'test'
+  ...
+# Subtest: preferences synchronize across tabs and removing them restores system following
+ok 247 - preferences synchronize across tabs and removing them restores system following
+  ---
+  duration_ms: 8.9429
+  type: 'test'
+  ...
+# Subtest: the last unsubscribe removes shared native media and storage listeners
+ok 248 - the last unsubscribe removes shared native media and storage listeners
+  ---
+  duration_ms: 8.4278
+  type: 'test'
+  ...
+# Subtest: server-rendered theme consumers use a stable hydration snapshot, not browser preferences
+ok 249 - server-rendered theme consumers use a stable hydration snapshot, not browser preferences
+  ---
+  duration_ms: 287.4088
+  type: 'test'
+  ...
+1..249
+# tests 249
+# suites 0
+# pass 249
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77176.7086

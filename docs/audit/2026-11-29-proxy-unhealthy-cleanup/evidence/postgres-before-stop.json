@@ -1,0 +1,5 @@
+{
+  "ProcessId": 25524,
+  "ExecutablePath": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe",
+  "CommandLine": "\"F:/qtMusic/local/pg/pgsql/bin/postgres.exe\"  -D \"C:/Users/canace/AppData/LocalLow/AstralCheckin-20261128/pgdata\" -h 127.0.0.1 -p 29685 "
+}

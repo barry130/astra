@@ -1,0 +1,869 @@
+{
+  "recordedAt": "2026-11-29T12:55:00.937208+08:00",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "includesUncommittedChanges": true,
+  "commitCreated": false,
+  "subagentsUsed": false,
+  "backendInputCount": 1291,
+  "frontendInputCount": 282,
+  "inputHashesRechecked": true,
+  "backendArtifact": {
+    "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-3c969b0571443a6a.jar",
+    "sha256": "3c969b0571443a6a9d814af7b84590cb49fda137820f3cc197437a5fd9e3bedd",
+    "inputs": 1291
+  },
+  "backend": {
+    "status": "PASS",
+    "tests": 94,
+    "suites": [
+      {
+        "class": "com.astral.checkin.CheckinDeviceExecutionPostgresTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.CheckinDeviceFlowPersistenceTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.CheckinReadBoundaryTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.CheckinWritePersistenceTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.CheckinProxyPostgresTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.ProxySubscriptionParserTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.VlessProfileTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.server.migration.JobCheckinSeedMigrationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.server.migration.JobSchemaPersistenceTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "readiness": {
+      "status": "UP"
+    },
+    "fullReactorTests": "NOT_RUN",
+    "schemaGenerationAndCatalog": "PASS",
+    "migrationFreshAndUpgrade": "PASS",
+    "restoreDeleteBothLockOrders": "PASS"
+  },
+  "frontend": {
+    "status": "PASS",
+    "tests": 246,
+    "pass": 246,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "buildId": "PWJeQdXDOR-oFl2HRPZHZ",
+    "lint": "PASS",
+    "format": "PASS",
+    "types": "PASS",
+    "build": "PASS"
+  },
+  "static": {
+    "spotlessAffectedJavaFiles": "PASS",
+    "checkstyle": "NOT_RUN",
+    "spotbugs": "NOT_RUN"
+  },
+  "http": {
+    "status": "PASS",
+    "groupId": "1007013",
+    "groupName": "代理操作验证-0338455f",
+    "nodes": 24,
+    "probe": {
+      "scheduled": 23,
+      "running": 0,
+      "skipped": 1
+    },
+    "dispatcherEnabled": false,
+    "userProxiesChanged": false,
+    "syntheticHealthTarget": "https://localhost/health",
+    "healthTargetRejectedBeforeConnection": true,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/system/dict/data/byCode?code=checkin_proxy_strategy",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/probe",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/probe",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/delete",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/restore",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/restore",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/restore",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/restore",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/delete",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/delete",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/delete",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006096/restore",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1007013&pageSize=100",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006095/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/probe",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1007013&pageNum=2&pageSize=20",
+        "http": 200,
+        "code": 200
+      }
+    ]
+  },
+  "browser": {
+    "status": "PASS",
+    "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+    "browser": "ChatGPT in-app browser",
+    "viewport": [
+      1280,
+      720
+    ],
+    "fixture": "代理操作验证-0338455f",
+    "fixedPagination": {
+      "listScrollHeight": 1342,
+      "listClientHeight": 413,
+      "scrollTopBefore": 0,
+      "scrollTopAfterRealWheel": 930,
+      "pagerTopBefore": 622.6666870117188,
+      "pagerTopAfter": 622.6666870117188,
+      "pagerBottomBefore": 683.3333549499512,
+      "pagerBottomAfter": 683.3333549499512,
+      "dialogBottom": 684,
+      "secondPage": "共 24 条 · 第 2/2 页",
+      "secondPageRows": [
+        "验证节点 21",
+        "验证节点 22",
+        "验证节点 23",
+        "验证节点 24"
+      ]
+    },
+    "groupProbeFromSecondPage": {
+      "notice": "已提交 23 个节点，0 个正在探测，跳过 1 个停用或归档节点。结果会自动刷新。",
+      "automaticLastCheckedUpdateObserved": true,
+      "syntheticTarget": "https://localhost/health"
+    },
+    "nodeRestore": {
+      "node": "验证节点 24",
+      "formTitle": "重新启用代理节点",
+      "credentialReentryNotice": true,
+      "enabledSelectorLockedToTrue": true,
+      "submitted": true,
+      "result": "启用 / 未知",
+      "updatedWithoutPageReload": true,
+      "returnedToSecondPage": true,
+      "focusReturnedToUpdatedRowEditButton": true
+    },
+    "groupRestore": {
+      "formTitle": "重新启用代理分组",
+      "latencyStrategyVisibleAndSelected": true,
+      "submitted": true,
+      "result": "启用 / 延迟优先 / 持久会话",
+      "updatedWithoutPageReload": true,
+      "childNodesRemainArchived": true
+    },
+    "deleteConfirmation": {
+      "title": "删除已归档节点",
+      "irreversibleAndHistoryRetentionNotice": true,
+      "cancelKeepsNode": true,
+      "actualDeletionVerifiedViaHttp": true
+    },
+    "userGroupsEditedOrManuallyProbed": false,
+    "narrowViewport": "NOT_RUN",
+    "realRemoteProxyConnectivity": "NOT_RUN"
+  },
+  "cleanup": {
+    "status": "PASS",
+    "userDataChanged": false,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1007013&pageSize=100",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006072/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006073/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006074/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006075/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006076/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006077/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006078/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006079/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006080/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006081/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006082/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006083/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006084/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006085/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006086/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006087/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006088/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006089/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006090/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006091/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006092/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006093/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006094/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006095/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/delete",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/delete",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1007013",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups?pageSize=100",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/restore",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/logout",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 401
+      }
+    ]
+  },
+  "services": {
+    "backend": {
+      "pid": 35792,
+      "executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe",
+      "arguments": [
+        "-Dastral.schema.sync-on-startup=false",
+        "-jar",
+        "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-3c969b0571443a6a.jar",
+        "--spring.profiles.active=preview",
+        "--spring.config.location=classpath:/application.yml,file:///F:/qtMusic/local/astral-preview/application-preview.properties"
+      ],
+      "directory": "F:\\qtMusic\\local\\astral-preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\backend.log"
+    },
+    "frontend": {
+      "pid": 10884,
+      "executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe",
+      "arguments": [
+        "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone\\server.js"
+      ],
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\frontend.log"
+    },
+    "postgres": {
+      "pid": 43516,
+      "executable": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe",
+      "directory": "F:\\qtMusic\\local\\pgdata",
+      "port": 5432,
+      "database": "astral_preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\postgres.log"
+    },
+    "redis": {
+      "pid": 19248,
+      "executable": "F:\\qtMusic\\local\\redis8\\Redis-8.10.3-Windows-x64-msys2\\redis-server.exe",
+      "arguments": [
+        "--bind",
+        "127.0.0.1",
+        "--port",
+        "6379",
+        "--protected-mode",
+        "yes",
+        "--save",
+        "",
+        "--appendonly",
+        "no"
+      ],
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralPreview\\redis",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\redis.log"
+    }
+  },
+  "listeners": [
+    {
+      "LocalAddress": "::1",
+      "LocalPort": 5432,
+      "OwningProcess": 43516
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 27000,
+      "OwningProcess": 35792
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 6379,
+      "OwningProcess": 19248
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 5432,
+      "OwningProcess": 43516
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 3000,
+      "OwningProcess": 10884
+    }
+  ],
+  "testPostgres": {
+    "status": "PASS",
+    "dataPreserved": true,
+    "port": 29685,
+    "directory": "C:/Users/canace/AppData/LocalLow/AstralCheckin-20261128/pgdata",
+    "stopped": true,
+    "pid": 16856
+  },
+  "boundaries": [
+    "Only synthetic nodes were used for manual probes and restoration; user groups and subscriptions were not edited.",
+    "Synthetic health target resolves to loopback and is rejected before the proxy connection.",
+    "Dispatcher remains disabled. No external website task was run.",
+    "Deletion is logical; archived records leave the current list but historical foreign keys remain valid.",
+    "The new behavior does not prove the health or latency of real remote nodes.",
+    "The earlier Qt source-release publishing issue is not closed by this work.",
+    "The initial four frontend failures were incomplete pagination fixtures, not product failures."
+  ]
+}

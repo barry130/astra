@@ -1,0 +1,504 @@
+{
+  "status": "PASS",
+  "userDataChanged": false,
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1007013&pageSize=100",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006072/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006072",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006072/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006073/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006073",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006073/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006074/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006074",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006074/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006075/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006075",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006075/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006076/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006076",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006076/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006077/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006077",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006077/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006078/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006078",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006078/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006079/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006079",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006079/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006080/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006080",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006080/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006081/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006081",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006081/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006082/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006082",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006082/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006083/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006083",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006083/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006084/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006084",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006084/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006085/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006085",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006085/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006086/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006086",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006086/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006087/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006087",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006087/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006088/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006088",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006088/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006089/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006089",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006089/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006090/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006090",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006090/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006091/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006091",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006091/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006092/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006092",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006092/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006093/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006093",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006093/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006094/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006094",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006094/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006095/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006095",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1006095/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1007013/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/logout",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 401
+    }
+  ]
+}

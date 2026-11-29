@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.proxy.XrayTunnelTest" time="5.33" tests="9" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="actualVlessWireCarriesThePinnedAddressAndRejectsPrivateTargets(String)[1]" classname="com.astral.checkin.proxy.XrayTunnelTest" time="0.259" />
+  <testcase name="actualVlessWireCarriesThePinnedAddressAndRejectsPrivateTargets(String)[2]" classname="com.astral.checkin.proxy.XrayTunnelTest" time="0.254" />
+  <testcase name="actualXraySupportsTcpWebSocketAndGrpcAndStopsItsChildWhenTunnelCloses(String)[1]" classname="com.astral.checkin.proxy.XrayTunnelTest" time="0.632" />
+  <testcase name="actualXraySupportsTcpWebSocketAndGrpcAndStopsItsChildWhenTunnelCloses(String)[2]" classname="com.astral.checkin.proxy.XrayTunnelTest" time="0.6" />
+  <testcase name="actualXraySupportsTcpWebSocketAndGrpcAndStopsItsChildWhenTunnelCloses(String)[3]" classname="com.astral.checkin.proxy.XrayTunnelTest" time="0.618" />
+  <testcase name="deadlineClosesTheTunnelAndItsActualCoreWithoutWaitingForTheCaller" classname="com.astral.checkin.proxy.XrayTunnelTest" time="1.054" />
+  <testcase name="actualCoreSendsEncryptedClientHelloForInlineAndDnsEch(boolean)[1]" classname="com.astral.checkin.proxy.XrayTunnelTest" time="0.295" />
+  <testcase name="actualCoreSendsEncryptedClientHelloForInlineAndDnsEch(boolean)[2]" classname="com.astral.checkin.proxy.XrayTunnelTest" time="0.275" />
+  <testcase name="actualCoreAcceptsTlsRealityAndVisionConfigurations" classname="com.astral.checkin.proxy.XrayTunnelTest" time="1.319" />
+</testsuite>

@@ -1,0 +1,32 @@
+✔ Hysteria2 creation uses the share link and leaves hidden credentials out of the request (1633.6855ms)
+✔ editing Hysteria2 retains its saved link and reports an unavailable core separately (688.3973ms)
+✔ enabled group creation requires a probe URL and sends it after validation (816.89ms)
+✔ probe URL rejection preserves the draft and disabled drafts may omit a URL (798.4148ms)
+✔ editing loads authoritative settings and explicitly clears a disabled group URL (693.7935ms)
+✔ unchanged probe settings are omitted and a failed save can be corrected and retried (750.0675ms)
+✔ a failed settings read offers retry without allowing an incomplete save (726.1ms)
+✔ switching group while reading ignores the previous group settings (734.8139ms)
+✔ nodes use supported protocol values and reject an incomplete authentication pair (791.8056ms)
+✔ SOCKS5 creation keeps protocol and enforces the UTF-8 credential limit (937.5399ms)
+✔ VLESS link creation excludes hidden credentials and displays core availability (888.3882ms)
+✔ VLESS edit preserves an omitted link and switching to SOCKS5 discards the hidden link (720.3728ms)
+✔ switching the edited node discards the previous secret and endpoint drafts (654.88ms)
+✔ node edits preserve blank credentials and reject invalid host or weight without losing input (610.944ms)
+✔ viewing nodes opens a named dialog and child editors return to the same group (2148.2023ms)
+✔ closing node details cancels its read and a later group cannot show stale nodes (2619.2202ms)
+✔ group probing sends one request for all pages, reports acceptance and prevents duplicate clicks (1988.0692ms)
+✔ probe failures can retry and pending responses are cancelled when the dialog closes (2200.3577ms)
+✔ archived group restore uses current settings and can select latency priority (789.6622ms)
+✔ archived VLESS restore requires a replacement link and submits an enabled node (968.8412ms)
+✔ archived group deletion removes it after confirmation and retains the list on failure (1827.9543ms)
+✔ archived node deletion removes it after confirmation and retains the list on failure (1541.3142ms)
+✔ group archive accepts a successful empty response and refreshes the list (1507.9257ms)
+✔ node archive accepts a successful empty response and refreshes the list (1545.3657ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29902.1726

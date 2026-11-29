@@ -85,6 +85,7 @@ class AdminWriteValidationTest {
     private UserController users;
     private SysMenuController menus;
     private SysConfigController configs;
+    private SysConfigServiceImpl configurationService;
     private MailAccountController mailAccounts;
     private SmsProviderController smsProviders;
     private SmsServiceImpl sms;
@@ -203,6 +204,7 @@ class AdminWriteValidationTest {
         ReflectionTestUtils.setField(configService, "baseMapper", session.getMapper(SysConfigMapper.class));
         configService.init();
         configs = new SysConfigController(configService, new EntityPatchValidator(validator));
+        configurationService = configService;
         var accountService = new SysMailAccountServiceImpl();
         ReflectionTestUtils.setField(accountService, "baseMapper", session.getMapper(SysMailAccountMapper.class));
         mailAccounts =
@@ -314,6 +316,31 @@ class AdminWriteValidationTest {
         assertEquals(3, menus.getById(1L).getData().getSort());
         accept(post("/api/v1/admin/system/menu"), Map.of("name", "N".repeat(64)));
         assertEquals(2, menus.getMenuList().getData().size());
+    }
+
+    @Test
+    void genericConfigurationWritesCannotCreateRenameModifyOrDeleteJobSettings() {
+        jdbc.execute(
+                "INSERT INTO sys_config(id,config_name,config_key,config_value) VALUES(50,'Job settings','job.defaults','{}')");
+        var protectedCreate = new com.astral.dao.entity.SysConfig();
+        protectedCreate.setConfigName("Invalid lease");
+        protectedCreate.setConfigKey("job.leaseSeconds");
+        protectedCreate.setConfigValue("1");
+        assertThrows(BusinessException.class, () -> configs.create(protectedCreate));
+        var patch = new com.astral.dao.entity.SysConfig();
+        patch.setConfigValue("unsafe");
+        assertThrows(BusinessException.class, () -> configs.update(50L, patch));
+        patch.setConfigKey("ordinary.key");
+        assertThrows(BusinessException.class, () -> configs.update(50L, patch));
+        patch.setConfigKey("job.leaseSeconds");
+        assertThrows(BusinessException.class, () -> configs.update(1L, patch));
+        assertThrows(BusinessException.class, () -> configs.delete(50L));
+        assertThrows(BusinessException.class, () -> configurationService.create(protectedCreate));
+        assertThrows(BusinessException.class, () -> configurationService.patch(1L, patch));
+        assertThrows(BusinessException.class, () -> configurationService.updateValueByKey("job.defaults", "unsafe"));
+        assertThrows(BusinessException.class, () -> configurationService.removeById(50L));
+        assertEquals("{}", configs.getById(50L).getData().getConfigValue());
+        assertEquals("original", configs.getById(1L).getData().getConfigKey());
     }
 
     @Test

@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "groupId": "1004010",
+  "archived": true,
+  "userDataChanged": false,
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1004010/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1004010",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1004010/archive",
+      "http": 200,
+      "code": 200
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+["F:/qtMusic/local/node24/dist/node.exe", "--test", "--test-concurrency=1", "tests/checkin-site-editor.test.cjs"]

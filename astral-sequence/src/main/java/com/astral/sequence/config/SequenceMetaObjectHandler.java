@@ -1,5 +1,6 @@
 package com.astral.sequence.config;
 
+import com.astral.common.annotation.DatabaseUtc;
 import com.astral.sequence.generator.SegmentGenerator;
 import com.astral.sequence.service.SequenceAsyncWriter;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
@@ -59,6 +60,8 @@ public class SequenceMetaObjectHandler implements MetaObjectHandler {
     /** 异步写入器，用于在分配 ID 后异步刷新序列统计的当前值（供序列管理页展示） */
     private final SequenceAsyncWriter sequenceAsyncWriter;
 
+    private final java.util.function.Supplier<LocalDateTime> databaseUtcClock;
+
     /**
      * 构造函数
      * <p>
@@ -75,9 +78,20 @@ public class SequenceMetaObjectHandler implements MetaObjectHandler {
             @Lazy SegmentGenerator segmentGenerator,
             EntityIdSequenceProvider entityIdSequenceProvider,
             SequenceAsyncWriter sequenceAsyncWriter) {
+        this(segmentGenerator, entityIdSequenceProvider, sequenceAsyncWriter, () -> {
+            throw new IllegalStateException("Database UTC clock is required for UTC_DATABASE entities");
+        });
+    }
+
+    public SequenceMetaObjectHandler(
+            SegmentGenerator segmentGenerator,
+            EntityIdSequenceProvider entityIdSequenceProvider,
+            SequenceAsyncWriter sequenceAsyncWriter,
+            java.util.function.Supplier<LocalDateTime> databaseUtcClock) {
         this.segmentGenerator = segmentGenerator;
         this.entityIdSequenceProvider = entityIdSequenceProvider;
         this.sequenceAsyncWriter = sequenceAsyncWriter;
+        this.databaseUtcClock = java.util.Objects.requireNonNull(databaseUtcClock, "databaseUtcClock");
     }
 
     /**
@@ -159,15 +173,24 @@ public class SequenceMetaObjectHandler implements MetaObjectHandler {
             return;
         }
 
-        LocalDateTime now = LocalDateTime.now();
+        boolean utc = entity.getClass().isAnnotationPresent(DatabaseUtc.class);
+        LocalDateTime now = null;
         for (TableFieldInfo field : tableInfo.getFieldList()) {
             boolean fillable = insert ? field.isWithInsertFill() : field.isWithUpdateFill();
             if (!fillable || !LocalDateTime.class.equals(field.getPropertyType())) {
                 continue;
             }
             String property = field.getProperty();
-            if (metaObject.hasGetter(property) && metaObject.getValue(property) == null) {
-                if (insert) {
+            if (metaObject.hasGetter(property) && (metaObject.getValue(property) == null || (utc && !insert))) {
+                if (now == null) {
+                    now = utc
+                            ? java.util.Objects.requireNonNull(databaseUtcClock.get(), "database UTC time")
+                            : LocalDateTime.now();
+                }
+                // UTC updates replace an old updateTime loaded with the entity; legacy semantics stay unchanged.
+                if (utc && !insert) {
+                    setFieldValByName(property, now, metaObject);
+                } else if (insert) {
                     strictInsertFill(metaObject, property, LocalDateTime.class, now);
                 } else {
                     strictUpdateFill(metaObject, property, LocalDateTime.class, now);

@@ -1,0 +1,119 @@
+{
+  "tableName": "job_resource",
+  "tableComment": "任务共享资源",
+  "moduleName": "job",
+  "className": "JobResource",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "resource_key",
+      "fieldName": "resourceKey",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 192,
+      "isRequired": true
+    },
+    {
+      "columnName": "kind",
+      "fieldName": "kind",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "max_concurrent",
+      "fieldName": "maxConcurrent",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "rate_capacity",
+      "fieldName": "rateCapacity",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "rate_per_minute",
+      "fieldName": "ratePerMinute",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "tokens",
+      "fieldName": "tokens",
+      "fieldType": "BigDecimal",
+      "jdbcType": "DECIMAL",
+      "precision": 20,
+      "scale": 6
+    },
+    {
+      "columnName": "refilled_at",
+      "fieldName": "refilledAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "enabled",
+      "fieldName": "enabled",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "isRequired": true,
+      "defaultValue": "true"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_resource_1",
+      "columns": [
+        "resource_key"
+      ],
+      "isUnique": true
+    }
+  ]
+}

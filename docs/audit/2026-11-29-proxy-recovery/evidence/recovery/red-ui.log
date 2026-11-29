@@ -1,0 +1,83 @@
+✔ enabled group creation requires a probe URL and sends it after validation (1454.2035ms)
+✔ probe URL rejection preserves the draft and disabled drafts may omit a URL (470.9253ms)
+✔ editing loads authoritative settings and explicitly clears a disabled group URL (425.3572ms)
+✔ unchanged probe settings are omitted and a failed save can be corrected and retried (400.3335ms)
+✔ a failed settings read offers retry without allowing an incomplete save (429.1525ms)
+✔ switching group while reading ignores the previous group settings (399.9109ms)
+✔ nodes use supported protocol values and reject an incomplete authentication pair (376.4657ms)
+✔ SOCKS5 creation keeps protocol and enforces the UTF-8 credential limit (394.706ms)
+✔ VLESS link creation excludes hidden credentials and displays core availability (378.9795ms)
+✔ VLESS edit preserves an omitted link and switching to SOCKS5 discards the hidden link (359.1184ms)
+✔ switching the edited node discards the previous secret and endpoint drafts (354.9322ms)
+✔ node edits preserve blank credentials and reject invalid host or weight without losing input (359.9197ms)
+✖ viewing nodes opens a named dialog and child editors return to the same group (875.1308ms)
+✖ closing node details cancels its read and a later group cannot show stale nodes (813.5339ms)
+✔ group archive accepts a successful empty response and refreshes the list (1173.1274ms)
+✖ node archive accepts a successful empty response and refreshes the list (1234.3358ms)
+✔ URL import previews all nodes then confirms the exact snapshot without sending credentials again (1783.0285ms)
+✔ editing the source invalidates preview and hidden source drafts do not enter payload (754.589ms)
+✔ URL visibility toggles locally and resets to hidden after changing the source (716.5598ms)
+✔ saved subscription update requires no secret readback and failed fetch preserves retry (785.647ms)
+✔ download error preserves the URL and retries the download without refreshing settings (856.8382ms)
+✔ failed URL download offers content import and keeps the URL draft when switching back (780.7417ms)
+✔ switching groups ignores an old preview and unmount aborts outstanding requests (640.7342ms)
+✔ unknown import response retries the same token and prevents changing the draft (631.3336ms)
+✔ unsupported-only preview cannot import and invalid URL never reaches the server (512.4301ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 22
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19470.8915
+
+✖ failing tests:
+
+test at tests\checkin-proxy-editor.test.cjs:338:1
+✖ viewing nodes opens a named dialog and child editors return to the same group (875.1308ms)
+  AssertionError [ERR_ASSERTION]: node details must open in a clearly named dialog
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:352:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\checkin-proxy-editor.test.cjs:372:1
+✖ closing node details cancels its read and a later group cannot show stale nodes (813.5339ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(first)
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:386:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\checkin-proxy-editor.test.cjs:401:3
+✖ node archive accepts a successful empty response and refreshes the list (1234.3358ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(dialogWithTitle('Local fixture 的节点'))
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:432:37)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

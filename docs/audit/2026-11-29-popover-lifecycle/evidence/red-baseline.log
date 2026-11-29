@@ -1,0 +1,169 @@
+TAP version 13
+# Subtest: new row confirmation remains reachable after the editor closes without a page reload
+not ok 1 - new row confirmation remains reachable after the editor closes without a page reload
+  ---
+  duration_ms: 164.2459
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\popover-lifecycle.test.cjs:58:1'
+  failureType: 'testCodeFailure'
+  error: 'confirmation must be attached to the live document'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:69:14
+    async mount (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:44:5)
+    async TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:63:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: new row more-actions menu remains usable after an unrelated editor closes
+not ok 2 - new row more-actions menu remains usable after an unrelated editor closes
+  ---
+  duration_ms: 58.0461
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\popover-lifecycle.test.cjs:78:1'
+  failureType: 'testCodeFailure'
+  error: 'more-actions must not target the removed editor'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:88:12
+    async mount (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:44:5)
+    async TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:83:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a select outside a closing editor keeps its options selectable
+not ok 3 - a select outside a closing editor keeps its options selectable
+  ---
+  duration_ms: 48.956
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\popover-lifecycle.test.cjs:94:1'
+  failureType: 'testCodeFailure'
+  error: 'options must stay in the live document'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:104:12
+    async mount (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:44:5)
+    async TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:99:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: an input-anchored autocomplete outside an editor remains connected after closing it
+not ok 4 - an input-anchored autocomplete outside an editor remains connected after closing it
+  ---
+  duration_ms: 41.0416
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\popover-lifecycle.test.cjs:110:1'
+  failureType: 'testCodeFailure'
+  error: 'input-anchored popover must stay connected'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:119:12
+    async mount (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:44:5)
+    async TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:114:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: nested dialog confirmation portals into its own dialog and works after reopening
+not ok 5 - nested dialog confirmation portals into its own dialog and works after reopening
+  ---
+  duration_ms: 51.5351
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\popover-lifecycle.test.cjs:124:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    use the nearest dialog rather than the first global dialog
+    
+    '外层' !== '内层'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '内层'
+  actual: '外层'
+  operator: 'strictEqual'
+  stack: |-
+    C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:139:14
+    async mount (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:44:5)
+    async TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:133:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: drawer selection stays inside the scroll-lock subtree on every open
+ok 6 - drawer selection stays inside the scroll-lock subtree on every open
+  ---
+  duration_ms: 97.8392
+  type: 'test'
+  ...
+# Subtest: dialog content continues forwarding object refs and callback-ref cleanup
+ok 7 - dialog content continues forwarding object refs and callback-ref cleanup
+  ---
+  duration_ms: 27.3077
+  type: 'test'
+  ...
+# Subtest: the real source release page creates, publishes, edits and withdraws without reloading
+not ok 8 - the real source release page creates, publishes, edits and withdraws without reloading
+  ---
+  duration_ms: 747.7745
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\popover-lifecycle.test.cjs:205:1'
+  failureType: 'testCodeFailure'
+  error: 'a newly created release must expose its publish confirmation'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:235:12
+    async mount (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:44:5)
+    async TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:228:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the real system configuration page can confirm deletion directly after creation
+not ok 9 - the real system configuration page can confirm deletion directly after creation
+  ---
+  duration_ms: 543.6431
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\popover-lifecycle.test.cjs:255:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(popup)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:280:12
+    async mount (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:44:5)
+    async TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\popover-lifecycle.test.cjs:269:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 2
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3209.9716

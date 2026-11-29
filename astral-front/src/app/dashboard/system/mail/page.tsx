@@ -36,15 +36,15 @@ function MailCenter() {
 
   return (
     <div className="bg-background min-h-full">
-      <div className="px-4 pt-6 sm:px-6">
+      <div className="mb-4">
         <PageHeader
           title="消息中心"
           description="邮箱、短信与站内信的发送通道、模板与订阅规则配置"
         />
       </div>
-      <div className="bg-background sticky top-14 z-20 overflow-x-auto px-4 sm:px-6">
+      <div className="overflow-x-auto">
         <Tabs value={activeTab} onValueChange={changeTab}>
-          <TabsList className="bg-muted/60 h-9 min-w-max justify-start">
+          <TabsList className="[&>button[data-state=active]]:border-primary h-auto min-w-max justify-start rounded-none border-b bg-transparent p-0 [&>button]:rounded-none [&>button]:border-b-2 [&>button]:border-transparent [&>button]:py-2.5 [&>button[data-state=active]]:bg-transparent [&>button[data-state=active]]:shadow-none">
             <TabsTrigger value="account" className="px-3 text-xs">
               <MailOutlined /> 邮箱帐户
             </TabsTrigger>
@@ -63,7 +63,7 @@ function MailCenter() {
           </TabsList>
         </Tabs>
       </div>
-      <div className="px-4 pt-4 pb-6 sm:px-6">
+      <div className="pt-4">
         {activeTab === 'account' && <MailAccountPage />}
         {activeTab === 'messageTemplate' && <MessageTemplatePage />}
         {activeTab === 'smsProvider' && <SmsProviderPage />}

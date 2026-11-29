@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: new row confirmation remains reachable after the editor closes without a page reload
+ok 1 - new row confirmation remains reachable after the editor closes without a page reload
+  ---
+  duration_ms: 185.646
+  type: 'test'
+  ...
+# Subtest: new row more-actions menu remains usable after an unrelated editor closes
+ok 2 - new row more-actions menu remains usable after an unrelated editor closes
+  ---
+  duration_ms: 44.5182
+  type: 'test'
+  ...
+# Subtest: a select outside a closing editor keeps its options selectable
+ok 3 - a select outside a closing editor keeps its options selectable
+  ---
+  duration_ms: 52.5818
+  type: 'test'
+  ...
+# Subtest: an input-anchored autocomplete outside an editor remains connected after closing it
+ok 4 - an input-anchored autocomplete outside an editor remains connected after closing it
+  ---
+  duration_ms: 33.3134
+  type: 'test'
+  ...
+# Subtest: nested dialog confirmation portals into its own dialog and works after reopening
+ok 5 - nested dialog confirmation portals into its own dialog and works after reopening
+  ---
+  duration_ms: 109.5959
+  type: 'test'
+  ...
+# Subtest: drawer selection stays inside the scroll-lock subtree on every open
+ok 6 - drawer selection stays inside the scroll-lock subtree on every open
+  ---
+  duration_ms: 84.9863
+  type: 'test'
+  ...
+# Subtest: dialog content continues forwarding object refs and callback-ref cleanup
+ok 7 - dialog content continues forwarding object refs and callback-ref cleanup
+  ---
+  duration_ms: 23.7699
+  type: 'test'
+  ...
+# Subtest: the real source release page creates, publishes, edits and withdraws without reloading
+ok 8 - the real source release page creates, publishes, edits and withdraws without reloading
+  ---
+  duration_ms: 781.2101
+  type: 'test'
+  ...
+# Subtest: the real system configuration page can confirm deletion directly after creation
+ok 9 - the real system configuration page can confirm deletion directly after creation
+  ---
+  duration_ms: 452.3505
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3054.3026

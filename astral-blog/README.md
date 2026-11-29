@@ -155,6 +155,7 @@ astral-blog/
 - `pnpm test:server`：真实 TS 模块、BFF Route Handler、DTO/URL/Markdown/业务与传输包络；仅替换后端外部边界。
 - `pnpm test:react`：实际 React/ReactDOM 组件、请求代际/锁/登录/草稿/剪贴板生命周期；需要 jsdom（可用 `BLOG_TEST_JSDOM_PATH` 指向已安装模块，不改变本应用依赖或全局包管理设置）。
 - `pnpm build:isolated`：构建原始 Next 应用的独立快照，产物放在 [测试产物目录](tests/.artifacts/)，回执包含源码/public/配置/package/锁 SHA-256；真实 `.env*` 不复制。
+- Windows 隔离构建复制已安装的依赖目录，其他平台使用目录链接。Windows junction 会让快照与原项目的 React 解析路径分离，可能在错误页预渲染时报 invalid hook call；回执中的 `dependencyMode` 记录实际方式。
 - 启动 [合成后端](tests/fixture-api.cjs)；在快照的 `.next/standalone` 下定位该项目实际服务入口（多锁工作区可能嵌套），将该快照的 `.next/static` 和 `public` 复制到入口旁的对应目录，再用 Node 执行该入口。设置 `HOSTNAME=127.0.0.1`、`PORT=41890`、`CMS_API_BASE=http://127.0.0.1:41891`、两项公开 URL 均为 `http://127.0.0.1:41890`，并通过 `NODE_OPTIONS=--require=<绝对路径>` 预加载 [应用 fetch 限制器](tests/loopback-fetch.cjs)；不以 `next start` 冒充 standalone 验收。
 - `pnpm test:browser <快照绝对路径>`：Chrome 默认；可用 `BLOG_TEST_BROWSER_CHANNEL=msedge` 选择 Edge，`BLOG_TEST_PLAYWRIGHT_PATH` 指向已安装的 playwright-core。独立临时配置，不使用真实账号/浏览器配置或主机剪贴板。`--diagnostic` 与源码哈希差异永不接受。
 - 最终浏览器门强制运行父项排除、Dialog 内可信 CDP 滚轮/焦点、SSR/Flight/并发匿名隔离、IME、保存锁/失败草稿、安全插入、TOC、实测对比度、可信触摸热区与本地退出。任何 pageerror、非许可外部请求、缺少案例或系统头均拒绝回执。

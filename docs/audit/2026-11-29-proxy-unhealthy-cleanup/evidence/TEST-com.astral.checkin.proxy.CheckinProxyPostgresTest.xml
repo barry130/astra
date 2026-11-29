@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="66.54" tests="20" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="sessionPromotionKeepsOneNodeAcrossCredentialRefreshAndNewExecution" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.022" />
+  <testcase name="unhealthyDeletionRechecksStateUnderTheParentLockInBothCommitOrders" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="3.834" />
+  <testcase name="previewIsBoundToActorGroupVersionAndLatestSnapshot" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.574" />
+  <testcase name="credentialsAreEncryptedAndCanBeClearedWithoutLeakingThroughSettings" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.3" />
+  <testcase name="archivedGroupsCanBeEnabledAgainOrRemovedWithTheirArchivedNodes" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.027" />
+  <testcase name="archivedNodesRequireNewCredentialsAndDeleteRetainsHistoryWithoutRestoring" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.68" />
+  <testcase name="unhealthyDeletionCoversAllPagesAndPreservesHealthyUnknownBusyAndOtherGroups" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="18.319" />
+  <testcase name="hysteria2ImportsDeduplicatesAndPreservesEncryptedConfigurationAcrossEdits" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.888" />
+  <testcase name="independentServicesAcquireOneStickyRouteAndEndpointEditIsRejected" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.74" />
+  <testcase name="subscriptionDeduplicatesManualNodesAndClearsArchivedVlessSecrets" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.344" />
+  <testcase name="lowestLatencyPrefersSuccessfulHealthyNodesAndKeepsExistingLeases" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="3.469" />
+  <testcase name="restoreAndDeleteSerializeOnTheParentLockInBothCommitOrders" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="7.786" />
+  <testcase name="groupProbeIncludesAllPagesSkipsDisabledAndPreservesRunningProbe" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="5.572" />
+  <testcase name="expiredProbeCannotRestoreDeletedNodesAndCleanupRollsBackWithItsTransaction" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.279" />
+  <testcase name="automaticAndManualProbeShareOneLeaseAndOldResponseDoesNotReviveDisabledNode" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.76" />
+  <testcase name="expiryAndUnknownNeverRollOverToAnotherNodeOrDirect" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.311" />
+  <testcase name="vlessConfigurationIsEncryptedPreservedFencedAndRemovedOnProtocolSwitch" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.558" />
+  <testcase name="subscriptionImportIsAtomicEncryptedAndIdempotentAcrossConnections" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.955" />
+  <testcase name="failedImportRollsBackNodesSubscriptionAndVersionAndCanRetry" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.471" />
+  <testcase name="rejectedProtocolUpdatesKeepPriorSettingsAndSocksEnforcesByteLimits" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.631" />
+</testsuite>

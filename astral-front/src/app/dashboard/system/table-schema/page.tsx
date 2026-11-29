@@ -42,70 +42,11 @@ import vscDarkPlus from 'react-syntax-highlighter/dist/esm/styles/prism/vsc-dark
 import { ResizableTable } from '@/components/ResizableTable';
 import { PageHeader } from '@/components/page-header';
 import { FilterBar } from '@/components/filter-bar';
+import { MoreActions } from '@/components/more-actions';
 
 const { TabPane } = Tabs;
 
-/** 表结构实体接口 */
-interface TableSchema {
-  /** 表名 */
-  tableName: string;
-  /** 表注释 */
-  tableComment: string;
-  /** 所属模块 */
-  moduleName: string;
-  /** 对应的Java类名 */
-  className: string;
-  /** 字段列表 */
-  fields: FieldSchema[];
-  /** 非数据库字段（如关联对象） */
-  nonDbFields?: FieldSchema[];
-  /** 索引列表 */
-  indexes?: IndexSchema[];
-}
-
-/** 字段结构接口 */
-interface FieldSchema {
-  /** 数据库列名 */
-  columnName: string;
-  /** Java字段名（驼峰命名） */
-  fieldName: string;
-  /** Java字段类型 */
-  fieldType: string;
-  /** JDBC类型 */
-  jdbcType: string;
-  /** 字段注释 */
-  comment: string;
-  /** 字段长度 */
-  length?: number;
-  /** 默认值 */
-  defaultValue?: string;
-  /** 是否为主键 */
-  isPrimaryKey?: boolean;
-  /** 是否自增 */
-  isAutoIncrement?: boolean;
-  /** 是否必填 */
-  isRequired?: boolean;
-  /** 是否唯一 */
-  isUnique?: boolean;
-  /** 是否为逻辑删除字段 */
-  isLogicDelete?: boolean;
-  /** 是否为乐观锁字段 */
-  isVersion?: boolean;
-  /** 是否忽略JSON序列化 */
-  isJsonIgnore?: boolean;
-  /** 自动填充策略 */
-  isAutoFill?: string;
-}
-
-/** 索引结构接口 */
-interface IndexSchema {
-  /** 索引名称 */
-  indexName: string;
-  /** 索引包含的列 */
-  columns: string[];
-  /** 是否唯一索引 */
-  isUnique: boolean;
-}
+import type { TableSchema, FieldSchema } from '@/api/table-schema';
 
 /** 字典类型项（来自 /api/v1/admin/system/dict/type/all，用于字段快速填充） */
 interface DictTypeItem {
@@ -226,6 +167,8 @@ export default function TableSchemaPage() {
   const [selectedModule, setSelectedModule] = useState('');
   /** 搜索关键词 */
   const [keyword, setKeyword] = useState('');
+  const [pageNum, setPageNum] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   /** 代码生成弹窗显示状态 */
   const [codeModalVisible, setCodeModalVisible] = useState(false);
   /** SQL生成弹窗显示状态 */
@@ -533,6 +476,13 @@ export default function TableSchemaPage() {
       d.tableComment.includes(keyword) ||
       d.className.toLowerCase().includes(keyword.toLowerCase()),
   );
+  const currentPage = Math.min(pageNum, Math.max(1, Math.ceil(filteredData.length / pageSize)));
+  useEffect(() => {
+    setPageNum(1);
+  }, [selectedModule, keyword]);
+  useEffect(() => {
+    setPageNum(currentPage);
+  }, [currentPage]);
 
   /** 表格列定义 */
   const columns = [
@@ -543,7 +493,7 @@ export default function TableSchemaPage() {
       width: 264,
       render: (v: string) => <code className="bg-muted rounded px-1.5 py-0.5 text-xs">{v}</code>,
     },
-    { title: '注释', dataIndex: 'tableComment', key: 'tableComment' },
+    { title: '注释', dataIndex: 'tableComment', key: 'tableComment', width: 240, ellipsis: true },
     {
       title: '类名',
       dataIndex: 'className',
@@ -571,36 +521,38 @@ export default function TableSchemaPage() {
     {
       title: '操作',
       key: 'action',
-      width: 180,
+      width: 160,
       render: (_: unknown, r: TableSchema) => (
         <Space>
           <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(r)}>
             编辑
           </Button>
-          <Button
-            type="link"
-            icon={<CodeOutlined />}
-            onClick={() => handleGenerateCode(r)}
-            loading={codeLoading}
-          >
-            生成代码
-          </Button>
-          <Button
-            type="link"
-            icon={<DatabaseOutlined />}
-            onClick={() => handleGenerateSql(r)}
-            loading={codeLoading}
-          >
-            生成SQL
-          </Button>
-          <Button type="link" icon={<DownloadOutlined />} onClick={() => handleExportSchema(r)}>
-            导出JSON
-          </Button>
-          <Popconfirm title="确认删除此表结构?" onConfirm={() => handleDeleteTable(r)}>
-            <Button type="link" danger icon={<DeleteOutlined />}>
-              删除
+          <MoreActions label={r.tableName}>
+            <Button
+              type="link"
+              icon={<CodeOutlined />}
+              onClick={() => handleGenerateCode(r)}
+              loading={codeLoading}
+            >
+              生成代码
             </Button>
-          </Popconfirm>
+            <Button
+              type="link"
+              icon={<DatabaseOutlined />}
+              onClick={() => handleGenerateSql(r)}
+              loading={codeLoading}
+            >
+              生成SQL
+            </Button>
+            <Button type="link" icon={<DownloadOutlined />} onClick={() => handleExportSchema(r)}>
+              导出JSON
+            </Button>
+            <Popconfirm title="确认删除此表结构?" onConfirm={() => handleDeleteTable(r)}>
+              <Button type="link" danger icon={<DeleteOutlined />}>
+                删除
+              </Button>
+            </Popconfirm>
+          </MoreActions>
         </Space>
       ),
     },
@@ -646,10 +598,11 @@ export default function TableSchemaPage() {
       <PageHeader title="表结构管理" description="自定义表结构与字段定义维护" />
       <Card>
         <FilterBar split>
-          <Space>
+          <Space wrap>
             <Select
               style={{ width: 150 }}
               value={selectedModule}
+              placeholder="全部模块"
               onChange={(v) => {
                 setSelectedModule(v);
                 loadData(v);
@@ -663,7 +616,7 @@ export default function TableSchemaPage() {
               style={{ width: 300 }}
             />
           </Space>
-          <Space>
+          <Space wrap>
             <Button
               type="primary"
               icon={<PlusOutlined />}
@@ -678,12 +631,21 @@ export default function TableSchemaPage() {
           </Space>
         </FilterBar>
         <ResizableTable
-          dataSource={filteredData}
+          dataSource={filteredData.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
           columns={columns}
           rowKey="tableName"
           loading={loading}
           scroll={{ x: 'max-content' }}
-          pagination={false}
+          pagination={{
+            current: currentPage,
+            pageSize,
+            total: filteredData.length,
+            showSizeChanger: true,
+            onChange: (page, size) => {
+              setPageNum(page);
+              setPageSize(size);
+            },
+          }}
         />
       </Card>
 

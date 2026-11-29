@@ -1,6 +1,8 @@
 package com.astral.system.notify.sms;
 
 import com.astral.dao.entity.SysSmsProvider;
+import com.astral.job.api.JobNotificationBridge.Outcome;
+import com.astral.job.api.JobNotificationBridge.SendResult;
 import jakarta.annotation.Resource;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -51,6 +53,70 @@ public class AliyunSmsProvider implements SmsProvider {
     public void send(
             SysSmsProvider provider, String phone, String signName, String templateCode, Map<String, String> params)
             throws Exception {
+        SendResult result = sendOnce(
+                provider,
+                phone,
+                signName,
+                templateCode,
+                params,
+                UUID.randomUUID().toString());
+        if (result.outcome() != Outcome.CONFIRMED_SENT) {
+            throw new IllegalStateException("阿里云短信发送失败: " + result.outcome() + "/" + result.transportStage());
+        }
+    }
+
+    @Override
+    public SendResult sendOnce(
+            SysSmsProvider provider,
+            String phone,
+            String signName,
+            String templateCode,
+            Map<String, String> params,
+            String deliveryKey) {
+        java.net.http.HttpRequest request;
+        try {
+            request = request(provider, phone, signName, templateCode, params, deliveryKey);
+        } catch (Exception invalid) {
+            return new SendResult(Outcome.CONFIRMED_REJECTED, "PREPARE", null);
+        }
+        try {
+            var response = httpClient.send(request, ignored -> boundedResponse());
+            if (response.statusCode() != 200) return new SendResult(Outcome.UNKNOWN, "HTTP_RESPONSE", null);
+            var body = objectMapper.readTree(response.body());
+            String code = body.path("Code").asString("");
+            if (code.isBlank() || !code.matches("[A-Za-z0-9_.-]{1,128}")) {
+                return new SendResult(Outcome.UNKNOWN, "INVALID_RESPONSE", null);
+            }
+            var receipt = new TreeMap<String, String>();
+            receipt.put("code", code);
+            for (String field : java.util.List.of("BizId", "RequestId")) {
+                String value = body.path(field).asString("");
+                if (value.matches("[A-Za-z0-9_.:-]{1,256}")) {
+                    receipt.put(Character.toLowerCase(field.charAt(0)) + field.substring(1), value);
+                }
+            }
+            return new SendResult(
+                    "OK".equals(code) ? Outcome.CONFIRMED_SENT : Outcome.CONFIRMED_REJECTED,
+                    "OK".equals(code) ? "ACCEPTED" : "REJECTED",
+                    objectMapper.writeValueAsString(receipt));
+        } catch (java.net.ConnectException | java.net.http.HttpConnectTimeoutException notSent) {
+            return new SendResult(Outcome.NOT_SENT_RETRYABLE, "CONNECT", null);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return new SendResult(Outcome.UNKNOWN, "SUBMITTED", null);
+        } catch (Exception uncertain) {
+            return new SendResult(Outcome.UNKNOWN, "SUBMITTED", null);
+        }
+    }
+
+    private java.net.http.HttpRequest request(
+            SysSmsProvider provider,
+            String phone,
+            String signName,
+            String templateCode,
+            Map<String, String> params,
+            String deliveryKey)
+            throws Exception {
         if (signName == null || signName.isBlank()) {
             throw new IllegalArgumentException("阿里云短信缺少签名（模板或 sys_sms_provider.sign_name）");
         }
@@ -78,6 +144,12 @@ public class AliyunSmsProvider implements SmsProvider {
         p.put("TemplateParam", objectMapper.writeValueAsString(params == null ? Map.of() : params));
         p.put("Timestamp", UTC_ISO.format(ZonedDateTime.now(ZoneOffset.UTC)));
         p.put("Version", "2017-05-25");
+        // Correlation only: Aliyun OutId does not promise idempotent submission.
+        p.put(
+                "OutId",
+                java.util.HexFormat.of()
+                        .formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                                .digest(deliveryKey.getBytes(StandardCharsets.UTF_8))));
 
         String canonical = p.entrySet().stream()
                 .map(e -> rfc3986Encode(e.getKey()) + "=" + rfc3986Encode(e.getValue()))
@@ -93,22 +165,54 @@ public class AliyunSmsProvider implements SmsProvider {
                 .map(e -> rfc3986Encode(e.getKey()) + "=" + rfc3986Encode(e.getValue()))
                 .collect(Collectors.joining("&"));
 
-        java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder()
+        return java.net.http.HttpRequest.newBuilder()
                 .uri(URI.create(endpoint))
                 .timeout(java.time.Duration.ofSeconds(10))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(java.net.http.HttpRequest.BodyPublishers.ofString(body))
                 .build();
-        String resp = httpClient
-                .send(request, java.net.http.HttpResponse.BodyHandlers.ofString())
-                .body();
-        log.info("[Sms][ALIYUN] phone={} template={} resp={}", phone, templateCode, resp);
+    }
 
-        // {"Code":"OK","BizId":"...","RequestId":"..."}；失败如 isv.BUSINESS_LIMIT_CONTROL
-        String code = objectMapper.readTree(resp).path("Code").asText("");
-        if (!"OK".equalsIgnoreCase(code)) {
-            throw new IllegalStateException("阿里云短信返回 Code=" + code);
-        }
+    private static java.net.http.HttpResponse.BodySubscriber<byte[]> boundedResponse() {
+        return new java.net.http.HttpResponse.BodySubscriber<>() {
+            private final java.net.http.HttpResponse.BodySubscriber<byte[]> delegate =
+                    java.net.http.HttpResponse.BodySubscribers.ofByteArray();
+            private java.util.concurrent.Flow.Subscription subscription;
+            private long received;
+            private boolean stopped;
+
+            @Override
+            public java.util.concurrent.CompletionStage<byte[]> getBody() {
+                return delegate.getBody();
+            }
+
+            @Override
+            public void onSubscribe(java.util.concurrent.Flow.Subscription value) {
+                subscription = value;
+                delegate.onSubscribe(value);
+            }
+
+            @Override
+            public void onNext(java.util.List<java.nio.ByteBuffer> buffers) {
+                if (stopped) return;
+                for (var buffer : buffers) received += buffer.remaining();
+                if (received > 65536) {
+                    stopped = true;
+                    subscription.cancel();
+                    delegate.onError(new java.io.IOException("SMS_RESPONSE_LIMIT"));
+                } else delegate.onNext(buffers);
+            }
+
+            @Override
+            public void onError(Throwable failure) {
+                if (!stopped) delegate.onError(failure);
+            }
+
+            @Override
+            public void onComplete() {
+                if (!stopped) delegate.onComplete();
+            }
+        };
     }
 
     /** 阿里云 RPC 签名的 RFC3986 编码（* 等 7 个额外字符也要转义） */

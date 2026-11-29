@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="28.254" tests="13" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="transportFailureAfterSendRecordsUnknownOperationWithoutResend" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="4.264">
+    <system-err>Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\canace\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</system-err>
+  </testcase>
+  <testcase name="successWithProxyPoolJournalsLeaseIdAndKeepsLeaseUntilDurableEvidence" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="5.944">
+    <system-out>13:11:32.511 [main] WARN io.micrometer.core.instrument.MeterRegistry -- This Gauge has been already registered (MeterId{name='astral.job.database.active', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+</system-out>
+  </testcase>
+  <testcase name="lateConfirmCannotOverwriteTerminalOperationRecord" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="1.386" />
+  <testcase name="unknownAfterSendQuarantinesLeaseAndJournalsProxyLeaseId" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="4.136" />
+  <testcase name="concurrentSameDayPersistKeepsSingleRowAndBothTransactionsStayCommittable" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="1.244" />
+  <testcase name="poolWithoutUsableNodeBlocksAsProxyUnavailable" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="0.886" />
+  <testcase name="todaySubjectMismatchBlocksBeforeAnyWrite" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="1.062" />
+  <testcase name="identityMismatchStopsBeforeAnyWrite" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="1.047" />
+  <testcase name="transientDatabaseFenceFailureReachesTheKernelWithoutSendingAnAction" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="0.929" />
+  <testcase name="reconcileConfirmsUnknownOperationAndPersistsDailyResultSameBusinessDay" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="1.817" />
+  <testcase name="revokedGroupIsAuthGateFailureNeverPoolUnavailable" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="2.197" />
+  <testcase name="deviceBearerSuccessJournalsFencedOperationAndPersistsSingleDailyResult" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="2.005" />
+  <testcase name="revokedBearerBeforeActionLeavesNotSentOperationAndNoDailyResult" classname="com.astral.checkin.CheckinDeviceExecutionPostgresTest" time="1.298" />
+</testsuite>

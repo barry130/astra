@@ -73,13 +73,7 @@ export default function OverviewPanel() {
         />
       )}
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-          gap: 12,
-        }}
-      >
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
         <StatCard
           size="compact"
           label="提供方"
@@ -99,13 +93,7 @@ export default function OverviewPanel() {
         <StatCard size="compact" label="工具" value={data.toolCount} />
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-          gap: 12,
-        }}
-      >
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard size="compact" label="今日请求" value={data.todayRequestCount} />
         <StatCard size="compact" label="进行中" value={data.runningRequestCount} />
         <StatCard

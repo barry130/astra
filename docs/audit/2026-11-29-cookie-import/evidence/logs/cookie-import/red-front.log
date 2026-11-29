@@ -1,0 +1,67 @@
+✔ calendar requires preview and an uncertain retry retains the exact command identity and snapshot (1229.7076ms)
+✔ calendar version conflict invalidates the old preview and requires a new preview (427.0504ms)
+✔ dependency replay requires event id and posts trigger and definition versions (117.0721ms)
+✔ browser import requires cookies and accepts optional validated local storage (446.7447ms)
+✖ cookie import keeps the draft and reports verification failure until a verified retry (443.3205ms)
+✖ cookie import explains an unpublished workflow before accepting credentials (412.816ms)
+✔ proxy route change explicitly revokes and saves disabled using returned account version (466.3409ms)
+✔ statistics matrix shows positive complete evidence numerically and null coverage as uncomputed (98.8567ms)
+✔ delivery replay availability follows server eligibility even when state suggests otherwise (583.6129ms)
+✔ execution cancellation forwards the optional reason and keeps a cancellation-in-progress state (648.4884ms)
+✔ log gaps display exact server attempt times and counts including unknown without inventing sequence ranges (754.7638ms)
+✔ switching execution ids ignores a late log response from the previous execution (665.2967ms)
+✔ typed preview keeps partial moments and displays the server normalization and bounded-search reason (658.7467ms)
+✔ all trigger preview payloads include only the selected type fields (645.1597ms)
+✔ preview shows the selected timezone and preserves random candidate ranges (549.9514ms)
+✔ changing a preview draft aborts its request and rejects a late response without hiding the new result (572.2721ms)
+✔ malformed detailed preview is an error instead of a successful empty list (532.291ms)
+✔ dispatcher-disabled settings explain that queued manual jobs wait for re-enabling (485.7606ms)
+✔ daily schedule validates hours and keeps custom cron drafts when switching presets (498.4359ms)
+✔ saving the visible scheduler control preserves collapsed policy fields and version (563.1589ms)
+✔ statistics with no sites shows configuration guidance instead of a perpetual loading state (258.5176ms)
+✔ read tables distinguish loading, errors and empty states and retain data on refresh failure (401.027ms)
+✔ monitor sections load on first expansion and preserve the queue filter when collapsed (495.7819ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 21
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12861.7736
+
+✖ failing tests:
+
+test at tests\job-checkin-command-ui.test.cjs:252:1
+✖ cookie import keeps the draft and reports verification failure until a verified retry (443.3205ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\job-checkin-command-ui.test.cjs:276:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\job-checkin-command-ui.test.cjs:291:1
+✖ cookie import explains an unpublished workflow before accepting credentials (412.816ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /先.*发布.*操作流程/. Input:
+  
+  '导入 Cookie — FixtureCookie 必填；浏览器执行站点还可导入允许来源的本地存储。凭据加密存储且不回显，导入后须通过会话校验。目标来源Cookie 请求头浏览器本地存储（可选 JSON，最多 256 KiB）仅限站点允许来源；最多 32 个来源、每来源 200 个键。不会读取或回填已保存凭据。提交导入取消关闭'
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\job-checkin-command-ui.test.cjs:300:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '导入 Cookie — FixtureCookie 必填；浏览器执行站点还可导入允许来源的本地存储。凭据加密存储且不回显，导入后须通过会话校验。目标来源Cookie 请求头浏览器本地存储（可选 JSON，最多 256 KiB）仅限站点允许来源；最多 32 个来源、每来源 200 个键。不会读取或回填已保存凭据。提交导入取消关闭',
+    expected: /先.*发布.*操作流程/,
+    operator: 'match',
+    diff: 'simple'
+  }

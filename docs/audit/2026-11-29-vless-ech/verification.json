@@ -1,0 +1,513 @@
+{
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "includesUncommittedChanges": true,
+  "artifact": {
+    "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-5b2af4e5fbec49b2.jar",
+    "sha256": "5b2af4e5fbec49b2fc48c8b0a88a048adb91aa23430665008cc1ac62d19d85bc",
+    "inputs": 1291
+  },
+  "backendInputs": 1291,
+  "regression": {
+    "status": "PASS",
+    "tests": 58,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "com.astral.checkin.proxy.CheckinProxyPostgresTest",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.astral.checkin.proxy.Hysteria2ProfileTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.astral.checkin.proxy.Hysteria2TunnelTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.astral.checkin.proxy.ProxyProtocolsTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.astral.checkin.proxy.ProxySubscriptionParserTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.astral.checkin.proxy.VlessProfileTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.astral.checkin.proxy.XrayTunnelTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "staticAndBuild": {
+    "spotless": "PASS",
+    "package": "PASS"
+  },
+  "subscription": {
+    "nodes": 58,
+    "reasons": {},
+    "groupId": 1001005,
+    "status": "PASS",
+    "supported": 58,
+    "nodesImportedOrProbed": 0
+  },
+  "http": {
+    "status": "PASS",
+    "groupId": "1009015",
+    "groupName": "ECH 楠岃瘉-1ad9e740",
+    "nodeId": "1008121",
+    "temporaryNodeArchived": true,
+    "dispatcherEnabled": false,
+    "realSubscriptionRequested": false,
+    "healthProbeRequested": false,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-capabilities",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1009015/subscription/preview",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1009015/subscription/preview",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1009015/subscription/import",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1009015/subscription/import",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1008121",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1008121",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1008121/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1008121/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/logout",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 401
+      }
+    ]
+  },
+  "frontend": {
+    "status": "INHERITED",
+    "sourceAndStagedInputHashesMatch": true,
+    "inputs": 283,
+    "priorAudit": "../2026-11-29-site-editor/verification.json"
+  },
+  "browser": {
+    "status": "PASS",
+    "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+    "browserId": "2",
+    "tabId": "8",
+    "checks": [
+      "Reloaded the local application after the backend replacement; existing admin session remained valid",
+      "Opened the disabled ECH fixture group and its subscription dialog",
+      "Selected pasted content and entered a synthetic VLESS WebSocket TLS ECH link with the same parameter shape as the affected subscription",
+      "Clicked fetch nodes; the UI displayed 1 discovered and 1 importable node, with the confirm import button enabled",
+      "Cancelled the fixture preview without importing and returned to the affected subscription group",
+      "Affected subscription group still contains zero nodes; no real nodes imported or probed"
+    ],
+    "realSubscriptionPreview": "Verified separately through the real authenticated HTTP endpoint: 58/58 supported",
+    "limitations": [
+      "No actual remote proxy health check",
+      "No real subscription import",
+      "No external site task"
+    ]
+  },
+  "services": {
+    "backendPid": 36884,
+    "frontendPid": 32248,
+    "listeners": [
+      {
+        "LocalAddress": "::1",
+        "LocalPort": 5432,
+        "OwningProcess": 43516
+      },
+      {
+        "LocalAddress": "127.0.0.1",
+        "LocalPort": 27000,
+        "OwningProcess": 36884
+      },
+      {
+        "LocalAddress": "127.0.0.1",
+        "LocalPort": 6379,
+        "OwningProcess": 19248
+      },
+      {
+        "LocalAddress": "127.0.0.1",
+        "LocalPort": 5432,
+        "OwningProcess": 43516
+      },
+      {
+        "LocalAddress": "127.0.0.1",
+        "LocalPort": 3000,
+        "OwningProcess": 32248
+      }
+    ],
+    "readiness": "UP",
+    "auditPostgresStopped": true
+  },
+  "notRun": [
+    "Real proxy-node health checks",
+    "Real subscription import",
+    "Remote site tasks",
+    "Full repository regression"
+  ],
+  "evidence": [
+    {
+      "path": "evidence/artifact.json",
+      "sha256": "bdacfe1c9b185a0f1bb873ed7b4b96b9687114b889425005036255ed0cb1b882"
+    },
+    {
+      "path": "evidence/browser.json",
+      "sha256": "fdfc4aadbd242c72072539844ce7efc541d298be7e4258374f688f825e65abdd"
+    },
+    {
+      "path": "evidence/check-inputs.json",
+      "sha256": "2ddc51e7dd1cfa0ae558af06b9a6b9ea3c3c898ee5495d8a723bb41d42989d60"
+    },
+    {
+      "path": "evidence/check.command.json",
+      "sha256": "2a2beeec45a49217d39ef9ef0979bc8d00ba656a68b00efa1eff426ccba8e79c"
+    },
+    {
+      "path": "evidence/check.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/check.log",
+      "sha256": "516cca3bd394b253f494c6b1dd30484a66987956435b16131bae0fac59c47c10"
+    },
+    {
+      "path": "evidence/cleanup.json",
+      "sha256": "122dcba297e92166024920f00cde762e3de56f252061627447e2a53b755eadf1"
+    },
+    {
+      "path": "evidence/final-check-inputs.json",
+      "sha256": "ec46fa9412e9f328280ed2d111603202694c33ab150f39bb4fb42257a77db9cc"
+    },
+    {
+      "path": "evidence/final-check.command.json",
+      "sha256": "2a2beeec45a49217d39ef9ef0979bc8d00ba656a68b00efa1eff426ccba8e79c"
+    },
+    {
+      "path": "evidence/final-check.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/final-check.log",
+      "sha256": "716cbf6b44783ead554e6b34f9fb03bbc9cffdc296d3673f19a92c3ff960c211"
+    },
+    {
+      "path": "evidence/final-package-inputs.json",
+      "sha256": "ec46fa9412e9f328280ed2d111603202694c33ab150f39bb4fb42257a77db9cc"
+    },
+    {
+      "path": "evidence/final-package-reports/TEST-com.astral.checkin.proxy.CheckinProxyPostgresTest.xml",
+      "sha256": "876834ee263e62a1d8ddb44106d6a082c88f1bf96c07a87bb6087c38bfe90e98"
+    },
+    {
+      "path": "evidence/final-package-reports/TEST-com.astral.checkin.proxy.Hysteria2ProfileTest.xml",
+      "sha256": "58b8e1354f1f1f3c336d5fca01e089b2dd3a2b7207f77d444d5448b07c1d1c49"
+    },
+    {
+      "path": "evidence/final-package-reports/TEST-com.astral.checkin.proxy.Hysteria2TunnelTest.xml",
+      "sha256": "53eb689c55c791f3792dce5920bd3a7e237d9ab78ade93c68c8b992bb5d53272"
+    },
+    {
+      "path": "evidence/final-package-reports/TEST-com.astral.checkin.proxy.ProxyProtocolsTest.xml",
+      "sha256": "4fb31bbf4e09c2df37713f86f496067b23083d8c812edb1801e4bccdb380a3f5"
+    },
+    {
+      "path": "evidence/final-package-reports/TEST-com.astral.checkin.proxy.ProxySubscriptionParserTest.xml",
+      "sha256": "56359030fa6980537a6fa778e30bc42b319268a9f33d5d532f9f6a1392422a9c"
+    },
+    {
+      "path": "evidence/final-package-reports/TEST-com.astral.checkin.proxy.VlessProfileTest.xml",
+      "sha256": "677177d3b5f324d1113a94e7acadde0da8cf498b0c0cf74d096ac823bc5dff94"
+    },
+    {
+      "path": "evidence/final-package-reports/TEST-com.astral.checkin.proxy.XrayTunnelTest.xml",
+      "sha256": "f6cbfba6d90e713dce64c42eefd6d0fc32ed5a24bd8741b5be52a3f0ee0719bd"
+    },
+    {
+      "path": "evidence/final-package.command.json",
+      "sha256": "1e49df298e913096693337c2a94582538cdf678b56b3beec1d2a5f1382904ebf"
+    },
+    {
+      "path": "evidence/final-package.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/final-package.log",
+      "sha256": "2ac5de1324dd69ca2bf20f5410473b47a666696a0d197c0ffcd8be5fac500f88"
+    },
+    {
+      "path": "evidence/focused-inputs.json",
+      "sha256": "6710e875470ba9d817ebecdf91d523134a5cc03b7fb3287bb1c2033d52d092ba"
+    },
+    {
+      "path": "evidence/focused-reports/TEST-com.astral.checkin.proxy.CheckinProxyPostgresTest.xml",
+      "sha256": "1966c271319a0d8a54eb93d48edb2117aef27af9d98d6e3073964c8e19cb3a33"
+    },
+    {
+      "path": "evidence/focused-reports/TEST-com.astral.checkin.proxy.Hysteria2ProfileTest.xml",
+      "sha256": "bf18558b0f3cf1c921c179861bd37c11f4ee9ca7baf61d405139b841cc529000"
+    },
+    {
+      "path": "evidence/focused-reports/TEST-com.astral.checkin.proxy.Hysteria2TunnelTest.xml",
+      "sha256": "665507b1ca98a7746bcfe863863534a326cd66d655154b37054ee17f50412769"
+    },
+    {
+      "path": "evidence/focused-reports/TEST-com.astral.checkin.proxy.ProxyProtocolsTest.xml",
+      "sha256": "889d89e3e1248b607b85c48ecbd59d62a4500457563beb665caf3cd251e536b9"
+    },
+    {
+      "path": "evidence/focused-reports/TEST-com.astral.checkin.proxy.ProxySubscriptionParserTest.xml",
+      "sha256": "226698c9397f7cffa7886d33535d938174d5208ebf430daa10e525ea7132dbfc"
+    },
+    {
+      "path": "evidence/focused-reports/TEST-com.astral.checkin.proxy.VlessProfileTest.xml",
+      "sha256": "22599d5fbac10b23f0b0a5f73b56d9b24e7e11b9573bac75b91de797d2e4cd9f"
+    },
+    {
+      "path": "evidence/focused-reports/TEST-com.astral.checkin.proxy.XrayTunnelTest.xml",
+      "sha256": "d11eb6d7d0438b1a43eeccdba5f937c8383cdb508ae4a8c95d060b40fade7feb"
+    },
+    {
+      "path": "evidence/focused.command.json",
+      "sha256": "ea7b62b5cd5a3c3df13733c1552ecac4c8d3ad33911982db211e7d791155dbff"
+    },
+    {
+      "path": "evidence/focused.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/focused.log",
+      "sha256": "a54c808714454d03afb37874c9abee00fa4c7d437216c72225c2bdd4dabd7a6e"
+    },
+    {
+      "path": "evidence/format-inputs.json",
+      "sha256": "9892f961bfbc0e4f17912e40852821f034b901c1fb737ec7a092f22ce69fc557"
+    },
+    {
+      "path": "evidence/format.command.json",
+      "sha256": "601146e230b8513c9b8e516bd3778347cb58ce349ed62de26a517f2923b0a1f2"
+    },
+    {
+      "path": "evidence/format.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/format.log",
+      "sha256": "b0ac451708084731fc46b6cf9a4dbacd0325d33a2a16cd2c190279d1e96fcff6"
+    },
+    {
+      "path": "evidence/frontend-inputs.json",
+      "sha256": "71f320b4797b842c793150b9aa5d6cb1367e2eecf9029c02d6085df6ea0aeafe"
+    },
+    {
+      "path": "evidence/http.json",
+      "sha256": "c9d6dc372ba2fa52ba2c22340802d120d747f8828816954a3a4e9f471cca9776"
+    },
+    {
+      "path": "evidence/jp-subscription-after-20261129.json",
+      "sha256": "0c1787648576cb16e596101ca4ddb15645b2ce488c6b3464954dd2df1a34dec3"
+    },
+    {
+      "path": "evidence/jp-subscription-before-20261129.json",
+      "sha256": "ff6c5c626fc7b5bff0f3e66c63fc6eb897b2415a542b221470e4fc35c9111496"
+    },
+    {
+      "path": "evidence/jp-subscription-http-20261129.json",
+      "sha256": "f1854f3e62b172c99e3b96d0650cbd841302d22d678a1c8fd52134c786c0105e"
+    },
+    {
+      "path": "evidence/jp-subscription-shape-20261129.json",
+      "sha256": "341b6fa3a0520afbcea83ac298fab3a8e1ba876d37c3f2188df68c5940669081"
+    },
+    {
+      "path": "evidence/package-inputs.json",
+      "sha256": "2ddc51e7dd1cfa0ae558af06b9a6b9ea3c3c898ee5495d8a723bb41d42989d60"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.proxy.CheckinProxyPostgresTest.xml",
+      "sha256": "2470bf213fedc027e4cfa534c20216987cdeac4eebb9b7f05802ab9dbf741852"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.proxy.Hysteria2ProfileTest.xml",
+      "sha256": "0ae92a7faee38cd0ba034d2be0fe39ea65992b86b0494d502fe9fba2845839d7"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.proxy.Hysteria2TunnelTest.xml",
+      "sha256": "f33673e0396cdd904e4adb979b1538e9eafc8facc86a536d5d2d034395194942"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.proxy.ProxyProtocolsTest.xml",
+      "sha256": "622fce55dcb1afd521199fa07f1092adf6045c05f40d9870a48a0a40c5c55759"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.proxy.ProxySubscriptionParserTest.xml",
+      "sha256": "4f023ac98ec6e6b45bee9d498344892c228e6b42fe66e5c75d2012deb472fe97"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.proxy.VlessProfileTest.xml",
+      "sha256": "6c3ff8eca7e8000e87b3df9e70ee1aa4338430dcfe3765fbe8d7313cbad5e524"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.proxy.XrayTunnelTest.xml",
+      "sha256": "5e583baad65134a9fed721dd462474a9a4bcd5d9a7a4c1b294dadb45084aca34"
+    },
+    {
+      "path": "evidence/package.command.json",
+      "sha256": "1e49df298e913096693337c2a94582538cdf678b56b3beec1d2a5f1382904ebf"
+    },
+    {
+      "path": "evidence/package.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/package.log",
+      "sha256": "72087e25723d6ef734de05e6ccb39dba8afdfbcbefba91938f051c3b8b04099f"
+    },
+    {
+      "path": "evidence/record_vless_ech.py",
+      "sha256": "32ee7102c68433aba16ef3d6760be99ef579cb1534091732e176af4d539ea320"
+    },
+    {
+      "path": "evidence/red-inputs.json",
+      "sha256": "26225567a8d373f0ec1642479d4c65d44d733ec2fdcea25ad26b5fe7b413288b"
+    },
+    {
+      "path": "evidence/red-reports/TEST-com.astral.checkin.proxy.VlessProfileTest.xml",
+      "sha256": "6de1a9d41c474559635b5cd19bcbade9113fe236f4b7fd6a326a7e465e3c3b2a"
+    },
+    {
+      "path": "evidence/red.command.json",
+      "sha256": "3e029f1454c62e7dd97271fdb8a44606182b27f0d66ce5c7eb81d190d3de071d"
+    },
+    {
+      "path": "evidence/red.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/red.log",
+      "sha256": "fa5723d9181f44a414c85490ca68179e749cc494b6b42bdac3b0b3625e94851c"
+    },
+    {
+      "path": "evidence/services.json",
+      "sha256": "0a840bffd35aa2a52d8f3ede00767a6b6fc97dfc96f289345dc0bafbc1b989ac"
+    },
+    {
+      "path": "evidence/verify_vless_ech.py",
+      "sha256": "b1a02f0ea528f1cee38e1fe9db9d3fd61d2aa444ff4458121e5d420771e01f1f"
+    },
+    {
+      "path": "evidence/verify_vless_ech_http.cjs",
+      "sha256": "6ad82ca422c2879df11f2d990aad8c3490a4a4930a95e0e03d6c2d10cc4cea5b"
+    }
+  ]
+}

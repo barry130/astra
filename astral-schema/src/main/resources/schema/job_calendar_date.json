@@ -1,0 +1,107 @@
+{
+  "tableName": "job_calendar_date",
+  "tableComment": "任务日历例外日期",
+  "moduleName": "job",
+  "className": "JobCalendarDate",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "calendar_id",
+      "fieldName": "calendarId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "local_date",
+      "fieldName": "localDate",
+      "fieldType": "LocalDate",
+      "jdbcType": "DATE",
+      "isRequired": true
+    },
+    {
+      "columnName": "action",
+      "fieldName": "action",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true
+    },
+    {
+      "columnName": "remark",
+      "fieldName": "remark",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_calendar_date_1",
+      "columns": [
+        "calendar_id",
+        "local_date"
+      ],
+      "isUnique": true
+    }
+  ],
+  "managedConstraints": [
+    { "name": "trg_cov_job_calendar_date_ins", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_job_calendar_date_upd", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_job_calendar_date_del", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_job_calendar_date_guard", "kind": "TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageSourceGuard" },
+    {
+      "name": "fk_job_calendar_date_calendar",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "calendar_id"
+      ],
+      "validatorId": "job.foreignKey"
+    }
+  ]
+}

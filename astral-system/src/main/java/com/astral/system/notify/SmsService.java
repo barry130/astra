@@ -21,6 +21,16 @@ public interface SmsService {
     /** 管理端模板试发：指定供应商（null 自动按权重选择），真实发送一条 */
     void testSendTemplate(Long templateId, Long providerId, String phone, Map<String, String> variables);
 
+    /** Sends one approved frozen template through one current provider, without failover. */
+    com.astral.job.api.JobNotificationBridge.SendResult sendOnce(
+            Long templateId,
+            Long providerId,
+            String phone,
+            String templateCode,
+            String signName,
+            Map<String, String> variables,
+            String deliveryKey);
+
     /** 失效供应商缓存：供应商 新增/更新/删除/启停 后调用 */
     void evictProviderCache();
 

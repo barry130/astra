@@ -10,7 +10,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Card, Tag, Tooltip } from '@/components/antd-compat';
-import { ExclamationCircleOutlined } from '@/components/antd-compat/icons';
+import { EmptyState } from '@/components/EmptyState';
 
 import { fetchDictOptions, type DictOption } from '@/api/dict';
 
@@ -230,23 +230,12 @@ export function Panel({ title, extra, children, bodyStyle, style }: PanelProps) 
 /** 页面顶部说明条：一句话讲清楚这个页签在管什么 */
 export function Hint({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        gap: 8,
-        alignItems: 'flex-start',
-        padding: '9px 12px',
-        marginBottom: 12,
-        borderRadius: 8,
-        fontSize: 12.5,
-        lineHeight: 1.7,
-        background: 'var(--muted, rgba(127,127,127,0.07))',
-        color: 'var(--muted-foreground, inherit)',
-      }}
-    >
-      <ExclamationCircleOutlined style={{ marginTop: 3, opacity: 0.6, flex: 'none' }} />
-      <div>{children}</div>
-    </div>
+    <details className="border-border/60 text-muted-foreground mb-4 rounded-lg border px-3 py-2 text-[13px]">
+      <summary className="hover:text-foreground focus-visible:outline-ring cursor-pointer font-medium select-none">
+        配置说明
+      </summary>
+      <div className="pt-2 leading-relaxed">{children}</div>
+    </details>
   );
 }
 
@@ -262,7 +251,7 @@ export function ReadOnlyNote({ show }: { show: boolean }) {
 
 /** 空表格的占位文案 */
 export function emptyText(text: string) {
-  return <span style={{ opacity: 0.5, fontSize: 13 }}>{text}</span>;
+  return <EmptyState description={text} />;
 }
 
 /* ==================== 通用异步加载 ==================== */

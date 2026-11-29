@@ -1,0 +1,198 @@
+{
+  "tableName": "checkin_auth_attempt",
+  "tableComment": "签到授权尝试",
+  "moduleName": "checkin",
+  "className": "CheckinAuthAttempt",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "account_id",
+      "fieldName": "accountId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "generation",
+      "fieldName": "generation",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "kind",
+      "fieldName": "kind",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "device_code_cipher",
+      "fieldName": "deviceCodeCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "user_code_cipher",
+      "fieldName": "userCodeCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "candidate_credentials_cipher",
+      "fieldName": "candidateCredentialsCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "verification_uri",
+      "fieldName": "verificationUri",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 2048
+    },
+    {
+      "columnName": "expires_at",
+      "fieldName": "expiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "next_poll_at",
+      "fieldName": "nextPollAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "poll_interval_seconds",
+      "fieldName": "pollIntervalSeconds",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "lease_owner",
+      "fieldName": "leaseOwner",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "lease_epoch",
+      "fieldName": "leaseEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "lease_until",
+      "fieldName": "leaseUntil",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "base_credential_version",
+      "fieldName": "baseCredentialVersion",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "requested_by",
+      "fieldName": "requestedBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "failure_code",
+      "fieldName": "failureCode",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_checkin_auth_account_generation",
+      "columns": [
+        "account_id",
+        "generation"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_checkin_auth_state_poll",
+      "columns": [
+        "state",
+        "next_poll_at",
+        "id"
+      ]
+    },
+    {
+      "indexName": "uk_checkin_auth_active",
+      "columns": [
+        "account_id"
+      ],
+      "isUnique": true,
+      "predicate": {
+        "op": "IN",
+        "column": "state",
+        "literals": [
+          {
+            "type": "STRING",
+            "value": "CREATED"
+          },
+          {
+            "type": "STRING",
+            "value": "PENDING"
+          },
+          {
+            "type": "STRING",
+            "value": "PROVIDER_AUTHORIZED"
+          },
+          {
+            "type": "STRING",
+            "value": "EXCHANGING"
+          }
+        ]
+      }
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_checkin_auth_account",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "account_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    }
+  ]
+}

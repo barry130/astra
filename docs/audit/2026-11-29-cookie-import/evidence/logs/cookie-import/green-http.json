@@ -1,0 +1,182 @@
+{
+  "status": "PASS",
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/9223372036854775807/cookie-imports",
+      "http": 200,
+      "code": 300,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001004/cookie-imports",
+      "http": 200,
+      "code": 403,
+      "errorCode": "AUTH013"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001004/cookie-imports",
+      "http": 200,
+      "code": 300,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001004",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001004",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001004/archive",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1003006",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites/1003006/archive",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001005/cookie-imports",
+      "http": 200,
+      "code": 403,
+      "errorCode": "AUTH013"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001005/cookie-imports",
+      "http": 200,
+      "code": 300,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001005",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001005",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1001005/archive",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1003007",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites/1003007/archive",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/logout",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 401,
+      "errorCode": "AUTH001"
+    }
+  ],
+  "externalSiteRequested": false,
+  "dispatcherEnabled": false
+}

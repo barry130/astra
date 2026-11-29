@@ -1,0 +1,182 @@
+{
+  "status": "PASS",
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts",
+      "http": 200,
+      "code": 403
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+      "http": 200,
+      "code": 320
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts",
+      "http": 200,
+      "code": 300
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000001",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000001/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1002004",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites/1002004/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts",
+      "http": 200,
+      "code": 403
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+      "http": 200,
+      "code": 320
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000002",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/1000002/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1002005",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites/1002005/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/logout",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 401
+    }
+  ],
+  "dispatcherEnabled": false,
+  "externalSiteRequested": false,
+  "userAccountsChanged": false
+}

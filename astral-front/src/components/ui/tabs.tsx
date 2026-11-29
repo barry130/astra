@@ -9,7 +9,7 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
-      className={cn('flex flex-col gap-2', className)}
+      className={cn('flex min-w-0 flex-col gap-2', className)}
       {...props}
     />
   );
@@ -20,7 +20,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        'inline-flex h-10 w-fit items-center justify-center gap-1 rounded-full bg-[var(--color-bg-tint)] p-1 text-[color:var(--color-text-tertiary)]',
+        'inline-flex w-full min-w-0 items-center justify-start gap-1 overflow-x-auto border-b border-border text-muted-foreground',
         className,
       )}
       {...props}
@@ -33,10 +33,10 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        'inline-flex h-full flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-transparent px-3.5 py-1 text-[13px] font-medium whitespace-nowrap transition-[color,background-color,box-shadow]',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 border-b-2 border-transparent px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors',
         'focus-visible:ring-[3px] focus-visible:ring-ring/25 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50',
         'hover:text-[color:var(--color-text)]',
-        'data-[state=active]:bg-card data-[state=active]:text-[color:var(--color-text)] data-[state=active]:shadow-[0_1px_2px_rgba(16,32,26,0.08)]',
+        'data-[state=active]:border-primary data-[state=active]:text-foreground',
         '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
         className,
       )}
@@ -49,7 +49,7 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn('flex-1 outline-none', className)}
+      className={cn('min-w-0 flex-1 outline-none', className)}
       {...props}
     />
   );

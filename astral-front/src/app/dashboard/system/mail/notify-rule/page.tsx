@@ -706,7 +706,6 @@ export default function NotifyRulePage() {
             onChange={(e) => setKeyword(e.target.value)}
             onSearch={() => loadData(1, pagination.pageSize)}
           />
-          <Button onClick={() => loadData(1, pagination.pageSize)}>查询</Button>
         </div>
 
         <ResizableTable

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DataTable } from '@/components/data-table/DataTable';
+import { TablePagination } from '@/components/data-table/TablePagination';
 import {
   columnTitleText,
   resolveColumnKey,
@@ -357,7 +358,19 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
         mode === 'fill' && totalPx > 0
           ? `${((effectiveWidths[key] / totalPx) * 100).toFixed(4)}%`
           : effectiveWidths[key];
-      return { ...col, key, width, title: titleNode };
+      return {
+        ...col,
+        key,
+        width,
+        title: titleNode,
+        onCell: (record, index) => {
+          const cell = col.onCell?.(record, index);
+          return {
+            ...cell,
+            className: `${cell?.className ?? ''}${isActionCol(col) ? ' rt-actions' : ''}`,
+          };
+        },
+      };
     });
   }, [visibleCols, effectiveWidths, mode, totalPx, resizable, startDrag]);
 
@@ -373,11 +386,14 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
    * - 加载中隐藏「暂无数据」：翻页 / 筛选触发 loading 时不显示空态，
    *   避免把「正在加载」误读成「没有数据」
    */
-  const emptyNode = loading
-    ? null
-    : (locale?.emptyText ?? (
-        <EmptyState description="暂无数据" padding={20} ariaLabel="暂无数据" />
-      ));
+  const isLoading =
+    loading === true || (!!loading && typeof loading === 'object' && loading.spinning !== false);
+  const emptyNode =
+    typeof locale?.emptyText === 'string' || locale?.emptyText == null ? (
+      <EmptyState description={locale?.emptyText ?? '暂无数据'} padding={40} />
+    ) : (
+      locale.emptyText
+    );
 
   // ---------- 列设置面板 ----------
   const toggleCol = (key: ColumnKey) =>
@@ -430,6 +446,21 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
   );
 
   const wrapperClass = `rt-table rt-table--${mode}${className ? ` ${className}` : ''}`;
+
+  if (!isLoading && !dataSource?.length) {
+    return (
+      <div className={wrapperClass} ref={wrapRef} style={style}>
+        {emptyNode}
+        {resolvedPagination &&
+          ((resolvedPagination.total ?? 0) > 0 || (resolvedPagination.current ?? 1) > 1) && (
+            <TablePagination
+              pagination={resolvedPagination}
+              total={resolvedPagination.total ?? 0}
+            />
+          )}
+      </div>
+    );
+  }
 
   if (mode === 'card') {
     return (

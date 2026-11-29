@@ -157,7 +157,12 @@ test('an old UNKNOWN usage can be located by date and reconciled with actual tok
   } finally { await React.act(async () => root.unmount()); container.remove(); }
 });
 
-test('tool reconciliation submits only the observed outcome and note and never approves or resends', async () => {
+test('tool reconciliation submits only the observed outcome and note and never approves or resends', async context => {
+  const nativeMatches = dom.window.Element.prototype.matches;
+  context.mock.method(dom.window.Element.prototype, 'matches', function (selector) {
+    if (selector === ':modal' || selector === ':fullscreen' || selector === ':popover-open') return false;
+    return nativeMatches.call(this, selector);
+  });
   const load = createSourceLoader({ '@/context/AuthContext': auth });
   const api = load('api/client.ts'); api.setCsrfToken('fixture-csrf');
   const { default: Panel } = load('components/ai/admin/RequestPanel.tsx');

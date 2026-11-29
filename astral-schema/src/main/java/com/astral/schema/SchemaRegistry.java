@@ -293,6 +293,8 @@ public class SchemaRegistry {
 
         TableSchema oldSchema = SCHEMA_CACHE.get(tableName);
         newSchema.setTableName(tableName);
+        validateForSave(newSchema);
+        SchemaCodeGenerator.generateAlterSql(oldSchema, newSchema, SqlDialect.POSTGRESQL);
 
         Path filePath = resolveSchemaFile(tableName);
         MAPPER.writeValue(filePath.toFile(), newSchema);
@@ -315,6 +317,7 @@ public class SchemaRegistry {
             throw new IllegalArgumentException("schema不能为空");
         }
         SqlIdentifiers.requireValid(schema.getTableName(), "表名");
+        validateForSave(schema);
         if (SCHEMA_CACHE.containsKey(schema.getTableName())) {
             throw new IOException("Table schema already exists: " + schema.getTableName());
         }
@@ -370,6 +373,12 @@ public class SchemaRegistry {
             throw new IOException("Resolved path escapes schema dir: " + tableName);
         }
         return target;
+    }
+
+    /** Validates metadata and pre-generates PostgreSQL DDL without persisting it. */
+    public static void validateForSave(TableSchema schema) {
+        SchemaPredicateValidator.validateSchema(schema);
+        SchemaCodeGenerator.generateCreateSql(schema, SqlDialect.POSTGRESQL);
     }
 
     /**

@@ -1,0 +1,1 @@
+["C:/apache-maven-3.9.6/bin/mvn.cmd", "-B", "-ntp", "-pl", "astral-plugin,astral-server", "-DspotlessFiles=.*CheckinProxy.*[.]java,.*CheckinReadService[.]java,.*CheckinExecutionPersistence[.]java,.*CheckinDeviceFlowPersistenceTest[.]java,.*CheckinDeviceExecutionPostgresTest[.]java,.*CheckinWritePersistenceTest[.]java,.*JobCheckinSeedMigrationTest[.]java", "spotless:check"]

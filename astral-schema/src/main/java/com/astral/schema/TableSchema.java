@@ -1,75 +1,76 @@
 package com.astral.schema;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import lombok.Data;
 
-/**
- * 表Schema定义
- * <p>
- * 描述数据库表的完整元数据信息，是代码生成的核心数据结构。
- * 从JSON Schema文件中反序列化得到，包含：
- * <ul>
- *   <li>表名、表注释、所属模块</li>
- *   <li>字段列表（数据库字段）</li>
- *   <li>非数据库字段列表（Entity中需要但不对应数据库列的字段）</li>
- *   <li>索引列表</li>
- * </ul>
- * </p>
- * <p>
- * 提供包名计算方法，用于确定生成的Entity、Mapper、Service、Controller所在的包。
- * </p>
- */
+/** Table schema metadata used by entity synchronization and DDL generation. */
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TableSchema {
-    /** 数据库表名 */
     private String tableName;
-    /** 表注释/说明 */
     private String tableComment;
-    /** 所属模块名（用于生成Controller路径） */
     private String moduleName;
-    /** Java类名（大驼峰命名） */
     private String className;
-    /** 数据库字段列表 */
     private List<FieldSchema> fields;
-    /** 非数据库字段列表（标注 @TableField(exist = false)） */
     private List<FieldSchema> nonDbFields;
-    /** 索引列表 */
     private List<IndexSchema> indexes;
+    private ClockPolicy clockPolicy = ClockPolicy.LEGACY;
+    private List<ManagedConstraint> managedConstraints;
 
-    /**
-     * 获取Entity类所在的包名
-     *
-     * @return 固定返回 "com.astral.dao.entity"
-     */
+    /** Clock semantics for automatically filled timestamp fields. */
+    public enum ClockPolicy {
+        LEGACY,
+        UTC_DATABASE
+    }
+
+    /** Non-SQL declaration of constraints enforced by external migrations or validators. */
+    @Data
+    @JsonIgnoreProperties(ignoreUnknown = false)
+    public static class ManagedConstraint {
+        private String name;
+        private ConstraintKind kind;
+        private List<String> columns;
+
+        @JsonProperty("validatorId")
+        @JsonAlias("validator")
+        private String validatorId;
+
+        @JsonAnySetter
+        public void rejectUnknown(String property, Object value) {
+            throw new IllegalArgumentException("Unsupported managed constraint property: " + property);
+        }
+    }
+
+    /** Supported externally managed constraint categories; intentionally excludes raw SQL. */
+    public enum ConstraintKind {
+        CHECK,
+        FOREIGN_KEY,
+        DEFERRABLE_UNIQUE,
+        DEFERRED_TRIGGER,
+        EXCLUSION,
+        TRIGGER
+    }
+
+    /** Gets the entity package name. */
     public String getPackageName() {
         return "com.astral.dao.entity";
     }
 
-    /**
-     * 获取Mapper接口所在的包名
-     *
-     * @return 固定返回 "com.astral.dao.mapper"
-     */
+    /** Gets the mapper package name. */
     public String getMapperPackageName() {
         return "com.astral.dao.mapper";
     }
 
-    /**
-     * 获取Service接口所在的包名
-     *
-     * @return 固定返回 "com.astral.server.service"
-     */
+    /** Gets the service package name. */
     public String getServicePackageName() {
         return "com.astral.server.service";
     }
 
-    /**
-     * 获取Controller类所在的包名
-     *
-     * @return 固定返回 "com.astral.server.controller"
-     */
+    /** Gets the controller package name. */
     public String getControllerPackageName() {
         return "com.astral.server.controller";
     }

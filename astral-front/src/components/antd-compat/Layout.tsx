@@ -118,7 +118,9 @@ export function SpaceBase({
               ? 'flex-end'
               : align === 'baseline'
                 ? 'baseline'
-                : 'center',
+                : align === 'start'
+                  ? 'flex-start'
+                  : 'center',
         ...style,
       }}
     >

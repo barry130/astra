@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinWritePersistenceTest" time="43.53" tests="18" errors="1" skipped="0" failures="0" flakes="0">
+  <testcase name="accountRouteRequiresHealthyPoolAndExplicitFalseClearsTheGroup" classname="com.astral.checkin.CheckinWritePersistenceTest" time="8.176">
+    <system-out>15:11:26.356 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.5.Final
+15:11:30.361 [main] WARN io.micrometer.core.instrument.MeterRegistry -- This Gauge has been already registered (MeterId{name='astral.job.database.active', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+</system-out>
+    <system-err>Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\canace\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</system-err>
+  </testcase>
+  <testcase name="cookieImportVerificationEmitsAuthorizationCompletedOutboxForWaitingAuthWake" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.635" />
+  <testcase name="concurrentDuplicateLabelsLeaveOnlyOneAccountDefinitionPair" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.661" />
+  <testcase name="originLimitIncludesBaseAndRejectedSiteWritesLeaveNoChanges" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.53" />
+  <testcase name="explicitSessionRevokeIsAuditedAndReplayDoesNotAdvanceGeneration" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.006" />
+  <testcase name="httpSiteStillRejectsBrowserAndCookieTextAdaptersWithoutWritingAccounts" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.876" />
+  <testcase name="changedIdentityClearsCredentialsAndRefreshStateBeforeItCanBeEnabled" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.227" />
+  <testcase name="siteCreationAddsItsOwnOriginToExtraOriginsAndRetainsSeconds" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.562" />
+  <testcase name="equivalentOriginOrderCanBeSavedWithAccountsButRoutingChangesRemainBlocked" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.84" />
+  <testcase name="siteCreationDefaultsToItsOwnOriginAndNormalizesMinutePrecision" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.925" />
+  <testcase name="staleSiteVersionRejectsAccountBeforeCreatingAnyChildRows" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.883" />
+  <testcase name="siteUpdatePreservesOmittedExtrasAndExplicitEmptyClearsOnlyExtras" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.208" />
+  <testcase name="revokeRefusesUnknownAndPreservesCredentialsAndVersion" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.074" />
+  <testcase name="changingIdentityAndEnablingInTheSameSaveIsRejectedWithoutLosingTheOldSession" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.088" />
+  <testcase name="accountAuditFailureRollsBackAccountDefinitionAndResourceTogether" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.102" />
+  <testcase name="browserCookieAccountCanBeCreatedAndEditedWithoutAnHttpVerifier" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.658">
+    <error message="JDBC commit failed" type="org.springframework.transaction.TransactionSystemException">org.springframework.transaction.TransactionSystemException: JDBC commit failed
+	at org.springframework.jdbc.datasource.DataSourceTransactionManager.translateException(DataSourceTransactionManager.java:477)
+	at org.springframework.jdbc.datasource.DataSourceTransactionManager.doCommit(DataSourceTransactionManager.java:346)
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processCommit(AbstractPlatformTransactionManager.java:794)
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:757)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:149)
+	at com.astral.job.database.JobTransactionTemplate.execute(JobTransactionTemplate.java:56)
+	at com.astral.checkin.CheckinService.createAccount(CheckinService.java:553)
+	at com.astral.checkin.CheckinWritePersistenceTest.browserCookieAccountCanBeCreatedAndEditedWithoutAnHttpVerifier(CheckinWritePersistenceTest.java:425)
+Caused by: org.postgresql.util.PSQLException: ERROR: Checkin account and definition binding do not match
+  在位置：PL/pgSQL function checkin_assert_definition_binding(bigint) line 22 at RAISE
+SQL statement "SELECT checkin_assert_definition_binding(definition_key)"
+PL/pgSQL function checkin_account_binding_constraint() line 13 at PERFORM
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2993)
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2656)
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:446)
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:403)
+	at org.postgresql.jdbc.PgConnection.executeTransactionCommand(PgConnection.java:1022)
+	at org.postgresql.jdbc.PgConnection.commit(PgConnection.java:1044)
+	at org.springframework.jdbc.datasource.DataSourceTransactionManager.doCommit(DataSourceTransactionManager.java:343)
+	... 6 more
+</error>
+  </testcase>
+  <testcase name="createsDisabledAccountWithExactlyOneOwnedDraftAndAccountResource" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.979" />
+  <testcase name="archiveWaitsForGraphBeforeLockingTheDefinition" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.02" />
+</testsuite>

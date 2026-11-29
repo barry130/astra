@@ -9,6 +9,7 @@ import {
   Children,
   isValidElement,
   useEffect,
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -18,7 +19,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Loader2, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogContentSurface, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
 /* ================================================================ Modal */
@@ -126,7 +127,7 @@ export function Modal({
   };
 
   const defaultFooter = (
-    <div className="mt-5 flex justify-end gap-2">
+    <div className="flex flex-wrap justify-end gap-2">
       <Button variant="outline" disabled={cancelButtonProps?.disabled} onClick={onCancel}>
         {cancelText}
       </Button>
@@ -195,7 +196,7 @@ export function Modal({
         {resolvedFooter ? (
           <div
             className={cn(
-              'flex flex-wrap items-center justify-end gap-2 border-t border-[color:var(--color-border-light)] bg-[var(--color-bg-tint)] py-3.5',
+              'flex flex-wrap items-center justify-end gap-2 rounded-b-[inherit] border-t border-[color:var(--color-border-light)] bg-[var(--color-bg-tint)] py-3.5',
               isCompact ? 'px-4' : 'px-6',
             )}
           >
@@ -265,7 +266,7 @@ export function Drawer({
           )}
           onClick={() => maskClosable && onClose?.()}
         />
-        <DialogPrimitive.Content
+        <DialogContentSurface
           data-slot="dialog-content"
           className={cn(
             'bg-card fixed z-50 flex flex-col border-[color:var(--color-border-light)] shadow-[0_28px_70px_-30px_rgba(16,32,26,0.35)] outline-none',
@@ -308,7 +309,7 @@ export function Drawer({
               {footer}
             </div>
           ) : null}
-        </DialogPrimitive.Content>
+        </DialogContentSurface>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   );
@@ -406,6 +407,8 @@ function TabsBase({
   const card = type === 'card' || type === 'editable-card';
   /** 已访问过的页签（keep-alive 集合）：懒挂载后保留状态，避免切换丢失 */
   const mountedKeysRef = useRef<Set<string>>(new Set());
+  const tabsId = useId();
+  const tabRefs = useRef(new Map<string, HTMLButtonElement>());
 
   const select = (key: string) => {
     if (activeKey === undefined) setInner(key);
@@ -413,14 +416,13 @@ function TabsBase({
   };
 
   return (
-    <div className={cn('w-full', className)} style={style}>
-      <div className="flex w-full flex-wrap items-center gap-3">
+    <div className={cn('w-full min-w-0', className)} style={style}>
+      <div className="flex w-full min-w-0 flex-wrap items-center gap-3">
         <div
           role="tablist"
           className={cn(
-            'tabs-scroll flex w-fit items-center gap-1',
-            // 卡片型页签保留贴边外观；普通页签改成 B 端常见的分段胶囊
-            card ? 'border-border border-b' : 'rounded-full bg-[var(--color-bg-tint)] p-1',
+            'tabs-scroll border-border flex max-w-full min-w-0 items-center gap-1 border-b',
+            !card && 'flex-1',
           )}
         >
           {list.map((tab) => {
@@ -430,13 +432,38 @@ function TabsBase({
                 key={tab.key}
                 type="button"
                 role="tab"
+                id={`${tabsId}-tab-${tab.key}`}
+                aria-controls={`${tabsId}-panel-${tab.key}`}
                 aria-selected={on}
+                tabIndex={on ? 0 : -1}
                 disabled={tab.disabled}
+                ref={(element) => {
+                  if (element) tabRefs.current.set(tab.key, element);
+                  else tabRefs.current.delete(tab.key);
+                }}
                 onClick={() => select(tab.key)}
+                onKeyDown={(event) => {
+                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                  event.preventDefault();
+                  const enabled = list.filter((item) => !item.disabled);
+                  const index = enabled.findIndex((item) => item.key === tab.key);
+                  const nextIndex =
+                    event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? enabled.length - 1
+                        : (index + (event.key === 'ArrowRight' ? 1 : -1) + enabled.length) %
+                          enabled.length;
+                  const next = enabled[nextIndex];
+                  if (next) {
+                    select(next.key);
+                    tabRefs.current.get(next.key)?.focus();
+                  }
+                }}
                 className={cn(
                   // inline-flex + items-center：Tailwind preflight 把 svg 设为 display:block，
                   // 页签标签里若写成 <span><Icon /> 文案</span>，图标会独占一行把文案挤下去
-                  'inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors',
+                  'focus-visible:ring-ring inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset [&_svg]:size-4',
                   size === 'small' ? 'text-[12.5px]' : 'text-[13px]',
                   tab.disabled && 'cursor-not-allowed opacity-40',
                   card
@@ -448,11 +475,11 @@ function TabsBase({
                           : 'bg-[var(--color-bg-tint)] text-[color:var(--color-text-tertiary)] hover:text-[color:var(--color-text)]',
                       )
                     : cn(
-                        'rounded-full',
-                        size === 'small' ? 'px-3 py-1' : 'px-3.5 py-1.5',
+                        'border-b-2',
+                        size === 'small' ? 'px-3 py-2' : 'px-3.5 py-2.5',
                         on
-                          ? 'bg-card font-medium text-[color:var(--color-text)] shadow-[0_1px_2px_rgba(16,32,26,0.08)]'
-                          : 'text-[color:var(--color-text-tertiary)] hover:text-[color:var(--color-text)]',
+                          ? 'border-primary text-foreground font-medium'
+                          : 'text-muted-foreground hover:text-foreground border-transparent',
                       ),
                 )}
               >
@@ -479,7 +506,14 @@ function TabsBase({
           const on = tab.key === activeKeyNow;
           if (!on && !everMounted.has(tab.key) && !tab.forceRender) return null;
           return (
-            <div key={tab.key} role="tabpanel" hidden={!on} className={cn('pt-4', !on && 'hidden')}>
+            <div
+              key={tab.key}
+              role="tabpanel"
+              id={`${tabsId}-panel-${tab.key}`}
+              aria-labelledby={`${tabsId}-tab-${tab.key}`}
+              hidden={!on}
+              className={cn('min-w-0 pt-4', !on && 'hidden')}
+            >
               {tab.children}
             </div>
           );

@@ -1,0 +1,30 @@
+{
+  "backend": {
+    "pid": 46020,
+    "executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe",
+    "arguments": [
+      "-Dastral.schema.sync-on-startup=false",
+      "-jar",
+      "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-297f272425a705f9.jar",
+      "--spring.profiles.active=preview",
+      "--spring.config.location=classpath:/application.yml,file:///F:/qtMusic/local/astral-preview/application-preview.properties"
+    ],
+    "directory": "F:\\qtMusic\\local\\astral-preview",
+    "log": "F:\\qtMusic\\local\\astral-preview\\logs\\backend.log"
+  },
+  "frontend": {
+    "pid": 32248,
+    "executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe",
+    "arguments": [
+      "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone\\server.js"
+    ],
+    "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone",
+    "log": "F:\\qtMusic\\local\\astral-preview\\logs\\frontend.log"
+  },
+  "postgresTest": {
+    "port": 29685,
+    "status": "STOPPED",
+    "dataRetained": true
+  },
+  "readiness": "UP"
+}

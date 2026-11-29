@@ -1,0 +1,1 @@
+["F:/qtMusic/local/node24/dist/node.exe", "node_modules/prettier/bin/prettier.cjs", "--ignore-path", ".gitignore", "--check", "src/components/ui/dialog.tsx", "src/components/ui/popover.tsx"]

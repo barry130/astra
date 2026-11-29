@@ -1,0 +1,1 @@
+["C:/apache-maven-3.9.6/bin/mvn.cmd", "-B", "-ntp", "-pl", "astral-server", "-am", "-Dtest=CheckinSubscriptionDownloaderTest,CheckinHttpTransportTest,CheckinProxyTransportTest,PinnedDnsResolverTest,ProxySubscriptionParserTest", "-Dsurefire.failIfNoSpecifiedTests=false", "test"]

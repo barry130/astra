@@ -1,0 +1,1 @@
+["F:/qtMusic/local/node24/dist/node.exe", "node_modules/prettier/bin/prettier.cjs", "--write", "src/components/checkin/CheckinManagement.tsx", "src/api/checkin.ts"]

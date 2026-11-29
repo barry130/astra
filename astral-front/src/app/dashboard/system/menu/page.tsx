@@ -19,7 +19,6 @@ import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  MenuOutlined,
   HolderOutlined,
 } from '@/components/antd-compat/icons';
 import {
@@ -322,7 +321,7 @@ export default function MenuPage() {
     {
       title: '操作',
       key: 'action',
-      width: 240,
+      width: 300,
       render: (_: unknown, record: DisplayMenu) =>
         record.pluginDeclared ? (
           <span className="text-muted-foreground text-xs">插件代码声明，只读</span>
@@ -377,14 +376,10 @@ export default function MenuPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="菜单管理" description="后台菜单结构、图标与权限标识维护" />
-      <Card
-        title={
-          <>
-            <MenuOutlined /> 菜单管理
-          </>
-        }
-        extra={
+      <PageHeader
+        title="菜单管理"
+        description="维护导航层级与访问权限，拖动或使用上下移调整顺序"
+        actions={
           canEdit && (
             <Button
               type="primary"
@@ -396,7 +391,8 @@ export default function MenuPage() {
             </Button>
           )
         }
-      >
+      />
+      <Card>
         <AdminLoadNotice
           error={loadError}
           hasData={data.length > 0}

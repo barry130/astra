@@ -65,6 +65,9 @@ public class SchemaCodeGenerator {
         // 统一用 TreeSet 输出字典序 import，保证生成结果与 Spotless/Palantir 的 import 排序一致。
         TreeSet<String> imports = new TreeSet<>();
         imports.add("com.baomidou.mybatisplus.annotation.TableName");
+        if (schema.getClockPolicy() == TableSchema.ClockPolicy.UTC_DATABASE) {
+            imports.add("com.astral.common.annotation.DatabaseUtc");
+        }
         if (hasTableId) {
             imports.add("com.baomidou.mybatisplus.annotation.IdType");
             imports.add("com.baomidou.mybatisplus.annotation.TableId");
@@ -131,6 +134,9 @@ public class SchemaCodeGenerator {
         imports.forEach(i -> sb.append("import ").append(i).append(";\n"));
         sb.append("\n");
         sb.append("@Data\n");
+        if (schema.getClockPolicy() == TableSchema.ClockPolicy.UTC_DATABASE) {
+            sb.append("@DatabaseUtc\n");
+        }
         sb.append("@TableName(\"").append(schema.getTableName()).append("\")\n");
         sb.append("public class ").append(className).append(" {\n\n");
 
@@ -471,12 +477,15 @@ public class SchemaCodeGenerator {
      */
     public static String generateCreateSql(TableSchema schema, SqlDialect dialect) {
         SqlDialect db = dialect == null ? SqlDialect.POSTGRESQL : dialect;
+        SchemaPredicateValidator.validateSchema(schema);
+        validateDialect(schema, db);
         StringBuilder sb = new StringBuilder();
         String tableName = schema.getTableName();
         // 标识符校验 + 加引号：表名会被拼进 DDL，未校验即构成 DDL 注入；
         // 加引号同时避免与 SQL 关键字（如 user、order）冲突
         SqlIdentifiers.requireValid(tableName, "表名");
         String quotedTable = quoteIdentifier(tableName, db);
+        appendManagedConstraintNotice(sb, schema);
         sb.append("CREATE TABLE IF NOT EXISTS ").append(quotedTable).append(" (\n");
 
         List<String> columnDefs =
@@ -541,8 +550,15 @@ public class SchemaCodeGenerator {
                 .append(" ON ")
                 .append(quotedTable)
                 .append("(")
-                .append(columns.stream().map(c -> quoteIdentifier(c, dialect)).collect(Collectors.joining(", ")))
-                .append(");\n");
+                .append(columns.stream()
+                        .map(c -> quoteIdentifier(c, dialect)
+                                + (sortOrder(index, c) == IndexSchema.SortOrder.DESC ? " DESC" : ""))
+                        .collect(Collectors.joining(", ")))
+                .append(")");
+        if (index.getPredicate() != null) {
+            sb.append(" WHERE ").append(SchemaPredicateValidator.renderPostgres(schema, index.getPredicate()));
+        }
+        sb.append(";\n");
     }
 
     /**
@@ -633,13 +649,40 @@ public class SchemaCodeGenerator {
      * @param index 索引定义
      * @return 签名
      */
-    private static String indexSignature(IndexSchema index) {
+    public static String indexSignature(TableSchema schema, IndexSchema index) {
+        SchemaPredicateValidator.validateSchema(schema);
         return (index.isUnique() ? "U:" : "N:")
-                + (index.getColumns() == null
+                + index.getColumns().stream()
+                        .map(c -> c + ":" + sortOrder(index, c))
+                        .collect(Collectors.joining(","))
+                + ";P:"
+                + (index.getPredicate() == null
                         ? ""
-                        : index.getColumns().stream()
-                                .map(c -> c == null ? "" : c.trim().toLowerCase(Locale.ROOT))
-                                .collect(Collectors.joining(",")));
+                        : SchemaPredicateValidator.canonicalPredicate(schema, index.getPredicate()));
+    }
+
+    public static String resolveIndexNameForCatalog(String tableName, IndexSchema index) {
+        return resolveIndexName(tableName, index);
+    }
+
+    public static IndexSchema.SortOrder sortOrder(IndexSchema index, String column) {
+        return index.getColumnOrders() == null
+                ? IndexSchema.SortOrder.ASC
+                : index.getColumnOrders().getOrDefault(column, IndexSchema.SortOrder.ASC);
+    }
+
+    private static void validateDialect(TableSchema schema, SqlDialect dialect) {
+        if (dialect != SqlDialect.MYSQL) return;
+        if (schema.getIndexes() != null
+                && schema.getIndexes().stream().anyMatch(index -> index.getPredicate() != null)) {
+            throw new IllegalArgumentException("DIALECT_UNSUPPORTED: MySQL does not support partial indexes");
+        }
+        for (FieldSchema field : schema.getFields()) {
+            if (field.getScale() != null && field.getScale() > 30) {
+                throw new IllegalArgumentException(
+                        "DIALECT_UNSUPPORTED: MySQL decimal scale exceeds 30: " + field.getColumnName());
+            }
+        }
     }
 
     /**
@@ -891,6 +934,22 @@ public class SchemaCodeGenerator {
      * @param dialect SQL方言
      * @return SQL类型字符串
      */
+    private static void appendManagedConstraintNotice(StringBuilder sql, TableSchema schema) {
+        if (schema.getManagedConstraints() == null
+                || schema.getManagedConstraints().isEmpty()) return;
+        sql.append(
+                "-- MANAGED_CONSTRAINTS_EXTERNAL: apply the owning Flyway migration; this export is incomplete without it.\n");
+        for (TableSchema.ManagedConstraint constraint : schema.getManagedConstraints()) {
+            sql.append("-- ")
+                    .append(constraint.getName())
+                    .append(" [")
+                    .append(constraint.getKind())
+                    .append("] validator=")
+                    .append(constraint.getValidatorId())
+                    .append("\n");
+        }
+    }
+
     private static String getSqlType(FieldSchema field, SqlDialect dialect) {
         boolean pg = dialect == SqlDialect.POSTGRESQL;
         String jdbcType = field.getJdbcType() == null
@@ -908,7 +967,10 @@ public class SchemaCodeGenerator {
             case "DATE" -> "DATE";
             case "TIME" -> "TIME";
             case "BOOLEAN", "BIT" -> pg ? "BOOLEAN" : "TINYINT(1)";
-            case "DECIMAL", "NUMERIC" -> pg ? "NUMERIC(10,2)" : "DECIMAL(10,2)";
+            case "DECIMAL", "NUMERIC" ->
+                (pg ? "NUMERIC(" : "DECIMAL(")
+                        + (field.getPrecision() == null ? 10 : field.getPrecision()) + ","
+                        + (field.getScale() == null ? 2 : field.getScale()) + ")";
             case "FLOAT" -> "FLOAT";
             case "DOUBLE" -> pg ? "DOUBLE PRECISION" : "DOUBLE";
             case "VARBINARY" -> pg ? "BYTEA" : "VARBINARY(" + length + ")";
@@ -958,10 +1020,18 @@ public class SchemaCodeGenerator {
      */
     public static String generateAlterSql(TableSchema oldSchema, TableSchema newSchema, SqlDialect dialect) {
         SqlDialect db = dialect == null ? SqlDialect.POSTGRESQL : dialect;
+        SchemaPredicateValidator.validateSchema(oldSchema);
+        SchemaPredicateValidator.validateSchema(newSchema);
+        validateDialect(oldSchema, db);
+        validateDialect(newSchema, db);
         StringBuilder sb = new StringBuilder();
         SqlIdentifiers.requireValid(newSchema.getTableName(), "表名");
         String rawTableName = newSchema.getTableName();
         String tableName = quoteIdentifier(rawTableName, db);
+        appendManagedConstraintNotice(sb, newSchema);
+        if (!Objects.equals(oldSchema.getManagedConstraints(), newSchema.getManagedConstraints())) {
+            appendManagedConstraintNotice(sb, oldSchema);
+        }
 
         List<String> oldColumnNames =
                 oldSchema.getFields().stream().map(FieldSchema::getColumnName).collect(Collectors.toList());
@@ -1084,7 +1154,8 @@ public class SchemaCodeGenerator {
         for (Map.Entry<String, IndexSchema> entry : oldIndexes.entrySet()) {
             IndexSchema newIndex = newIndexes.get(entry.getKey());
             IndexSchema oldIndex = entry.getValue();
-            boolean changed = newIndex == null || !indexSignature(oldIndex).equals(indexSignature(newIndex));
+            boolean changed = newIndex == null
+                    || !indexSignature(oldSchema, oldIndex).equals(indexSignature(newSchema, newIndex));
             if (changed) {
                 appendDropIndex(sb, oldIndex, rawTableName, tableName, db);
             }
@@ -1092,7 +1163,8 @@ public class SchemaCodeGenerator {
         for (Map.Entry<String, IndexSchema> entry : newIndexes.entrySet()) {
             IndexSchema oldIndex = oldIndexes.get(entry.getKey());
             IndexSchema newIndex = entry.getValue();
-            boolean changed = oldIndex == null || !indexSignature(oldIndex).equals(indexSignature(newIndex));
+            boolean changed = oldIndex == null
+                    || !indexSignature(oldSchema, oldIndex).equals(indexSignature(newSchema, newIndex));
             if (changed) {
                 appendCreateIndex(sb, newSchema, newIndex, tableName, db);
             }
@@ -1139,7 +1211,16 @@ public class SchemaCodeGenerator {
     private static boolean typeEqual(FieldSchema oldField, FieldSchema newField) {
         String oldType = normalizeType(oldField.getJdbcType());
         String newType = normalizeType(newField.getJdbcType());
-        return Objects.equals(oldType, newType) && Objects.equals(oldField.getLength(), newField.getLength());
+        if (!Objects.equals(oldType, newType)) return false;
+        if ("DECIMAL".equals(oldType)) {
+            return Objects.equals(
+                            Objects.requireNonNullElse(oldField.getPrecision(), 10),
+                            Objects.requireNonNullElse(newField.getPrecision(), 10))
+                    && Objects.equals(
+                            Objects.requireNonNullElse(oldField.getScale(), 2),
+                            Objects.requireNonNullElse(newField.getScale(), 2));
+        }
+        return Objects.equals(oldField.getLength(), newField.getLength());
     }
 
     /**
@@ -1149,7 +1230,8 @@ public class SchemaCodeGenerator {
      * @return 规范化后的类型
      */
     private static String normalizeType(String jdbcType) {
-        return jdbcType == null ? null : jdbcType.trim().toUpperCase(Locale.ROOT);
+        String normalized = jdbcType == null ? null : jdbcType.trim().toUpperCase(Locale.ROOT);
+        return "NUMERIC".equals(normalized) ? "DECIMAL" : normalized;
     }
 
     /**

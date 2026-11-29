@@ -1,0 +1,182 @@
+{
+  "tableName": "job_run_log",
+  "tableComment": "任务运行日志",
+  "moduleName": "job",
+  "className": "JobRunLog",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "execution_id",
+      "fieldName": "executionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "attempt_id",
+      "fieldName": "attemptId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "sequence_no",
+      "fieldName": "sequenceNo",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "occurred_at",
+      "fieldName": "occurredAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {
+      "columnName": "phase",
+      "fieldName": "phase",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "step_id",
+      "fieldName": "stepId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 96
+    },
+    {
+      "columnName": "level",
+      "fieldName": "level",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true
+    },
+    {
+      "columnName": "event_code",
+      "fieldName": "eventCode",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "elapsed_ms",
+      "fieldName": "elapsedMs",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "detail_json",
+      "fieldName": "detailJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "artifact_id",
+      "fieldName": "artifactId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "expires_at",
+      "fieldName": "expiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_run_log_1",
+      "columns": [
+        "execution_id",
+        "sequence_no"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_job_run_log_2",
+      "columns": [
+        "expires_at",
+        "id"
+      ],
+      "isUnique": false
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_job_log_artifact",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "artifact_id"
+      ],
+      "validatorId": "job.foreignKey"
+    },
+    {
+      "name": "fk_job_log_attempt",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "attempt_id"
+      ],
+      "validatorId": "job.foreignKey"
+    },
+    {
+      "name": "fk_job_log_execution",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "execution_id"
+      ],
+      "validatorId": "job.foreignKey"
+    }
+  ]
+}

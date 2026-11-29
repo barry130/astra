@@ -41,8 +41,7 @@ export default function AdminQaPage() {
     <div className="space-y-4">
       <PageHeader
         title="答疑"
-        eyebrow="基于文档"
-        description="回答项目文档、接口契约、插件与部署相关的问题。每条结论都会附带文档出处，点引用可以直接看原文。"
+        description="查阅项目文档、接口与部署说明，点击回答中的引用核对原文。"
         actions={
           canExport ? (
             <Tag color="default">
@@ -63,14 +62,7 @@ export default function AdminQaPage() {
           requireCitation
           deniedText="当前账号没有使用答疑的权限（admin:ai:qa:use），请联系超级管理员授权。"
           context={() => ({ pageContext: 'dashboard/plugin/ai/qa' })}
-          banner={
-            <Alert
-              type="info"
-              showIcon
-              message="只回答文档里写过的内容"
-              description="如果文档没有覆盖，助手会直接说「文档里没有」，不会凭印象编造。引用里的路径与章节可用于核对。"
-            />
-          }
+          banner={<Alert type="info" showIcon message="回答以项目文档为依据，请结合引用核对。" />}
         />
       ) : (
         <Alert

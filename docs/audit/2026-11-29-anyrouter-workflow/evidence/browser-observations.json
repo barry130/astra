@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "surface": "CUA / browser 2 / tab 7",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "observed": [
+    "Existing AnyRouter draft version 1 passed static validation.",
+    "Publishing closed the confirmation dialog and refreshed the site to published without reloading the page.",
+    "Workflow version 1 is shown as published with the same content hash.",
+    "Cookie import opens without the unpublished-workflow blocker; no cookie was submitted.",
+    "Account remains disabled and unverified; automatic dispatcher remains disabled."
+  ],
+  "externalObservation": {
+    "source": "Existing user Chrome DevTools Network responses and loaded bundle inspected earlier in this task",
+    "identity": "GET /api/user/self; data.username with success boolean",
+    "action": "POST /api/user/sign_in; empty body; application/json with success true",
+    "identityHeader": "New-Api-User",
+    "responseDate": "Sun, 29 Nov 2026 07:30:53 GMT",
+    "newSigninSubmittedByAgent": false,
+    "rewardAmountVerified": false,
+    "rewardResetTimeVerified": false,
+    "credentialsRecorded": false
+  }
+}

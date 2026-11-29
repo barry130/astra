@@ -64,7 +64,22 @@ public final class NotifyEventRegistry {
     /** 触发方标识：反馈插件 */
     private static final String SENDER_FEEDBACK = "feedback";
 
+    public static final String JOB_EXECUTION_FAILED = "jobExecutionFailed";
+    public static final String JOB_CIRCUIT_OPENED = "jobCircuitOpened";
+    public static final String JOB_CIRCUIT_RECOVERED = "jobCircuitRecovered";
+    public static final String JOB_EFFECT_UNKNOWN = "jobEffectUnknown";
+    public static final String CHECKIN_AUTHORIZATION_REQUIRED = "checkinAuthorizationRequired";
+    public static final String CHECKIN_AUTHORIZATION_COMPLETED = "checkinAuthorizationCompleted";
+    public static final String CHECKIN_DAILY_SUMMARY = "checkinDailySummary";
+
     private static final List<NotifyEventDef> EVENTS = List.of(
+            jobEvent(JOB_EXECUTION_FAILED, "任务执行失败", "任务最终失败或已确认超时", "system"),
+            jobEvent(JOB_CIRCUIT_OPENED, "任务熔断开启", "任务熔断器进入开启状态", "system"),
+            jobEvent(JOB_CIRCUIT_RECOVERED, "任务熔断恢复", "任务熔断器恢复正常", "system"),
+            jobEvent(JOB_EFFECT_UNKNOWN, "任务效果待核验", "外部动作效果尚未确认，需核验或人工处置", "system"),
+            jobEvent(CHECKIN_AUTHORIZATION_REQUIRED, "签到账号需要授权", "账号凭据不可用且无法自动恢复", "checkin"),
+            jobEvent(CHECKIN_AUTHORIZATION_COMPLETED, "签到账号授权完成", "目标站会话已验证", "checkin"),
+            jobEvent(CHECKIN_DAILY_SUMMARY, "签到每日汇总", "按站点业务日汇总已验证成果与未完成账号", "checkin"),
             new NotifyEventDef(
                     QT_PASSWORD_RESET_CODE,
                     "找回密码验证码",
@@ -155,6 +170,34 @@ public final class NotifyEventRegistry {
                     NoticeConstants.TYPE_NOTICE,
                     List.of(),
                     SENDER_SYSTEM));
+
+    private static NotifyEventDef jobEvent(String code, String name, String description, String sender) {
+        return new NotifyEventDef(
+                code,
+                name,
+                description,
+                List.of(
+                        new NotifyEventField("siteLabel", "站点标签"),
+                        new NotifyEventField("accountLabel", "账号标签"),
+                        new NotifyEventField("executionId", "执行 ID"),
+                        new NotifyEventField("definitionId", "任务定义 ID"),
+                        new NotifyEventField("userId", "通知接收用户 ID"),
+                        new NotifyEventField("result", "执行结果"),
+                        new NotifyEventField("reason", "错误类别"),
+                        new NotifyEventField("occurredAt", "事件发生时间"),
+                        new NotifyEventField("businessDate", "站点业务日期"),
+                        new NotifyEventField("credentialVersion", "账号凭据版本"),
+                        new NotifyEventField("suppressedCount", "静默窗口内抑制的事件数量"),
+                        new NotifyEventField("successCount", "已验证成功账号数"),
+                        new NotifyEventField("failedCount", "失败账号数"),
+                        new NotifyEventField("waitingAuthCount", "待授权账号数"),
+                        new NotifyEventField("missedCount", "漏签账号数"),
+                        new NotifyEventField("detailUrl", "管理端详情链接")),
+                List.of(NotifyChannel.EMAIL, NotifyChannel.SMS, NotifyChannel.INAPP),
+                NoticeConstants.TYPE_NOTICE,
+                List.of(),
+                sender);
+    }
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 

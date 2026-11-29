@@ -1,0 +1,34 @@
+{
+  "status": "PARTIAL",
+  "desktop": "PASS",
+  "browserId": "2",
+  "tabId": "3",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "viewport": {"width": 1280, "height": 720},
+  "observations": [
+    "Reloaded the latest frontend after starting the Hysteria2 backend.",
+    "The disabled Hysteria2 validation group opened its nodes in a named dialog.",
+    "Its existing disabled Hysteria2 node displayed the protocol and proxy.example:443 without returning credentials.",
+    "The edit dialog selected Hysteria2, left the saved link empty, and showed the core ready notice and UDP requirement.",
+    "Cancelling the edit returned focus to the node Edit button, with one dialog remaining.",
+    "Pasting a synthetic hy2 link produced one discovered node and one importable node.",
+    "The preview dialog measured x=300, y=85.3333, width=672, height=549.3334 inside a 1280x720 viewport; the screenshot showed no sidebar overlap or clipped controls.",
+    "Confirming the synthetic preview completed with zero additions, one duplicate and zero unsupported nodes.",
+    "Completing import returned focus to the subscription button and preserved the existing disabled node.",
+    "Closing the nodes dialog completed its animation, removed all dialogs, and returned focus to the corresponding View Nodes button."
+  ],
+  "narrowViewport": {
+    "status": "BLOCKED",
+    "reason": "The browser viewport set/reset capability repeatedly timed out in this task. The observed viewport remained 1280x720; no narrow-screen pass is claimed."
+  },
+  "fixture": {
+    "groupId": "1005011",
+    "groupName": "Hysteria2 验证-4bffb0f8",
+    "nodeId": "1004016",
+    "groupEnabled": false,
+    "nodeEnabled": false,
+    "subscriptionUrlRequested": false,
+    "healthProbeRequested": false,
+    "userGroupChanged": false
+  }
+}

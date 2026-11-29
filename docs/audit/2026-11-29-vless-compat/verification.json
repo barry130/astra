@@ -1,0 +1,382 @@
+{
+  "recordedAt": "2026-11-29T12:17:45.738795+08:00",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "includesUncommittedChanges": true,
+  "commitCreated": false,
+  "subagentsUsed": false,
+  "backendInputCount": 1289,
+  "frontendInputCount": 282,
+  "inputHashesRechecked": true,
+  "backendArtifact": {
+    "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-38c2f3dc0b23deca.jar",
+    "sha256": "38c2f3dc0b23deca04b6d8b16eaf3bf275092f76b729eb5c7802dacd2c50823e",
+    "inputs": 1289
+  },
+  "backend": {
+    "status": "PASS",
+    "tests": 45,
+    "suites": [
+      {
+        "class": "com.astral.checkin.proxy.CheckinProxyPostgresTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.Hysteria2ProfileTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.Hysteria2TunnelTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.ProxyProtocolsTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.ProxySubscriptionParserTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.VlessProfileTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.XrayTunnelTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "readiness": {
+      "status": "UP"
+    },
+    "fullReactorTests": "NOT_RUN"
+  },
+  "frontend": {
+    "status": "INHERITED",
+    "source": "../2026-11-29-proxy-recovery/verification.json",
+    "inputManifestMatchesPrevious": true,
+    "sourceAndStageHashesMatch": true,
+    "buildId": "mjpKzBud-qr2pbyGRfTZ2",
+    "previousTests": {
+      "status": "PASS",
+      "tests": 240,
+      "pass": 240,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "productionBuild": "PASS"
+    },
+    "rerunThisTask": false
+  },
+  "static": {
+    "spotlessAffectedJavaFiles": "PASS",
+    "checkstyle": "NOT_RUN",
+    "spotbugs": "NOT_RUN"
+  },
+  "subscriptionDiagnosis": {
+    "nodes": 58,
+    "beforeSupported": 14,
+    "afterSupported": 58,
+    "vlessNodes": 44,
+    "userSubscriptionReadOnly": true,
+    "nodesImportedOrProbed": 0,
+    "rawSubscriptionOrCredentialsRecorded": false
+  },
+  "http": {
+    "status": "PASS",
+    "groupId": "1006012",
+    "groupName": "VLESS 兼容验证-b6cb9c48",
+    "nodeId": "1005017",
+    "dispatcherEnabled": false,
+    "realSubscriptionRequested": false,
+    "healthProbeRequested": false,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-capabilities",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/subscription/preview",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/subscription/preview",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/subscription/import",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/subscription/import",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1006012",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1005017",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1005017",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1005017/settings",
+        "http": 200,
+        "code": 200
+      }
+    ]
+  },
+  "browser": {
+    "status": "PASS",
+    "method": "Actual in-app browser, observed through CUA accessibility state",
+    "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+    "fixtureGroup": "VLESS 兼容验证-b6cb9c48",
+    "observations": [
+      "查看节点 opens the selected group's node dialog.",
+      "Subscription import accepts pasted synthetic VLESS links.",
+      "A TCP/TLS link with empty host/path/serviceName/pcs, headerType=none, quicSecurity=none and insecure=0 is importable and retains its name 默认参数.",
+      "An insecure=1 link retains its name 证书设置 and displays VLESS 节点要求关闭证书验证，请开启证书验证并使用有效证书.",
+      "Preview displays 发现 2 个节点 · 可导入 1 个 and enables 确认导入.",
+      "Cancelling the preview returns to the same group; closing the node dialog returns to the proxy pool list."
+    ],
+    "confirmedImport": false,
+    "userGroupModified": false,
+    "healthProbeRequested": false,
+    "viewportChanges": "NOT_RUN"
+  },
+  "cleanup": {
+    "status": "PASS",
+    "groupId": "1006012",
+    "nodeId": "1005017",
+    "userDataChanged": false,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1005017/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1005017/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/archive",
+        "http": 200,
+        "code": 200
+      }
+    ]
+  },
+  "services": {
+    "backend": {
+      "pid": 4904,
+      "executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe",
+      "arguments": [
+        "-Dastral.schema.sync-on-startup=false",
+        "-jar",
+        "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-38c2f3dc0b23deca.jar",
+        "--spring.profiles.active=preview",
+        "--spring.config.location=classpath:/application.yml,file:///F:/qtMusic/local/astral-preview/application-preview.properties"
+      ],
+      "directory": "F:\\qtMusic\\local\\astral-preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\backend.log"
+    },
+    "frontend": {
+      "pid": 29940,
+      "executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe",
+      "arguments": [
+        "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone\\server.js"
+      ],
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\frontend.log"
+    },
+    "postgres": {
+      "pid": 43516,
+      "executable": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe",
+      "directory": "F:\\qtMusic\\local\\pgdata",
+      "port": 5432,
+      "database": "astral_preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\postgres.log"
+    },
+    "redis": {
+      "pid": 19248,
+      "executable": "F:\\qtMusic\\local\\redis8\\Redis-8.10.3-Windows-x64-msys2\\redis-server.exe",
+      "arguments": [
+        "--bind",
+        "127.0.0.1",
+        "--port",
+        "6379",
+        "--protected-mode",
+        "yes",
+        "--save",
+        "",
+        "--appendonly",
+        "no"
+      ],
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralPreview\\redis",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\redis.log"
+    }
+  },
+  "listeners": [
+    {
+      "LocalAddress": "::1",
+      "LocalPort": 5432,
+      "OwningProcess": 43516
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 27000,
+      "OwningProcess": 4904
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 6379,
+      "OwningProcess": 19248
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 5432,
+      "OwningProcess": 43516
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 3000,
+      "OwningProcess": 29940
+    }
+  ],
+  "testPostgres": {
+    "pid": 25464,
+    "dataPreserved": true,
+    "commandLine": "\"F:/qtMusic/local/pg/pgsql/bin/postgres.exe\"  -D \"C:/Users/canace/AppData/LocalLow/AstralCheckin-20261128/pgdata\" -h 127.0.0.1 -p 29685 ",
+    "status": "PASS",
+    "port": 29685,
+    "dataDirectory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\pgdata",
+    "executable": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe",
+    "stopped": true
+  },
+  "xray": {
+    "version": "26.11.9",
+    "path": "F:/qtMusic/local/xray-v26.11.9/xray.exe",
+    "sha256": "1ca7a2cf61ba2c5d20b21a80d405b57933939751081cb289f07bd8ddf7cc3185"
+  },
+  "boundaries": [
+    "The user's subscription was downloaded read-only for diagnosis; actual nodes were not imported or probed.",
+    "Parsing compatibility does not prove remote-node health or connectivity.",
+    "TCP, WebSocket and gRPC round trips use local real Xray fixtures; Reality/Vision use core configuration validation.",
+    "Dispatcher remains disabled. No external website task was run.",
+    "Frontend checks are inherited from identical inputs; no frontend files changed in this task.",
+    "Only this task's disabled synthetic node and group were archived.",
+    "The dedicated test PostgreSQL was stopped normally; its data and the preview services were preserved.",
+    "The earlier Qt source-release publishing issue is not closed by this work."
+  ]
+}

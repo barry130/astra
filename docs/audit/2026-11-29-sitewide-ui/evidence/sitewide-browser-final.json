@@ -1,0 +1,58 @@
+{
+  "completed": true,
+  "date": "2026-11-29",
+  "tool": "mcp__cua_repl",
+  "browser": "ChatGPT in-app browser",
+  "finalFrontendPid": 17620,
+  "subagentsUsed": false,
+  "finalBuildChecks": [
+    {
+      "path": "/dashboard/sequence",
+      "actions": ["typed job_ sequentially", "selected job_node_id", "waited for locked type", "clicked clear", "typed user_ sequentially"],
+      "observations": ["focus remains INPUT", "clear produces empty value and enabled type selector", "continued typing yields user_"],
+      "status": "passed"
+    },
+    {
+      "path": "/dashboard/sequence",
+      "actions": ["opened sequence configuration"],
+      "observations": ["10 visible system rows display 系统内置 · 只读", "system rows expose no edit/delete/toggle controls"],
+      "status": "passed"
+    },
+    {
+      "path": "/dashboard/plugin/ai/assistant",
+      "viewport": {"width": 375, "height": 812},
+      "actions": ["opened fresh page", "expanded and collapsed conversation list", "switched to dark and back to light"],
+      "observations": ["document scrollWidth is 375", "empty message area scrollTop is 0", "guidance title top 382.10 is below container top 348.60", "input area remains visible", "dark theme text and controls remain readable"],
+      "status": "passed"
+    },
+    {
+      "path": "/dashboard/job?tab=sites",
+      "actions": ["opened website tab", "waited for website configuration loading to finish"],
+      "observations": ["single 添加第一个站点 empty state", "one 添加站点 action", "no empty table header or pagination"],
+      "status": "passed"
+    },
+    {
+      "path": "/dashboard/job?tab=definitions",
+      "actions": ["returned to task list"],
+      "observations": ["task list loaded", "dispatcher remains disabled", "tab marked as user deliverable"],
+      "status": "passed"
+    }
+  ],
+  "earlierBuildChecksDuringThisRun": [
+    {"path": "/dashboard/system/table-schema", "observations": ["MoreActions opens", "PostgreSQL SQL preview renders", "dialog closed without executing SQL"]},
+    {"path": "/dashboard/job", "observations": ["task more menu opens", "edit wizard shows current daily schedule", "closed without saving"]},
+    {"origin": "http://localhost:3000", "path": "/login", "viewportWidth": 375, "observations": ["username/password and submit remain accessible", "no login submitted through this form"]},
+    {"origin": "http://127.0.0.1:3001", "paths": ["/", "/categories", "/wiki"], "observations": ["Astral page title", "desktop empty states", "375px Wiki and mobile navigation checked"]}
+  ],
+  "coverageMatrix": "docs/audit/2026-11-29-sitewide-ui/README.md",
+  "finalConsole": {"managementErrorsAndWarnings": [], "assistantErrorsAndWarnings": []},
+  "viewportOverrideReset": true,
+  "themeRestoredToLight": true,
+  "externalMessagesOrTasksExecuted": false,
+  "limitations": [
+    "No native operating-system IME session.",
+    "No real public article, wiki detail or share content in preview dataset.",
+    "No external mail, SMS, AI, storage or website task execution.",
+    "Temporary old data-URL error tabs could not be selected for cleanup due browser URL policy; no workaround attempted."
+  ]
+}

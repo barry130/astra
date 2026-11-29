@@ -34,7 +34,6 @@ import com.astral.system.service.SysConfigService;
 import com.astral.system.service.UserRoleService;
 import com.astral.system.service.UserService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.lang.management.ManagementFactory;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -893,11 +892,12 @@ public class AdminToolProvider implements AiToolProvider {
             if (config == null) {
                 return AiToolResult.rejected("配置项不存在，助手不允许新增配置：" + key);
             }
-            boolean updated = configService.update(new LambdaUpdateWrapper<SysConfig>()
-                    .eq(SysConfig::getId, config.getId())
-                    .eq(SysConfig::getConfigKey, key.trim())
-                    .set(SysConfig::getConfigValue, value)
-                    .set(SysConfig::getUpdateTime, LocalDateTime.now()));
+            boolean updated;
+            try {
+                updated = configService.updateValueByKey(key, value);
+            } catch (BusinessException rejected) {
+                return AiToolResult.rejected(rejected.getMessage());
+            }
             if (!updated) {
                 return AiToolResult.failed("配置项未更新，请刷新后核对");
             }

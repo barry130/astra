@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinWritePersistenceTest" time="38.537" tests="18" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="accountRouteRequiresHealthyPoolAndExplicitFalseClearsTheGroup" classname="com.astral.checkin.CheckinWritePersistenceTest" time="4.322">
+    <system-out>15:18:05.456 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.5.Final
+</system-out>
+  </testcase>
+  <testcase name="cookieImportVerificationEmitsAuthorizationCompletedOutboxForWaitingAuthWake" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.082" />
+  <testcase name="concurrentDuplicateLabelsLeaveOnlyOneAccountDefinitionPair" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.357" />
+  <testcase name="originLimitIncludesBaseAndRejectedSiteWritesLeaveNoChanges" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.039" />
+  <testcase name="explicitSessionRevokeIsAuditedAndReplayDoesNotAdvanceGeneration" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.1" />
+  <testcase name="httpSiteStillRejectsBrowserAndCookieTextAdaptersWithoutWritingAccounts" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.14" />
+  <testcase name="changedIdentityClearsCredentialsAndRefreshStateBeforeItCanBeEnabled" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.684" />
+  <testcase name="siteCreationAddsItsOwnOriginToExtraOriginsAndRetainsSeconds" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.665" />
+  <testcase name="equivalentOriginOrderCanBeSavedWithAccountsButRoutingChangesRemainBlocked" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.938" />
+  <testcase name="siteCreationDefaultsToItsOwnOriginAndNormalizesMinutePrecision" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.669" />
+  <testcase name="staleSiteVersionRejectsAccountBeforeCreatingAnyChildRows" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.821" />
+  <testcase name="siteUpdatePreservesOmittedExtrasAndExplicitEmptyClearsOnlyExtras" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.778" />
+  <testcase name="revokeRefusesUnknownAndPreservesCredentialsAndVersion" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.045" />
+  <testcase name="changingIdentityAndEnablingInTheSameSaveIsRejectedWithoutLosingTheOldSession" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.518" />
+  <testcase name="accountAuditFailureRollsBackAccountDefinitionAndResourceTogether" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.445" />
+  <testcase name="browserCookieAccountCanBeCreatedAndEditedWithoutAnHttpVerifier" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.576" />
+  <testcase name="createsDisabledAccountWithExactlyOneOwnedDraftAndAccountResource" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.905" />
+  <testcase name="archiveWaitsForGraphBeforeLockingTheDefinition" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.437" />
+</testsuite>

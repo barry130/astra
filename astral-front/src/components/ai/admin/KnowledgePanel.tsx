@@ -239,14 +239,7 @@ export default function KnowledgePanel() {
         </Space>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.05fr)',
-          gap: 16,
-          alignItems: 'start',
-        }}
-      >
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <ResizableTable
           resizeKey="ai-knowledge"
           rowKey="id"
@@ -269,7 +262,7 @@ export default function KnowledgePanel() {
             />
           ) : (
             <Card>
-              <Empty description="左侧选一个知识源，这里管理它的文档与索引" />
+              <Empty description="选择一个知识源，管理文档与索引" />
             </Card>
           )}
         </div>

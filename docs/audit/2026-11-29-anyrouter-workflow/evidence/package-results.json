@@ -1,0 +1,58 @@
+[
+  {
+    "name": "com.astral.checkin.browser.CheckinBrowserPolicyTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.astral.checkin.browser.CheckinBrowserRequestValuesTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.astral.checkin.browser.CheckinBrowserResponseTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.astral.checkin.browser.CheckinBrowserSessionTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.astral.checkin.CheckinBrowserAuthorizationWakePostgresTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.astral.checkin.CheckinBrowserJobHandlerPostgresTest",
+    "tests": "10",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.astral.checkin.CheckinWorkflowCompilerTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.astral.checkin.CheckinWritePersistenceTest",
+    "tests": "20",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  }
+]

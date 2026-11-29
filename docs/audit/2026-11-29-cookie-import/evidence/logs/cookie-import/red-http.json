@@ -1,0 +1,48 @@
+{
+  "status": "FAIL",
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/accounts/9223372036854775807/cookie-imports",
+      "http": 404,
+      "code": 404,
+      "errorCode": "COMMON003"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/logout",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    }
+  ],
+  "error": "/api/v1/admin/plugin/checkin/accounts/9223372036854775807/cookie-imports: HTTP 404\n\n404 !== 200\n"
+}

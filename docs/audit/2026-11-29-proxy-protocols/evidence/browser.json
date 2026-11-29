@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "date": "2026-11-29",
+  "origin": "http://127.0.0.1:3000",
+  "url": "/dashboard/job?tab=sites",
+  "browser": "ChatGPT in-app browser",
+  "groupId": "1000003",
+  "nodeIds": ["1001005", "1001006"],
+  "checks": [
+    "Protocol selector exposes HTTP, HTTPS, SOCKS5 and VLESS",
+    "VLESS replaces endpoint and credential fields with a masked share-link field",
+    "Capability request retry recovers after deploying the new backend, without a page reload",
+    "VLESS core ready message rendered",
+    "Create disabled VLESS node and immediately open edit without reload",
+    "VLESS edit shows endpoint, leaves share-link blank and retains encrypted configuration when saving weight",
+    "Create another node starts with fresh default draft",
+    "Create disabled SOCKS5 node and immediately reopen it with the saved host and port",
+    "Switching SOCKS5 to VLESS hides unrelated fields",
+    "Saving VLESS without a required link shows an actionable validation message",
+    "Switch back to SOCKS5 after validation failure and save successfully without reload",
+    "Reopen the VLESS node and observe weight 2 with blank masked share-link input",
+    "Screenshot inspected: dialog fields and action buttons visible and aligned at desktop viewport",
+    "Both fixture nodes stayed disabled and no probe action was clicked"
+  ],
+  "notRun": [
+    "Real user proxy endpoint",
+    "External TLS or Reality handshake",
+    "New mobile viewport audit"
+  ]
+}

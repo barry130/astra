@@ -1,0 +1,9 @@
+[
+  {
+    "name": "com.astral.checkin.browser.CheckinBrowserPolicyTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "1",
+    "skipped": "0"
+  }
+]

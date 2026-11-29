@@ -1,0 +1,147 @@
+{
+  "tableName": "job_circuit",
+  "tableComment": "任务熔断状态",
+  "moduleName": "job",
+  "className": "JobCircuit",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "circuit_key",
+      "fieldName": "circuitKey",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 192,
+      "isRequired": true
+    },
+    {"columnName":"owner_namespace","fieldName":"ownerNamespace","fieldType":"String","jdbcType":"VARCHAR","length":64},
+    {"columnName":"scope_kind","fieldName":"scopeKind","fieldType":"String","jdbcType":"VARCHAR","length":16},
+    {"columnName":"scope_ref","fieldName":"scopeRef","fieldType":"String","jdbcType":"VARCHAR","length":128},
+    {"columnName":"definition_id","fieldName":"definitionId","fieldType":"Long","jdbcType":"BIGINT"},
+    {"columnName":"cycle_epoch","fieldName":"cycleEpoch","fieldType":"Long","jdbcType":"BIGINT","isRequired":true,"defaultValue":"1"},
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true,
+      "defaultValue": "CLOSED"
+    },
+    {
+      "columnName": "consecutive_failures",
+      "fieldName": "consecutiveFailures",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "success_count",
+      "fieldName": "successCount",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "window_started_at",
+      "fieldName": "windowStartedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "opened_at",
+      "fieldName": "openedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "next_probe_at",
+      "fieldName": "nextProbeAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "policy_snapshot_json",
+      "fieldName": "policySnapshotJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "policy_version",
+      "fieldName": "policyVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true
+    },
+    {
+      "columnName": "last_reason",
+      "fieldName": "lastReason",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_circuit_1",
+      "columns": [
+        "circuit_key"
+      ],
+      "isUnique": true
+    },
+    {"indexName":"uk_job_circuit_owner_scope","columns":["owner_namespace","scope_kind","scope_ref"],"isUnique":true},
+    {"indexName":"idx_job_circuit_definition","columns":["definition_id"],"isUnique":false}
+  ],
+  "managedConstraints":[
+    {"name":"fk_job_circuit_definition","kind":"FOREIGN_KEY","columns":["definition_id"],"validatorId":"job.foreignKey"},
+    {"name":"ck_job_circuit_owner","kind":"CHECK","columns":["owner_namespace","scope_kind","scope_ref","definition_id"],"validatorId":"job.circuitOwner"}
+  ]
+}

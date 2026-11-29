@@ -38,6 +38,8 @@ import {
   Bot,
   MessageSquare,
   BookOpen,
+  CalendarClock,
+  CalendarCheck,
 } from 'lucide-react';
 
 import { useAuth } from '@/context/AuthContext';
@@ -49,6 +51,7 @@ import { hasPermissionIn } from '@/lib/perm';
 import NoticeBell from '@/components/NoticeBell';
 import { BrandLockup, BrandMark } from '@/components/brand';
 import { cn } from '@/lib/utils';
+import { resolveNavigationPath } from '@/lib/navigation-path';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -72,6 +75,8 @@ const GROUP_KEY_PREFIX = '/dashboard/group/';
 
 /** 图标名称到组件的映射（后端菜单表 / 插件导航扩展都以字符串存图标名） */
 const iconMap: Record<string, ReactNode> = {
+  CalendarClock: <CalendarClock />,
+  CalendarCheck: <CalendarCheck />,
   DashboardOutlined: <LayoutDashboard />,
   ToolOutlined: <Wrench />,
   ApiOutlined: <PlugZap />,
@@ -149,12 +154,14 @@ const attachPluginNav = (items: MenuItemModel[], navItems: NavExtension[]): void
   walk(items);
   const tops: MenuItemModel[] = [];
   for (const n of [...navItems].sort(byPluginSort)) {
+    if (parents.has(n.path)) continue;
     const child: MenuItemModel = {
       key: n.path,
       label: n.label,
       icon: iconFor(n.path, n.icon, <Blocks />),
       sort: n.sort ?? 0,
     };
+    parents.set(n.path, child);
     if (n.parentPath) {
       const parent = parents.get(n.parentPath);
       if (parent) {
@@ -236,7 +243,11 @@ const buildFlatTabItems = (
     if (node.path && !node.path.startsWith(GROUP_KEY_PREFIX)) {
       if (seen.has(node.path)) continue;
       seen.add(node.path);
-      result.push({ key: node.path, icon: iconFor(node.path, node.icon), label: node.name });
+      result.push({
+        key: node.path,
+        icon: iconFor(node.path, node.icon),
+        label: node.name,
+      });
     }
     if (node.children) result.push(...buildFlatTabItems(node.children, userPermissions, seen));
   }
@@ -255,7 +266,12 @@ const menuConfig: {
   permission?: string;
   group: MenuGroup;
 }[] = [
-  { key: '/dashboard', icon: <LayoutDashboard />, label: '仪表盘', group: 'overview' },
+  {
+    key: '/dashboard',
+    icon: <LayoutDashboard />,
+    label: '仪表盘',
+    group: 'overview',
+  },
   {
     key: '/dashboard/statistics',
     icon: <BarChart3 />,
@@ -343,16 +359,36 @@ const menuConfig: {
 ];
 
 /** 分组元信息：分组 key（非路由）、图标、名称、展示顺序 */
-const MENU_GROUPS: Array<{ group: MenuGroup; key: string; icon: ReactNode; label: string }> = [
+const MENU_GROUPS: Array<{
+  group: MenuGroup;
+  key: string;
+  icon: ReactNode;
+  label: string;
+}> = [
   {
     group: 'overview',
     key: `${GROUP_KEY_PREFIX}overview`,
     icon: <LayoutDashboard />,
     label: '概览',
   },
-  { group: 'system', key: `${GROUP_KEY_PREFIX}system`, icon: <Settings />, label: '系统管理' },
-  { group: 'ops', key: `${GROUP_KEY_PREFIX}ops`, icon: <FileText />, label: '运维' },
-  { group: 'plugin', key: `${GROUP_KEY_PREFIX}plugin`, icon: <Blocks />, label: '插件管理' },
+  {
+    group: 'system',
+    key: `${GROUP_KEY_PREFIX}system`,
+    icon: <Settings />,
+    label: '系统管理',
+  },
+  {
+    group: 'ops',
+    key: `${GROUP_KEY_PREFIX}ops`,
+    icon: <FileText />,
+    label: '运维',
+  },
+  {
+    group: 'plugin',
+    key: `${GROUP_KEY_PREFIX}plugin`,
+    icon: <Blocks />,
+    label: '插件管理',
+  },
 ];
 
 /* ============================ 侧边栏菜单渲染 ============================ */
@@ -674,7 +710,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             key: meta.key,
             icon: meta.icon,
             label: meta.label,
-            children: items.map((item) => ({ key: item.key, label: item.label, icon: item.icon })),
+            children: items.map((item) => ({
+              key: item.key,
+              label: item.label,
+              icon: item.icon,
+            })),
           },
         ];
       });
@@ -696,8 +736,24 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       menuItems = fallbackMenu;
     }
 
+    allTabItems.push({ key: '/dashboard/profile', label: '个人中心', icon: <User /> });
+    const seenPaths = new Set<string>();
+    allTabItems = allTabItems.filter((item) => {
+      if (seenPaths.has(item.key)) return false;
+      seenPaths.add(item.key);
+      return true;
+    });
     return { allTabItems, menuItems };
   }, [backendMenuTree, filteredMenuConfig, visiblePluginNavItems, userPermissions]);
+
+  const activeMenuPath = useMemo(
+    () =>
+      resolveNavigationPath(
+        pathname,
+        allTabItems.map((item) => item.key),
+      ),
+    [pathname, allTabItems],
+  );
 
   /** 顶栏搜索匹配结果（按菜单名 / 路由匹配，最多取 8 条） */
   const quickResults = useMemo(() => {
@@ -738,15 +794,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       for (const item of items) {
         if (!item || item.disabled || !item.key) continue;
         trail.push(item);
-        if (item.key === pathname) return true;
+        if (item.key === activeMenuPath) return true;
         if (item.children && walk(item.children)) return true;
         trail.pop();
       }
       return false;
     };
     walk(menuItems);
-    return trail;
-  }, [pathname, menuItems]);
+    return trail.length ? trail : allTabItems.filter((item) => item.key === activeMenuPath);
+  }, [activeMenuPath, menuItems, allTabItems]);
 
   useEffect(() => {
     if (!loading && !isLogin) {
@@ -760,9 +816,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       // 首次加载（含刷新）：只添加当前页签。
       // 若菜单/权限数据尚未就绪（currentTab 找不到），保持 initialized=false，
       // 待 allTabItems 变化（useMemo 依赖 backendMenuTree/pluginNavItems 等）后重跑本 effect 补初始化。
-      const currentTab = allTabItems.find((item) => item.key === pathname);
+      const currentTab = allTabItems.find((item) => item.key === activeMenuPath);
       if (currentTab) {
         setOpenTabs([currentTab]);
+        setActiveTab(currentTab.key);
         setInitialized(true);
       }
       prevPathnameRef.current = pathname;
@@ -772,15 +829,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     // pathname 未变，prevPathnameRef 守卫阻止把刚关闭的页签重新加回（关闭竞态 bug）。
     if (prevPathnameRef.current !== pathname) {
       prevPathnameRef.current = pathname;
-      const currentTab = allTabItems.find((item) => item.key === pathname);
-      if (currentTab && !openTabs.find((tab) => tab.key === pathname)) {
+      const currentTab = allTabItems.find((item) => item.key === activeMenuPath);
+      if (currentTab && !openTabs.find((tab) => tab.key === currentTab.key)) {
         setOpenTabs((prev) => [...prev, currentTab]);
       }
     }
-    setActiveTab(pathname);
+    setActiveTab(activeMenuPath);
     // 依赖：pathname（路由跳转触发追加）、initialized（首次初始化）、
     // openTabs（关闭后重跑但被 prevPathname 守卫拦下）、allTabItems（菜单就绪后补初始化）。
-  }, [pathname, initialized, openTabs, allTabItems]);
+  }, [pathname, activeMenuPath, initialized, openTabs, allTabItems]);
 
   /**
    * 当前路径命中的分组默认展开（递归，含「本身是路由」的分组）。
@@ -797,11 +854,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const walk = (items: MenuItemModel[], acc: Set<string>) => {
       for (const item of items) {
         if (!item.children || item.children.length === 0) continue;
-        const childHit = item.children.some((c) => c.key === pathname);
+        const childHit = item.children.some((c) => c.key === activeMenuPath);
         const grandHit = item.children.some((c) =>
-          (c.children || []).some((g) => g.key === pathname),
+          (c.children || []).some((g) => g.key === activeMenuPath),
         );
-        if (childHit || grandHit || item.key === pathname) acc.add(item.key);
+        if (childHit || grandHit || item.key === activeMenuPath) acc.add(item.key);
         walk(item.children, acc);
       }
     };
@@ -818,7 +875,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       }
       return changed ? next : prev;
     });
-  }, [pathname, menuItems, siderCollapsed]);
+  }, [activeMenuPath, menuItems, siderCollapsed]);
 
   /** 加载中显示全屏loading */
   if (loading) {
@@ -959,7 +1016,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         // 遮罩只负责「点一下关掉抽屉」，对读屏无意义：用 aria-hidden 从无障碍树移除，
         // 关闭动作由抽屉自身的关闭按钮与 Esc 承担
         <div
-          className="nav-mask fixed inset-0 z-[190] bg-black/40"
+          className="nav-mask fixed inset-0 z-30 bg-black/40"
           onClick={() => setMobileNavOpen(false)}
           aria-hidden="true"
         />
@@ -984,7 +1041,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           left: 0,
           top: 0,
           bottom: 0,
-          zIndex: isMobile ? (mobileNavOpen ? 200 : -1) : 100,
+          zIndex: isMobile ? (mobileNavOpen ? 40 : -1) : 30,
           transform: isMobile ? (mobileNavOpen ? 'translateX(0)' : 'translateX(-100%)') : undefined,
           transition: isMobile ? 'transform 0.24s ease' : undefined,
         }}
@@ -1044,7 +1101,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     item={item}
                     open={openGroupKeys.has(item.key)}
                     collapsed={siderCollapsed}
-                    activePath={pathname}
+                    activePath={activeMenuPath}
                     onToggle={() => {
                       if (siderCollapsed) {
                         // 折叠态点击分组图标 = 展开侧边栏
@@ -1060,7 +1117,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <NavLeaf
                     key={item.key}
                     item={item}
-                    active={item.key === pathname}
+                    active={item.key === activeMenuPath}
                     collapsed={siderCollapsed}
                     onClick={() => handleLeafClick(item)}
                   />

@@ -123,6 +123,20 @@ class AdminToolWritePersistenceTest {
     }
 
     @Test
+    void assistantCannotBypassTheVersionedJobSettingsBoundary() {
+        jdbc.update(
+                "INSERT INTO sys_config(id,config_key,config_value,config_name) VALUES(4,'job.defaults','{}','Job settings')");
+        var result = execute(
+                "update_config",
+                AiJson.mapper()
+                        .createObjectNode()
+                        .put("configKey", "job.defaults")
+                        .put("configValue", "unsafe"));
+        assertEquals(AiToolResult.REJECTED, result.status());
+        assertEquals("{}", configs.getConfigValue("job.defaults"));
+    }
+
+    @Test
     void changingConfigValueDoesNotRevertAnInterveningDescriptionEdit() {
         assertEquals("Old", configs.getConfigValue("site.title"));
         afterRead = () -> jdbc.update("UPDATE sys_config SET description='Concurrent description' WHERE id=3");

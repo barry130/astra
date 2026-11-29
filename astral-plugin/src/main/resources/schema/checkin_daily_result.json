@@ -1,0 +1,185 @@
+{
+  "tableName": "checkin_daily_result",
+  "tableComment": "目标站已验证的签到日成果",
+  "moduleName": "checkin",
+  "className": "CheckinDailyResult",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "site_id",
+      "fieldName": "siteId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "account_id",
+      "fieldName": "accountId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "business_date",
+      "fieldName": "businessDate",
+      "fieldType": "LocalDate",
+      "jdbcType": "DATE",
+      "isRequired": true
+    },
+    {
+      "columnName": "status",
+      "fieldName": "status",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "execution_id",
+      "fieldName": "executionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "execution_ref",
+      "fieldName": "executionRef",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "operation_id",
+      "fieldName": "operationId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "remote_subject",
+      "fieldName": "remoteSubject",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256,
+      "isRequired": true
+    },
+    {
+      "columnName": "verified_at",
+      "fieldName": "verifiedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {
+      "columnName": "expires_at",
+      "fieldName": "expiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "retention_source",
+      "fieldName": "retentionSource",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "retention_version",
+      "fieldName": "retentionVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true
+    },
+    {
+      "columnName": "evidence_json",
+      "fieldName": "evidenceJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true
+    },
+    {
+      "columnName": "reward_summary_json",
+      "fieldName": "rewardSummaryJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_checkin_daily_site_account_date",
+      "columns": [
+        "site_id",
+        "account_id",
+        "business_date"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_checkin_daily_expires",
+      "columns": [
+        "expires_at",
+        "id"
+      ]
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "ck_checkin_daily_status",
+      "kind": "CHECK",
+      "columns": [
+        "status"
+      ],
+      "validatorId": "checkin.verifiedDailyStatus"
+    },
+    {
+      "name": "fk_checkin_daily_account",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "account_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_daily_execution",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "execution_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_daily_operation",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "operation_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_daily_site",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "site_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    }
+  ]
+}

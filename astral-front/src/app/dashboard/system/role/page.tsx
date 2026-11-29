@@ -181,7 +181,7 @@ export default function RolePage() {
     void loadData();
     if (isSuper) void loadPermissions();
     let active = true;
-    fetchDictOptions(['permission_type', 'enable_status'])
+    fetchDictOptions(['permission_type', 'enable_status', 'qt_yes_no'])
       .then((map) => {
         if (active) {
           setTypeOptions(map.permission_type || []);
@@ -276,13 +276,13 @@ export default function RolePage() {
     { title: '描述', dataIndex: 'description', key: 'description' },
     { title: '排序', dataIndex: 'sort', key: 'sort' },
     {
-      title: '超管',
+      title: '超级管理员',
       dataIndex: 'isSuper',
       key: 'isSuper',
-      width: 80,
+      width: 120,
       render: (v: number) => (
         <Tag color={v === 1 ? 'gold' : 'default'}>
-          {v === 1 ? '超级管理员角色' : `isSuper=${v ?? 0}`}
+          {dictLabel(dicts.qt_yes_no, v, String(v ?? '—'))}
         </Tag>
       ),
     },
@@ -299,7 +299,7 @@ export default function RolePage() {
     {
       title: '操作',
       key: 'action',
-      width: 160,
+      width: 230,
       render: (_: unknown, r: Role) => (
         <Space>
           <Button

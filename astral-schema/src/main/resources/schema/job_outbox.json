@@ -1,0 +1,196 @@
+{
+  "tableName": "job_outbox",
+  "tableComment": "任务事务事件",
+  "moduleName": "job",
+  "className": "JobOutbox",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "event_id",
+      "fieldName": "eventId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "aggregate_type",
+      "fieldName": "aggregateType",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "aggregate_id",
+      "fieldName": "aggregateId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "event_type",
+      "fieldName": "eventType",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "occurred_at",
+      "fieldName": "occurredAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {
+      "columnName": "payload_json",
+      "fieldName": "payloadJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true,
+      "defaultValue": "PENDING"
+    },
+    {
+      "columnName": "next_attempt_at",
+      "fieldName": "nextAttemptAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {
+      "columnName": "attempt_count",
+      "fieldName": "attemptCount",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "lease_owner",
+      "fieldName": "leaseOwner",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "lease_epoch",
+      "fieldName": "leaseEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "lease_until",
+      "fieldName": "leaseUntil",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "finished_at",
+      "fieldName": "finishedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "expanded_at",
+      "fieldName": "expandedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "plan_hash",
+      "fieldName": "planHash",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "expires_at",
+      "fieldName": "expiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_outbox_1",
+      "columns": [
+        "event_id"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_job_outbox_2",
+      "columns": [
+        "state",
+        "next_attempt_at",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_outbox_3",
+      "columns": [
+        "expires_at",
+        "id"
+      ],
+      "isUnique": false
+    }
+  ]
+}

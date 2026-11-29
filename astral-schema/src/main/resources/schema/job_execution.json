@@ -1,0 +1,557 @@
+{
+  "tableName": "job_execution",
+  "tableComment": "任务执行实例",
+  "moduleName": "job",
+  "className": "JobExecution",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "definition_id",
+      "fieldName": "definitionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "trigger_id",
+      "fieldName": "triggerId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "execution_key",
+      "fieldName": "executionKey",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 320,
+      "isRequired": true
+    },
+    {
+      "columnName": "dedup_kind",
+      "fieldName": "dedupKind",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true
+    },
+    {
+      "columnName": "source",
+      "fieldName": "source",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true
+    },
+    {
+      "columnName": "scheduled_for",
+      "fieldName": "scheduledFor",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {
+      "columnName": "available_at",
+      "fieldName": "availableAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {
+      "columnName": "deadline_at",
+      "fieldName": "deadlineAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {
+      "columnName": "business_key",
+      "fieldName": "businessKey",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256
+    },
+    {
+      "columnName": "business_date",
+      "fieldName": "businessDate",
+      "fieldType": "LocalDate",
+      "jdbcType": "DATE"
+    },
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true
+    },
+    {
+      "columnName": "outcome",
+      "fieldName": "outcome",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32
+    },
+    {
+      "columnName": "reason_code",
+      "fieldName": "reasonCode",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "definition_version",
+      "fieldName": "definitionVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true
+    },
+    {
+      "columnName": "schedule_version",
+      "fieldName": "scheduleVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "calendar_version",
+      "fieldName": "calendarVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "snapshot_json",
+      "fieldName": "snapshotJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "priority",
+      "fieldName": "priority",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "effective_priority",
+      "fieldName": "effectivePriority",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "aging_eligible",
+      "fieldName": "agingEligible",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "isRequired": true,
+      "defaultValue": "false"
+    },
+    {
+      "columnName": "ready_since",
+      "fieldName": "readySince",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "next_age_at",
+      "fieldName": "nextAgeAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "next_check_at",
+      "fieldName": "nextCheckAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "attempt_count",
+      "fieldName": "attemptCount",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "retry_count",
+      "fieldName": "retryCount",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "owner_id",
+      "fieldName": "ownerId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "owner_epoch",
+      "fieldName": "ownerEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "lease_until",
+      "fieldName": "leaseUntil",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "heartbeat_at",
+      "fieldName": "heartbeatAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "cancel_requested_at",
+      "fieldName": "cancelRequestedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "stopped_at",
+      "fieldName": "stoppedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "started_at",
+      "fieldName": "startedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "finished_at",
+      "fieldName": "finishedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "retry_of_execution_id",
+      "fieldName": "retryOfExecutionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "replaces_execution_ids",
+      "fieldName": "replacesExecutionIds",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "[]"
+    },
+    {
+      "columnName": "result_json",
+      "fieldName": "resultJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "retention_snapshot_json",
+      "fieldName": "retentionSnapshotJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "next_log_seq",
+      "fieldName": "nextLogSeq",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "log_state",
+      "fieldName": "logState",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true,
+      "defaultValue": "OPEN"
+    },
+    {
+      "columnName": "log_last_committed_at",
+      "fieldName": "logLastCommittedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "log_closed_at",
+      "fieldName": "logClosedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "has_pending_effects",
+      "fieldName": "hasPendingEffects",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "isRequired": true,
+      "defaultValue": "false"
+    },
+    {
+      "columnName": "wait_kind",
+      "fieldName": "waitKind",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true,
+      "defaultValue": "NONE"
+    },
+    {
+      "columnName": "reconcile_mode",
+      "fieldName": "reconcileMode",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true,
+      "defaultValue": "NONE"
+    },
+    {
+      "columnName": "reconcile_owner",
+      "fieldName": "reconcileOwner",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "reconcile_epoch",
+      "fieldName": "reconcileEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "reconcile_lease_until",
+      "fieldName": "reconcileLeaseUntil",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "next_reconcile_at",
+      "fieldName": "nextReconcileAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "reconcile_deadline_at",
+      "fieldName": "reconcileDeadlineAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "reconcile_attempts",
+      "fieldName": "reconcileAttempts",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "reconcile_reason",
+      "fieldName": "reconcileReason",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_execution_1",
+      "columns": [
+        "execution_key"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_job_execution_2",
+      "columns": [
+        "state",
+        "available_at",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_execution_3",
+      "columns": [
+        "state",
+        "deadline_at",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_execution_4",
+      "columns": [
+        "state",
+        "next_check_at",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_execution_5",
+      "columns": [
+        "definition_id",
+        "scheduled_for",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_execution_6",
+      "columns": [
+        "state",
+        "next_reconcile_at",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_execution_7",
+      "columns": [
+        "state",
+        "reconcile_lease_until",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_execution_ready",
+      "columns": [
+        "effective_priority",
+        "scheduled_for",
+        "id"
+      ],
+      "isUnique": false,
+      "predicate": {
+        "op": "EQ",
+        "column": "state",
+        "literal": {
+          "type": "STRING",
+          "value": "READY"
+        }
+      },
+      "columnOrders": {
+        "effective_priority": "DESC"
+      }
+    },
+    {
+      "indexName": "idx_job_execution_aging",
+      "columns": [
+        "next_age_at",
+        "id"
+      ],
+      "isUnique": false,
+      "predicate": {
+        "op": "EQ",
+        "column": "aging_eligible",
+        "literal": {
+          "type": "BOOLEAN",
+          "value": "true"
+        }
+      }
+    },
+    {
+      "indexName": "idx_job_execution_running",
+      "columns": [
+        "lease_until",
+        "id"
+      ],
+      "isUnique": false,
+      "predicate": {
+        "op": "EQ",
+        "column": "state",
+        "literal": {
+          "type": "STRING",
+          "value": "RUNNING"
+        }
+      }
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_job_execution_definition",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "definition_id"
+      ],
+      "validatorId": "job.foreignKey"
+    },
+    {
+      "name": "fk_job_execution_retry",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "retry_of_execution_id"
+      ],
+      "validatorId": "job.foreignKey"
+    },
+    {
+      "name": "fk_job_execution_trigger",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "trigger_id"
+      ],
+      "validatorId": "job.foreignKey"
+    }
+  ]
+}

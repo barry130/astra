@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "groupId": "1000003",
+  "nodeIds": [
+    "1001005",
+    "1001006"
+  ],
+  "fixturesArchived": true,
+  "externalProbeRun": false,
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000003/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001005/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001005/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001005/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001006/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001006/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001006/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000003/archive",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000003/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200
+    }
+  ]
+}

@@ -493,8 +493,7 @@ export default function NoticeManagement() {
           <div>
             <h2 style={{ margin: 0 }}>通知管理</h2>
             <Paragraph type="secondary" style={{ margin: '4px 0 0' }}>
-              统一通知 sys_notice：公告（广播）/
-              通知（点对点站内信）（投放平台可多选，与接口统计口径一致）
+              发布全站公告或指定用户的站内信，支持选择投放平台。
             </Paragraph>
           </div>
           <Space wrap>

@@ -1,0 +1,91 @@
+✖ default site creation sends an explicit empty extra list and a canonical reset time (1648.5447ms)
+✖ editing shows only extra origins and clearing them persists an explicit empty list (501.5785ms)
+✖ changing the base URL retains entered extras without retaining the old primary origin (435.0067ms)
+✖ rejected creation retains the draft and can retry successfully without reopening (440.0796ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4029.984
+
+✖ failing tests:
+
+test at tests\checkin-site-editor.test.cjs:76:1
+✖ default site creation sends an explicit empty extra list and a canonical reset time (1648.5447ms)
+  AssertionError [ERR_ASSERTION]: 添加站点先连接目标网站。保存后，在站点内继续配置操作流程、账号和执行时间。服务器响应格式异常，请稍后重试尚未取得数据，请重试。重试站点标识（英文字母、数字或短横线）站点名称站点地址站点任务用途请选择如何操作网站请选择有明确的接口地址时选择 HTTP 请求；需要操作网页时选择浏览器。登录奖励和签到是网站任务的具体用途。高级选项：时区、日期划分与额外域名业务时区新的一天从几点开始额外允许访问的来源（每行一个，可空）取消创建站点关闭
+  
+  '' !== 'LOGIN_REWARD'
+  
+      at fillNew (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:72:10)
+      at async TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:80:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'LOGIN_REWARD',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\checkin-site-editor.test.cjs:94:1
+✖ editing shows only extra origins and clearing them persists an explicit empty list (501.5785ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'https://fixture.example\nhttps://api.example'
+  - 'https://api.example'
+             ^
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:98:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'https://fixture.example\nhttps://api.example',
+    expected: 'https://api.example',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\checkin-site-editor.test.cjs:111:1
+✖ changing the base URL retains entered extras without retaining the old primary origin (435.0067ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'https://fixture.example',
+      'https://api.example'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:118:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'https://fixture.example', 'https://api.example' ],
+    expected: [ 'https://api.example' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\checkin-site-editor.test.cjs:125:1
+✖ rejected creation retains the draft and can retry successfully without reopening (440.0796ms)
+  AssertionError [ERR_ASSERTION]: 添加站点先连接目标网站。保存后，在站点内继续配置操作流程、账号和执行时间。服务器响应格式异常，请稍后重试尚未取得数据，请重试。重试站点标识（英文字母、数字或短横线）站点名称站点地址站点任务用途请选择如何操作网站请选择有明确的接口地址时选择 HTTP 请求；需要操作网页时选择浏览器。登录奖励和签到是网站任务的具体用途。高级选项：时区、日期划分与额外域名业务时区新的一天从几点开始额外允许访问的来源（每行一个，可空）取消创建站点关闭
+  
+  '' !== 'LOGIN_REWARD'
+  
+      at fillNew (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:72:10)
+      at async TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:129:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'LOGIN_REWARD',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

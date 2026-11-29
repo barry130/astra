@@ -1,0 +1,321 @@
+{
+  "tableName": "job_trigger",
+  "tableComment": "任务触发器",
+  "moduleName": "job",
+  "className": "JobTrigger",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "definition_id",
+      "fieldName": "definitionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "name",
+      "fieldName": "name",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 128,
+      "isRequired": true
+    },
+    {
+      "columnName": "type",
+      "fieldName": "type",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "status",
+      "fieldName": "status",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true,
+      "defaultValue": "PAUSED"
+    },
+    {
+      "columnName": "expression",
+      "fieldName": "expression",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256
+    },
+    {
+      "columnName": "timezone",
+      "fieldName": "timezone",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "interval_seconds",
+      "fieldName": "intervalSeconds",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "anchor_at",
+      "fieldName": "anchorAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "window_start",
+      "fieldName": "windowStart",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 8
+    },
+    {
+      "columnName": "window_end",
+      "fieldName": "windowEnd",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 8
+    },
+    {
+      "columnName": "once_at",
+      "fieldName": "onceAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "upstream_definition_id",
+      "fieldName": "upstreamDefinitionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "subscription_version",
+      "fieldName": "subscriptionVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "calendar_id",
+      "fieldName": "calendarId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "calendar_version",
+      "fieldName": "calendarVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "start_at",
+      "fieldName": "startAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "end_at",
+      "fieldName": "endAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "next_fire_at",
+      "fieldName": "nextFireAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "schedule_version",
+      "fieldName": "scheduleVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "misfire_policy",
+      "fieldName": "misfirePolicy",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true,
+      "defaultValue": "SKIP"
+    },
+    {
+      "columnName": "misfire_grace_seconds",
+      "fieldName": "misfireGraceSeconds",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "60"
+    },
+    {
+      "columnName": "catch_up_limit",
+      "fieldName": "catchUpLimit",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "10"
+    },
+    {
+      "columnName": "catch_up_age_seconds",
+      "fieldName": "catchUpAgeSeconds",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "86400"
+    },
+    {
+      "columnName": "jitter_seconds",
+      "fieldName": "jitterSeconds",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "last_materialized_at",
+      "fieldName": "lastMaterializedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "last_execution_ref",
+      "fieldName": "lastExecutionRef",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "delay_pending",
+      "fieldName": "delayPending",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "isRequired": true,
+      "defaultValue": "false"
+    },
+    {
+      "columnName": "misfire_summary_json",
+      "fieldName": "misfireSummaryJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "archived_at",
+      "fieldName": "archivedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "archived_by",
+      "fieldName": "archivedBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "idx_job_trigger_1",
+      "columns": [
+        "status",
+        "next_fire_at",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_trigger_2",
+      "columns": [
+        "definition_id",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_trigger_3",
+      "columns": [
+        "type",
+        "delay_pending",
+        "id"
+      ],
+      "isUnique": false
+    }
+  ],
+  "managedConstraints": [
+    { "name": "trg_cov_job_trigger_ins", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_job_trigger_upd", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_job_trigger_del", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_job_trigger_guard", "kind": "TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageSourceGuard" },
+    {
+      "name": "fk_job_trigger_calendar",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "calendar_id"
+      ],
+      "validatorId": "job.foreignKey"
+    },
+    {
+      "name": "fk_job_trigger_definition",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "definition_id"
+      ],
+      "validatorId": "job.foreignKey"
+    },
+    {
+      "name": "fk_job_trigger_upstream",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "upstream_definition_id"
+      ],
+      "validatorId": "job.foreignKey"
+    }
+  ]
+}

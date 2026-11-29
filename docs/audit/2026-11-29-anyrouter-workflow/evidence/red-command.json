@@ -1,0 +1,1 @@
+["C:/apache-maven-3.9.6/bin/mvn.cmd", "-B", "-ntp", "-pl", "astral-plugin", "-am", "-Dtest=CheckinBrowserPolicyTest", "-Dsurefire.failIfNoSpecifiedTests=false", "-DargLine=-Xmx512m -XX:MaxMetaspaceSize=256m -XX:ActiveProcessorCount=2", "-Daudit.postgres.port=29685", "-Daudit.chrome.executable=C:/Program Files/Google/Chrome/Application/chrome.exe", "test"]

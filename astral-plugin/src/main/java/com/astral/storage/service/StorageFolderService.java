@@ -225,6 +225,21 @@ public class StorageFolderService {
                 view.resolvedTargetName());
     }
 
+    private void rejectJobServiceDirectoryMutation(Long id) {
+        // The shared tree advisory lock is already held. Protect only dedicated job directories and their ancestors.
+        StorageFolderEntity target = folderMapper.selectById(id);
+        if (target == null) return;
+        String path = target.getFolderPath();
+        String prefix = path.endsWith("/") ? path : path + "/";
+        List<StorageFolderEntity> privateFolders = folderMapper.selectList(new LambdaQueryWrapper<StorageFolderEntity>()
+                .eq(StorageFolderEntity::getOwnerType, "PLUGIN")
+                .eq(StorageFolderEntity::getOwnerId, "job"));
+        if (privateFolders.stream()
+                .anyMatch(folder ->
+                        id.equals(folder.getId()) || folder.getFolderPath().startsWith(prefix)))
+            throw new BusinessException("ARTIFACT_OWNER_ACTION_REQUIRED");
+    }
+
     public StorageFolderEntity getById(Long id) {
         StorageFolderEntity folder = folderMapper.selectById(id);
         if (folder == null) {
@@ -325,6 +340,7 @@ public class StorageFolderService {
     @Transactional(rollbackFor = Exception.class)
     public StorageFolderEntity update(Long id, StorageDtos.FolderUpdateReq req, String operator) {
         fileMapper.lockUploadKey("storage-folder-tree");
+        rejectJobServiceDirectoryMutation(id);
         // 锁顺序：树锁 → 目录安全锁（§8.4）；授权/绑定/可见性/策略变更都在这把锁内，
         // 上传侧 SENDING 复检读同一把锁，保证「读到的目录能力」与「写入的目标版本」原子一致。
         fileMapper.lockUploadKey(securityLockKey(id));
@@ -401,6 +417,7 @@ public class StorageFolderService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id, String operator) {
         fileMapper.lockUploadKey("storage-folder-tree");
+        rejectJobServiceDirectoryMutation(id);
         // 与 update/savePermissions 使用同一把目录安全锁（锁顺序：树锁 → 安全锁），
         // 避免删除与授权全量替换交错产生「目录已删、授权行仍被重新插入」的孤儿授权。
         fileMapper.lockUploadKey(securityLockKey(id));

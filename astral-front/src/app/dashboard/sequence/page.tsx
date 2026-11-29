@@ -37,6 +37,9 @@ import { usePerm } from '@/lib/perm';
 import { ResizableTable } from '@/components/ResizableTable';
 import { PageHeader } from '@/components/page-header';
 import { FilterBar } from '@/components/filter-bar';
+import { AdminLoadNotice } from '@/components/admin/AdminLoadNotice';
+import { useAdminLoader } from '@/components/admin/use-admin-task';
+import { requireAdminSuccess } from '@/components/admin/admin-task';
 
 /**
  * 序列管理页面组件
@@ -61,7 +64,11 @@ export default function SequencePage() {
   /** 序列配置列表 */
   const [configs, setConfigs] = useState<SequenceConfig[]>([]);
   /** 配置列表加载状态 */
-  const [configLoading, setConfigLoading] = useState(true);
+  const {
+    loading: configLoading,
+    error: configError,
+    run: runConfigLoad,
+  } = useAdminLoader('序列配置加载失败');
   /** 配置新增/编辑弹窗显示状态 */
   const [modalVisible, setModalVisible] = useState(false);
   /** 当前编辑的配置 */
@@ -96,34 +103,33 @@ export default function SequencePage() {
   const canEditConfig = hasPerm('admin:sequence:edit');
 
   /** 加载配置列表（分页+搜索） */
-  const loadConfigs = useCallback((page = 1, size = 10, search?: string) => {
-    setConfigLoading(true);
-    sequenceConfigApi
-      .getPage(page, size, search ? { bizKey: search } : undefined)
-      .then((res) => {
-        if (res.code === 200) {
-          setConfigs(res.data?.records || []);
+  const loadConfigs = useCallback(
+    (page = 1, size = 10, search?: string) =>
+      runConfigLoad(
+        async () =>
+          requireAdminSuccess(
+            await sequenceConfigApi.getPage(page, size, search ? { bizKey: search } : undefined),
+            '序列配置加载失败',
+          ),
+        (data) => {
+          setConfigs(data.records || []);
           setConfigPagination({
-            current: res.data?.current || 1,
-            pageSize: res.data?.size || 10,
-            total: res.data?.total || 0,
+            current: data.current || 1,
+            pageSize: data.size || 10,
+            total: data.total || 0,
           });
-          // 同时更新下拉列表的业务键
-          sequenceConfigApi
-            .getAll()
-            .then((r) => {
-              if (r.code === 200) {
-                setBizKeys(r.data?.map((c: SequenceConfig) => c.bizKey) || []);
-              }
-            })
-            .catch(() => {
-              /* 业务键下拉失败不影响列表展示 */
-            });
-        }
-      })
-      .catch(() => message.error('序列配置加载失败'))
-      .finally(() => setConfigLoading(false));
-  }, []);
+        },
+      ),
+    [runConfigLoad],
+  );
+
+  const { run: runBizKeyLoad } = useAdminLoader('业务键加载失败');
+  useEffect(() => {
+    void runBizKeyLoad(
+      async () => requireAdminSuccess(await sequenceConfigApi.getAll(), '业务键加载失败'),
+      (data) => setBizKeys(data.map((config) => config.bizKey)),
+    );
+  }, [runBizKeyLoad, configs]);
 
   /** 组件挂载时加载序列类型、配置列表和历史记录 */
   useEffect(() => {
@@ -223,21 +229,25 @@ export default function SequencePage() {
   };
 
   /** 业务键解析：调用后端实时查询该业务键是否已存在配置，存在则自动填充并锁定序列类型 */
-  const resolveTypeRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resolveTypeRef = useRef({
+    single: { timer: null as ReturnType<typeof setTimeout> | null, generation: 0 },
+    batch: { timer: null as ReturnType<typeof setTimeout> | null, generation: 0 },
+  });
   const resolveType = (value: string | null | undefined, isBatch = false) => {
-    const v = (value || '').trim();
+    const bizKey = (value || '').trim();
     const targetForm = isBatch ? batchForm : form;
     const setLock = isBatch ? setBatchTypeLocked : setSingleTypeLocked;
-    if (!v) {
-      setLock(false);
-      targetForm.setFieldValue('type', undefined);
-      return;
-    }
-    if (resolveTypeRef.current) clearTimeout(resolveTypeRef.current);
-    resolveTypeRef.current = setTimeout(() => {
+    const lookup = isBatch ? resolveTypeRef.current.batch : resolveTypeRef.current.single;
+    const generation = ++lookup.generation;
+    if (lookup.timer) clearTimeout(lookup.timer);
+    setLock(false);
+    targetForm.setFieldValue('type', undefined);
+    if (!bizKey) return;
+    lookup.timer = setTimeout(() => {
       sequenceConfigApi
-        .getByBizKey(v)
+        .getByBizKey(bizKey)
         .then((res) => {
+          if (generation !== lookup.generation) return;
           if (res.code === 200 && res.data?.sequenceType) {
             targetForm.setFieldValue('type', res.data.sequenceType);
             setLock(true);
@@ -247,6 +257,7 @@ export default function SequencePage() {
           }
         })
         .catch(() => {
+          if (generation !== lookup.generation) return;
           setLock(false);
         });
     }, 300);
@@ -254,8 +265,12 @@ export default function SequencePage() {
 
   /** 卸载时清理业务键解析的防抖定时器，避免组件卸载后定时器仍触发状态更新 */
   useEffect(() => {
+    const lookups = resolveTypeRef.current;
     return () => {
-      if (resolveTypeRef.current) clearTimeout(resolveTypeRef.current);
+      for (const lookup of Object.values(lookups)) {
+        lookup.generation += 1;
+        if (lookup.timer) clearTimeout(lookup.timer);
+      }
     };
   }, []);
 
@@ -357,76 +372,85 @@ export default function SequencePage() {
         title: '业务键',
         dataIndex: 'bizKey',
         key: 'bizKey',
-        render: (v: string) => <Tag color="blue">{v}</Tag>,
+        width: 260,
+        render: (value: string) => <span className="font-mono text-xs">{value}</span>,
       },
       {
         title: '序列类型',
         dataIndex: 'sequenceType',
         key: 'sequenceType',
-        render: (v: string) => <Tag>{v}</Tag>,
+        width: 170,
+        render: (value: string) => types.find((type) => type.code === value)?.description || value,
       },
       {
         title: '当前值',
         dataIndex: 'currentValue',
         key: 'currentValue',
+        width: 140,
         render: (v: number, r: SequenceConfig) => (r.sequenceType === 'SEGMENT' ? (v ?? '-') : '—'),
       },
-      { title: '步长', dataIndex: 'step', key: 'step', render: (v: number) => v || '-' },
+      {
+        title: '步长',
+        dataIndex: 'step',
+        key: 'step',
+        width: 100,
+        render: (value: number) => value ?? '-',
+      },
       {
         title: '状态',
         dataIndex: 'enabled',
         key: 'enabled',
-        render: (v: boolean, r: SequenceConfig) => (
-          <Switch
-            checked={v}
-            onChange={(checked) => handleConfigToggle(r.id!, checked)}
-            disabled={!canEditConfig}
-            checkedChildren="启用"
-            unCheckedChildren="禁用"
-          />
-        ),
+        width: 100,
+        render: (v: boolean, r: SequenceConfig) =>
+          r.bizKey.endsWith('_id') ? (
+            <span className="text-muted-foreground text-sm">{v ? '启用' : '禁用'}</span>
+          ) : (
+            <Switch
+              checked={v}
+              onChange={(checked) => handleConfigToggle(r.id!, checked)}
+              disabled={!canEditConfig}
+              checkedChildren="启用"
+              unCheckedChildren="禁用"
+            />
+          ),
       },
       {
         title: '操作',
         key: 'action',
-        render: (_: unknown, r: SequenceConfig) => (
-          <Space>
-            <Button
-              type="link"
-              icon={<EditOutlined />}
-              disabled={!canEditConfig}
-              onClick={() => handleConfigEdit(r)}
-            >
-              编辑
-            </Button>
-            <Popconfirm
-              title="确认删除?"
-              disabled={!canEditConfig}
-              onConfirm={() => handleConfigDelete(r.id!)}
-            >
-              <Button type="link" danger icon={<DeleteOutlined />} disabled={!canEditConfig}>
-                删除
+        width: 180,
+        render: (_: unknown, r: SequenceConfig) =>
+          r.bizKey.endsWith('_id') ? (
+            <span className="text-muted-foreground text-xs">系统内置 · 只读</span>
+          ) : (
+            <Space>
+              <Button
+                type="link"
+                icon={<EditOutlined />}
+                disabled={!canEditConfig}
+                onClick={() => handleConfigEdit(r)}
+              >
+                编辑
               </Button>
-            </Popconfirm>
-          </Space>
-        ),
+              <Popconfirm
+                title="确认删除?"
+                disabled={!canEditConfig}
+                onConfirm={() => handleConfigDelete(r.id!)}
+              >
+                <Button type="link" danger icon={<DeleteOutlined />} disabled={!canEditConfig}>
+                  删除
+                </Button>
+              </Popconfirm>
+            </Space>
+          ),
       },
     ],
-    [canEditConfig, handleConfigDelete, handleConfigEdit, handleConfigToggle],
+    [canEditConfig, handleConfigDelete, handleConfigEdit, handleConfigToggle, types],
   );
 
   return (
     <div className="space-y-4">
       <PageHeader title="序列管理" description="序列号规则配置与号段生成" />
-      <div
-        style={{
-          position: 'sticky',
-          top: 62,
-          zIndex: 100,
-          background: 'color-mix(in srgb, var(--color-bg-base) 86%, transparent)',
-          backdropFilter: 'saturate(160%) blur(14px)',
-        }}
-      >
+      <div>
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -474,7 +498,9 @@ export default function SequencePage() {
                       rules={[{ required: true, message: '请选择序列类型' }]}
                       extra={
                         singleTypeLocked ? (
-                          <span style={{ color: '#faad14' }}>⚠ 该业务键已绑定此类型，不可更改</span>
+                          <span className="text-muted-foreground">
+                            使用该业务键已绑定的序列类型
+                          </span>
                         ) : null
                       }
                     >
@@ -522,8 +548,8 @@ export default function SequencePage() {
                           rules={[{ required: true, message: '请选择序列类型' }]}
                           extra={
                             batchTypeLocked ? (
-                              <span style={{ color: '#faad14' }}>
-                                ⚠ 该业务键已绑定此类型，不可更改
+                              <span className="text-muted-foreground">
+                                使用该业务键已绑定的序列类型
                               </span>
                             ) : null
                           }
@@ -553,16 +579,16 @@ export default function SequencePage() {
               </Col>
 
               <Col xs={24} lg={12}>
-                <Card title="生成结果" style={{ marginBottom: 16 }}>
+                <Card title="生成结果" className="mb-4">
                   {result ? (
                     <div>
                       <Row gutter={16} style={{ marginBottom: 16 }}>
                         <Col xs={{ span: 24 }} sm={{ span: 12 }}>
-                          <div style={{ color: '#999', fontSize: 12 }}>业务键</div>
+                          <div className="text-muted-foreground text-xs">业务键</div>
                           <div style={{ fontWeight: 500 }}>{result.bizKey}</div>
                         </Col>
                         <Col xs={{ span: 24 }} sm={{ span: 12 }}>
-                          <div style={{ color: '#999', fontSize: 12 }}>类型</div>
+                          <div className="text-muted-foreground text-xs">类型</div>
                           <div style={{ fontWeight: 500 }}>{result.type}</div>
                         </Col>
                       </Row>
@@ -591,7 +617,10 @@ export default function SequencePage() {
 
                 <Card title="历史记录">
                   <ResizableTable
-                    dataSource={history}
+                    dataSource={history.slice(
+                      (historyPage - 1) * historyPageSize,
+                      historyPage * historyPageSize,
+                    )}
                     columns={historyColumns}
                     rowKey="id"
                     size="small"
@@ -633,6 +662,13 @@ export default function SequencePage() {
                   onSearch={handleConfigSearch}
                 />
               </FilterBar>
+              <AdminLoadNotice
+                error={configError}
+                hasData={configs.length > 0}
+                onRetry={() =>
+                  loadConfigs(configPagination.current, configPagination.pageSize, configSearch)
+                }
+              />
               <ResizableTable
                 dataSource={configs}
                 loading={configLoading}

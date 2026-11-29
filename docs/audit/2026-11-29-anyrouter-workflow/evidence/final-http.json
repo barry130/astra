@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1001003",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1001003/workflow-versions?pageNum=1&pageSize=20",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/accounts?siteId=1001003&pageNum=1&pageSize=20",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1001005&pageNum=1&pageSize=1&enabled=true&healthState=HEALTHY",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/logout",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 401,
+      "errorCode": "AUTH001"
+    }
+  ],
+  "configured": {
+    "siteId": "1001003",
+    "siteVersion": 4,
+    "workflowId": "1000001",
+    "workflowState": "PUBLISHED",
+    "contentHash": "6d2ae503115fe8cf9e090369bdc89acff3e7bf8ebc090e56db19674a305213ce",
+    "enabled": false,
+    "businessTimezone": "Asia/Shanghai",
+    "dayResetAt": "04:00:00",
+    "account": {
+      "id": "1000003",
+      "enabled": false,
+      "sessionHealth": "UNVERIFIED",
+      "hasCookie": false,
+      "useProxyPool": true,
+      "proxyGroupId": "1001005"
+    },
+    "proxyHealthyNodes": 23
+  },
+  "externalSiteRequested": false,
+  "dispatcherEnabled": false
+}

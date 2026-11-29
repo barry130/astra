@@ -37,6 +37,11 @@
         </dependency>
 
         <dependency>
+            <groupId>com.astral</groupId>
+            <artifactId>astral-job</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
@@ -50,6 +55,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <!-- Explicit SMTP reply codes distinguish a confirmed refusal from a lost acknowledgement. -->
+        <dependency>
+            <groupId>org.eclipse.angus</groupId>
+            <artifactId>angus-mail</artifactId>
         </dependency>
 
         <!-- 每日发信额度需要原子自增计数（INCR + EXPIRE），用 Redis 原语替代

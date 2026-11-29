@@ -1,0 +1,18 @@
+2026-11-29 12:04:42.121 CST [25464] LOG:  starting PostgreSQL 16.4, compiled by Visual C++ build 1940, 64-bit
+2026-11-29 12:04:42.122 CST [25464] LOG:  listening on IPv4 address "127.0.0.1", port 29685
+2026-11-29 12:04:42.204 CST [33304] LOG:  database system was shut down at 2026-11-29 11:51:35 CST
+2026-11-29 12:04:42.264 CST [25464] LOG:  database system is ready to accept connections
+2026-11-29 12:05:42.824 CST [40696] LOG:  skipping analyze of "sys_dict_type" --- lock not available
+2026-11-29 12:05:42.824 CST [40696] LOG:  skipping analyze of "sys_dict_data" --- lock not available
+2026-11-29 12:06:02.991 CST [37292] ERROR:  new row for relation "checkin_proxy_node" violates check constraint "subscription_fixture_denied"
+2026-11-29 12:06:02.991 CST [37292] DETAIL:  Failing row contains (1000005, 1000001, HTTP, reject.example, 8080, null, null, 1, t, UNKNOWN, null, 2026-11-29 04:06:02.972353, null, 0, 0, null, 0, null, 1, 41, 41, 2026-11-29 04:06:02.972353, 2026-11-29 04:06:02.972353, null, null, null, null).
+2026-11-29 12:06:02.991 CST [37292] STATEMENT:  INSERT INTO checkin_proxy_node  ( id, group_id, scheme, host, port,    weight, enabled, health_state,  next_probe_at,          version, create_by, update_by, update_time, create_time )  VALUES (  $1, $2, $3, $4, $5,    $6, $7, $8,  $9,          $10, $11, $12, $13, $14  )
+2026-11-29 12:09:42.964 CST [44724] LOG:  checkpoint starting: time
+2026-11-29 12:12:38.175 CST [44724] LOG:  checkpoint complete: wrote 1587 buffers (9.7%); 0 WAL file(s) added, 2 removed, 0 recycled; write=171.021 s, sync=2.505 s, total=175.211 s; sync files=4243, longest=0.023 s, average=0.001 s; distance=33485 kB, estimate=33485 kB; lsn=0/EA5B0F38, redo lsn=0/EA5B0F00
+2026-11-29 12:15:56.929 CST [25464] LOG:  received fast shutdown request
+2026-11-29 12:15:56.932 CST [25464] LOG:  aborting any active transactions
+2026-11-29 12:15:56.943 CST [25464] LOG:  background worker "logical replication launcher" (PID 27612) exited with exit code 1
+2026-11-29 12:15:56.943 CST [44724] LOG:  shutting down
+2026-11-29 12:15:56.945 CST [44724] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 12:15:56.956 CST [44724] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.013 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=30136 kB; lsn=0/EA5B0FE8, redo lsn=0/EA5B0FE8
+2026-11-29 12:15:56.999 CST [25464] LOG:  database system is shut down

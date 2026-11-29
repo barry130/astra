@@ -1,0 +1,436 @@
+{
+  "date": "2026-11-29",
+  "repository": "F:\\qtMusic\\astral",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "includesUncommittedChanges": true,
+  "backend": {
+    "status": "PASS",
+    "artifact": {
+      "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-91a39ffd76e9c4f7.jar",
+      "sha256": "91a39ffd76e9c4f71a5700a2fb5f0fca79d70419a444a771f2ec297d5ae80caf",
+      "inputs": 1280
+    },
+    "suites": [
+      {
+        "class": "com.astral.checkin.CheckinSubscriptionDownloaderTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.CheckinProxyPostgresTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.ProxyProtocolsTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.ProxySubscriptionParserTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.XrayTunnelTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.server.migration.JobSchemaPersistenceTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.server.migration.JobCheckinSeedMigrationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "tests": 47,
+    "readiness": {
+      "status": "UP"
+    }
+  },
+  "frontend": {
+    "status": "PASS",
+    "tests": 232,
+    "lint": "PASS",
+    "format": "PASS",
+    "types": "PASS",
+    "productionBuild": "PASS"
+  },
+  "http": {
+    "status": "PASS",
+    "groupId": "1003008",
+    "fixturesArchived": true,
+    "externalProbeRun": false,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription/preview",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription/preview",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription/preview",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription/import",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription/import",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1003008",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription/preview",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription/import",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription/import",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/subscription/clear",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1003008",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1003008",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003011/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003011",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003011/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003012/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003012",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003012/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003013/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003013",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003013/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1003008/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/logout",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 401
+      }
+    ]
+  },
+  "fixtureCleanup": {
+    "status": "PASS",
+    "groupId": "1001005",
+    "archived": true,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups?pageSize=100",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1001005/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1001005",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003014/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003014",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003014/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003015/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003015",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1003015/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1001005/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1001005/archive",
+        "http": 200,
+        "code": 200
+      }
+    ]
+  },
+  "pages": {
+    "admin": {
+      "url": "http://127.0.0.1:3000/login",
+      "status": 200
+    },
+    "blog": {
+      "url": "http://127.0.0.1:3001/",
+      "status": "NOT_RUNNING",
+      "scope": "unchanged, outside subscription task"
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "browserId": "2",
+    "tabId": "3",
+    "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+    "groupId": "1001005",
+    "groupName": "订阅演示-20261129",
+    "observations": [
+      "Created disabled group through the actual UI; dispatcher remained disabled.",
+      "Opened subscription dialog and switched URL / pasted content.",
+      "Desktop screenshot verified layout and masked URL field.",
+      "375px viewport measured dialog left 14px and width 339.33px, height 371.25px; browser screenshot itself was scaled.",
+      "Initial raw-space Chinese node names were rejected; parser corrected and behavior regression added.",
+      "Final preview listed four nodes: SOCKS5, VLESS, duplicate SOCKS5, unsupported TROJAN; all names visible.",
+      "First import visibly reported added 2, skipped 1, unsupported 1.",
+      "New nodes appeared immediately without page refresh, retaining original names and protocols.",
+      "Reopened dialog and imported same configurations with changed names; visibly reported added 0, skipped 2.",
+      "Returned to node list and marked tab as deliverable; viewport restored."
+    ],
+    "externalSubscriptionVisited": false,
+    "externalProxyProbeRun": false,
+    "realRemoteProviderValidation": "NOT_RUN",
+    "savedUrlUpdateValidation": "Real PostgreSQL service with downloader boundary fixture and real React API adapter; not a third-party endpoint browser run",
+    "fixtureCleanup": "Archived through verified public HTTP API; see ui-cleanup.json"
+  },
+  "processes": {
+    "backend": {
+      "pid": 34700,
+      "directory": "F:\\qtMusic\\local\\astral-preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\backend.log"
+    },
+    "frontend": {
+      "pid": 27868,
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\frontend.log"
+    }
+  },
+  "limitations": [
+    "Real third-party subscription endpoint was not supplied or contacted.",
+    "HTTPS download behavior uses connector/DNS boundary fixtures; production download path preserves existing bounded transport.",
+    "Full repository Maven regression was not run; targeted 7 classes are counted once.",
+    "Narrow viewport screenshot was scaled by the browser surface; actual 375px viewport and dialog dimensions were checked.",
+    "Subscriptions update manually, add and deduplicate; disappeared or edited nodes are not synchronized destructively.",
+    "Latest-only preview per group expires after 10 minutes; no automatic background refresh."
+  ]
+}

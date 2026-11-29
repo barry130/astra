@@ -41,6 +41,10 @@ public interface MailService {
      */
     void testSendTemplate(Long templateId, Long accountId, String toEmail, Map<String, String> variables);
 
+    /** Sends frozen content using one current account; ambiguous submission never fails over. */
+    com.astral.job.api.JobNotificationBridge.SendResult sendOnce(
+            Long accountId, String recipient, String subject, String content, String deliveryKey);
+
     // ==================== 缓存失效（管理端写路径调用） ====================
     // 发送路径的模板/启用账户读取走 60s 进程内缓存（见 MailServiceImpl），
     // 对应管理端 CRUD 完成后必须调用以下方法立即失效，避免最长 60s 的配置延迟。

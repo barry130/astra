@@ -1,0 +1,197 @@
+{
+  "tableName": "checkin_site",
+  "tableComment": "签到站点",
+  "moduleName": "checkin",
+  "className": "CheckinSite",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "site_code",
+      "fieldName": "siteCode",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 96,
+      "isRequired": true
+    },
+    {
+      "columnName": "name",
+      "fieldName": "name",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 128,
+      "isRequired": true
+    },
+    {
+      "columnName": "base_url",
+      "fieldName": "baseUrl",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 1024,
+      "isRequired": true
+    },
+    {
+      "columnName": "allowed_origins_json",
+      "fieldName": "allowedOriginsJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true
+    },
+    {
+      "columnName": "template_type",
+      "fieldName": "templateType",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "executor_type",
+      "fieldName": "executorType",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true
+    },
+    {
+      "columnName": "business_timezone",
+      "fieldName": "businessTimezone",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "day_reset_at",
+      "fieldName": "dayResetAt",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 8,
+      "isRequired": true
+    },
+    {
+      "columnName": "published_workflow_id",
+      "fieldName": "publishedWorkflowId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "default_job_template_json",
+      "fieldName": "defaultJobTemplateJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "default_use_proxy_pool",
+      "fieldName": "defaultUseProxyPool",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "isRequired": true,
+      "defaultValue": "false"
+    },
+    {
+      "columnName": "default_proxy_group_id",
+      "fieldName": "defaultProxyGroupId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "enabled",
+      "fieldName": "enabled",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "isRequired": true,
+      "defaultValue": "false"
+    },
+    {
+      "columnName": "archived_at",
+      "fieldName": "archivedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_checkin_site_code",
+      "columns": [
+        "site_code"
+      ],
+      "isUnique": true
+    }
+  ],
+  "managedConstraints": [
+    { "name": "trg_cov_checkin_site_ins", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_checkin_site_upd", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_checkin_site_del", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_checkin_site_guard", "kind": "TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageSourceGuard" },
+    {
+      "name": "ck_checkin_site_proxy",
+      "kind": "CHECK",
+      "columns": [
+        "default_use_proxy_pool",
+        "default_proxy_group_id"
+      ],
+      "validatorId": "checkin.proxyPair"
+    },
+    {
+      "name": "fk_checkin_site_proxy",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "default_proxy_group_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_site_workflow",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "published_workflow_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    }
+  ]
+}

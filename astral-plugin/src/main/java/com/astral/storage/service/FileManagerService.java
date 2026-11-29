@@ -30,6 +30,7 @@ public class FileManagerService {
             String userId, boolean admin, long current, long size, StorageDtos.FileQuery query) {
         requireLogin(userId);
         var wrapper = new LambdaQueryWrapper<StorageFileEntity>()
+                .ne(StorageFileEntity::getUploaderType, JobArtifactStorageBridge.UPLOADER_TYPE)
                 .ne(StorageFileEntity::getStatus, StorageFileEntity.STATUS_DELETED);
         if (query.folderId() != null) {
             if (!admin) folderService.requirePermission(userId, query.folderId(), "READ");

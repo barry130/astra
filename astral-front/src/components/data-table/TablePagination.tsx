@@ -53,7 +53,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
     setJumpValue('');
   }, [current, pageSize]);
 
-  if (pagination.hideOnSinglePage && pageCount <= 1) return null;
+  if (pagination.hideOnSinglePage && pageCount <= 1 && current <= 1) return null;
 
   const goto = (page: number) => {
     const next = Math.min(Math.max(1, page), pageCount);
@@ -73,18 +73,18 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
        DataTable 已把「最后一行」的底线去掉，这里不会出现双线 */
     <div
       className={cn(
-        'flex flex-wrap items-center justify-end gap-3 border-t border-[color:var(--color-border-light)] py-3.5 text-[13px] text-[color:var(--color-text-tertiary)]',
+        'flex flex-wrap items-center justify-start gap-3 border-t border-[color:var(--color-border-light)] py-3.5 text-[13px] text-[color:var(--color-text-tertiary)] sm:justify-end',
         className,
       )}
     >
       <span className="text-muted-foreground">
         {pagination.showTotal
           ? pagination.showTotal(total, [
-              (current - 1) * pageSize + 1,
+              total === 0 ? 0 : Math.min((current - 1) * pageSize + 1, total),
               Math.min(current * pageSize, total),
             ])
-          : `共 ${total} 条`}{' '}
-        · 第 {current}/{pageCount} 页
+          : `共 ${total} 条`}
+        {pageCount > 1 || current > 1 ? ` · 第 ${current}/${pageCount} 页` : null}
       </span>
 
       {pagination.showSizeChanger && (
@@ -106,89 +106,93 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
         </label>
       )}
 
-      <div className="flex items-center gap-1">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 rounded-full"
-          disabled={current <= 1}
-          onClick={() => goto(1)}
-          aria-label="首页"
-        >
-          <ChevronsLeft className="size-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 rounded-full"
-          disabled={current <= 1}
-          onClick={() => goto(current - 1)}
-          aria-label="上一页"
-        >
-          <ChevronLeft className="size-4" />
-        </Button>
+      {pageCount > 1 || current > 1 ? (
+        <div className="flex flex-wrap items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-full"
+            disabled={current <= 1}
+            onClick={() => goto(1)}
+            aria-label="首页"
+          >
+            <ChevronsLeft className="size-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-full"
+            disabled={current <= 1}
+            onClick={() => goto(current - 1)}
+            aria-label="上一页"
+          >
+            <ChevronLeft className="size-4" />
+          </Button>
 
-        {buildPageList(current, pageCount).map((p, i) =>
-          p === '...' ? (
-            <span key={`gap-${i}`} className="text-muted-foreground px-1">
-              …
-            </span>
-          ) : (
-            <Button
-              key={p}
-              variant={p === current ? 'default' : 'ghost'}
-              size="icon"
-              className="size-8 rounded-full text-[13px] font-medium tabular-nums"
-              onClick={() => goto(p)}
-              aria-current={p === current ? 'page' : undefined}
-              // 页码按钮只有数字，读屏会念成「3 按钮」；补一个完整名称
-              aria-label={`第 ${p} 页`}
-            >
-              {p}
-            </Button>
-          ),
-        )}
+          <div className="hidden items-center gap-1 sm:flex">
+            {buildPageList(current, pageCount).map((p, i) =>
+              p === '...' ? (
+                <span key={`gap-${i}`} className="text-muted-foreground px-1">
+                  …
+                </span>
+              ) : (
+                <Button
+                  key={p}
+                  variant={p === current ? 'default' : 'ghost'}
+                  size="icon"
+                  className="size-8 rounded-full text-[13px] font-medium tabular-nums"
+                  onClick={() => goto(p)}
+                  aria-current={p === current ? 'page' : undefined}
+                  // 页码按钮只有数字，读屏会念成「3 按钮」；补一个完整名称
+                  aria-label={`第 ${p} 页`}
+                >
+                  {p}
+                </Button>
+              ),
+            )}
+          </div>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 rounded-full"
-          disabled={current >= pageCount}
-          onClick={() => goto(current + 1)}
-          aria-label="下一页"
-        >
-          <ChevronRight className="size-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 rounded-full"
-          disabled={current >= pageCount}
-          onClick={() => goto(pageCount)}
-          aria-label="末页"
-        >
-          <ChevronsRight className="size-4" />
-        </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-full"
+            disabled={current >= pageCount}
+            onClick={() => goto(current + 1)}
+            aria-label="下一页"
+          >
+            <ChevronRight className="size-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-full"
+            disabled={current >= pageCount}
+            onClick={() => goto(pageCount)}
+            aria-label="末页"
+          >
+            <ChevronsRight className="size-4" />
+          </Button>
 
-        {pagination.showQuickJumper && (
-          <label className="text-muted-foreground ml-1 flex items-center gap-1.5">
-            跳至
-            <Input
-              className="h-9 w-14 rounded-[10px] text-center text-[13px]"
-              value={jumpValue}
-              onChange={(e) => setJumpValue(e.target.value.replace(/[^\d]/g, ''))}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && jumpValue) goto(Number(jumpValue));
-              }}
-              onBlur={() => {
-                if (jumpValue) goto(Number(jumpValue));
-              }}
-              aria-label="跳至页码"
-            />
-            页
-          </label>
-        )}
-      </div>
+          {pagination.showQuickJumper && (
+            <label className="text-muted-foreground ml-1 flex items-center gap-1.5">
+              跳至
+              <Input
+                className="h-9 w-14 rounded-[10px] text-center text-[13px]"
+                value={jumpValue}
+                onChange={(e) => setJumpValue(e.target.value.replace(/[^\d]/g, ''))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && jumpValue) goto(Number(jumpValue));
+                }}
+                onBlur={() => {
+                  if (jumpValue) goto(Number(jumpValue));
+                }}
+                aria-label="跳至页码"
+              />
+              页
+            </label>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

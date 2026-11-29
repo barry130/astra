@@ -1,0 +1,186 @@
+{
+  "tableName": "checkin_proxy_lease",
+  "tableComment": "签到代理粘性路由",
+  "moduleName": "checkin",
+  "className": "CheckinProxyLease",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "account_id",
+      "fieldName": "accountId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "execution_id",
+      "fieldName": "executionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "auth_attempt_id",
+      "fieldName": "authAttemptId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "session_generation",
+      "fieldName": "sessionGeneration",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "group_id",
+      "fieldName": "groupId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "node_id",
+      "fieldName": "nodeId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "scope",
+      "fieldName": "scope",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true
+    },
+    {
+      "columnName": "scope_ref",
+      "fieldName": "scopeRef",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 128,
+      "isRequired": true
+    },
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true
+    },
+    {
+      "columnName": "expires_at",
+      "fieldName": "expiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "last_used_at",
+      "fieldName": "lastUsedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {"columnName":"first_used_at","fieldName":"firstUsedAt","fieldType":"LocalDateTime","jdbcType":"TIMESTAMP"},
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    }
+  ],
+  "indexes": [
+    {"indexName":"idx_checkin_proxy_lease_node_state","columns":["node_id","state"]},
+    {"indexName":"idx_checkin_proxy_lease_group_state","columns":["group_id","state"]},
+    {"indexName":"idx_checkin_proxy_lease_account_state","columns":["account_id","state"]},
+    {"indexName":"idx_checkin_proxy_lease_state_expiry","columns":["state","expires_at","id"]},
+    {
+      "indexName": "uk_checkin_proxy_lease_live_scope",
+      "columns": [
+        "scope",
+        "scope_ref"
+      ],
+      "isUnique": true,
+      "predicate": {
+        "op": "IN",
+        "column": "state",
+        "literals": [
+          {
+            "type": "STRING",
+            "value": "ACTIVE"
+          },
+          {
+            "type": "STRING",
+            "value": "QUARANTINED"
+          }
+        ]
+      }
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "ck_checkin_proxy_lease_scope_refs",
+      "kind": "CHECK",
+      "columns": [
+        "scope",
+        "auth_attempt_id",
+        "execution_id",
+        "session_generation",
+        "scope_ref",
+        "account_id"
+      ],
+      "validatorId": "checkin.proxyLeaseScopeReferences"
+    },
+    {
+      "name": "fk_checkin_proxy_lease_account",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "account_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_proxy_lease_auth",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "auth_attempt_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_proxy_lease_execution",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "execution_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_proxy_lease_group",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "group_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_proxy_lease_node",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "node_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    }
+  ]
+}

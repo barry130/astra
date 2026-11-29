@@ -1,8 +1,17 @@
 package com.astral.storage.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.astral.common.exception.BusinessException;
 import com.astral.storage.dto.StorageDtos;
@@ -94,7 +103,9 @@ class StorageFolderServiceTest {
         StorageFolderEntity grandchild = folder(3L, 2L, "leaf", "/old/child/leaf");
         when(folders.selectById(1L)).thenReturn(root);
         when(folders.selectCount(any(Wrapper.class))).thenReturn(0L);
-        when(folders.selectList(any(Wrapper.class))).thenReturn(List.of(child), List.of(grandchild), List.of());
+        when(folders.selectList(argThat((Wrapper<StorageFolderEntity> query) ->
+                        query != null && query.getSqlSegment().contains("parent_id"))))
+                .thenReturn(List.of(child), List.of(grandchild), List.of());
         service.update(1L, new StorageDtos.FolderUpdateReq("new", null, null), "user");
         assertEquals("/new", root.getFolderPath());
         assertEquals("/new/child", child.getFolderPath());
@@ -118,7 +129,9 @@ class StorageFolderServiceTest {
                 BusinessException.class,
                 () -> service.update(1L, new StorageDtos.FolderUpdateReq("existing", null, null), "user"));
         verify(folders, never()).updateById(any(StorageFolderEntity.class));
-        verify(folders, never()).selectList(any(Wrapper.class));
+        verify(folders, never())
+                .selectList(argThat((Wrapper<StorageFolderEntity> query) ->
+                        query != null && query.getSqlSegment().contains("parent_id")));
     }
 
     @Test

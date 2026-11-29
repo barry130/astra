@@ -61,6 +61,20 @@ public class StorageConfigCache {
 
     /** 任何 sys_storage_config 写入后调用：失效全部配置缓存 */
     public void evictAll() {
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            invalidate();
+                        }
+                    });
+        } else {
+            invalidate();
+        }
+    }
+
+    private void invalidate() {
         byIdCache.invalidateAll();
         defaultCache.invalidateAll();
     }

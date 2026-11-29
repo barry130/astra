@@ -1,0 +1,26 @@
+{
+  "DataPreserved": true,
+  "TestPostgresStopped": true,
+  "Services": [
+    {
+      "Port": 3000,
+      "Pid": 34928,
+      "Executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe"
+    },
+    {
+      "Port": 27000,
+      "Pid": 32084,
+      "Executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe"
+    },
+    {
+      "Port": 5432,
+      "Pid": 43516,
+      "Executable": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe"
+    },
+    {
+      "Port": 6379,
+      "Pid": 19248,
+      "Executable": "F:\\qtMusic\\local\\redis8\\Redis-8.10.3-Windows-x64-msys2\\redis-server.exe"
+    }
+  ]
+}

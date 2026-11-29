@@ -1,0 +1,203 @@
+{
+  "recordedAt": "2026-11-28T18:59:46.383641+00:00",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "workingTreeIncludesPriorChanges": true,
+  "commitCreated": false,
+  "inputFileCount": 279,
+  "tests": {
+    "tests": 212,
+    "pass": 212,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "focused": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+  },
+  "baseline": {
+    "tests": 9,
+    "pass": 2,
+    "fail": 7
+  },
+  "static": {
+    "eslint": "PASS",
+    "prettier": "PASS",
+    "explicitUiPrettier": "PASS",
+    "typescript": "PASS"
+  },
+  "build": {
+    "status": "PASS",
+    "id": "pLe6_CAKJOl3gwi4YC5pi",
+    "cacheControlWarning": "existing"
+  },
+  "http": "PASS",
+  "browser": {
+    "sourceCreatePublishEditWithdrawWithoutReload": "PASS",
+    "configCreateDeleteConfirmationWithoutReload": "PASS",
+    "rolePermissionWheel": {
+      "status": "PASS",
+      "before": 0,
+      "after": 100,
+      "height": 288,
+      "scrollHeight": 5307
+    },
+    "taskConfigurationCloseMoreActionsDetail": "PASS",
+    "sourceOriginalReproduced": true
+  },
+  "services": {
+    "frontendPid": 32208,
+    "frontendPort": 3000,
+    "backendPid": 29608,
+    "backendPort": 27000,
+    "dispatcherEnabled": false
+  },
+  "fixtureCleanup": "PASS",
+  "notRun": [
+    "production",
+    "external source delivery",
+    "actual job execution",
+    "blog regression"
+  ],
+  "changedFiles": [
+    {
+      "path": "astral-front/src/components/ui/dialog.tsx",
+      "sha256": "92f0946a45b2da45d203ff634b0fccb543e4525f47c6a97c8f2ec4a94eb8da1f"
+    },
+    {
+      "path": "astral-front/src/components/ui/popover.tsx",
+      "sha256": "716f00d2b5a84552c84b4c7933ebd979a869cde35ba384b77f45bc729e65ff89"
+    },
+    {
+      "path": "astral-front/src/components/antd-compat/Overlay.tsx",
+      "sha256": "8c6b3c7403f0acd0eb23f90f494079c1e43ea07375bc676e9b865602b5f160a6"
+    },
+    {
+      "path": "astral-front/tests/popover-lifecycle.test.cjs",
+      "sha256": "40bfb615588c7f0a071c7a7aaca7149ad13f2273208de3fc681bd697ae0916f3"
+    },
+    {
+      "path": "astral-front/tests/ai-panel-lifecycle.test.cjs",
+      "sha256": "83c7b404d6c074802f531034f87fec8ab5a96d7dbca4685bf96e9a4abf0d5cd6"
+    },
+    {
+      "path": "docs/UI_GUIDE.md",
+      "sha256": "c9563c3c57c598adb42184038ab465543b1a7bb4ed497dad539514f582a2c168"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/build.command.json",
+      "sha256": "5b6013870d878ba13fdb97a1a8ae401ad20cc6b9a0650e6137b4d54325fbb4f4"
+    },
+    {
+      "path": "evidence/build.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/build.log",
+      "sha256": "eba484d52e638493bea6a5d8beaf99648c964935dfb36d29cffc1f931fcb24a6"
+    },
+    {
+      "path": "evidence/fixture-cleanup.json",
+      "sha256": "fb44216a1589022a92801de3af07cf3c25c77f43360b27557b54ae3d43b39513"
+    },
+    {
+      "path": "evidence/format.command.json",
+      "sha256": "5439c13c20623b63624ea66b108226a678c2bfdb758c64d089d60e2aaf73854f"
+    },
+    {
+      "path": "evidence/format.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "evidence/http.log",
+      "sha256": "f323a0d641fe69a54123a5e640a9e7cf5f85845ad7c735486d3be965c63649a9"
+    },
+    {
+      "path": "evidence/lint.command.json",
+      "sha256": "2f201e3309886d73b5e1d3d67f234cc8f0125a16b640be1bc17abfdacc16910f"
+    },
+    {
+      "path": "evidence/lint.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/previous-frontend.json",
+      "sha256": "da34505c2e9c8cfbd8cd57df3eb0a392b91c01e4fa5a40b35cc5d54483bb3105"
+    },
+    {
+      "path": "evidence/red-baseline-input.json",
+      "sha256": "df07874a1ffc4ae15cc852029def1815bfd302d88948a0505b200d1924d616ec"
+    },
+    {
+      "path": "evidence/red-baseline.command.json",
+      "sha256": "3b0e4d56282f7e6e42898a0e94b2cbc8655cf97c8d5b7395506d9c083ea70635"
+    },
+    {
+      "path": "evidence/red-baseline.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/red-baseline.log",
+      "sha256": "f078cfa879fc3588c5bf0990b4072ee8425cd2bc5074e72206c10d5d05b6b1ae"
+    },
+    {
+      "path": "evidence/tests.command.json",
+      "sha256": "717e74a4120d010734447b7ca4b6c589ab79cc788f674fac9cd96b9a003a0a22"
+    },
+    {
+      "path": "evidence/tests.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/tests.log",
+      "sha256": "35c86d86accb198cfc24cd0c66817012a226fc29f70e2c204e2a823075c5c30d"
+    },
+    {
+      "path": "evidence/types.command.json",
+      "sha256": "5c2ba2b2f48604ec1c505190909c0ed1d5b878935e5dcdf2601731aa25224b24"
+    },
+    {
+      "path": "evidence/types.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/ui-format.command.json",
+      "sha256": "558cdc6642e6a29a02847a028e3c654090d28c0c4f3a2e7bb7a6bcc756e11960"
+    },
+    {
+      "path": "evidence/ui-format.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/ui-format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "evidence/frontend-ui-inputs.json",
+      "sha256": "2c15b42261a69a5c46ec1773efb70fafc9d17ac7f40c3424370cc378c247e28d"
+    },
+    {
+      "path": "evidence/verify_popover.py",
+      "sha256": "c47fa4b730e71f9a3b4c103f4ee06d84ef0fe7b433e7e783111ed96f2ea0d441"
+    },
+    {
+      "path": "evidence/popover-focused.log",
+      "sha256": "fb73550da2d5ef4347d5ef75494f5a2226c4e4eeabd9b4aed03bd5b79da312c9"
+    }
+  ]
+}

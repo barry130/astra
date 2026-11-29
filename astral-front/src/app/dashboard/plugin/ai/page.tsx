@@ -12,7 +12,7 @@
 
 import React, { useMemo, useState } from 'react';
 
-import { Alert, Card, Tabs, Tag } from '@/components/antd-compat';
+import { Alert, Card, Tabs } from '@/components/antd-compat';
 
 import { usePerm } from '@/lib/perm';
 
@@ -28,7 +28,6 @@ import RequestPanel from '@/components/ai/admin/RequestPanel';
 import RoutePanel from '@/components/ai/admin/RoutePanel';
 import ToolPanel from '@/components/ai/admin/ToolPanel';
 import UsagePanel from '@/components/ai/admin/UsagePanel';
-import { Hint } from '@/components/ai/admin/shared';
 import { PageHeader } from '@/components/page-header';
 
 export default function AiConfigPage() {
@@ -139,11 +138,6 @@ export default function AiConfigPage() {
         activeKey={activeKey}
         onChange={setActiveKey}
         items={tabs.map((item) => ({ key: item.key, label: item.label, children: item.children }))}
-        tabBarExtraContent={
-          <Tag color="default" style={{ marginRight: 4 }}>
-            {tabs.length} 个可用页签
-          </Tag>
-        }
       />
     </div>
   );
@@ -154,16 +148,8 @@ function PageHeading() {
     <div style={{ marginBottom: 16 }}>
       <PageHeader
         title="AI 助手配置"
-        description="提供方、模型、智能体版本、提示词、知识库与额度都在这里维护。智能体发布后才会被客户端使用，历史版本只读留档。"
+        description="连接模型、配置智能体并发布，统一管理 AI 服务与使用情况。"
       />
-      <div style={{ marginTop: 12 }}>
-        <Hint>
-          改完智能体配置记得「校验 → 发布」：只有 PUBLISHED 版本会生效，草稿改动不会影响线上。
-          如需回滚，在版本列表里对目标历史版本点「回滚」，系统会以该版本为蓝本生成新版本再发布，审计链不会断。
-          工具里的 HTTP / SQL 声明式工具可以直接在后台新建并试跑，MCP 远端工具在「MCP
-          服务器」页签刷新发现。
-        </Hint>
-      </div>
     </div>
   );
 }

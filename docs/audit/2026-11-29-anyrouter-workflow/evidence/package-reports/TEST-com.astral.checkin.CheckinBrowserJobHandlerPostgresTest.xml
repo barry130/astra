@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="71.481" tests="10" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="responseModeRejectsWrongIdentityAndLostResponsesAreNeverReplayed" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="5.337" />
+  <testcase name="successfulResponseCannotBeAttributedToChangedIdentity" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="4.187" />
+  <testcase name="unknownAndLiveAttemptsProtectExpiredCandidateFromRetention" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="7.78" />
+  <testcase name="apiReceiptChecksIdentityHeadersAndBusinessResponseAndDoesNotResubmitToday" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="7.261" />
+  <testcase name="unknownNeverResubmitsAndReadonlyReconcileConfirmsDurableOperation" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="9.004" />
+  <testcase name="alreadyDoneProvesRemoteDateAndSubjectWithoutSubmitting" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="4.246" />
+  <testcase name="realDomSuccessAtomicallyPersistsOperationDailyAndRotatedSession" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="6.167" />
+  <testcase name="http200WithRejectedOrHtmlResponseNeverCountsAsSuccess" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="14.93" />
+  <testcase name="newerCredentialImportCannotBeOverwrittenByOldBrowserCompletion" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="6.512" />
+  <testcase name="staleOwnerEpochCannotActivateCandidateEvenWithMatchingCredentialVersion" classname="com.astral.checkin.CheckinBrowserJobHandlerPostgresTest" time="6.046" />
+</testsuite>

@@ -15,6 +15,14 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.astral</groupId>
+            <artifactId>astral-job</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.astral</groupId>
             <artifactId>astral-plugin-api</artifactId>
         </dependency>
@@ -54,6 +62,29 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <!-- Bounded workflow parsing and isolated, explicitly configured Chrome execution. -->
+        <dependency>
+            <groupId>com.google.re2j</groupId>
+            <artifactId>re2j</artifactId>
+            <version>1.8</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.24.1</version>
+        </dependency>
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>1.65.1</version>
+            <exclusions>
+                <!-- Boot owns the application logging backend. -->
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-simple</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!-- 实际连接使用已批准的 DNS 地址；保留 HTTPS 主机名/SNI/证书校验。
              版本沿用 Spring Boot BOM，避免额外 Kotlin 运行时。 -->

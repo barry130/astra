@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinWritePersistenceTest" time="41.714" tests="20" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="accountRouteRequiresHealthyPoolAndExplicitFalseClearsTheGroup" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.823" />
+  <testcase name="cookieImportWithoutPublishedWorkflowExplainsPrerequisiteAndDoesNotStageCredentials" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.923" />
+  <testcase name="cookieImportVerificationEmitsAuthorizationCompletedOutboxForWaitingAuthWake" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.949" />
+  <testcase name="concurrentDuplicateLabelsLeaveOnlyOneAccountDefinitionPair" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.607" />
+  <testcase name="originLimitIncludesBaseAndRejectedSiteWritesLeaveNoChanges" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.646" />
+  <testcase name="explicitSessionRevokeIsAuditedAndReplayDoesNotAdvanceGeneration" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.13" />
+  <testcase name="httpSiteStillRejectsBrowserAndCookieTextAdaptersWithoutWritingAccounts" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.835" />
+  <testcase name="changedIdentityClearsCredentialsAndRefreshStateBeforeItCanBeEnabled" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.124" />
+  <testcase name="siteCreationAddsItsOwnOriginToExtraOriginsAndRetainsSeconds" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.696" />
+  <testcase name="cookieImportHttpRouteVerifiesPersistsAndEnforcesCredentialPermission" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.56">
+    <system-out>16:57:44.329 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+16:57:44.331 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+16:57:44.333 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 2 ms
+16:57:45.010 [main] WARN com.astral.auth.security.PermissionAspect -- 权限校验失败: userId=7002, 需要=admin:checkin:credential:edit(ANY)
+</system-out>
+  </testcase>
+  <testcase name="equivalentOriginOrderCanBeSavedWithAccountsButRoutingChangesRemainBlocked" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.495" />
+  <testcase name="siteCreationDefaultsToItsOwnOriginAndNormalizesMinutePrecision" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.34" />
+  <testcase name="staleSiteVersionRejectsAccountBeforeCreatingAnyChildRows" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.869" />
+  <testcase name="siteUpdatePreservesOmittedExtrasAndExplicitEmptyClearsOnlyExtras" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.844" />
+  <testcase name="revokeRefusesUnknownAndPreservesCredentialsAndVersion" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.32" />
+  <testcase name="changingIdentityAndEnablingInTheSameSaveIsRejectedWithoutLosingTheOldSession" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.397" />
+  <testcase name="accountAuditFailureRollsBackAccountDefinitionAndResourceTogether" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.338" />
+  <testcase name="browserCookieAccountCanBeCreatedAndEditedWithoutAnHttpVerifier" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.545" />
+  <testcase name="createsDisabledAccountWithExactlyOneOwnedDraftAndAccountResource" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.859" />
+  <testcase name="archiveWaitsForGraphBeforeLockingTheDefinition" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.399" />
+</testsuite>

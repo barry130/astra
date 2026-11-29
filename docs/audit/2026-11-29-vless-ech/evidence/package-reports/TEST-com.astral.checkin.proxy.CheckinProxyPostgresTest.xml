@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="87.258" tests="21" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="sessionPromotionKeepsOneNodeAcrossCredentialRefreshAndNewExecution" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="4.111">
+    <system-out>14:08:23.653 [main] WARN io.micrometer.core.instrument.MeterRegistry -- This Gauge has been already registered (MeterId{name='astral.job.database.active', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+</system-out>
+    <system-err>Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\canace\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</system-err>
+  </testcase>
+  <testcase name="unhealthyDeletionRechecksStateUnderTheParentLockInBothCommitOrders" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="4.794" />
+  <testcase name="previewIsBoundToActorGroupVersionAndLatestSnapshot" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.268" />
+  <testcase name="credentialsAreEncryptedAndCanBeClearedWithoutLeakingThroughSettings" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.434" />
+  <testcase name="archivedGroupsCanBeEnabledAgainOrRemovedWithTheirArchivedNodes" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="1.992" />
+  <testcase name="archivedNodesRequireNewCredentialsAndDeleteRetainsHistoryWithoutRestoring" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.42" />
+  <testcase name="unhealthyDeletionCoversAllPagesAndPreservesHealthyUnknownBusyAndOtherGroups" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="19.347" />
+  <testcase name="hysteria2ImportsDeduplicatesAndPreservesEncryptedConfigurationAcrossEdits" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.495" />
+  <testcase name="independentServicesAcquireOneStickyRouteAndEndpointEditIsRejected" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="3.908" />
+  <testcase name="echSubscriptionImportPreservesEncryptedConfigurationAndRejectsInvalidUpdates" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.948" />
+  <testcase name="subscriptionDeduplicatesManualNodesAndClearsArchivedVlessSecrets" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.502" />
+  <testcase name="lowestLatencyPrefersSuccessfulHealthyNodesAndKeepsExistingLeases" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="3.138" />
+  <testcase name="restoreAndDeleteSerializeOnTheParentLockInBothCommitOrders" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="8.794" />
+  <testcase name="groupProbeIncludesAllPagesSkipsDisabledAndPreservesRunningProbe" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="7.342" />
+  <testcase name="expiredProbeCannotRestoreDeletedNodesAndCleanupRollsBackWithItsTransaction" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="3.763" />
+  <testcase name="automaticAndManualProbeShareOneLeaseAndOldResponseDoesNotReviveDisabledNode" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.704" />
+  <testcase name="expiryAndUnknownNeverRollOverToAnotherNodeOrDirect" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="3.039" />
+  <testcase name="vlessConfigurationIsEncryptedPreservedFencedAndRemovedOnProtocolSwitch" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.177" />
+  <testcase name="subscriptionImportIsAtomicEncryptedAndIdempotentAcrossConnections" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.74" />
+  <testcase name="failedImportRollsBackNodesSubscriptionAndVersionAndCanRetry" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="2.081" />
+  <testcase name="rejectedProtocolUpdatesKeepPriorSettingsAndSocksEnforcesByteLimits" classname="com.astral.checkin.proxy.CheckinProxyPostgresTest" time="3.22" />
+</testsuite>

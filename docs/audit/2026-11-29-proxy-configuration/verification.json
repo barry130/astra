@@ -1,0 +1,293 @@
+{
+  "recordedAt": "2026-11-28T23:50:09.376174+00:00",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "workingTreeIncludesPriorChanges": true,
+  "commitCreated": false,
+  "inputFileCount": 280,
+  "tests": {
+    "tests": 222,
+    "pass": 222,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "newRegressionTests": 10,
+  "baseline": {
+    "tests": 7,
+    "pass": 0,
+    "fail": 7,
+    "scope": "initial seven configuration regressions"
+  },
+  "static": {
+    "eslint": "PASS",
+    "prettier": "PASS",
+    "typescript": "PASS"
+  },
+  "build": {
+    "status": "PASS",
+    "id": "Q4PtQzH3QKCaRVVA1R0HZ",
+    "cacheControlWarning": "existing"
+  },
+  "http": {
+    "status": "PASS",
+    "groupId": "1000001",
+    "nodeId": "1000001",
+    "fixtureArchived": true,
+    "externalProbeRun": false,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups?pageNum=1&pageSize=100",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000001/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1000001&pageNum=1&pageSize=100",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000001/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups?pageNum=1&pageSize=100",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1000001&pageNum=1&pageSize=100",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1000002/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000002",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000002/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000002/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1000002/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/logout",
+        "http": 200,
+        "code": 200
+      }
+    ]
+  },
+  "browser": {
+    "status": "PASS",
+    "origin": "http://127.0.0.1:3000",
+    "path": "/dashboard/job?tab=sites",
+    "originalEnabledGroupFailure": "Enabled groups require a probe URL",
+    "enabledGroupRequiredUrlValidation": "PASS",
+    "createGroup": "PASS",
+    "editGroupLoadsProbeUrlAndSavesWithoutPageReload": "PASS",
+    "createDisabledHttpNode": "PASS",
+    "editNodeImmediatelyAfterCreate": "PASS",
+    "archivedGroupStatusAndReadOnlyActions": "PASS",
+    "archivedNodeStatusAndReadOnlyActions": "PASS",
+    "groupId": "1000001",
+    "nodeId": "1000001",
+    "dispatcherEnabled": false,
+    "externalProbeRun": false,
+    "responsiveLayout": "NOT_RUN",
+    "actualProxyConnectivity": "NOT_RUN"
+  },
+  "services": {
+    "frontendPid": 29456,
+    "frontendPort": 3000,
+    "backendPid": 29608,
+    "backendPort": 27000,
+    "dispatcherEnabled": false
+  },
+  "notRun": [
+    "actual proxy connection",
+    "external health probe",
+    "site authorization",
+    "job execution",
+    "production"
+  ],
+  "changedFiles": [
+    {
+      "path": "astral-front/src/api/checkin.ts",
+      "sha256": "5d9b1f4c64530a39fe30c331a501b037070f5ff818ef97b5ead311a2a0b7f35b"
+    },
+    {
+      "path": "astral-front/src/components/checkin/CheckinWorkflowEditors.tsx",
+      "sha256": "aa9a4a2b4bdf4e842b4eec978315195f537227029cb3a2141bcaaaf56a459117"
+    },
+    {
+      "path": "astral-front/src/components/checkin/CheckinManagement.tsx",
+      "sha256": "96ea0d91b8506a98b4b60fd7872983f45acb0b4c839dafe2065984e73dd9a30b"
+    },
+    {
+      "path": "astral-front/src/components/checkin/CheckinEditors.tsx",
+      "sha256": "ee87c9986111afbe03867f866657df69d11cc7920892c4733a6f44373cc8f7e4"
+    },
+    {
+      "path": "astral-front/tests/checkin-proxy-editor.test.cjs",
+      "sha256": "b92ade5c988058729c0620ab634a71cd80409a616eaccd9c45afea908e2e3076"
+    },
+    {
+      "path": "astral-front/tests/job-checkin-command-ui.test.cjs",
+      "sha256": "b170cff927bd40ca6b1260c251adb478a887a8df53fe8a5518d29644df08cb73"
+    },
+    {
+      "path": "docs/JOB_CHECKIN_GUIDE.md",
+      "sha256": "8337abff790c547009ba241d70b209e08a1c0d1a59946a5b64dd9e325c42097e"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/browser.json",
+      "sha256": "7328b63d75da97abdbb592cefecbe5fe1e2e74d329f6261e18f41f3caeb84977"
+    },
+    {
+      "path": "evidence/build.command.json",
+      "sha256": "5b6013870d878ba13fdb97a1a8ae401ad20cc6b9a0650e6137b4d54325fbb4f4"
+    },
+    {
+      "path": "evidence/build.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/build.log",
+      "sha256": "4364d40dc7fe13f5d50ebeb9c7df73e62235737dbc0ea4c954a2ca934f56911d"
+    },
+    {
+      "path": "evidence/format.command.json",
+      "sha256": "5439c13c20623b63624ea66b108226a678c2bfdb758c64d089d60e2aaf73854f"
+    },
+    {
+      "path": "evidence/format.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "evidence/http.json",
+      "sha256": "e7818cc52110b7e1df83bd71ef75657b0eab066f5aad07cfe501a0cf8698f82c"
+    },
+    {
+      "path": "evidence/lint.command.json",
+      "sha256": "2f201e3309886d73b5e1d3d67f234cc8f0125a16b640be1bc17abfdacc16910f"
+    },
+    {
+      "path": "evidence/lint.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/red-baseline.command.json",
+      "sha256": "3a232a1e2f7eb28a23d2b72e70c568d62759f5b1c060c81fec1b410f976b78b9"
+    },
+    {
+      "path": "evidence/red-baseline.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/red-baseline.log",
+      "sha256": "04a7b0e25ec1bf834b0cb36f4f11b5fe448871d194a66d5004b53835fc812f66"
+    },
+    {
+      "path": "evidence/tests.command.json",
+      "sha256": "33efdc7a7b03271cd3620e5d7679d5696e4a19c8561b25bf65d5d7d7878d9af0"
+    },
+    {
+      "path": "evidence/tests.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/tests.log",
+      "sha256": "f272bce14546ce1d385f09bc9e5c0ecb5afacd9dad7e9dc46d1f242c38d512a1"
+    },
+    {
+      "path": "evidence/types.command.json",
+      "sha256": "5c2ba2b2f48604ec1c505190909c0ed1d5b878935e5dcdf2601731aa25224b24"
+    },
+    {
+      "path": "evidence/types.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/frontend-ui-inputs.json",
+      "sha256": "c6a58c83e028f8100734a94b44957f9175187ddcea232101d4b107f9b81159c7"
+    },
+    {
+      "path": "evidence/verify_proxy.py",
+      "sha256": "bc9533a81fc8ebcfc16af614401647b96f3cfa79153623653e98304b5b7096fe"
+    },
+    {
+      "path": "evidence/verify_proxy_http.cjs",
+      "sha256": "5aad042c7fbf9d4500cf5a74c07a4d0fce2f4af62f29e5fae6c468c9d3bdade3"
+    }
+  ]
+}

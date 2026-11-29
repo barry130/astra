@@ -1,0 +1,82 @@
+✖ default site creation sends an explicit empty extra list and a canonical reset time (2290.2218ms)
+✖ editing shows only extra origins and clearing them persists an explicit empty list (835.6539ms)
+✖ changing the base URL retains entered extras without retaining the old primary origin (1052.8933ms)
+✖ rejected creation retains the draft and can retry successfully without reopening (695.9173ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6140.3975
+
+✖ failing tests:
+
+test at tests\checkin-site-editor.test.cjs:74:1
+✖ default site creation sends an explicit empty extra list and a canonical reset time (2290.2218ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:81:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\checkin-site-editor.test.cjs:92:1
+✖ editing shows only extra origins and clearing them persists an explicit empty list (835.6539ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'https://fixture.example\nhttps://api.example'
+  - 'https://api.example'
+             ^
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:96:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'https://fixture.example\nhttps://api.example',
+    expected: 'https://api.example',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\checkin-site-editor.test.cjs:109:1
+✖ changing the base URL retains entered extras without retaining the old primary origin (1052.8933ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'https://fixture.example',
+      'https://api.example'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:116:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'https://fixture.example', 'https://api.example' ],
+    expected: [ 'https://api.example' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\checkin-site-editor.test.cjs:123:1
+✖ rejected creation retains the draft and can retry successfully without reopening (695.9173ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'resolve')
+      at C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:47:131
+      at process.env.NODE_ENV.exports.act (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\node_modules\react\cjs\react.development.js:890:22)
+      at Object.resolve (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:47:101)
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-site-editor.test.cjs:130:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

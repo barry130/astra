@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.proxy.Hysteria2TunnelTest" time="4.7" tests="4" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="installedCoreAcceptsPortHoppingBandwidthAndSalamanderConfiguration" classname="com.astral.checkin.proxy.Hysteria2TunnelTest" time="0.281" />
+  <testcase name="actualQuicTlsAndOptionalSalamanderReachTheTargetAndReleaseTheCore(boolean)[1]" classname="com.astral.checkin.proxy.Hysteria2TunnelTest" time="0.679" />
+  <testcase name="actualQuicTlsAndOptionalSalamanderReachTheTargetAndReleaseTheCore(boolean)[2]" classname="com.astral.checkin.proxy.Hysteria2TunnelTest" time="1.335" />
+  <testcase name="wrongAuthenticationAndCertificatePinNeverReachTheDestination" classname="com.astral.checkin.proxy.Hysteria2TunnelTest" time="1.049" />
+</testsuite>

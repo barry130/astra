@@ -1,0 +1,5 @@
+{
+  "ProcessId": 35048,
+  "ExecutablePath": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe",
+  "CommandLine": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe -Dastral.schema.sync-on-startup=false -jar F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-929f3402c44a9771.jar --spring.profiles.active=preview --spring.config.location=classpath:/application.yml,file:///F:/qtMusic/local/astral-preview/application-preview.properties"
+}

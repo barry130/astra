@@ -1081,7 +1081,7 @@ export default function FileManager({
               </label>
               {view === 'list' ? (
                 <div className="border-border overflow-x-auto rounded-lg border">
-                  <table className="w-full text-left text-sm">
+                  <table className="w-full min-w-[480px] text-left text-sm">
                     <thead className="border-border bg-muted/30 text-muted-foreground border-b text-xs">
                       <tr>
                         <th className="w-10 px-3 py-3">
@@ -1090,7 +1090,7 @@ export default function FileManager({
                         <th className="min-w-48 py-3 font-medium">文件名</th>
                         <th className="hidden px-3 font-medium lg:table-cell">位置</th>
                         <th className="px-3 font-medium whitespace-nowrap">大小</th>
-                        <th className="px-3 font-medium">可见性</th>
+                        <th className="px-3 font-medium whitespace-nowrap">可见性</th>
                         <th className="hidden px-3 font-medium whitespace-nowrap xl:table-cell">
                           上传时间
                         </th>
@@ -1221,31 +1221,33 @@ export default function FileManager({
               <span>
                 共 {total} 项 · 每页 {PAGE_SIZE} 项
               </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-8"
-                  aria-label="上一页"
-                  disabled={page <= 1 || loading}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  <ChevronLeft className="size-4" />
-                </Button>
-                <span>
-                  {page} / {Math.max(1, Math.ceil(total / PAGE_SIZE))}
-                </span>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-8"
-                  aria-label="下一页"
-                  disabled={page * PAGE_SIZE >= total || loading}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  <ChevronRight className="size-4" />
-                </Button>
-              </div>
+              {total > PAGE_SIZE || page > 1 ? (
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="size-8"
+                    aria-label="上一页"
+                    disabled={page <= 1 || loading}
+                    onClick={() => setPage((p) => p - 1)}
+                  >
+                    <ChevronLeft className="size-4" />
+                  </Button>
+                  <span>
+                    {page} / {Math.max(1, Math.ceil(total / PAGE_SIZE))}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="size-8"
+                    aria-label="下一页"
+                    disabled={page * PAGE_SIZE >= total || loading}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    <ChevronRight className="size-4" />
+                  </Button>
+                </div>
+              ) : null}
             </div>
           )}
         </section>

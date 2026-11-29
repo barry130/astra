@@ -1,0 +1,15 @@
+✔ HTTP creation selects its cookie adapter without exposing an editable adapter or provider (1553.0271ms)
+✔ BROWSER creation selects its cookie adapter without exposing an editable adapter or provider (493.1029ms)
+✔ device authorization derives the bearer adapter and requires a provider (517.7097ms)
+✔ switching from device authorization to cookies excludes the hidden provider and permits retry (517.2143ms)
+✔ an edit preserves a previously registered custom adapter instead of silently replacing it (357.8793ms)
+✔ site read failures block writes and retry preserves the account draft (338.328ms)
+✔ late site responses cannot choose the previous site adapter or version (318.1796ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4825.2591

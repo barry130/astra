@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Table, Tag, Tabs, message } from '@/components/antd-compat';
+import { Button, Card, Tag, Tabs, message } from '@/components/antd-compat';
 import {
   DownloadOutlined,
   FileTextOutlined,
@@ -14,6 +14,11 @@ import { clientHeaders } from '@/lib/client-info';
 import { readCsrfToken } from '@/api/client';
 import { downloadResponse } from '@/lib/http-download';
 import { PageHeader } from '@/components/page-header';
+import { ResizableTable } from '@/components/ResizableTable';
+import { AdminLoadNotice } from '@/components/admin/AdminLoadNotice';
+import { useAdminLoader } from '@/components/admin/use-admin-task';
+import { requireAdminSuccess } from '@/components/admin/admin-task';
+import { formatDateTime } from '@/lib/format';
 
 /**
  * CSV 导出（fetch 直连）：
@@ -41,7 +46,7 @@ const exportCsv = async (url: string, filename: string) => {
  */
 export default function LogPage() {
   /** 加载状态 */
-  const [loading, setLoading] = useState(true);
+  const { loading, error, run: runLoad } = useAdminLoader('日志加载失败');
   /** 当前激活的标签页：operate（操作日志）或login（登录日志） */
   const [activeTab, setActiveTab] = useState('operate');
   /** 操作日志列表 */
@@ -57,35 +62,29 @@ export default function LogPage() {
   /** 每页条数 */
   const [pageSize, setPageSize] = useState(20);
 
-  /** 加载操作日志 */
-  const loadOperateLogs = useCallback(() => {
-    setLoading(true);
-    logApi
-      .getOperateLogPage(pageNum, pageSize)
-      .then((res) => {
-        if (res.code === 200) {
-          setOperateLogs(res.data.records);
-          setOperateTotal(res.data.total);
-        }
-      })
-      .catch(() => message.error('操作日志加载失败'))
-      .finally(() => setLoading(false));
-  }, [pageNum, pageSize]);
-
-  /** 加载登录日志 */
-  const loadLoginLogs = useCallback(() => {
-    setLoading(true);
-    logApi
-      .getLoginLogPage(pageNum, pageSize)
-      .then((res) => {
-        if (res.code === 200) {
-          setLoginLogs(res.data.records);
-          setLoginTotal(res.data.total);
-        }
-      })
-      .catch(() => message.error('登录日志加载失败'))
-      .finally(() => setLoading(false));
-  }, [pageNum, pageSize]);
+  const loadLogs = useCallback(() => {
+    if (activeTab === 'operate') {
+      return runLoad(
+        async () =>
+          requireAdminSuccess(
+            await logApi.getOperateLogPage(pageNum, pageSize),
+            '操作日志加载失败',
+          ),
+        (page) => {
+          setOperateLogs(page.records);
+          setOperateTotal(page.total);
+        },
+      );
+    }
+    return runLoad(
+      async () =>
+        requireAdminSuccess(await logApi.getLoginLogPage(pageNum, pageSize), '登录日志加载失败'),
+      (page) => {
+        setLoginLogs(page.records);
+        setLoginTotal(page.total);
+      },
+    );
+  }, [activeTab, pageNum, pageSize, runLoad]);
 
   /** 标签页切换：重置页码为1 */
   const handleTabChange = (key: string) => {
@@ -95,16 +94,12 @@ export default function LogPage() {
 
   /** 监听标签页、页码、页大小变化，自动加载对应数据 */
   useEffect(() => {
-    if (activeTab === 'operate') {
-      loadOperateLogs();
-    } else {
-      loadLoginLogs();
-    }
-  }, [activeTab, pageNum, pageSize, loadOperateLogs, loadLoginLogs]);
+    void loadLogs();
+  }, [loadLogs]);
 
   /** 操作日志表格列定义 */
   const operateColumns = [
-    { title: 'ID', dataIndex: 'id', key: 'id', width: 60 },
+    { title: 'ID', dataIndex: 'id', key: 'id', width: 100 },
     {
       title: '用户名',
       dataIndex: 'username',
@@ -119,12 +114,12 @@ export default function LogPage() {
       width: 100,
       render: (v: string) => <Tag color="blue">{v}</Tag>,
     },
-    { title: '操作类型', dataIndex: 'operateType', key: 'operateType', width: 80 },
+    { title: '操作类型', dataIndex: 'operateType', key: 'operateType', width: 120 },
     {
       title: '请求方法',
       dataIndex: 'requestMethod',
       key: 'requestMethod',
-      width: 70,
+      width: 100,
       render: (v: string) => <Tag>{v}</Tag>,
     },
     {
@@ -132,22 +127,29 @@ export default function LogPage() {
       dataIndex: 'requestUrl',
       key: 'requestUrl',
       ellipsis: true,
-      width: 180,
+      width: 280,
       render: (v: string) => <code style={{ fontSize: 12 }}>{v}</code>,
     },
-    { title: 'IP', dataIndex: 'ip', key: 'ip', width: 110, render: (v: string) => v || '-' },
+    {
+      title: 'IP',
+      dataIndex: 'ip',
+      key: 'ip',
+      width: 160,
+      ellipsis: true,
+      render: (v: string) => v || '-',
+    },
     {
       title: '耗时',
       dataIndex: 'executeTime',
       key: 'executeTime',
-      width: 70,
-      render: (v: number) => (v ? <span style={{ color: '#52c41a' }}>{v}ms</span> : '-'),
+      width: 100,
+      render: (v: number) => (v == null ? '—' : <span className="tabular-nums">{v} ms</span>),
     },
     {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
-      width: 60,
+      width: 110,
       render: (v: number) =>
         v === 1 ? (
           <Tag icon={<CheckCircleOutlined />} color="success">
@@ -159,12 +161,18 @@ export default function LogPage() {
           </Tag>
         ),
     },
-    { title: '时间', dataIndex: 'createTime', key: 'createTime', width: 150 },
+    {
+      title: '时间',
+      dataIndex: 'createTime',
+      key: 'createTime',
+      width: 180,
+      render: (value: string) => formatDateTime(value),
+    },
   ];
 
   /** 登录日志表格列定义 */
   const loginColumns = [
-    { title: 'ID', dataIndex: 'id', key: 'id', width: 60 },
+    { title: 'ID', dataIndex: 'id', key: 'id', width: 100 },
     {
       title: '用户名',
       dataIndex: 'username',
@@ -176,10 +184,17 @@ export default function LogPage() {
       title: '登录类型',
       dataIndex: 'loginType',
       key: 'loginType',
-      width: 90,
+      width: 140,
       render: (v: string) => <Tag>{v}</Tag>,
     },
-    { title: 'IP', dataIndex: 'ip', key: 'ip', width: 110, render: (v: string) => v || '-' },
+    {
+      title: 'IP',
+      dataIndex: 'ip',
+      key: 'ip',
+      width: 160,
+      ellipsis: true,
+      render: (v: string) => v || '-',
+    },
     {
       title: '位置',
       dataIndex: 'location',
@@ -191,7 +206,7 @@ export default function LogPage() {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
-      width: 70,
+      width: 110,
       render: (v: number) =>
         v === 1 ? (
           <Tag icon={<CheckCircleOutlined />} color="success">
@@ -210,17 +225,46 @@ export default function LogPage() {
       ellipsis: true,
       render: (v: string) => v || '-',
     },
-    { title: '时间', dataIndex: 'loginTime', key: 'loginTime', width: 150 },
+    {
+      title: '时间',
+      dataIndex: 'loginTime',
+      key: 'loginTime',
+      width: 180,
+      render: (value: string) => formatDateTime(value),
+    },
   ];
 
   return (
     <div className="space-y-4">
       <PageHeader title="日志管理" description="查看系统操作日志与登录日志" />
+      <AdminLoadNotice
+        error={error}
+        hasData={(activeTab === 'operate' ? operateLogs : loginLogs).length > 0}
+        onRetry={() => void loadLogs()}
+      />
 
       <Card className="fade-in-up">
         <Tabs
           activeKey={activeTab}
           onChange={handleTabChange}
+          tabBarExtraContent={
+            <Button
+              icon={<DownloadOutlined />}
+              onClick={() => {
+                const kind = activeTab === 'operate' ? 'operate' : 'login';
+                exportCsv(
+                  `/api/v1/admin/log/${kind}_log/export`,
+                  `${kind}-logs-${new Date().toISOString().slice(0, 10)}.csv`,
+                )
+                  .then(() => message.success('已导出'))
+                  .catch((error: unknown) =>
+                    message.error(error instanceof Error ? error.message : '导出失败'),
+                  );
+              }}
+            >
+              导出 CSV
+            </Button>
+          }
           items={[
             {
               key: 'operate',
@@ -232,22 +276,9 @@ export default function LogPage() {
               ),
               children: (
                 <div>
-                  <div style={{ marginBottom: 8, textAlign: 'right' }}>
-                    <Button
-                      icon={<DownloadOutlined />}
-                      onClick={() => {
-                        exportCsv(
-                          '/api/v1/admin/log/operate_log/export',
-                          `operate-logs-${new Date().toISOString().slice(0, 10)}.csv`,
-                        )
-                          .then(() => message.success('已导出'))
-                          .catch((e) => message.error((e as Error).message || '导出失败'));
-                      }}
-                    >
-                      导出 CSV
-                    </Button>
-                  </div>
-                  <Table
+                  <ResizableTable
+                    resizeKey="operate-logs"
+                    locale={{ emptyText: error ? <></> : '暂无操作日志' }}
                     dataSource={operateLogs}
                     columns={operateColumns}
                     rowKey="id"
@@ -256,8 +287,10 @@ export default function LogPage() {
                       current: pageNum,
                       pageSize,
                       total: operateTotal,
-                      onChange: (page) => setPageNum(page),
-                      onShowSizeChange: (current, size) => setPageSize(size),
+                      onChange: (page, size) => {
+                        setPageNum(page);
+                        setPageSize(size);
+                      },
                       showSizeChanger: true,
                       showTotal: (total) => `共 ${total} 条`,
                     }}
@@ -276,22 +309,9 @@ export default function LogPage() {
               ),
               children: (
                 <div>
-                  <div style={{ marginBottom: 8, textAlign: 'right' }}>
-                    <Button
-                      icon={<DownloadOutlined />}
-                      onClick={() => {
-                        exportCsv(
-                          '/api/v1/admin/log/login_log/export',
-                          `login-logs-${new Date().toISOString().slice(0, 10)}.csv`,
-                        )
-                          .then(() => message.success('已导出'))
-                          .catch((e) => message.error((e as Error).message || '导出失败'));
-                      }}
-                    >
-                      导出 CSV
-                    </Button>
-                  </div>
-                  <Table
+                  <ResizableTable
+                    resizeKey="login-logs"
+                    locale={{ emptyText: error ? <></> : '暂无登录日志' }}
                     dataSource={loginLogs}
                     columns={loginColumns}
                     rowKey="id"
@@ -300,8 +320,10 @@ export default function LogPage() {
                       current: pageNum,
                       pageSize,
                       total: loginTotal,
-                      onChange: (page) => setPageNum(page),
-                      onShowSizeChange: (current, size) => setPageSize(size),
+                      onChange: (page, size) => {
+                        setPageNum(page);
+                        setPageSize(size);
+                      },
                       showSizeChanger: true,
                       showTotal: (total) => `共 ${total} 条`,
                     }}

@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinWritePersistenceTest" time="49.459" tests="20" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="accountRouteRequiresHealthyPoolAndExplicitFalseClearsTheGroup" classname="com.astral.checkin.CheckinWritePersistenceTest" time="6.524">
+    <system-out>15:44:22.507 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.5.Final
+15:44:25.904 [main] WARN io.micrometer.core.instrument.MeterRegistry -- This Gauge has been already registered (MeterId{name='astral.job.database.active', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+</system-out>
+    <system-err>Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\canace\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</system-err>
+  </testcase>
+  <testcase name="cookieImportWithoutPublishedWorkflowExplainsPrerequisiteAndDoesNotStageCredentials" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.419" />
+  <testcase name="cookieImportVerificationEmitsAuthorizationCompletedOutboxForWaitingAuthWake" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.558" />
+  <testcase name="concurrentDuplicateLabelsLeaveOnlyOneAccountDefinitionPair" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.407" />
+  <testcase name="originLimitIncludesBaseAndRejectedSiteWritesLeaveNoChanges" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.51" />
+  <testcase name="explicitSessionRevokeIsAuditedAndReplayDoesNotAdvanceGeneration" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.148" />
+  <testcase name="httpSiteStillRejectsBrowserAndCookieTextAdaptersWithoutWritingAccounts" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.477" />
+  <testcase name="changedIdentityClearsCredentialsAndRefreshStateBeforeItCanBeEnabled" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.244" />
+  <testcase name="siteCreationAddsItsOwnOriginToExtraOriginsAndRetainsSeconds" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.682" />
+  <testcase name="cookieImportHttpRouteVerifiesPersistsAndEnforcesCredentialPermission" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.661">
+    <system-out>15:44:48.923 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:44:48.924 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:44:48.928 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 4 ms
+15:44:49.458 [main] WARN com.astral.auth.security.PermissionAspect -- 权限校验失败: userId=7002, 需要=admin:checkin:credential:edit(ANY)
+</system-out>
+  </testcase>
+  <testcase name="equivalentOriginOrderCanBeSavedWithAccountsButRoutingChangesRemainBlocked" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.473" />
+  <testcase name="siteCreationDefaultsToItsOwnOriginAndNormalizesMinutePrecision" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.954" />
+  <testcase name="staleSiteVersionRejectsAccountBeforeCreatingAnyChildRows" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.911" />
+  <testcase name="siteUpdatePreservesOmittedExtrasAndExplicitEmptyClearsOnlyExtras" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.118" />
+  <testcase name="revokeRefusesUnknownAndPreservesCredentialsAndVersion" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.23" />
+  <testcase name="changingIdentityAndEnablingInTheSameSaveIsRejectedWithoutLosingTheOldSession" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.336" />
+  <testcase name="accountAuditFailureRollsBackAccountDefinitionAndResourceTogether" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.008" />
+  <testcase name="browserCookieAccountCanBeCreatedAndEditedWithoutAnHttpVerifier" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.918" />
+  <testcase name="createsDisabledAccountWithExactlyOneOwnedDraftAndAccountResource" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.854" />
+  <testcase name="archiveWaitsForGraphBeforeLockingTheDefinition" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.974" />
+</testsuite>

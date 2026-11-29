@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinWritePersistenceTest" time="70.533" tests="20" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="accountRouteRequiresHealthyPoolAndExplicitFalseClearsTheGroup" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.106">
+    <system-out>15:48:30.514 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.5.Final
+</system-out>
+  </testcase>
+  <testcase name="cookieImportWithoutPublishedWorkflowExplainsPrerequisiteAndDoesNotStageCredentials" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.645" />
+  <testcase name="cookieImportVerificationEmitsAuthorizationCompletedOutboxForWaitingAuthWake" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.438" />
+  <testcase name="concurrentDuplicateLabelsLeaveOnlyOneAccountDefinitionPair" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.031" />
+  <testcase name="originLimitIncludesBaseAndRejectedSiteWritesLeaveNoChanges" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.526" />
+  <testcase name="explicitSessionRevokeIsAuditedAndReplayDoesNotAdvanceGeneration" classname="com.astral.checkin.CheckinWritePersistenceTest" time="4.085" />
+  <testcase name="httpSiteStillRejectsBrowserAndCookieTextAdaptersWithoutWritingAccounts" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.523" />
+  <testcase name="changedIdentityClearsCredentialsAndRefreshStateBeforeItCanBeEnabled" classname="com.astral.checkin.CheckinWritePersistenceTest" time="6.004" />
+  <testcase name="siteCreationAddsItsOwnOriginToExtraOriginsAndRetainsSeconds" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.643" />
+  <testcase name="cookieImportHttpRouteVerifiesPersistsAndEnforcesCredentialPermission" classname="com.astral.checkin.CheckinWritePersistenceTest" time="5.614">
+    <system-out>15:49:03.007 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:49:03.009 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:49:03.013 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 3 ms
+15:49:04.105 [main] WARN com.astral.auth.security.PermissionAspect -- 权限校验失败: userId=7002, 需要=admin:checkin:credential:edit(ANY)
+</system-out>
+  </testcase>
+  <testcase name="equivalentOriginOrderCanBeSavedWithAccountsButRoutingChangesRemainBlocked" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.202" />
+  <testcase name="siteCreationDefaultsToItsOwnOriginAndNormalizesMinutePrecision" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.351" />
+  <testcase name="staleSiteVersionRejectsAccountBeforeCreatingAnyChildRows" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.364" />
+  <testcase name="siteUpdatePreservesOmittedExtrasAndExplicitEmptyClearsOnlyExtras" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.617" />
+  <testcase name="revokeRefusesUnknownAndPreservesCredentialsAndVersion" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.601" />
+  <testcase name="changingIdentityAndEnablingInTheSameSaveIsRejectedWithoutLosingTheOldSession" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.296" />
+  <testcase name="accountAuditFailureRollsBackAccountDefinitionAndResourceTogether" classname="com.astral.checkin.CheckinWritePersistenceTest" time="7.748" />
+  <testcase name="browserCookieAccountCanBeCreatedAndEditedWithoutAnHttpVerifier" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.026" />
+  <testcase name="createsDisabledAccountWithExactlyOneOwnedDraftAndAccountResource" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.294" />
+  <testcase name="archiveWaitsForGraphBeforeLockingTheDefinition" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.397" />
+</testsuite>

@@ -1,0 +1,31 @@
+{
+  "tableName": "checkin_coverage_settlement",
+  "tableComment": "签到覆盖日结算 header：cohort 密度 + 内容 hash + 事件链水位，只插入",
+  "moduleName": "checkin",
+  "className": "CheckinCoverageSettlement",
+  "clockPolicy": "UTC_DATABASE",
+  "indexes": [
+    { "indexName": "idx_checkin_coverage_settlement_1", "columns": ["site_id", "business_date"] }
+  ],
+  "managedConstraints": [
+    { "name": "trg_checkin_coverage_settlement_guard", "kind": "TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageImmutable" }
+  ],
+  "fields": [
+    { "columnName": "id", "fieldName": "id", "fieldType": "Long", "jdbcType": "BIGINT", "isPrimaryKey": true, "isAutoIncrement": false, "mybatisPlusIdType": "INPUT" },
+    { "columnName": "site_id", "fieldName": "siteId", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "business_date", "fieldName": "businessDate", "fieldType": "LocalDate", "jdbcType": "DATE", "isRequired": true },
+    { "columnName": "cohort_count", "fieldName": "cohortCount", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "planned_count", "fieldName": "plannedCount", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "covered_count", "fieldName": "coveredCount", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "coverage_complete", "fieldName": "coverageComplete", "fieldType": "Boolean", "jdbcType": "BOOLEAN", "isRequired": true },
+    { "columnName": "coverage_rate", "fieldName": "coverageRate", "fieldType": "Double", "jdbcType": "DOUBLE" },
+    { "columnName": "plan_hash", "fieldName": "planHash", "fieldType": "String", "jdbcType": "VARCHAR", "length": 64, "isRequired": true },
+    { "columnName": "event_watermark_start", "fieldName": "eventWatermarkStart", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "event_watermark_end", "fieldName": "eventWatermarkEnd", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "chain_hash_at_end", "fieldName": "chainHashAtEnd", "fieldType": "String", "jdbcType": "CHAR", "length": 64, "isRequired": true },
+    { "columnName": "prev_settlement_id", "fieldName": "prevSettlementId", "fieldType": "Long", "jdbcType": "BIGINT" },
+    { "columnName": "settled_at", "fieldName": "settledAt", "fieldType": "LocalDateTime", "jdbcType": "TIMESTAMP", "isRequired": true },
+    { "columnName": "settle_source", "fieldName": "settleSource", "fieldType": "String", "jdbcType": "VARCHAR", "length": 32, "isRequired": true },
+    { "columnName": "create_time", "fieldName": "createTime", "fieldType": "LocalDateTime", "jdbcType": "TIMESTAMP", "isRequired": true }
+  ]
+}

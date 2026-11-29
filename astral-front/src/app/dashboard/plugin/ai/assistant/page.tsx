@@ -33,11 +33,7 @@ export default function AdminAssistantPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="管理助手"
-        eyebrow="只读为主"
-        description="用自然语言查询系统状态、用户与插件情况，起草公告和邮件。涉及写操作时会先给出确认卡片，不会直接执行。"
-      />
+      <PageHeader title="管理助手" description="查询系统状态、用户与插件，协助起草公告和邮件。" />
 
       {allowed ? (
         <ChatPanel
@@ -46,14 +42,7 @@ export default function AdminAssistantPage() {
           suggestions={SUGGESTIONS}
           deniedText="当前账号没有使用管理助手的权限（admin:ai:assistant:use），请联系超级管理员授权。"
           context={() => ({ pageContext: 'dashboard/plugin/ai/assistant' })}
-          banner={
-            <Alert
-              type="info"
-              showIcon
-              message="回答基于系统当前数据，但不替代人工核对"
-              description="助手会调用只读工具查实时数据；数字类结论建议点开对应页面复核。写操作一律需要你二次确认。"
-            />
-          }
+          banner={<Alert type="info" showIcon message="请核对关键数据；执行变更前会请你确认。" />}
         />
       ) : (
         <Alert

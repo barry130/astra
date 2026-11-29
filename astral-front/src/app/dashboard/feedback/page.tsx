@@ -478,9 +478,13 @@ function FeedbackPanel() {
           <Text strong style={{ fontSize: 13.5 }}>
             近7天新增反馈
           </Text>
-          <div className="chart-box" style={{ height: 320 }}>
-            <ReactECharts option={chartOption} notMerge autoResize style={{ height: '100%' }} />
-          </div>
+          {stat && !(stat.last7Days ?? []).some((day) => day.count > 0) ? (
+            <p className="text-muted-foreground py-4 text-sm">近 7 天暂无新增反馈</p>
+          ) : (
+            <div className="chart-box" style={{ height: 200 }}>
+              <ReactECharts option={chartOption} notMerge autoResize style={{ height: '100%' }} />
+            </div>
+          )}
         </div>
 
         <ResizableTable

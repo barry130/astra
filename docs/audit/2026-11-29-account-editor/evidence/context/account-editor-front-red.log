@@ -1,0 +1,39 @@
+
+<--- Last few GCs --->
+
+[4044:000002630331D000]     3091 ms: Mark-Compact (reduce) 314.4 (445.1) -> 314.3 (317.6) MB, pooled: 0 MB, 23.06 / 0.00 ms  (average mu = 0.400, current mu = 0.001) last resort; GC in old space requested
+[4044:000002630331D000]     3102 ms: Mark-Compact (reduce) 314.3 (317.6) -> 314.3 (317.6) MB, pooled: 0 MB, 10.88 / 0.00 ms  (average mu = 0.293, current mu = 0.002) last resort; GC in old space requested
+
+FATAL ERROR: CALL_AND_RETRY_LAST Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 00007FF7083FB6C6 node::SetAbortHandler+54
+ 2: 00007FF7083FBC04 node::OnFatalError+1284
+ 3: 00007FF706FE37A7 v8::Function::NewInstance+423
+ 4: 00007FF706DFBB32 X509_STORE_set_cleanup+5922
+ 5: 00007FF706E07658 uv_timer_set_repeat+19096
+ 6: 00007FF706E229B5 uv_timer_set_repeat+130549
+ 7: 00007FF706E2291C uv_timer_set_repeat+130396
+ 8: 00007FF70653A103 v8::base::TimeTicks::TimeTicks+24979
+ 9: 00007FF706AD22F6 v8::MemorySpan<v8::internal::DirectHandle<v8::internal::Map> >::operator[]+54406
+10: 00007FF7069B8668 v8::String::Value::~Value+10120
+11: 00007FF7085DFBD0 node::AsyncResource::CallbackScope::CallbackScope+753536
+12: 00007FF7086B98B4 node::AsyncResource::CallbackScope::CallbackScope+1645668
+13: 00007FF7086BC23F node::AsyncResource::CallbackScope::CallbackScope+1656303
+14: 00007FF7086BD25D node::AsyncResource::CallbackScope::CallbackScope+1660429
+15: 000002631C2AD04B 
+✖ tests\checkin-account-editor.test.cjs (3242.8999ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3250.8116
+
+✖ failing tests:
+
+test at tests\checkin-account-editor.test.cjs:1:1
+✖ tests\checkin-account-editor.test.cjs (3242.8999ms)
+  'test failed'

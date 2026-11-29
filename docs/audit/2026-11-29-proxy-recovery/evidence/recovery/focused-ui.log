@@ -1,0 +1,33 @@
+✔ enabled group creation requires a probe URL and sends it after validation (1217.9181ms)
+✔ probe URL rejection preserves the draft and disabled drafts may omit a URL (457.2541ms)
+✔ editing loads authoritative settings and explicitly clears a disabled group URL (418.3188ms)
+✔ unchanged probe settings are omitted and a failed save can be corrected and retried (337.2313ms)
+✔ a failed settings read offers retry without allowing an incomplete save (290.9914ms)
+✔ switching group while reading ignores the previous group settings (294.3953ms)
+✔ nodes use supported protocol values and reject an incomplete authentication pair (297.1253ms)
+✔ SOCKS5 creation keeps protocol and enforces the UTF-8 credential limit (308.245ms)
+✔ VLESS link creation excludes hidden credentials and displays core availability (329.9355ms)
+✔ VLESS edit preserves an omitted link and switching to SOCKS5 discards the hidden link (297.941ms)
+✔ switching the edited node discards the previous secret and endpoint drafts (314.4646ms)
+✔ node edits preserve blank credentials and reject invalid host or weight without losing input (298.8051ms)
+✔ viewing nodes opens a named dialog and child editors return to the same group (861.9721ms)
+✔ closing node details cancels its read and a later group cannot show stale nodes (665.1131ms)
+✔ group archive accepts a successful empty response and refreshes the list (649.5065ms)
+✔ node archive accepts a successful empty response and refreshes the list (633.8435ms)
+✔ URL import previews all nodes then confirms the exact snapshot without sending credentials again (1219.8849ms)
+✔ editing the source invalidates preview and hidden source drafts do not enter payload (448.6545ms)
+✔ URL visibility toggles locally and resets to hidden after changing the source (434.1174ms)
+✔ saved subscription update requires no secret readback and failed fetch preserves retry (403.3944ms)
+✔ download error preserves the URL and retries the download without refreshing settings (355.7197ms)
+✔ failed URL download offers content import and keeps the URL draft when switching back (336.2214ms)
+✔ switching groups ignores an old preview and unmount aborts outstanding requests (322.6897ms)
+✔ unknown import response retries the same token and prevents changing the draft (313.7069ms)
+✔ unsupported-only preview cannot import and invalid URL never reaches the server (307.2572ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13374.9158

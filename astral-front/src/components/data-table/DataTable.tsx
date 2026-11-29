@@ -271,6 +271,21 @@ export function DataTable<T extends object>({
    */
   const isFixedLayout = columns.length > 0 && columns.every((c) => c.width !== undefined);
 
+  if (!isLoading && rows.length === 0) {
+    return (
+      <div className={cn('min-w-0', className)}>
+        {typeof emptyText === 'string' || emptyText == null ? (
+          <EmptyState description={emptyText ?? '暂无数据'} padding={40} />
+        ) : (
+          emptyText
+        )}
+        {pagination && (total > 0 || (pagination.current ?? 1) > 1) && (
+          <TablePagination pagination={pagination} total={total} />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className={cn('relative', className)}>
       <div

@@ -1,0 +1,151 @@
+{
+  "tableName": "checkin_browser_session_candidate",
+  "tableComment": "浏览器执行凭据加密候选",
+  "moduleName": "checkin",
+  "className": "CheckinBrowserSessionCandidate",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "account_id",
+      "fieldName": "accountId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "definition_id",
+      "fieldName": "definitionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "execution_id",
+      "fieldName": "executionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "attempt_id",
+      "fieldName": "attemptId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "owner_epoch",
+      "fieldName": "ownerEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "source_version",
+      "fieldName": "sourceVersion",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "auth_generation",
+      "fieldName": "authGeneration",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "session_generation",
+      "fieldName": "sessionGeneration",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "cookie_cipher",
+      "fieldName": "cookieCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true
+    },
+    {
+      "columnName": "storage_cipher",
+      "fieldName": "storageCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true
+    },
+    {
+      "columnName": "expires_at",
+      "fieldName": "expiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_checkin_browser_candidate_owner",
+      "columns": [
+        "execution_id",
+        "attempt_id",
+        "owner_epoch"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_checkin_browser_candidate_expiry",
+      "columns": [
+        "expires_at",
+        "id"
+      ]
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_checkin_browser_candidate_account",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "account_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_browser_candidate_execution",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "execution_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "ck_checkin_browser_candidate_epoch",
+      "kind": "CHECK",
+      "columns": [
+        "owner_epoch",
+        "source_version",
+        "auth_generation",
+        "session_generation"
+      ],
+      "validatorId": "checkin.browserCandidateEpoch"
+    }
+  ]
+}

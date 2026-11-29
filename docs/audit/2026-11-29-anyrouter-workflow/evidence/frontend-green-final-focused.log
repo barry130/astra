@@ -1,0 +1,11 @@
+✔ saving a workflow closes its editor and immediately publishes using the refreshed site version (2759.8291ms)
+✔ publish errors remain in the confirmation dialog and permit a successful retry (1708.8584ms)
+✔ site refresh failures block stale-version writes until retry succeeds (1730.5991ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7226.749

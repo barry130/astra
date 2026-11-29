@@ -1,0 +1,897 @@
+[
+  {
+    "tableName": "checkin_account", "name": "trg_cov_checkin_account_ins", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_checkin_account_ins AFTER INSERT ON checkin_account DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_account()",
+    "functionHashes": {
+      "checkin_coverage_capture_account()": "219a40037d8cd490e9664e51a81345b7896cb9beda91b6fd68d3d5c2596e701b",
+      "checkin_coverage_proj_account(checkin_account)": "85b27a0724d0dbb4baa4a3c965bbbf037753cf99c35d17a4fe4b9cf2fffbab0f",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "checkin_account", "name": "trg_cov_checkin_account_upd", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_checkin_account_upd AFTER UPDATE ON checkin_account DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (((((old.site_id IS DISTINCT FROM new.site_id) OR (old.job_definition_id IS DISTINCT FROM new.job_definition_id)) OR (old.enabled IS DISTINCT FROM new.enabled)) OR (old.archived_at IS DISTINCT FROM new.archived_at))) EXECUTE FUNCTION checkin_coverage_capture_account()",
+    "functionHashes": {
+      "checkin_coverage_capture_account()": "219a40037d8cd490e9664e51a81345b7896cb9beda91b6fd68d3d5c2596e701b",
+      "checkin_coverage_proj_account(checkin_account)": "85b27a0724d0dbb4baa4a3c965bbbf037753cf99c35d17a4fe4b9cf2fffbab0f",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "checkin_account", "name": "trg_cov_checkin_account_del", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_checkin_account_del AFTER DELETE ON checkin_account DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_account()",
+    "functionHashes": {
+      "checkin_coverage_capture_account()": "219a40037d8cd490e9664e51a81345b7896cb9beda91b6fd68d3d5c2596e701b",
+      "checkin_coverage_proj_account(checkin_account)": "85b27a0724d0dbb4baa4a3c965bbbf037753cf99c35d17a4fe4b9cf2fffbab0f",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "checkin_site", "name": "trg_cov_checkin_site_ins", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_checkin_site_ins AFTER INSERT ON checkin_site DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_site()",
+    "functionHashes": {
+      "checkin_coverage_capture_site()": "6a40fe8c9161a4f3a86a8a9ed294b44ead6372c8367cc218bace99de7e51e021",
+      "checkin_coverage_proj_site(checkin_site)": "360bbe21377c91ecaacf897cb342c443949ab77ff7753107f4589700fa7005b7",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "checkin_site", "name": "trg_cov_checkin_site_upd", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_checkin_site_upd AFTER UPDATE ON checkin_site DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((((((old.business_timezone)::text IS DISTINCT FROM (new.business_timezone)::text) OR ((old.day_reset_at)::text IS DISTINCT FROM (new.day_reset_at)::text)) OR (old.enabled IS DISTINCT FROM new.enabled)) OR (old.archived_at IS DISTINCT FROM new.archived_at))) EXECUTE FUNCTION checkin_coverage_capture_site()",
+    "functionHashes": {
+      "checkin_coverage_capture_site()": "6a40fe8c9161a4f3a86a8a9ed294b44ead6372c8367cc218bace99de7e51e021",
+      "checkin_coverage_proj_site(checkin_site)": "360bbe21377c91ecaacf897cb342c443949ab77ff7753107f4589700fa7005b7",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "checkin_site", "name": "trg_cov_checkin_site_del", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_checkin_site_del AFTER DELETE ON checkin_site DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_site()",
+    "functionHashes": {
+      "checkin_coverage_capture_site()": "6a40fe8c9161a4f3a86a8a9ed294b44ead6372c8367cc218bace99de7e51e021",
+      "checkin_coverage_proj_site(checkin_site)": "360bbe21377c91ecaacf897cb342c443949ab77ff7753107f4589700fa7005b7",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_definition", "name": "trg_cov_job_definition_ins", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_definition_ins AFTER INSERT ON job_definition DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_definition()",
+    "functionHashes": {
+      "checkin_coverage_capture_definition()": "d74846431d8d01f051d52a4f7d2e25e7bf19215d182896427c32bee6664ec6a8",
+      "checkin_coverage_proj_definition(job_definition)": "1a669d63f82e1ec97da0da869badd6454bf423204c001f9e2716e1d0706602df",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_definition", "name": "trg_cov_job_definition_upd", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_definition_upd AFTER UPDATE ON job_definition DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((((((old.owner_namespace)::text IS DISTINCT FROM (new.owner_namespace)::text) OR ((old.handler_type)::text IS DISTINCT FROM (new.handler_type)::text)) OR ((old.status)::text IS DISTINCT FROM (new.status)::text)) OR (old.archived_at IS DISTINCT FROM new.archived_at))) EXECUTE FUNCTION checkin_coverage_capture_definition()",
+    "functionHashes": {
+      "checkin_coverage_capture_definition()": "d74846431d8d01f051d52a4f7d2e25e7bf19215d182896427c32bee6664ec6a8",
+      "checkin_coverage_proj_definition(job_definition)": "1a669d63f82e1ec97da0da869badd6454bf423204c001f9e2716e1d0706602df",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_definition", "name": "trg_cov_job_definition_del", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_definition_del AFTER DELETE ON job_definition DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_definition()",
+    "functionHashes": {
+      "checkin_coverage_capture_definition()": "d74846431d8d01f051d52a4f7d2e25e7bf19215d182896427c32bee6664ec6a8",
+      "checkin_coverage_proj_definition(job_definition)": "1a669d63f82e1ec97da0da869badd6454bf423204c001f9e2716e1d0706602df",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_trigger", "name": "trg_cov_job_trigger_ins", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_trigger_ins AFTER INSERT ON job_trigger DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_trigger()",
+    "functionHashes": {
+      "checkin_coverage_capture_trigger()": "f5858bec491ac556026330796102690774a902ae68d2b20130fb46f70b2e9056",
+      "checkin_coverage_proj_trigger(job_trigger)": "41cab23597c2ca278a2a6ea86b886fff8706ddf61e9ecf1449e5e3f179832e29",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_trigger", "name": "trg_cov_job_trigger_upd", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_trigger_upd AFTER UPDATE ON job_trigger DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (((((((((((((((((((((((old.definition_id IS DISTINCT FROM new.definition_id) OR ((old.type)::text IS DISTINCT FROM (new.type)::text)) OR ((old.status)::text IS DISTINCT FROM (new.status)::text)) OR ((old.expression)::text IS DISTINCT FROM (new.expression)::text)) OR ((old.timezone)::text IS DISTINCT FROM (new.timezone)::text)) OR (old.interval_seconds IS DISTINCT FROM new.interval_seconds)) OR (old.anchor_at IS DISTINCT FROM new.anchor_at)) OR ((old.window_start)::text IS DISTINCT FROM (new.window_start)::text)) OR ((old.window_end)::text IS DISTINCT FROM (new.window_end)::text)) OR (old.once_at IS DISTINCT FROM new.once_at)) OR (old.upstream_definition_id IS DISTINCT FROM new.upstream_definition_id)) OR (old.calendar_id IS DISTINCT FROM new.calendar_id)) OR (old.calendar_version IS DISTINCT FROM new.calendar_version)) OR (old.start_at IS DISTINCT FROM new.start_at)) OR (old.end_at IS DISTINCT FROM new.end_at)) OR (old.schedule_version IS DISTINCT FROM new.schedule_version)) OR ((old.misfire_policy)::text IS DISTINCT FROM (new.misfire_policy)::text)) OR (old.misfire_grace_seconds IS DISTINCT FROM new.misfire_grace_seconds)) OR (old.catch_up_limit IS DISTINCT FROM new.catch_up_limit)) OR (old.catch_up_age_seconds IS DISTINCT FROM new.catch_up_age_seconds)) OR (old.jitter_seconds IS DISTINCT FROM new.jitter_seconds)) OR (old.archived_at IS DISTINCT FROM new.archived_at))) EXECUTE FUNCTION checkin_coverage_capture_trigger()",
+    "functionHashes": {
+      "checkin_coverage_capture_trigger()": "f5858bec491ac556026330796102690774a902ae68d2b20130fb46f70b2e9056",
+      "checkin_coverage_proj_trigger(job_trigger)": "41cab23597c2ca278a2a6ea86b886fff8706ddf61e9ecf1449e5e3f179832e29",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_trigger", "name": "trg_cov_job_trigger_del", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_trigger_del AFTER DELETE ON job_trigger DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_trigger()",
+    "functionHashes": {
+      "checkin_coverage_capture_trigger()": "f5858bec491ac556026330796102690774a902ae68d2b20130fb46f70b2e9056",
+      "checkin_coverage_proj_trigger(job_trigger)": "41cab23597c2ca278a2a6ea86b886fff8706ddf61e9ecf1449e5e3f179832e29",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_calendar", "name": "trg_cov_job_calendar_ins", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_calendar_ins AFTER INSERT ON job_calendar DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_calendar()",
+    "functionHashes": {
+      "checkin_coverage_capture_calendar()": "74652446f6bb02ecdfdbfa1d5bbf6eb18bc10b3b7a1b57ed602a01c8c76cfabd",
+      "checkin_coverage_proj_calendar(job_calendar)": "d6f59728a6324ba60da8914aad1b65e9ff8bdb345f4d2eaf358264644083ab97",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_calendar", "name": "trg_cov_job_calendar_upd", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_calendar_upd AFTER UPDATE ON job_calendar DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (((((old.timezone)::text IS DISTINCT FROM (new.timezone)::text) OR (old.excluded_weekdays IS DISTINCT FROM new.excluded_weekdays)) OR (old.enabled IS DISTINCT FROM new.enabled))) EXECUTE FUNCTION checkin_coverage_capture_calendar()",
+    "functionHashes": {
+      "checkin_coverage_capture_calendar()": "74652446f6bb02ecdfdbfa1d5bbf6eb18bc10b3b7a1b57ed602a01c8c76cfabd",
+      "checkin_coverage_proj_calendar(job_calendar)": "d6f59728a6324ba60da8914aad1b65e9ff8bdb345f4d2eaf358264644083ab97",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_calendar", "name": "trg_cov_job_calendar_del", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_calendar_del AFTER DELETE ON job_calendar DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_calendar()",
+    "functionHashes": {
+      "checkin_coverage_capture_calendar()": "74652446f6bb02ecdfdbfa1d5bbf6eb18bc10b3b7a1b57ed602a01c8c76cfabd",
+      "checkin_coverage_proj_calendar(job_calendar)": "d6f59728a6324ba60da8914aad1b65e9ff8bdb345f4d2eaf358264644083ab97",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_calendar_date", "name": "trg_cov_job_calendar_date_ins", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_calendar_date_ins AFTER INSERT ON job_calendar_date DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_calendar_date()",
+    "functionHashes": {
+      "checkin_coverage_capture_calendar_date()": "6c2c2f3d0f3844f66cab196a3245c56eb581182e6fc2efb4ee1a1487a68c7c9b",
+      "checkin_coverage_proj_calendar_date(job_calendar_date)": "f41d53c92e6551cd04ccf2e513665a1de22500dac059e37ccf67955aa3dff321",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_calendar_date", "name": "trg_cov_job_calendar_date_upd", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_calendar_date_upd AFTER UPDATE ON job_calendar_date DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (((((old.calendar_id IS DISTINCT FROM new.calendar_id) OR (old.local_date IS DISTINCT FROM new.local_date)) OR ((old.action)::text IS DISTINCT FROM (new.action)::text)) OR ((old.remark)::text IS DISTINCT FROM (new.remark)::text))) EXECUTE FUNCTION checkin_coverage_capture_calendar_date()",
+    "functionHashes": {
+      "checkin_coverage_capture_calendar_date()": "6c2c2f3d0f3844f66cab196a3245c56eb581182e6fc2efb4ee1a1487a68c7c9b",
+      "checkin_coverage_proj_calendar_date(job_calendar_date)": "f41d53c92e6551cd04ccf2e513665a1de22500dac059e37ccf67955aa3dff321",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "job_calendar_date", "name": "trg_cov_job_calendar_date_del", "kind": "DEFERRED_TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageCapture", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE CONSTRAINT TRIGGER trg_cov_job_calendar_date_del AFTER DELETE ON job_calendar_date DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_coverage_capture_calendar_date()",
+    "functionHashes": {
+      "checkin_coverage_capture_calendar_date()": "6c2c2f3d0f3844f66cab196a3245c56eb581182e6fc2efb4ee1a1487a68c7c9b",
+      "checkin_coverage_proj_calendar_date(job_calendar_date)": "f41d53c92e6551cd04ccf2e513665a1de22500dac059e37ccf67955aa3dff321",
+      "checkin_coverage_capture_append(text, text, bigint, bigint, text, text)": "32b7232cad93a7cb87226564b4a30ca3382c899182115746fa06aacd9462d84a"
+    }
+  },
+  {
+    "tableName": "checkin_account", "name": "trg_cov_checkin_account_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageSourceGuard", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_cov_checkin_account_guard BEFORE INSERT OR DELETE OR UPDATE ON checkin_account FOR EACH STATEMENT EXECUTE FUNCTION checkin_coverage_source_guard()",
+    "functionHashes": { "checkin_coverage_source_guard()": "b05aed8d92745f1c8dfc51ae5ae02194b7421980d69265853a5275fcedae63cd" }
+  },
+  {
+    "tableName": "checkin_site", "name": "trg_cov_checkin_site_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageSourceGuard", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_cov_checkin_site_guard BEFORE INSERT OR DELETE OR UPDATE ON checkin_site FOR EACH STATEMENT EXECUTE FUNCTION checkin_coverage_source_guard()",
+    "functionHashes": { "checkin_coverage_source_guard()": "b05aed8d92745f1c8dfc51ae5ae02194b7421980d69265853a5275fcedae63cd" }
+  },
+  {
+    "tableName": "job_definition", "name": "trg_cov_job_definition_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageSourceGuard", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_cov_job_definition_guard BEFORE INSERT OR DELETE OR UPDATE ON job_definition FOR EACH STATEMENT EXECUTE FUNCTION checkin_coverage_source_guard()",
+    "functionHashes": { "checkin_coverage_source_guard()": "b05aed8d92745f1c8dfc51ae5ae02194b7421980d69265853a5275fcedae63cd" }
+  },
+  {
+    "tableName": "job_trigger", "name": "trg_cov_job_trigger_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageSourceGuard", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_cov_job_trigger_guard BEFORE INSERT OR DELETE OR UPDATE ON job_trigger FOR EACH STATEMENT EXECUTE FUNCTION checkin_coverage_source_guard()",
+    "functionHashes": { "checkin_coverage_source_guard()": "b05aed8d92745f1c8dfc51ae5ae02194b7421980d69265853a5275fcedae63cd" }
+  },
+  {
+    "tableName": "job_calendar", "name": "trg_cov_job_calendar_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageSourceGuard", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_cov_job_calendar_guard BEFORE INSERT OR DELETE OR UPDATE ON job_calendar FOR EACH STATEMENT EXECUTE FUNCTION checkin_coverage_source_guard()",
+    "functionHashes": { "checkin_coverage_source_guard()": "b05aed8d92745f1c8dfc51ae5ae02194b7421980d69265853a5275fcedae63cd" }
+  },
+  {
+    "tableName": "job_calendar_date", "name": "trg_cov_job_calendar_date_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageSourceGuard", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_cov_job_calendar_date_guard BEFORE INSERT OR DELETE OR UPDATE ON job_calendar_date FOR EACH STATEMENT EXECUTE FUNCTION checkin_coverage_source_guard()",
+    "functionHashes": { "checkin_coverage_source_guard()": "b05aed8d92745f1c8dfc51ae5ae02194b7421980d69265853a5275fcedae63cd" }
+  },
+  {
+    "tableName": "checkin_coverage_event", "name": "trg_checkin_coverage_event_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageImmutable", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_checkin_coverage_event_guard BEFORE DELETE OR UPDATE ON checkin_coverage_event FOR EACH ROW EXECUTE FUNCTION checkin_coverage_event_no_mutate()",
+    "functionHashes": { "checkin_coverage_event_no_mutate()": "b6b641f8254949e4073f34da62488bbaeeef9b9b9d768deacdb490e9e2324155" }
+  },
+  {
+    "tableName": "checkin_coverage_fence", "name": "trg_checkin_coverage_fence_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageImmutable", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_checkin_coverage_fence_guard BEFORE DELETE OR UPDATE ON checkin_coverage_fence FOR EACH ROW EXECUTE FUNCTION checkin_coverage_settle_no_mutate()",
+    "functionHashes": { "checkin_coverage_settle_no_mutate()": "51cf3da21603ffbf6f75d71df9b317610a243b920b6dd477f96fb0b183445aea" }
+  },
+  {
+    "tableName": "checkin_coverage_plan", "name": "trg_checkin_coverage_plan_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageImmutable", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_checkin_coverage_plan_guard BEFORE DELETE OR UPDATE ON checkin_coverage_plan FOR EACH ROW EXECUTE FUNCTION checkin_coverage_settle_no_mutate()",
+    "functionHashes": { "checkin_coverage_settle_no_mutate()": "51cf3da21603ffbf6f75d71df9b317610a243b920b6dd477f96fb0b183445aea" }
+  },
+  {
+    "tableName": "checkin_coverage_settlement", "name": "trg_checkin_coverage_settlement_guard", "kind": "TRIGGER",
+    "columns": ["id"], "validatorId": "checkin.coverageImmutable", "migration": "V20261120009__checkin_coverage_ledger.sql",
+    "definition": "CREATE TRIGGER trg_checkin_coverage_settlement_guard BEFORE DELETE OR UPDATE ON checkin_coverage_settlement FOR EACH ROW EXECUTE FUNCTION checkin_coverage_settle_no_mutate()",
+    "functionHashes": { "checkin_coverage_settle_no_mutate()": "51cf3da21603ffbf6f75d71df9b317610a243b920b6dd477f96fb0b183445aea" }
+  },
+  {
+    "tableName": "checkin_account",
+    "name": "ck_checkin_account_proxy",
+    "kind": "CHECK",
+    "columns": [
+      "use_proxy_pool",
+      "proxy_group_id"
+    ],
+    "definition": "CHECK ((use_proxy_pool = (proxy_group_id IS NOT NULL)))",
+    "validatorId": "checkin.proxyPair",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_account",
+    "name": "ct_checkin_account_job_binding",
+    "kind": "DEFERRED_TRIGGER",
+    "columns": [
+      "id",
+      "job_definition_id"
+    ],
+    "definition": "CREATE CONSTRAINT TRIGGER ct_checkin_account_job_binding AFTER INSERT OR DELETE OR UPDATE ON checkin_account DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_account_binding_constraint()",
+    "validatorId": "checkin.jobDefinitionBinding",
+    "migration": "V20261120006__checkin_browser_sessions.sql",
+    "functionHashes": {
+      "checkin_assert_definition_binding(bigint)": "cc181bc5ebf2bf77626ad0b9a2edb72b43446252fff641c2db2a54a7fb7c4e5f",
+      "checkin_account_binding_constraint()": "4786c328f2238c74a4bdcedc0a0bf6a99df62c734d6bcaddd780b0ea9ee05f95",
+      "checkin_definition_binding_constraint()": "f629c4ea218afdbcdc32ce298414e6a269921518e8cdab24b8a749f1362af8da"
+    }
+  },
+  {
+    "tableName": "checkin_account",
+    "name": "fk_checkin_account_job",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "job_definition_id"
+    ],
+    "definition": "FOREIGN KEY (job_definition_id) REFERENCES job_definition(id) DEFERRABLE INITIALLY DEFERRED",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_account",
+    "name": "fk_checkin_account_provider",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "provider_id"
+    ],
+    "definition": "FOREIGN KEY (provider_id) REFERENCES checkin_provider(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_account",
+    "name": "fk_checkin_account_proxy",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "proxy_group_id"
+    ],
+    "definition": "FOREIGN KEY (proxy_group_id) REFERENCES checkin_proxy_group(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_account",
+    "name": "fk_checkin_account_site",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "site_id"
+    ],
+    "definition": "FOREIGN KEY (site_id) REFERENCES checkin_site(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_auth_attempt",
+    "name": "fk_checkin_auth_account",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "account_id"
+    ],
+    "definition": "FOREIGN KEY (account_id) REFERENCES checkin_account(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_daily_result",
+    "name": "ck_checkin_daily_status",
+    "kind": "CHECK",
+    "columns": [
+      "status"
+    ],
+    "definition": "CHECK (((status)::text = ANY ((ARRAY['VERIFIED_SUCCESS'::character varying, 'VERIFIED_ALREADY_DONE'::character varying])::text[])))",
+    "validatorId": "checkin.verifiedDailyStatus",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_daily_result",
+    "name": "fk_checkin_daily_account",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "account_id"
+    ],
+    "definition": "FOREIGN KEY (account_id) REFERENCES checkin_account(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_daily_result",
+    "name": "fk_checkin_daily_execution",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "execution_id"
+    ],
+    "definition": "FOREIGN KEY (execution_id) REFERENCES job_execution(id) ON DELETE SET NULL",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_daily_result",
+    "name": "fk_checkin_daily_operation",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "operation_id"
+    ],
+    "definition": "FOREIGN KEY (operation_id) REFERENCES checkin_operation(operation_id) ON DELETE SET NULL",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_daily_result",
+    "name": "fk_checkin_daily_site",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "site_id"
+    ],
+    "definition": "FOREIGN KEY (site_id) REFERENCES checkin_site(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_operation",
+    "name": "fk_checkin_operation_account",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "account_id"
+    ],
+    "definition": "FOREIGN KEY (account_id) REFERENCES checkin_account(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_operation",
+    "name": "fk_checkin_operation_execution",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "execution_id"
+    ],
+    "definition": "FOREIGN KEY (execution_id) REFERENCES job_execution(id) ON DELETE SET NULL",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_operation",
+    "name": "fk_checkin_operation_proxy",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "proxy_lease_id"
+    ],
+    "definition": "FOREIGN KEY (proxy_lease_id) REFERENCES checkin_proxy_lease(id) ON DELETE SET NULL",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_operation",
+    "name": "fk_checkin_operation_site",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "site_id"
+    ],
+    "definition": "FOREIGN KEY (site_id) REFERENCES checkin_site(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_proxy_lease",
+    "name": "ck_checkin_proxy_lease_scope_refs",
+    "kind": "CHECK",
+    "columns": [
+      "scope",
+      "auth_attempt_id",
+      "execution_id",
+      "session_generation",
+      "scope_ref",
+      "account_id"
+    ],
+    "definition": "CHECK (((((scope)::text = 'AUTH'::text) AND (auth_attempt_id IS NOT NULL) AND (execution_id IS NULL) AND (session_generation IS NULL) AND ((scope_ref)::text = (auth_attempt_id)::text)) OR (((scope)::text = 'EXECUTION'::text) AND (execution_id IS NOT NULL) AND (auth_attempt_id IS NULL) AND (session_generation IS NULL) AND ((scope_ref)::text = (execution_id)::text)) OR (((scope)::text = 'SESSION'::text) AND (session_generation IS NOT NULL) AND (session_generation >= 0) AND (execution_id IS NULL) AND (auth_attempt_id IS NULL) AND ((scope_ref)::text = (((account_id)::text || ':'::text) || (session_generation)::text)))))",
+    "validatorId": "checkin.proxyLeaseScopeReferences",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_proxy_lease",
+    "name": "fk_checkin_proxy_lease_account",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "account_id"
+    ],
+    "definition": "FOREIGN KEY (account_id) REFERENCES checkin_account(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_proxy_lease",
+    "name": "fk_checkin_proxy_lease_auth",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "auth_attempt_id"
+    ],
+    "definition": "FOREIGN KEY (auth_attempt_id) REFERENCES checkin_auth_attempt(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_proxy_lease",
+    "name": "fk_checkin_proxy_lease_execution",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "execution_id"
+    ],
+    "definition": "FOREIGN KEY (execution_id) REFERENCES job_execution(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_proxy_lease",
+    "name": "fk_checkin_proxy_lease_group",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "group_id"
+    ],
+    "definition": "FOREIGN KEY (group_id) REFERENCES checkin_proxy_group(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_proxy_lease",
+    "name": "fk_checkin_proxy_lease_node",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "node_id"
+    ],
+    "definition": "FOREIGN KEY (node_id) REFERENCES checkin_proxy_node(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_proxy_node",
+    "name": "fk_checkin_proxy_node_group",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "group_id"
+    ],
+    "definition": "FOREIGN KEY (group_id) REFERENCES checkin_proxy_group(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_site",
+    "name": "ck_checkin_site_proxy",
+    "kind": "CHECK",
+    "columns": [
+      "default_use_proxy_pool",
+      "default_proxy_group_id"
+    ],
+    "definition": "CHECK ((default_use_proxy_pool = (default_proxy_group_id IS NOT NULL)))",
+    "validatorId": "checkin.proxyPair",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_site",
+    "name": "fk_checkin_site_proxy",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "default_proxy_group_id"
+    ],
+    "definition": "FOREIGN KEY (default_proxy_group_id) REFERENCES checkin_proxy_group(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_site",
+    "name": "fk_checkin_site_workflow",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "published_workflow_id"
+    ],
+    "definition": "FOREIGN KEY (published_workflow_id) REFERENCES checkin_workflow_version(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_workflow_version",
+    "name": "fk_checkin_workflow_site",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "site_id"
+    ],
+    "definition": "FOREIGN KEY (site_id) REFERENCES checkin_site(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_artifact",
+    "name": "fk_job_artifact_attempt",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "attempt_id"
+    ],
+    "definition": "FOREIGN KEY (attempt_id) REFERENCES job_attempt(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_artifact",
+    "name": "fk_job_artifact_execution",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "execution_id"
+    ],
+    "definition": "FOREIGN KEY (execution_id) REFERENCES job_execution(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_attempt",
+    "name": "fk_job_attempt_execution",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "execution_id"
+    ],
+    "definition": "FOREIGN KEY (execution_id) REFERENCES job_execution(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_calendar_date",
+    "name": "fk_job_calendar_date_calendar",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "calendar_id"
+    ],
+    "definition": "FOREIGN KEY (calendar_id) REFERENCES job_calendar(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_dedup",
+    "name": "fk_job_dedup_execution",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "execution_id"
+    ],
+    "definition": "FOREIGN KEY (execution_id) REFERENCES job_execution(id) ON DELETE SET NULL",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_definition",
+    "name": "ct_job_definition_checkin_binding",
+    "kind": "DEFERRED_TRIGGER",
+    "columns": [
+      "id",
+      "owner_namespace",
+      "handler_type",
+      "job_code",
+      "params_json"
+    ],
+    "definition": "CREATE CONSTRAINT TRIGGER ct_job_definition_checkin_binding AFTER INSERT OR DELETE OR UPDATE ON job_definition DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION checkin_definition_binding_constraint()",
+    "validatorId": "checkin.jobDefinitionBinding",
+    "migration": "V20261120006__checkin_browser_sessions.sql",
+    "functionHashes": {
+      "checkin_assert_definition_binding(bigint)": "cc181bc5ebf2bf77626ad0b9a2edb72b43446252fff641c2db2a54a7fb7c4e5f",
+      "checkin_account_binding_constraint()": "4786c328f2238c74a4bdcedc0a0bf6a99df62c734d6bcaddd780b0ea9ee05f95",
+      "checkin_definition_binding_constraint()": "f629c4ea218afdbcdc32ce298414e6a269921518e8cdab24b8a749f1362af8da"
+    }
+  },
+  {
+    "tableName": "job_dependency_subscription",
+    "name": "fk_job_subscription_trigger",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "trigger_id"
+    ],
+    "definition": "FOREIGN KEY (trigger_id) REFERENCES job_trigger(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_dependency_subscription",
+    "name": "fk_job_subscription_upstream",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "upstream_definition_id"
+    ],
+    "definition": "FOREIGN KEY (upstream_definition_id) REFERENCES job_definition(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_event_delivery",
+    "name": "fk_job_delivery_event",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "event_id"
+    ],
+    "definition": "FOREIGN KEY (event_id) REFERENCES job_outbox(event_id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_execution",
+    "name": "fk_job_execution_definition",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "definition_id"
+    ],
+    "definition": "FOREIGN KEY (definition_id) REFERENCES job_definition(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_execution",
+    "name": "fk_job_execution_retry",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "retry_of_execution_id"
+    ],
+    "definition": "FOREIGN KEY (retry_of_execution_id) REFERENCES job_execution(id) ON DELETE SET NULL",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_execution",
+    "name": "fk_job_execution_trigger",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "trigger_id"
+    ],
+    "definition": "FOREIGN KEY (trigger_id) REFERENCES job_trigger(id) ON DELETE SET NULL",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_permit",
+    "name": "fk_job_permit_attempt",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "attempt_id"
+    ],
+    "definition": "FOREIGN KEY (attempt_id) REFERENCES job_attempt(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_permit",
+    "name": "fk_job_permit_execution",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "execution_id"
+    ],
+    "definition": "FOREIGN KEY (execution_id) REFERENCES job_execution(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_permit",
+    "name": "fk_job_permit_resource",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "resource_id"
+    ],
+    "definition": "FOREIGN KEY (resource_id) REFERENCES job_resource(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_run_log",
+    "name": "fk_job_log_artifact",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "artifact_id"
+    ],
+    "definition": "FOREIGN KEY (artifact_id) REFERENCES job_artifact(id) ON DELETE SET NULL",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_run_log",
+    "name": "fk_job_log_attempt",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "attempt_id"
+    ],
+    "definition": "FOREIGN KEY (attempt_id) REFERENCES job_attempt(id) ON DELETE SET NULL",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_run_log",
+    "name": "fk_job_log_execution",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "execution_id"
+    ],
+    "definition": "FOREIGN KEY (execution_id) REFERENCES job_execution(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_trigger",
+    "name": "fk_job_trigger_calendar",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "calendar_id"
+    ],
+    "definition": "FOREIGN KEY (calendar_id) REFERENCES job_calendar(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_trigger",
+    "name": "fk_job_trigger_definition",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "definition_id"
+    ],
+    "definition": "FOREIGN KEY (definition_id) REFERENCES job_definition(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_trigger",
+    "name": "fk_job_trigger_upstream",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "upstream_definition_id"
+    ],
+    "definition": "FOREIGN KEY (upstream_definition_id) REFERENCES job_definition(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261119002__job_checkin_constraints.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_circuit",
+    "name": "fk_job_circuit_definition",
+    "kind": "FOREIGN_KEY",
+    "columns": ["definition_id"],
+    "definition": "FOREIGN KEY (definition_id) REFERENCES job_definition(id) ON DELETE RESTRICT",
+    "validatorId": "job.foreignKey",
+    "migration": "V20261120004__job_circuit_ownership.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "job_circuit",
+    "name": "ck_job_circuit_owner",
+    "kind": "CHECK",
+    "columns": ["owner_namespace", "scope_kind", "scope_ref", "definition_id"],
+    "definition": "CHECK ((((owner_namespace IS NULL) AND (scope_kind IS NULL) AND (scope_ref IS NULL) AND (definition_id IS NULL)) OR ((owner_namespace IS NOT NULL) AND ((owner_namespace)::text ~ '^[a-z][a-z0-9_.-]{0,63}$'::text) AND (scope_kind IS NOT NULL) AND (scope_ref IS NOT NULL) AND (length(btrim((scope_ref)::text)) > 0) AND ((((scope_kind)::text = 'DEFINITION'::text) AND (definition_id IS NOT NULL) AND ((scope_ref)::text = (definition_id)::text)) OR (((scope_kind)::text = 'RESOURCE'::text) AND (definition_id IS NULL)) OR (((scope_kind)::text = 'HOST'::text) AND ((owner_namespace)::text = 'system'::text) AND (definition_id IS NULL))))))",
+    "validatorId": "job.circuitOwner",
+    "migration": "V20261120004__job_circuit_ownership.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_browser_session_candidate",
+    "name": "fk_checkin_browser_candidate_account",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "account_id"
+    ],
+    "definition": "FOREIGN KEY (account_id) REFERENCES checkin_account(id) ON DELETE RESTRICT",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261120006__checkin_browser_sessions.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_browser_session_candidate",
+    "name": "fk_checkin_browser_candidate_execution",
+    "kind": "FOREIGN_KEY",
+    "columns": [
+      "execution_id"
+    ],
+    "definition": "FOREIGN KEY (execution_id) REFERENCES job_execution(id) ON DELETE CASCADE",
+    "validatorId": "checkin.foreignKey",
+    "migration": "V20261120006__checkin_browser_sessions.sql",
+    "functionHashes": {}
+  },
+  {
+    "tableName": "checkin_browser_session_candidate",
+    "name": "ck_checkin_browser_candidate_epoch",
+    "kind": "CHECK",
+    "columns": [
+      "owner_epoch",
+      "source_version",
+      "auth_generation",
+      "session_generation"
+    ],
+    "definition": "CHECK (((owner_epoch > 0) AND (source_version >= 0) AND (auth_generation >= 0) AND (session_generation >= 0)))",
+    "validatorId": "checkin.browserCandidateEpoch",
+    "migration": "V20261120006__checkin_browser_sessions.sql",
+    "functionHashes": {}
+  }
+]

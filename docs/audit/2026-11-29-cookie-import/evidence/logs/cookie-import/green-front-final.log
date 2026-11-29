@@ -1,0 +1,31 @@
+✔ calendar requires preview and an uncertain retry retains the exact command identity and snapshot (1273.1656ms)
+✔ calendar version conflict invalidates the old preview and requires a new preview (450.7192ms)
+✔ dependency replay requires event id and posts trigger and definition versions (126.1607ms)
+✔ browser import requires cookies and accepts optional validated local storage (516.2604ms)
+✔ cookie import keeps the draft and reports verification failure until a verified retry (420.5563ms)
+✔ cookie import explains an unpublished workflow before accepting credentials (429.9072ms)
+✔ proxy route change explicitly revokes and saves disabled using returned account version (622.5436ms)
+✔ statistics matrix shows positive complete evidence numerically and null coverage as uncomputed (93.5609ms)
+✔ delivery replay availability follows server eligibility even when state suggests otherwise (426.2861ms)
+✔ execution cancellation forwards the optional reason and keeps a cancellation-in-progress state (421.6338ms)
+✔ log gaps display exact server attempt times and counts including unknown without inventing sequence ranges (578.9978ms)
+✔ switching execution ids ignores a late log response from the previous execution (573.3559ms)
+✔ typed preview keeps partial moments and displays the server normalization and bounded-search reason (499.0123ms)
+✔ all trigger preview payloads include only the selected type fields (545.8284ms)
+✔ preview shows the selected timezone and preserves random candidate ranges (585.1816ms)
+✔ changing a preview draft aborts its request and rejects a late response without hiding the new result (533.1048ms)
+✔ malformed detailed preview is an error instead of a successful empty list (450.1079ms)
+✔ dispatcher-disabled settings explain that queued manual jobs wait for re-enabling (414.7553ms)
+✔ daily schedule validates hours and keeps custom cron drafts when switching presets (469.2229ms)
+✔ saving the visible scheduler control preserves collapsed policy fields and version (682.4117ms)
+✔ statistics with no sites shows configuration guidance instead of a perpetual loading state (259.3385ms)
+✔ read tables distinguish loading, errors and empty states and retain data on refresh failure (655.6174ms)
+✔ monitor sections load on first expansion and preserve the queue filter when collapsed (901.9887ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13175.416

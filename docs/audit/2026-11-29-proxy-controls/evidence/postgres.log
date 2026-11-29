@@ -1,0 +1,239 @@
+2026-11-29 12:33:48.167 CST [16856] LOG:  starting PostgreSQL 16.4, compiled by Visual C++ build 1940, 64-bit
+2026-11-29 12:33:48.169 CST [16856] LOG:  listening on IPv4 address "127.0.0.1", port 29685
+2026-11-29 12:33:48.265 CST [25440] LOG:  database system was shut down at 2026-11-29 12:15:56 CST
+2026-11-29 12:33:48.331 CST [16856] LOG:  database system is ready to accept connections
+2026-11-29 12:38:48.063 CST [30296] LOG:  checkpoint starting: time
+2026-11-29 12:38:55.701 CST [38908] ERROR:  duplicate key value violates unique constraint "uk_checkin_account_site_label"
+2026-11-29 12:38:55.701 CST [38908] DETAIL:  Key (site_id, label)=(10001, same) already exists.
+2026-11-29 12:38:55.701 CST [38908] STATEMENT:  INSERT INTO checkin_account  ( id, site_id, label, expected_subject,  auth_type,  site_adapter_type,      credential_version, session_generation, auth_generation,  session_health,      use_proxy_pool,   enabled,  version, create_by, update_by, update_time, create_time )  VALUES (  $1, $2, $3, $4,  $5,  $6,      $7, $8, $9,  $10,      $11,   $12,  $13, $14, $15, $16, $17  )
+2026-11-29 12:39:05.726 CST [43444] ERROR:  new row for relation "job_audit_event" violates check constraint "reject_checkin_account_audit"
+2026-11-29 12:39:05.726 CST [43444] DETAIL:  Failing row contains (10009, 3c117674-2b27-4743-ad45-5f0c282a3af6, ADMIN, 7002, checkin, ACCOUNT, 10005, CREATE, null, 1, null, {"jobDefinitionId":"10006","authType":"COOKIE_IMPORT","session":..., null, null, 1, 7002, 7002, 2026-11-29 04:39:05.69747, 2026-11-29 04:39:05.69747).
+2026-11-29 12:39:05.726 CST [43444] STATEMENT:  INSERT INTO job_audit_event  ( id, event_id, actor_type, actor_id, namespace, target_type, target_ref, action,  new_version,  change_summary_json,   version, create_by, update_by, create_time, update_time )  VALUES (  $1, $2, $3, $4, $5, $6, $7, $8,  $9,  $10,   $11, $12, $13, $14, $15  )
+2026-11-29 12:39:49.394 CST [23900] ERROR:  new row for relation "checkin_proxy_node" violates check constraint "subscription_fixture_denied"
+2026-11-29 12:39:49.394 CST [23900] DETAIL:  Failing row contains (1000005, 1000001, HTTP, reject.example, 8080, null, null, 1, t, UNKNOWN, null, 2026-11-29 04:39:49.384551, null, 0, 0, null, 0, null, 1, 41, 41, 2026-11-29 04:39:49.384551, 2026-11-29 04:39:49.384551, null, null, null, null, null).
+2026-11-29 12:39:49.394 CST [23900] STATEMENT:  INSERT INTO checkin_proxy_node  ( id,  group_id, scheme, host, port,    weight, enabled, health_state,  next_probe_at,          version, create_by, update_by, update_time, create_time )  VALUES (  $1,  $2, $3, $4, $5,    $6, $7, $8,  $9,          $10, $11, $12, $13, $14  )
+2026-11-29 12:43:12.895 CST [30296] LOG:  checkpoint complete: wrote 2257 buffers (13.8%); 0 WAL file(s) added, 3 removed, 0 recycled; write=254.984 s, sync=7.629 s, total=264.832 s; sync files=16210, longest=0.034 s, average=0.001 s; distance=49905 kB, estimate=49905 kB; lsn=0/F239C110, redo lsn=0/ED66D458
+2026-11-29 12:43:48.696 CST [30296] LOG:  checkpoint starting: time
+2026-11-29 12:44:47.583 CST [26204] ERROR:  duplicate key value violates unique constraint "uk_checkin_account_site_label"
+2026-11-29 12:44:47.583 CST [26204] DETAIL:  Key (site_id, label)=(10001, same) already exists.
+2026-11-29 12:44:47.583 CST [26204] STATEMENT:  INSERT INTO checkin_account  ( id, site_id, label, expected_subject,  auth_type,  site_adapter_type,      credential_version, session_generation, auth_generation,  session_health,      use_proxy_pool,   enabled,  version, create_by, update_by, update_time, create_time )  VALUES (  $1, $2, $3, $4,  $5,  $6,      $7, $8, $9,  $10,      $11,   $12,  $13, $14, $15, $16, $17  )
+2026-11-29 12:45:00.694 CST [43028] ERROR:  new row for relation "job_audit_event" violates check constraint "reject_checkin_account_audit"
+2026-11-29 12:45:00.694 CST [43028] DETAIL:  Failing row contains (10009, 4d9d5ce3-cce2-4325-9d1e-f9a2589e88a2, ADMIN, 7002, checkin, ACCOUNT, 10005, CREATE, null, 1, null, {"siteId":"10001","jobDefinitionId":"10006","authType":"COOKIE_I..., null, null, 1, 7002, 7002, 2026-11-29 04:45:00.663359, 2026-11-29 04:45:00.663359).
+2026-11-29 12:45:00.694 CST [43028] STATEMENT:  INSERT INTO job_audit_event  ( id, event_id, actor_type, actor_id, namespace, target_type, target_ref, action,  new_version,  change_summary_json,   version, create_by, update_by, create_time, update_time )  VALUES (  $1, $2, $3, $4, $5, $6, $7, $8,  $9,  $10,   $11, $12, $13, $14, $15  )
+2026-11-29 12:45:48.118 CST [4068] ERROR:  new row for relation "checkin_proxy_node" violates check constraint "subscription_fixture_denied"
+2026-11-29 12:45:48.118 CST [4068] DETAIL:  Failing row contains (1000005, 1000001, HTTP, reject.example, 8080, null, null, 1, t, UNKNOWN, null, 2026-11-29 04:45:48.100436, null, 0, 0, null, 0, null, 1, 41, 41, 2026-11-29 04:45:48.100436, 2026-11-29 04:45:48.100436, null, null, null, null, null).
+2026-11-29 12:45:48.118 CST [4068] STATEMENT:  INSERT INTO checkin_proxy_node  ( id,  group_id, scheme, host, port,    weight, enabled, health_state,  next_probe_at,          version, create_by, update_by, update_time, create_time )  VALUES (  $1,  $2, $3, $4, $5,    $6, $7, $8,  $9,          $10, $11, $12, $13, $14  )
+2026-11-29 12:46:30.679 CST [29016] ERROR:  LOCK TABLE can only be used in transaction blocks
+2026-11-29 12:46:30.679 CST [29016] STATEMENT:  LOCK TABLE sys_dict_type IN ROW EXCLUSIVE MODE
+2026-11-29 12:46:30.841 CST [29016] ERROR:  canceling statement due to lock timeout at character 8
+2026-11-29 12:46:30.841 CST [29016] STATEMENT:  UPDATE sys_dict_type SET id=id WHERE false
+2026-11-29 12:46:30.842 CST [29016] ERROR:  LOCK TABLE can only be used in transaction blocks
+2026-11-29 12:46:30.842 CST [29016] STATEMENT:  LOCK TABLE sys_dict_data IN ROW EXCLUSIVE MODE
+2026-11-29 12:46:30.997 CST [29016] ERROR:  canceling statement due to lock timeout at character 8
+2026-11-29 12:46:30.997 CST [29016] STATEMENT:  UPDATE sys_dict_data SET id=id WHERE false
+2026-11-29 12:46:30.998 CST [29016] ERROR:  LOCK TABLE can only be used in transaction blocks
+2026-11-29 12:46:30.998 CST [29016] STATEMENT:  LOCK TABLE sys_permission IN ROW EXCLUSIVE MODE
+2026-11-29 12:46:31.152 CST [29016] ERROR:  canceling statement due to lock timeout at character 8
+2026-11-29 12:46:31.152 CST [29016] STATEMENT:  UPDATE sys_permission SET id=id WHERE false
+2026-11-29 12:46:31.153 CST [29016] ERROR:  LOCK TABLE can only be used in transaction blocks
+2026-11-29 12:46:31.153 CST [29016] STATEMENT:  LOCK TABLE sys_menu IN ROW EXCLUSIVE MODE
+2026-11-29 12:46:31.306 CST [29016] ERROR:  canceling statement due to lock timeout at character 8
+2026-11-29 12:46:31.306 CST [29016] STATEMENT:  UPDATE sys_menu SET id=id WHERE false
+2026-11-29 12:46:31.463 CST [29016] ERROR:  canceling statement due to lock timeout
+2026-11-29 12:46:31.463 CST [29016] CONTEXT:  while updating tuple (0,37) in relation "sequence_segment"
+2026-11-29 12:46:31.463 CST [29016] STATEMENT:  UPDATE sequence_segment SET max_value=max_value+1000 WHERE biz_key='sys_dict_data_id'
+2026-11-29 12:46:31.667 CST [43196] ERROR:  canceling statement due to lock timeout
+2026-11-29 12:46:31.667 CST [43196] CONTEXT:  while locking tuple (0,37) in relation "sequence_segment"
+	SQL statement "SELECT id FROM sequence_segment
+	    WHERE biz_key IN ('sys_dict_data_id','sys_dict_type_id','sys_menu_id','sys_permission_id')
+	    ORDER BY biz_key FOR UPDATE"
+	PL/pgSQL function inline_code_block line 23 at PERFORM
+2026-11-29 12:46:31.667 CST [43196] STATEMENT:  -- v5.1 dictionaries, permission catalog and host task-center navigation.
+	-- One DO statement is atomic even when replayed outside Flyway's transaction.
+	-- Do not seed a static checkin menu: CheckinPlugin contributes its navigation only
+	-- while enabled. Preserve plugin state/configuration and all role assignments.
+	DO $seeds$
+	DECLARE
+	    item RECORD;
+	    target_table TEXT;
+	    type_id BIGINT;
+	    type_next BIGINT;
+	    data_next BIGINT;
+	    permission_next BIGINT;
+	    menu_next BIGINT;
+	    table_max BIGINT;
+	    i INTEGER;
+	BEGIN
+	    -- Serialize business-key checks, including tables without a unique business key.
+	    -- Fixed table order; cached runtime IDs remain usable after these locks release.
+	    LOCK TABLE sys_dict_type, sys_dict_data, sys_permission, sys_menu IN SHARE ROW EXCLUSIVE MODE;
+	
+	    -- Materialize absent rows before locking them (an empty SELECT FOR UPDATE is not a lock).
+	    INSERT INTO sequence_segment (biz_key, min_value, max_value, current_max_value, step, version)
+	    SELECT key, 1, 1000000, 1000000, 1000, 0
+	    FROM unnest(ARRAY['sys_dict_data_id','sys_dict_type_id','sys_menu_id','sys_permission_id']) AS keys(key)
+	    ORDER BY key
+	    ON CONFLICT (biz_key) DO NOTHING;
+	    PERFORM id FROM sequence_segment
+	    WHERE biz_key IN ('sys_dict_data_id','sys_dict_type_id','sys_menu_id','sys_permission_id')
+	    ORDER BY biz_key FOR UPDATE;
+	
+	    -- max_value includes every segment already leased by any node, even unused buffers.
+	    SELECT GREATEST(COALESCE(MAX(id),0),
+	        (SELECT max_value FROM sequence_segment WHERE biz_key='sys_dict_type_id')) INTO type_next FROM sys_dict_type;
+	    SELECT GREATEST(COALESCE(MAX(id),0),
+	        (SELECT max_value FROM sequence_segment WHERE biz_key='sys_dict_data_id')) INTO data_next FROM sys_dict_data;
+	    SELECT GREATEST(COALESCE(MAX(id),0),
+	        (SELECT max_value FROM sequence_segment WHERE biz_key='sys_permission_id')) INTO permission_next FROM sys_permission;
+	    SELECT GREATEST(COALESCE(MAX(id),0),
+	        (SELECT max_value FROM sequence_segment WHERE biz_key='sys_menu_id')) INTO menu_next FROM sys_menu;
+	
+	    -- Values are stable API codes; labels are defaults only. Existing custom labels,
+	    -- ordering and disabled entries are deliberately retained.
+	    FOR item IN SELECT * FROM (VALUES
+	        ('job_definition_status','任务状态',ARRAY['DRAFT','ACTIVE','PAUSED','ARCHIVED'],ARRAY['草稿','已启用','已暂停','已归档']),
+	        ('job_trigger_status','触发器状态',ARRAY['ACTIVE','PAUSED','COMPLETED','ARCHIVED'],ARRAY['已启用','已暂停','已完成','已归档']),
+	        ('job_trigger_type','触发器类型',ARRAY['CRON','FIXED_RATE','FIXED_DELAY','DAILY_WINDOW','ONCE','DEPENDENCY'],ARRAY['Cron表达式','固定频率','固定延迟','每日窗口','单次','依赖任务']),
+	        ('job_execution_state','执行实例状态',ARRAY['SCHEDULED','READY','RUNNING','RETRY_WAIT','WAITING_AUTH','BLOCKED','UNKNOWN','SUCCEEDED','FAILED','TIMED_OUT','CANCELLED','SKIPPED'],ARRAY['待调度','待领取','执行中','等待重试','等待授权','已阻挡','结果待核','已成功','已失败','已超时','已取消','已跳过']),
+	        ('job_attempt_state','执行尝试状态',ARRAY['RUNNING','SUCCEEDED','FAILED','TIMED_OUT','CANCELLED','LOST','UNKNOWN'],ARRAY['执行中','已成功','已失败','已超时','已取消','已失联','结果待核']),
+	        ('job_attempt_kind','执行尝试类型',ARRAY['EXECUTE','RECONCILE'],ARRAY['执行','只读核验']),
+	        ('job_concurrency_policy','任务并发策略',ARRAY['SERIAL','SKIP_IF_RUNNING','PARALLEL','REPLACE'],ARRAY['串行排队','运行中跳过','并行执行','替换旧实例']),
+	        ('job_misfire_policy','错过触发策略',ARRAY['SKIP','FIRE_ONCE','CATCH_UP'],ARRAY['跳过','合并触发一次','有界补跑']),
+	        ('job_retry_strategy','重试退避策略',ARRAY['FIXED','LINEAR','EXPONENTIAL'],ARRAY['固定间隔','线性退避','指数退避']),
+	        ('job_circuit_state','熔断状态',ARRAY['CLOSED','OPEN','HALF_OPEN'],ARRAY['已关闭','已熔断','半开探测']),
+	        ('job_node_state','任务节点状态',ARRAY['ONLINE','DRAINING','OFFLINE'],ARRAY['在线','排空中','离线']),
+	        ('job_log_state','执行日志状态',ARRAY['OPEN','CLOSED','INCOMPLETE'],ARRAY['记录中','已完整关闭','存在缺口']),
+	        ('job_log_level','执行日志级别',ARRAY['DEBUG','INFO','WARN','ERROR'],ARRAY['调试','信息','警告','错误']),
+	        ('job_retention_mode','任务保留模式',ARRAY['INHERIT','FOREVER','DAYS'],ARRAY['继承配置','永久保留','指定天数']),
+	        ('job_boolean','任务布尔选项',ARRAY['true','false'],ARRAY['是','否']),
+	        ('job_permit_state','资源额度状态',ARRAY['ACTIVE','QUARANTINED','RELEASED'],ARRAY['占用中','已隔离','已释放']),
+	        ('job_artifact_state','执行附件状态',ARRAY['UPLOADING','AVAILABLE','FAILED','DELETING','DELETED'],ARRAY['上传中','可用','失败','删除中','已删除']),
+	        ('job_command_state','操作回执状态',ARRAY['PENDING','DONE','FAILED'],ARRAY['处理中','已完成','已失败']),
+	        ('job_wait_kind','执行等待类型',ARRAY['NONE','SCHEDULE','RETRY'],ARRAY['无等待','等待计划','等待重试']),
+	        ('job_dedup_kind','执行去重类型',ARRAY['SCHEDULE','DEPENDENCY','MANUAL'],ARRAY['计划触发','依赖触发','人工触发']),
+	        ('job_error_category','任务错误类别',ARRAY['TRANSIENT_BEFORE_SEND','RATE_LIMITED','AUTH_REQUIRED','CONFIGURATION','TEMPLATE_CHANGED','REMOTE_REJECTED','EFFECT_UNKNOWN','CANCEL_REQUESTED'],ARRAY['发送前临时错误','远端限流','需要授权','配置错误','模板已变化','远端拒绝','副作用待核','请求取消']),
+	        ('checkin_auth_type','签到授权方式',ARRAY['COOKIE_IMPORT','DEVICE_CODE'],ARRAY['导入Cookie','设备码授权']),
+	        ('checkin_auth_state','签到授权状态',ARRAY['CREATED','PENDING','PROVIDER_AUTHORIZED','EXCHANGING','VERIFIED','DENIED','EXPIRED','CANCELLED','FAILED'],ARRAY['已创建','等待确认','提供方已授权','交换本站会话中','已验证','已拒绝','已过期','已取消','已失败']),
+	        ('checkin_session_health','签到会话健康',ARRAY['UNVERIFIED','VALID','EXPIRED','REVOKED','CREDENTIAL_UNAVAILABLE'],ARRAY['未验证','有效','已过期','已撤销','凭据不可用']),
+	        ('checkin_executor_type','签到执行器类型',ARRAY['HTTP','BROWSER'],ARRAY['HTTP请求','浏览器']),
+	        ('checkin_template_type','签到模板类型',ARRAY['LOGIN_REWARD','RELOGIN_REWARD','BUTTON_REWARD'],ARRAY['登录奖励','重新登录奖励','按钮签到奖励']),
+	        ('checkin_workflow_state','签到工作流状态',ARRAY['DRAFT','PUBLISHED','REVOKED'],ARRAY['草稿','已发布','已撤销']),
+	        ('checkin_daily_result_status','签到每日成果状态',ARRAY['VERIFIED_SUCCESS','VERIFIED_ALREADY_DONE'],ARRAY['已验证签到成功','已验证当日已签到']),
+	        ('checkin_proxy_health_state','签到代理健康状态',ARRAY['UNKNOWN','HEALTHY','UNHEALTHY','DISABLED'],ARRAY['未知','健康','不健康','已停用']),
+	        ('checkin_proxy_strategy','签到代理选择策略',ARRAY['ROUND_ROBIN','WEIGHTED_RANDOM'],ARRAY['轮询','加权随机']),
+	        ('checkin_proxy_sticky_scope','签到代理粘性范围',ARRAY['EXECUTION','SESSION'],ARRAY['执行实例','持久会话']),
+	        ('checkin_proxy_lease_scope','签到代理租约范围',ARRAY['AUTH','EXECUTION','SESSION'],ARRAY['授权尝试','执行实例','持久会话']),
+	        ('checkin_proxy_lease_state','签到代理租约状态',ARRAY['ACTIVE','QUARANTINED','RELEASED'],ARRAY['使用中','已隔离','已释放']),
+	        ('checkin_step_type','签到步骤类型',ARRAY['REQUEST','NAVIGATE','FILL','CLICK','WAIT_FOR','EXTRACT','ASSERT','SET_VARIABLE','BRANCH','CLEAR_SITE_SESSION'],ARRAY['发送请求','访问页面','填写表单','点击元素','等待条件','提取数据','断言验证','设置变量','条件分支','清理本站会话']),
+	        ('checkin_step_effect','签到步骤副作用',ARRAY['READ_ONLY','IDEMPOTENT_WRITE','NON_IDEMPOTENT_WRITE'],ARRAY['只读','幂等写入','非幂等写入']),
+	        ('checkin_step_on_failure','签到步骤失败策略',ARRAY['ABORT','CONTINUE'],ARRAY['终止','继续']),
+	        ('checkin_cookie_same_site','Cookie同站策略',ARRAY['STRICT','LAX','NONE'],ARRAY['严格','宽松','不限制']),
+	        ('checkin_boolean','签到布尔选项',ARRAY['true','false'],ARRAY['是','否']),
+	        ('checkin_device_flow_availability','设备码授权可用性',ARRAY['NOT_CONFIGURED','DISABLED','MISSING_PROVIDER_CAPABILITY','MISSING_TARGET_BRIDGE','ROUTING_UNAVAILABLE','TRANSPORT_UNAVAILABLE'],ARRAY['未配置','已停用','提供方能力缺失','本站会话桥接缺失','路由不可用','传输不可用'])
+	    ) AS definitions(code,name,vals,labels)
+	    LOOP
+	        SELECT id INTO type_id FROM sys_dict_type WHERE dict_code=item.code;
+	        IF type_id IS NULL THEN
+	            type_next := type_next + 1;
+	            type_id := type_next;
+	            INSERT INTO sys_dict_type(id,dict_code,dict_name,status) VALUES(type_id,item.code,item.name,1);
+	        END IF;
+	        FOR i IN 1..cardinality(item.vals) LOOP
+	            IF NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE dict_type_id=type_id AND dict_value=item.vals[i]) THEN
+	                data_next := data_next + 1;
+	                INSERT INTO sys_dict_data(id,dict_type_id,dict_value,dict_label,dict_sort,status)
+	                VALUES(data_next,type_id,item.vals[i],item.labels[i],i,1);
+	            END IF;
+	        END LOOP;
+	    END LOOP;
+	
+	    -- Same API type/domain/parent convention as PermissionRegistry; never grant roles here.
+	    FOR item IN SELECT * FROM (VALUES
+	        ('admin:job:definition:view','查看任务定义'),('admin:job:definition:edit','编辑任务定义'),
+	        ('admin:job:trigger:view','查看任务触发器'),('admin:job:trigger:edit','编辑任务触发器'),
+	        ('admin:job:execution:view','查看任务执行'),('admin:job:execution:execute','执行任务'),
+	        ('admin:job:execution:cancel','取消任务执行'),('admin:job:execution:reconcile','核验任务执行'),
+	        ('admin:job:calendar:view','查看任务日历'),('admin:job:calendar:edit','编辑任务日历'),
+	        ('admin:job:circuit:view','查看任务熔断'),('admin:job:circuit:edit','编辑任务熔断'),
+	        ('admin:job:monitor:view','查看任务监控'),('admin:job:config:view','查看任务配置'),
+	        ('admin:job:config:edit','编辑任务配置'),('admin:job:audit:view','查看任务审计'),
+	        ('admin:job:notification:replay','重投任务通知'),
+	        ('admin:checkin:site:view','查看签到站点'),('admin:checkin:site:edit','编辑签到站点'),
+	        ('admin:checkin:account:view','查看签到账号'),('admin:checkin:account:edit','编辑签到账号'),
+	        ('admin:checkin:workflow:view','查看签到工作流'),('admin:checkin:workflow:edit','编辑签到工作流'),
+	        ('admin:checkin:credential:edit','编辑签到凭据'),('admin:checkin:run:view','查看签到执行'),
+	        ('admin:checkin:run:execute','执行签到'),('admin:checkin:run:reconcile','核验签到结果'),
+	        ('admin:checkin:artifact:view','查看签到附件'),('admin:checkin:provider:view','查看签到授权提供方'),
+	        ('admin:checkin:provider:edit','编辑签到授权提供方'),('admin:checkin:proxy:view','查看签到代理'),
+	        ('admin:checkin:proxy:edit','编辑签到代理')
+	    ) AS permissions(code,name)
+	    LOOP
+	        IF NOT EXISTS (SELECT 1 FROM sys_permission WHERE permission_code=item.code) THEN
+	            permission_next := permission_next + 1;
+	            INSERT INTO sys_permission(id,permission_code,permission_name,domain,parent_id,type,sort,status)
+	            VALUES(permission_next,item.code,item.name,split_part(item.code,':',2),0,4,0,1);
+	        END IF;
+	    END LOOP;
+	
+	    IF NOT EXISTS (SELECT 1 FROM sys_menu WHERE path='/dashboard/job') THEN
+	        menu_next := menu_next + 1;
+	        INSERT INTO sys_menu(id,parent_id,name,icon,path,permission,sort,visible,type)
+	        VALUES(menu_next,0,'任务中心','CalendarClock','/dashboard/job','admin:job:definition:view',75,1,1);
+	    END IF;
+	
+	    -- Bump version with the boundary: an allocator that read the old max/version
+	    -- before our lock must fail its CAS rather than return a segment containing seeds.
+	    FOREACH target_table IN ARRAY ARRAY['sys_dict_data','sys_dict_type','sys_menu','sys_permission'] LOOP
+	        EXECUTE format('SELECT COALESCE(MAX(id),0) FROM %I',target_table) INTO table_max;
+	        UPDATE sequence_segment
+	        SET max_value=table_max+GREATEST(step,1),
+	            version=COALESCE(version,0)+1, update_time=CURRENT_TIMESTAMP
+	        WHERE biz_key=target_table||'_id' AND max_value < table_max+GREATEST(step,1);
+	    END LOOP;
+	END
+	$seeds$
+2026-11-29 12:46:36.609 CST [13356] ERROR:  new row for relation "job_circuit" violates check constraint "ck_job_circuit_owner"
+2026-11-29 12:46:36.609 CST [13356] DETAIL:  Failing row contains (800003, legacy:unbound, CLOSED, 0, 0, null, null, null, {}, 1, null, 1, null, null, 2026-11-29 12:46:36.098038, 2026-11-29 12:46:36.098038, system, null, null, null, 1).
+2026-11-29 12:46:36.609 CST [13356] STATEMENT:  UPDATE job_circuit SET owner_namespace='system' WHERE id=800003
+2026-11-29 12:46:36.610 CST [13356] ERROR:  new row for relation "job_circuit" violates check constraint "ck_job_circuit_owner"
+2026-11-29 12:46:36.610 CST [13356] DETAIL:  Failing row contains (800003, legacy:unbound, CLOSED, 0, 0, null, null, null, {}, 1, null, 1, null, null, 2026-11-29 12:46:36.098038, 2026-11-29 12:46:36.098038, checkin, HOST, plugin-owned, null, 1).
+2026-11-29 12:46:36.610 CST [13356] STATEMENT:  UPDATE job_circuit SET owner_namespace='checkin',scope_kind='HOST',scope_ref='plugin-owned' WHERE id=800003
+2026-11-29 12:46:50.852 CST [12468] ERROR:  Checkin account must bind a job definition before commit
+2026-11-29 12:46:50.852 CST [12468] CONTEXT:  PL/pgSQL function checkin_account_binding_constraint() line 10 at RAISE
+2026-11-29 12:46:50.852 CST [12468] STATEMENT:  COMMIT
+2026-11-29 12:46:50.865 CST [12468] ERROR:  Checkin account and definition binding do not match
+2026-11-29 12:46:50.865 CST [12468] CONTEXT:  PL/pgSQL function checkin_assert_definition_binding(bigint) line 22 at RAISE
+	SQL statement "SELECT checkin_assert_definition_binding(CASE WHEN TG_OP = 'DELETE' THEN OLD.id ELSE NEW.id END)"
+	PL/pgSQL function checkin_definition_binding_constraint() line 3 at PERFORM
+2026-11-29 12:46:50.865 CST [12468] STATEMENT:  COMMIT
+2026-11-29 12:47:08.871 CST [30780] ERROR:  new row for relation "checkin_site" violates check constraint "ck_checkin_site_proxy"
+2026-11-29 12:47:08.871 CST [30780] DETAIL:  Failing row contains (101, fixture, Fixture, https://fixture.invalid, [], CUSTOM, HTTP, UTC, 00:00:00, null, null, t, null, f, null, 1, null, null, 2026-11-29 04:47:08.867061, 2026-11-29 04:47:08.867061).
+2026-11-29 12:47:08.871 CST [30780] STATEMENT:  INSERT INTO checkin_site(id,site_code,name,base_url,allowed_origins_json,template_type,
+	  executor_type,business_timezone,day_reset_at,default_use_proxy_pool,create_time,update_time)
+	VALUES(101,'fixture','Fixture','https://fixture.invalid','[]','CUSTOM','HTTP','UTC','00:00:00',
+	  true,CURRENT_TIMESTAMP AT TIME ZONE 'UTC',CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+	
+2026-11-29 12:47:08.873 CST [30780] ERROR:  new row for relation "checkin_daily_result" violates check constraint "ck_checkin_daily_status"
+2026-11-29 12:47:08.873 CST [30780] DETAIL:  Failing row contains (501, 101, 201, 2026-11-19, FAILED, null, fixture, null, fixture-subject, 2026-11-29 04:47:08.872324, null, GLOBAL, 1, {}, null, 2026-11-29 04:47:08.872324).
+2026-11-29 12:47:08.873 CST [30780] STATEMENT:  INSERT INTO checkin_daily_result(id,site_id,account_id,business_date,verified_at,status,
+	  execution_ref,remote_subject,retention_source,retention_version,evidence_json,create_time)
+	VALUES(501,101,201,DATE '2026-11-19',CURRENT_TIMESTAMP AT TIME ZONE 'UTC','FAILED',
+	  'fixture','fixture-subject','GLOBAL',1,'{}',CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+	
+2026-11-29 12:47:08.875 CST [30780] ERROR:  new row for relation "checkin_proxy_lease" violates check constraint "ck_checkin_proxy_lease_scope_refs"
+2026-11-29 12:47:08.875 CST [30780] DETAIL:  Failing row contains (601, 201, null, null, 1, 701, 801, SESSION, 201:wrong, ACTIVE, null, 2026-11-29 04:47:08.874705, 2026-11-29 04:47:08.874705, null).
+2026-11-29 12:47:08.875 CST [30780] STATEMENT:  INSERT INTO checkin_proxy_lease(id,account_id,group_id,node_id,scope,scope_ref,state,
+	  session_generation,last_used_at,create_time)
+	VALUES(601,201,701,801,'SESSION','201:wrong','ACTIVE',1,
+	  CURRENT_TIMESTAMP AT TIME ZONE 'UTC',CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+	
+2026-11-29 12:48:33.151 CST [30296] LOG:  checkpoint complete: wrote 2822 buffers (17.2%); 0 WAL file(s) added, 2 removed, 4 recycled; write=269.402 s, sync=10.658 s, total=284.456 s; sync files=25671, longest=0.015 s, average=0.001 s; distance=102652 kB, estimate=102652 kB; lsn=0/FDEAC240, redo lsn=0/F3AAC5B0
+2026-11-29 12:53:48.161 CST [30296] LOG:  checkpoint starting: time
+2026-11-29 12:54:11.748 CST [16856] LOG:  received fast shutdown request
+2026-11-29 12:54:11.750 CST [16856] LOG:  aborting any active transactions
+2026-11-29 12:54:11.758 CST [16856] LOG:  background worker "logical replication launcher" (PID 32152) exited with exit code 1
+2026-11-29 12:54:20.855 CST [30296] LOG:  checkpoint complete: wrote 2012 buffers (12.3%); 0 WAL file(s) added, 0 removed, 10 recycled; write=23.637 s, sync=0.143 s, total=32.694 s; sync files=83, longest=0.014 s, average=0.002 s; distance=167940 kB, estimate=167940 kB; lsn=0/FDEAD838, redo lsn=0/FDEAD800
+2026-11-29 12:54:20.859 CST [30296] LOG:  shutting down
+2026-11-29 12:54:20.860 CST [30296] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 12:54:20.868 CST [30296] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.010 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=151146 kB; lsn=0/FDEAD8B0, redo lsn=0/FDEAD8B0
+2026-11-29 12:54:20.892 CST [16856] LOG:  database system is shut down

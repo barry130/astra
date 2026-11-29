@@ -1,0 +1,151 @@
+{
+  "tableName": "checkin_workflow_version",
+  "tableComment": "签到工作流版本",
+  "moduleName": "checkin",
+  "className": "CheckinWorkflowVersion",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "site_id",
+      "fieldName": "siteId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "version_no",
+      "fieldName": "versionNo",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true
+    },
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true
+    },
+    {
+      "columnName": "executor_type",
+      "fieldName": "executorType",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true
+    },
+    {
+      "columnName": "steps_json",
+      "fieldName": "stepsJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true
+    },
+    {
+      "columnName": "input_schema_json",
+      "fieldName": "inputSchemaJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true
+    },
+    {
+      "columnName": "capabilities_json",
+      "fieldName": "capabilitiesJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true
+    },
+    {
+      "columnName": "content_hash",
+      "fieldName": "contentHash",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "published_at",
+      "fieldName": "publishedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "published_by",
+      "fieldName": "publishedBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "revoked_at",
+      "fieldName": "revokedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_checkin_workflow_site_version",
+      "columns": [
+        "site_id",
+        "version_no"
+      ],
+      "isUnique": true
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_checkin_workflow_site",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "site_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    }
+  ]
+}

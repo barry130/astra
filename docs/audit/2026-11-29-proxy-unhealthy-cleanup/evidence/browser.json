@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "fixture": "不健康清理验证-3ad02901",
+  "checks": [
+    "Reloaded the production page after the new build.",
+    "Opened the temporary group with 24 nodes and two pages; the cleanup action is in the fixed toolbar.",
+    "The confirmation explicitly covers all pages, preserves healthy/unknown/busy/probing nodes, and explains irreversibility.",
+    "Cancelled the confirmation: 24 nodes remained, focus returned to the cleanup button.",
+    "After deletion through the real HTTP API, refreshed the node list: only node 23 HEALTHY and node 24 UNKNOWN remained.",
+    "Closed the node dialog before cleaning up the temporary group."
+  ],
+  "limits": [
+    "The destructive submit was exercised through HTTP and real React tests; browser interaction exercised confirmation/cancellation and the resulting list.",
+    "No real user nodes were deleted or probed.",
+    "Narrow-screen behavior was not re-tested in this change."
+  ]
+}

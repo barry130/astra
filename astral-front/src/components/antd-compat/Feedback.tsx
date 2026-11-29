@@ -6,15 +6,7 @@
  */
 
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Info,
-  Loader2,
-  TriangleAlert,
-  XCircle,
-  Inbox,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, Loader2, TriangleAlert, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Alert as ShadcnAlert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -22,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip as ShadcnTooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { TablePagination } from '@/components/data-table/TablePagination';
+import { EmptyState } from '@/components/EmptyState';
 import { cn } from '@/lib/utils';
 
 /* ============================== message ============================== */
@@ -101,10 +94,8 @@ export interface EmptyProps {
 
 export function Empty({ description = '暂无数据', image, className, style, children }: EmptyProps) {
   return (
-    <div className={cn('flex flex-col items-center gap-3 py-8', className)} style={style}>
-      {image ?? <Inbox className="text-muted-foreground/50 size-8" strokeWidth={1.5} aria-hidden />}
-      <span className="text-muted-foreground text-sm">{description}</span>
-      {children}
+    <div className={className} style={style}>
+      <EmptyState description={description} image={image} action={children} />
     </div>
   );
 }

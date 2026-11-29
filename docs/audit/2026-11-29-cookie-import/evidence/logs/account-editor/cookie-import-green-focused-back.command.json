@@ -1,0 +1,1 @@
+["C:/apache-maven-3.9.6/bin/mvn.cmd", "-B", "-ntp", "-pl", "astral-plugin", "-am", "-Dtest=CheckinWritePersistenceTest", "-Dsurefire.failIfNoSpecifiedTests=false", "-DargLine=-Xmx512m -XX:MaxMetaspaceSize=256m -XX:ActiveProcessorCount=2", "-Daudit.postgres.port=29685", "test"]

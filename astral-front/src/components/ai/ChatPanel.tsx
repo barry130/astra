@@ -264,6 +264,7 @@ export default function ChatPanel({
   const waitingApproval = chat.tools.some((tool) => tool.status === 'WAITING_APPROVAL');
   const router = useRouter();
   const [draft, setDraft] = useState('');
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [renamingId, setRenamingId] = useState<number | undefined>();
   const [renameValue, setRenameValue] = useState('');
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -275,6 +276,11 @@ export default function ChatPanel({
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    if (chat.messages.length === 0) {
+      lastCountRef.current = 0;
+      el.scrollTop = 0;
+      return;
+    }
     const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 200;
     const grew = chat.messages.length !== lastCountRef.current;
     lastCountRef.current = chat.messages.length;
@@ -350,25 +356,25 @@ export default function ChatPanel({
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        gap: 16,
-        alignItems: 'stretch',
-        // 固定高度：消息多了只能滚消息区，页面本身不滚动（否则左列表会被一起带走）
-        height: 'calc(100vh - 216px)',
-        minHeight: 460,
-      }}
-    >
+    <div className="flex h-[calc(100dvh-272px)] min-h-[440px] flex-col items-stretch gap-3 md:flex-row md:gap-4">
+      {chat.capabilities?.conversationEnabled !== false && (
+        <button
+          type="button"
+          className="border-border bg-card flex shrink-0 items-center gap-2 self-start rounded-lg border px-3 py-2 text-sm md:hidden"
+          aria-expanded={historyOpen}
+          onClick={() => setHistoryOpen((open) => !open)}
+        >
+          <HistoryOutlined />
+          {historyOpen ? '收起对话列表' : '对话列表'}
+        </button>
+      )}
       {/* ---------------- 会话列表 ---------------- */}
       {chat.capabilities?.conversationEnabled !== false && (
         <Card
           size="small"
+          className={`${historyOpen ? 'flex' : 'hidden'} max-h-48 w-full md:flex md:max-h-none md:w-60`}
           style={{
-            width: 240,
             flex: 'none',
-            height: '100%',
-            display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
           }}
@@ -407,7 +413,6 @@ export default function ChatPanel({
                 return (
                   <div
                     key={item.id}
-                    onClick={() => item.id !== undefined && void chat.selectConversation(item.id)}
                     className="group"
                     style={{
                       padding: '8px 10px',
@@ -418,7 +423,13 @@ export default function ChatPanel({
                       background: active ? 'var(--accent, rgba(127,127,127,0.12))' : 'transparent',
                     }}
                   >
-                    <div
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (item.id !== undefined) void chat.selectConversation(item.id);
+                        setHistoryOpen(false);
+                      }}
+                      className="w-full text-left"
                       title={item.title || '未命名对话'}
                       style={{
                         overflow: 'hidden',
@@ -428,7 +439,7 @@ export default function ChatPanel({
                       }}
                     >
                       {item.title || '未命名对话'}
-                    </div>
+                    </button>
                     <div
                       style={{
                         display: 'flex',
@@ -446,7 +457,9 @@ export default function ChatPanel({
                         // 若写在删除按钮上，气泡永远弹不出来（正是「点击删除无反应」的根因）
                         <span
                           className={
-                            active ? 'inline-flex' : 'invisible inline-flex group-hover:visible'
+                            active
+                              ? 'inline-flex'
+                              : 'inline-flex md:invisible md:group-focus-within:visible md:group-hover:visible'
                           }
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -455,6 +468,7 @@ export default function ChatPanel({
                               <Button
                                 size="small"
                                 type="text"
+                                aria-label="重命名对话"
                                 icon={<EditOutlined />}
                                 onClick={() => {
                                   setRenameValue(item.title || '');
@@ -476,7 +490,13 @@ export default function ChatPanel({
                                   );
                               }}
                             >
-                              <Button size="small" type="text" danger icon={<DeleteOutlined />} />
+                              <Button
+                                size="small"
+                                type="text"
+                                danger
+                                aria-label="删除对话"
+                                icon={<DeleteOutlined />}
+                              />
                             </Popconfirm>
                           </Space>
                         </span>
@@ -509,7 +529,7 @@ export default function ChatPanel({
       <Card
         style={{
           flex: 1,
-          height: '100%',
+          minHeight: 0,
           display: 'flex',
           flexDirection: 'column',
           minWidth: 0,
@@ -561,7 +581,7 @@ export default function ChatPanel({
               <Spin />
             </div>
           ) : chat.messages.length === 0 ? (
-            <div style={{ padding: '48px 0', textAlign: 'center' }}>
+            <div className="py-5 text-center sm:py-8">
               <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 6 }}>{emptyTitle}</div>
               <div style={{ fontSize: 13, opacity: 0.6, marginBottom: 18 }}>
                 {chat.card?.description || '直接在下方输入问题，用中文即可。'}
@@ -569,7 +589,12 @@ export default function ChatPanel({
               {suggestions.length > 0 && (
                 <Space size={8} wrap style={{ justifyContent: 'center' }}>
                   {suggestions.map((item) => (
-                    <Button key={item} size="small" onClick={() => setDraft(item)}>
+                    <Button
+                      key={item}
+                      size="small"
+                      className="h-auto max-w-full py-2 text-left whitespace-normal"
+                      onClick={() => setDraft(item)}
+                    >
                       {item}
                     </Button>
                   ))}
@@ -669,11 +694,13 @@ export default function ChatPanel({
         {/* 输入区 */}
         <div
           style={{
+            flexShrink: 0,
             borderTop: '1px solid var(--border, rgba(127,127,127,0.16))',
             padding: '10px 16px 12px',
           }}
         >
           <Input.TextArea
+            aria-label="输入问题"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
@@ -691,6 +718,8 @@ export default function ChatPanel({
           <div
             style={{
               display: 'flex',
+              gap: 8,
+              flexWrap: 'wrap',
               justifyContent: 'space-between',
               alignItems: 'center',
               marginTop: 8,

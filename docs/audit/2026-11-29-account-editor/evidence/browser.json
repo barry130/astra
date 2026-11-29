@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "browser": "ChatGPT in-app browser",
+  "browserId": "2",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "observations": [
+    "AnyRouter is configured for HTTP execution and has no published workflow",
+    "New account dialog no longer exposes the site adapter free-text input",
+    "Cookie authorization hides the provider field and explains the separate Cookie import action",
+    "Device authorization displays the authorization service select and its scope notice",
+    "Switching back to Cookie hides the provider field",
+    "Enabling the proxy option exposes the existing proxy group choices",
+    "Desktop screenshot shows the complete dialog and action buttons without clipping",
+    "Dialog cancelled and user account configuration left unchanged"
+  ],
+  "submittedUserAccount": false,
+  "importedCredentials": false,
+  "externalRequest": false,
+  "mobile": "NOT_RUN"
+}

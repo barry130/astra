@@ -70,6 +70,8 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 - **登录**：桌面为深墨蓝品牌场景 + 云白表单的双栏布局；移动端改为紧凑品牌头部与独立表单区，不能只把桌面两栏等比缩小。
 - **公开首页**：墨蓝品牌场景之后进入云白应用目录；同类入口放在一个带分隔线的表面中，能力项用分隔网格，避免连续漂浮卡片。
 - **移动端**：导航、资源指标、业务数据带与依赖区按内容重新排列；不能用横向缩放或缩小字体替代移动布局。
+- **定时任务的网站配置**：首次空列表用 `SectionCard` + `EmptyState` 提供一个“添加站点”入口，不显示空表头、分页或重复步骤说明；已有站点才显示列表工具栏。加载与失败独立呈现，失败提供重试，不当作首次空列表。网站分区使用轻量文字页签，与主导航区分层级。
+- **代理节点详情**：点击“查看节点”立即打开带分组名称的弹窗，列表在弹窗内滚动；关闭新建或订阅弹窗后返回原节点列表和触发按钮，关闭节点弹窗后回到对应分组。桌面侧栏层级为 30，移动导航为 40，均低于弹窗与遮罩的 50，不能遮住宽弹窗。
 
 ---
 
@@ -83,6 +85,7 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 | `BrandMark` / `BrandLockup` | `brand.tsx`                      | 首页、登录与控制台共用品牌标记/文字组合。`inverted` 用于深墨蓝区域，`subtitle={null}` 可隐藏副标题；不要再手写 Orbit 标志                                                                                                                                                                                                                              |
 | `FilterBar`                 | `filter-bar.tsx`                 | 列表页筛选条。`children` = 筛选项；`actions` = 右侧按钮；`split` 用于「左右两组内容」                                                                                                                                                                                                                                                                  |
 | `PageToolbar`               | `filter-bar.tsx`                 | 右对齐动作行（单独一行放按钮时用）                                                                                                                                                                                                                                                                                                                     |
+| `MoreActions`               | `more-actions.tsx`               | 行内次要操作收纳。`label` 标识当前记录，`children` 放操作按钮；主要操作直接可见，其余放入“更多”。定时任务的 `TaskMoreActions` 是同一组件的兼容别名。 |
 | `SectionCard`               | `section-card.tsx`               | **带标题的区块卡片唯一实现**（标题 + 描述 + 右上 `actions` + `contentClassName`）。页面里不要再手写 `<Card><CardHeader><CardTitle>…`；只有「标题行内还要塞统计数字/切换等自定义内容」时才退回 `Card`。标题带图标时写成 `title={<span className="flex items-center gap-2"><Icon className="size-4" />标题</span>}`（直接写 Fragment 会让 svg 独占一行） |
 | `DataTable`                 | `data-table/DataTable.tsx`       | 标准数据表（列定义 + 分页 + 移动端自动切卡片列表）                                                                                                                                                                                                                                                                                                     |
 | `TablePagination`           | `data-table/TablePagination.tsx` | 标准分页器（每页条数 + 跳页），不经过 `DataTable` 时直接引入                                                                                                                                                                                                                                                                                           |
@@ -102,7 +105,7 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 | `TrendBadge`           | `trend-badge.tsx`      | 环比涨跌标签。`current` / `previous` / `invert`（越大越差时反转配色）                                                                                                                                                                                                                 |
 | `Sparkline`            | `sparkline.tsx`        | 迷你走势线（内联 SVG，采样 <2 时画虚线占位）                                                                                                                                                                                                                                          |
 | `InfoList` / `InfoRow` | `info-list.tsx`        | 描述列表。`InfoRow` 两种形态：`between`（详情卡，值右对齐）/ `inline`（个人资料，标签定宽）                                                                                                                                                                                           |
-| `EmptyState`           | `EmptyState.tsx`       | 空状态（薄荷圆底图标 + 标题 + 说明 + 可选操作）                                                                                                                                                                                                                                       |
+| `EmptyState`           | `EmptyState.tsx`       | 空状态（低对比图标 + 标题 + 简短说明 + 可选主操作）；合法空结果不保留宽表头，加载与错误分别展示。 |
 | `ErrorState`           | `ErrorState.tsx`       | 加载失败态                                                                                                                                                                                                                                                                            |
 | `TableSkeleton`        | `TableSkeleton.tsx`    | 表格骨架屏。`DataTable` / `ResizableTable` 首次加载（无数据）时已自动渲染，页面无需手动调用                                                                                                                                                                                           |
 | `markdown-editor`      | `markdown-editor.tsx`  | Markdown 编辑器（CMS 使用）                                                                                                                                                                                                                                                           |
@@ -120,6 +123,24 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 | 存储相关               | `storage/FileManager.tsx`             | 文件管理器                                                  |
 | 存储相关               | `storage/HttpChannelEditorFields.tsx` | CUSTOM_HTTP 渠道配置表单分区（目标存储弹窗内嵌）            |
 | 存储相关               | `storage/ServerSideUpload.tsx`        | 两步上传（意图 → 直传/接收 → 提交）流程面板                 |
+| 定时任务 | `job/SetupSteps.tsx` | 配置步骤导航，当前步骤使用 `aria-current`，窄屏纵向排列；供任务编辑和网站配置共用。是否可跳转由调用方决定，未完成校验不能向前跳步。 |
+| 定时任务 | `job/JobCenter.tsx` / `checkin/CheckinManagement.tsx` | 统一入口与网站配置分区。新建先选择网站或系统任务；分区按查看权限展示并由 URL `tab` 参数恢复，网站配置内嵌，不另设页面标题或侧栏入口。原插件页面重定向到 `?tab=sites`。 |
+| 定时任务 | `job/TaskMoreActions.tsx` | 列表次级操作收纳到 Popover，保留每个动作自己的确认弹窗；主操作保持可见。 |
+| 定时任务 | `job/JobToolbar.tsx` | 任务域标题、筛选与操作工具栏；窄屏自然换行，按钮不随全站筛选条规则异常拉伸。列表不附加常驻步骤引导。 |
+| 定时任务 | `job/JobReadTable.tsx` | 任务域统一加载、错误、空态与数据表；空集不画表头和分页，支持 `emptyHint` / `emptyAction`；首屏单页隐藏分页，非零总数空页或当前页大于 1 仍可翻页；刷新失败保留已有记录。 |
+| 定时任务 | `job/job-presentation.ts` | 任务类型、计划摘要和内置任务名称的中文显示；按计划时区显示服务端时刻，不修改用户自定义任务名称或后端标识。 |
+| 定时任务 | `job/JobEditDialog.tsx` | 三步配置：做什么、何时执行、确认配置。时间预设不要求手写 Cron；重试、超时、并发和保留策略折叠展示。任务与计划均确认保存后才完成；计划回执不完整时保留已创建任务，避免重复创建。 |
+| 定时任务 | `job/JobSettingsPanel.tsx` | 调度开关与保存入口优先显示；高级策略使用紧凑折叠列表，重试方式读取字典。修改选择只是草稿，点击保存才生效；保存保留未编辑组与未知字段，并携带原版本。 |
+| 签到相关               | `checkin/CheckinProviderManagement.tsx` | 签到 Provider 管理面板（列表 + 创建/编辑/启停/清除密钥；密钥三态：留空保留、清除走专门操作、永不回显） |
+| 签到相关               | `checkin/CheckinJobTemplatePanel.tsx`  | 站点默认任务模板面板（六字段完整保存：触发器按 `job_trigger_type` 字典六类型编辑、payload 按 type 白名单、状态按 `job_trigger_status` 字典且新触发器默认 PAUSED 可编辑；并发策略按 `job_concurrency_policy` 字典、未知值原样保留；policy 三态：null=不设置（应用时保留账号当前覆盖）、JSON 对象=自定义覆盖、{}=应用时清空账号覆盖；账号分页多选单批 ≤100 -> 只读预览差异（policy 展示 before/after 具体值）-> 冻结应用，冻结集合取 before.triggers 全量 id/version 含 ARCHIVED 并经 `applyJobTemplateTargets` 提取，快照残缺/重复 fail-closed 拒绝提交须重新预览；apply 用 `useJobCommand` 的 `freezeIntent` 固定 requestId 与冻结版本集合，冲突整批回滚不自动重试，应用依据必填；全部请求转发 AbortSignal，站点切换由父级 key={siteId} 重挂载隔离） |
+| 任务相关 | `job/JobMonitorPanel.tsx` | 概览复用 `StatCard`；节点默认展开，队列/失败保护/审计/投递按需展开，首次展开加载后保留子树与筛选。状态文案使用字典、未知值回退编码；命令复用 `useJobCommand` 的 `freezeIntent`，重试固定 requestId/expectedVersion/reason；投递重放使用服务端资格字段，依据必填，不以客户端状态推测替代服务端判定。 |
+| 任务相关 | `job/TriggerForm.tsx` | 所有触发类型按有效字段白名单构造保存和详细预览请求；`preview-details`保留部分结果并显示服务端归一、无后继/预算上限原因，旧List接口保留。草稿变化中止在途预览并立即释放busy，响应按草稿身份隔离；切记录/版本重挂载，依赖事件与前驱完成链不伪造未来周期。 |
+| 任务相关 | `job/TriggerActions.tsx` | 触发器级独立动作：DEPENDENCY 回放须填写保留事件 ID 并携带触发器/任务版本，显示去重回执；CRON/FIXED_RATE/FIXED_DELAY/DAILY_WINDOW 可重置锚点，ONCE/DEPENDENCY 隐藏该入口；网络重试保留原意图。 |
+| 任务相关 | `job/ExecutionDetail.tsx` | 游标日志每页至多 500 条，使用服务端 nextSequence/hasMore 续页；INCOMPLETE 与 LOG_DROPPED 显示缺口提示，并原样展示 incompleteRanges 的 attemptId/from/to/droppedCount（unknown 显示未知），不推算缺失序号。页面按执行ID重挂载，读取代际隔离迟到响应。 |
+| 任务相关 | `job/CalendarManager.tsx` | 日历取消必须先读取影响范围预览，再携带 calendarVersion/contentHash 确认；版本或请求身份冲突清除预览，重新核对，网络失败保留原请求与范围。 |
+| 任务相关 | `job/JobConfirmAction.tsx` | 受控确认弹窗，支持 requireReason、reasonMaxLength、retained 和 errorMessage；执行取消支持可选原因并原样传递，账号撤销原因必填且上限 512 字符。 |
+| 签到相关 | `checkin/CheckinEditors.tsx` | Cookie 导入按站点 executorType 条件渲染 browserStorage，仅 BROWSER 提交；来源及 UTF8 大小/数组/键值上限与后端一致，不回填已保存秘密。账号代理换路显式撤销旧会话，以返回版本保存停用新路线，再重新授权启用。 |
+| 签到相关 | `checkin/CheckinStatisticsPanel.tsx` / `checkin/CheckinStatisticsMatrix.tsx` | 计划机会明确为计划推演，覆盖及计划外覆盖来自已验证日成果；不完整显示未计算，无逐日重复完整度列，正向完整证据仍可显示数值。查询切换中止旧请求并清除旧窗口统计。 |
 
 ### 3.4 色调约定
 
@@ -149,6 +170,8 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
   - 条件分区卸载 `Form.Item` 后，该字段停止参与校验并清理错误；草稿值仍保留，重新挂载时恢复规则。旧异步校验结果不得覆盖重新挂载后的状态。
 - **输入**：`Input` `InputNumber` `Select` `Switch` `Checkbox` `Radio` `RadioButton` `RadioGroup` `AutoComplete` `DatePicker` `RangePicker` `TreeSelect` `Upload` `UploadDragger` `Image` `InputPassword` `InputTextArea` `InputSearch` `InputGroup`
 - **弹层**：`Modal` `Drawer` `Tabs`
+  - `DialogContentSurface` 通过 `DialogPortalContainerContext` 提供当前内容节点，`PopoverContent` 仅使用所属弹窗的节点；页面上的弹层默认挂在 body。禁止查询并缓存全局第一个弹窗，否则保存时新挂载的行操作会引用已关闭的窗口，必须刷新才恢复。
+  - 弹窗和抽屉内的下拉框、自动补全、确认框仍需挂在所属内容节点内，保留 `react-remove-scroll` 的滚动放行范围。嵌套窗口使用最近的上下文，关闭、重新打开及新增后立即操作须回归验证。
 - **展示**：`Tag` `Statistic` `Timeline` `Badge` `Descriptions` `Table`
 
 > `Statistic` 仍保留用于兼容旧页面，但**新的指标卡一律用 `StatCard`**。
@@ -174,6 +197,19 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 6. **页面级编排留在页面里**：`GridCell`、`OverviewItem` 这种只服务一个页面的小组件可以留在该页，
    但一旦第二个页面要用，立刻上提。
 7. **新组件必须自带类型**：导出 `XxxProps` 接口，props 全可选时给默认值，不接收 `any`。
+
+### 5.1 列表、输入与导航
+
+- 空列表先说明当前状态，必要时提供一个明确的下一步；不堆叠空表头、零统计和多份新增按钮。筛选后无结果与尚未创建数据使用不同文案。
+- 单页分页只展示总数及可选的每页条数；当前页越界时仍提供返回首页的入口。`DataTable` / `ResizableTable` 只负责展示，内存数据由调用方先按页切片，服务端分页不得再次切片。
+- 行内保留一至两个高频操作，其余复用 `MoreActions`。避免操作按钮撑高整行；危险操作仍保留确认与权限校验。
+- 搜索框的宽度作用于完整控件，允许在窄屏收缩。中文输入法组词期间的 Enter 不触发搜索；加载和显式取消的 Enter 不重复提交。
+- 可清空输入框在空值与非空值之间保持同一个输入节点，避免首次输入丢失焦点。只读/禁用输入不提供可用的清空按钮。
+- 清空按钮与自动补全选项操作结束后将焦点交回输入框；自动补全浮层使用输入锚点，展开和筛选不得抢走输入焦点。
+- 对话区仅在有消息时跟随消息滚动，空白对话保持顶部说明可见；窄屏下输入区不收缩，对话列表按需展开。
+- 标签页使用统一下划线选中态；方向键、Home、End 跳过禁用标签，已访问面板保留必要草稿。长标签组在容器内横向滚动，不撑宽页面。
+- 当前菜单按最长合法父路径匹配，编辑子页保持所属模块高亮；不得用无边界的字符串前缀匹配误选同名页面。
+- 默认提示使用低对比边框和底色，长错误允许换行。数据读取失败提供重试，过期响应不能覆盖当前筛选结果。
 
 ---
 

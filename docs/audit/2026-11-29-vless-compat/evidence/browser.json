@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "method": "Actual in-app browser, observed through CUA accessibility state",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "fixtureGroup": "VLESS 兼容验证-b6cb9c48",
+  "observations": [
+    "查看节点 opens the selected group's node dialog.",
+    "Subscription import accepts pasted synthetic VLESS links.",
+    "A TCP/TLS link with empty host/path/serviceName/pcs, headerType=none, quicSecurity=none and insecure=0 is importable and retains its name 默认参数.",
+    "An insecure=1 link retains its name 证书设置 and displays VLESS 节点要求关闭证书验证，请开启证书验证并使用有效证书.",
+    "Preview displays 发现 2 个节点 · 可导入 1 个 and enables 确认导入.",
+    "Cancelling the preview returns to the same group; closing the node dialog returns to the proxy pool list."
+  ],
+  "confirmedImport": false,
+  "userGroupModified": false,
+  "healthProbeRequested": false,
+  "viewportChanges": "NOT_RUN"
+}

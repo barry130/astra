@@ -1,0 +1,103 @@
+✖ HTTP creation selects its cookie adapter without exposing an editable adapter or provider (1192.3661ms)
+✖ BROWSER creation selects its cookie adapter without exposing an editable adapter or provider (707.5832ms)
+✖ device authorization derives the bearer adapter and requires a provider (860.6562ms)
+✖ switching from device authorization to cookies excludes the hidden provider and permits retry (593.5646ms)
+✖ an edit preserves a previously registered custom adapter instead of silently replacing it (507.4976ms)
+✖ site read failures block writes and retry preserves the account draft (583.7315ms)
+✖ late site responses cannot choose the previous site adapter or version (612.67ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5818.0823
+
+✖ failing tests:
+
+test at tests\checkin-account-editor.test.cjs:84:3
+✖ HTTP creation selects its cookie adapter without exposing an editable adapter or provider (1192.3661ms)
+  AssertionError [ERR_ASSERTION]: adapter must not be a free-text field
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-account-editor.test.cjs:89:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\checkin-account-editor.test.cjs:84:3
+✖ BROWSER creation selects its cookie adapter without exposing an editable adapter or provider (707.5832ms)
+  AssertionError [ERR_ASSERTION]: adapter must not be a free-text field
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-account-editor.test.cjs:89:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\checkin-account-editor.test.cjs:105:1
+✖ device authorization derives the bearer adapter and requires a provider (860.6562ms)
+  AssertionError [ERR_ASSERTION]: 授权服务
+      at fill (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-account-editor.test.cjs:67:10)
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-account-editor.test.cjs:113:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\checkin-account-editor.test.cjs:121:1
+✖ switching from device authorization to cookies excludes the hidden provider and permits retry (593.5646ms)
+  AssertionError [ERR_ASSERTION]: 授权服务
+      at fill (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-account-editor.test.cjs:67:10)
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-account-editor.test.cjs:127:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\checkin-account-editor.test.cjs:145:1
+✖ an edit preserves a previously registered custom adapter instead of silently replacing it (507.4976ms)
+  AssertionError [ERR_ASSERTION]: adapter must not be a free-text field
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-account-editor.test.cjs:150:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\checkin-account-editor.test.cjs:158:1
+✖ site read failures block writes and retry preserves the account draft (583.7315ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'body')
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-account-editor.test.cjs:172:35)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\checkin-account-editor.test.cjs:177:1
+✖ late site responses cannot choose the previous site adapter or version (612.67ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'body')
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-account-editor.test.cjs:188:35)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

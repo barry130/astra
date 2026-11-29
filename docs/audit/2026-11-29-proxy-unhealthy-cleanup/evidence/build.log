@@ -1,0 +1,75 @@
+▲ Next.js 16.4.3 (Turbopack)
+✓ Running next.config.js took 68ms
+Warning: Custom Cache-Control headers detected for the following routes:
+  - /_next/static/:path*
+
+Setting a custom Cache-Control header can break Next.js development behavior.
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1727ms
+  Running TypeScript ...
+  Finished TypeScript in 5.3s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/49) ...
+  Generating static pages using 15 workers (12/49) 
+  Generating static pages using 15 workers (24/49) 
+  Generating static pages using 15 workers (36/49) 
+✓ Generating static pages using 15 workers (49/49) in 1144ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /403
+├ ○ /dashboard
+├ ○ /dashboard/alert
+├ ○ /dashboard/cms
+├ ○ /dashboard/cms/category
+├ ○ /dashboard/cms/comment
+├ ○ /dashboard/cms/page
+├ ƒ /dashboard/cms/page/[id]
+├ ○ /dashboard/cms/page/new
+├ ○ /dashboard/cms/post
+├ ƒ /dashboard/cms/post/[id]
+├ ○ /dashboard/cms/post/new
+├ ○ /dashboard/cms/setting
+├ ○ /dashboard/cms/share
+├ ○ /dashboard/cms/tag
+├ ○ /dashboard/config
+├ ○ /dashboard/feedback
+├ ○ /dashboard/job
+├ ○ /dashboard/log
+├ ○ /dashboard/plugin
+├ ○ /dashboard/plugin/ai
+├ ○ /dashboard/plugin/ai/assistant
+├ ○ /dashboard/plugin/ai/qa
+├ ○ /dashboard/plugin/checkin
+├ ○ /dashboard/plugin/storage
+├ ○ /dashboard/profile
+├ ○ /dashboard/qt
+├ ○ /dashboard/sequence
+├ ○ /dashboard/statistics
+├ ○ /dashboard/system/config
+├ ○ /dashboard/system/dict
+├ ○ /dashboard/system/mail
+├ ○ /dashboard/system/mail/account
+├ ○ /dashboard/system/mail/message-template
+├ ○ /dashboard/system/mail/notify-rule
+├ ○ /dashboard/system/mail/sms-provider
+├ ○ /dashboard/system/menu
+├ ○ /dashboard/system/message/statistics
+├ ○ /dashboard/system/permission
+├ ○ /dashboard/system/role
+├ ○ /dashboard/system/table-schema
+├ ○ /dashboard/system/token
+├ ○ /dashboard/system/user
+├ ○ /files
+├ ○ /icon.svg
+├ ○ /imgbed
+├ ○ /lightlisten
+└ ○ /login
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

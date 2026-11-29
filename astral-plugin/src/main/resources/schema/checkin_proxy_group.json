@@ -1,0 +1,30 @@
+{
+  "tableName": "checkin_proxy_group",
+  "tableComment": "签到代理分组",
+  "moduleName": "checkin",
+  "className": "CheckinProxyGroup",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {"columnName":"id","fieldName":"id","fieldType":"Long","jdbcType":"BIGINT","isPrimaryKey":true,"isAutoIncrement":false,"mybatisPlusIdType":"INPUT"},
+    {"columnName":"name","fieldName":"name","fieldType":"String","jdbcType":"VARCHAR","length":128,"isRequired":true},
+    {"columnName":"strategy","fieldName":"strategy","fieldType":"String","jdbcType":"VARCHAR","length":24,"isRequired":true},
+    {"columnName":"sticky_scope","fieldName":"stickyScope","fieldType":"String","jdbcType":"VARCHAR","length":24,"isRequired":true},
+    {"columnName":"enabled","fieldName":"enabled","fieldType":"Boolean","jdbcType":"BOOLEAN","isRequired":true,"defaultValue":"false"},
+    {"columnName":"health_check_url","fieldName":"healthCheckUrl","fieldType":"String","jdbcType":"VARCHAR","length":2048},
+    {"columnName":"health_policy_json","fieldName":"healthPolicyJson","fieldType":"String","jdbcType":"TEXT","isRequired":true},
+    {"columnName":"selection_cursor","fieldName":"selectionCursor","fieldType":"Long","jdbcType":"BIGINT","isRequired":true,"defaultValue":"0"},
+    {"columnName":"subscription_url_cipher","fieldName":"subscriptionUrlCipher","fieldType":"String","jdbcType":"TEXT"},
+    {"columnName":"subscription_preview_cipher","fieldName":"subscriptionPreviewCipher","fieldType":"String","jdbcType":"TEXT"},
+    {"columnName":"subscription_updated_at","fieldName":"subscriptionUpdatedAt","fieldType":"LocalDateTime","jdbcType":"TIMESTAMP"},
+    {"columnName":"version","fieldName":"version","fieldType":"Integer","jdbcType":"INTEGER","isRequired":true,"defaultValue":"1"},
+    {"columnName":"create_by","fieldName":"createBy","fieldType":"Long","jdbcType":"BIGINT"},
+    {"columnName":"update_by","fieldName":"updateBy","fieldType":"Long","jdbcType":"BIGINT"},
+    {"columnName":"archived_at","fieldName":"archivedAt","fieldType":"LocalDateTime","jdbcType":"TIMESTAMP"},
+    {"columnName":"deleted_at","fieldName":"deletedAt","fieldType":"LocalDateTime","jdbcType":"TIMESTAMP"},
+    {"columnName":"create_time","fieldName":"createTime","fieldType":"LocalDateTime","jdbcType":"TIMESTAMP","isRequired":true,"isAutoFill":"INSERT"},
+    {"columnName":"update_time","fieldName":"updateTime","fieldType":"LocalDateTime","jdbcType":"TIMESTAMP","isRequired":true,"isAutoFill":"INSERT_UPDATE"}
+  ],
+  "indexes": [
+    {"indexName":"uk_checkin_proxy_group_name","columns":["name"],"isUnique":true,"predicate":{"op":"IS_NULL","column":"deleted_at"}}
+  ]
+}

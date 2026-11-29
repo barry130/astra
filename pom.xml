@@ -24,6 +24,7 @@
         <module>astral-common</module>
         <module>astral-schema</module>
         <module>astral-dao</module>
+        <module>astral-job</module>
         <module>astral-log</module>
         <module>astral-auth</module>
         <module>astral-system</module>
@@ -84,6 +85,11 @@
             <dependency>
                 <groupId>com.astral</groupId>
                 <artifactId>astral-dao</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.astral</groupId>
+                <artifactId>astral-job</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

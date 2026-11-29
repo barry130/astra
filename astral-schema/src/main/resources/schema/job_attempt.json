@@ -1,0 +1,179 @@
+{
+  "tableName": "job_attempt",
+  "tableComment": "任务执行尝试",
+  "moduleName": "job",
+  "className": "JobAttempt",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "execution_id",
+      "fieldName": "executionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "attempt_no",
+      "fieldName": "attemptNo",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true
+    },
+    {
+      "columnName": "kind",
+      "fieldName": "kind",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true
+    },
+    {
+      "columnName": "owner_id",
+      "fieldName": "ownerId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "owner_epoch",
+      "fieldName": "ownerEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true
+    },
+    {
+      "columnName": "started_at",
+      "fieldName": "startedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "finished_at",
+      "fieldName": "finishedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "attempt_deadline_at",
+      "fieldName": "attemptDeadlineAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "duration_ms",
+      "fieldName": "durationMs",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "error_category",
+      "fieldName": "errorCategory",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "error_code",
+      "fieldName": "errorCode",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "summary",
+      "fieldName": "summary",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 1000
+    },
+    {
+      "columnName": "checkpoint_json",
+      "fieldName": "checkpointJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_attempt_1",
+      "columns": [
+        "execution_id",
+        "attempt_no"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_job_attempt_2",
+      "columns": [
+        "state",
+        "attempt_deadline_at",
+        "id"
+      ],
+      "isUnique": false
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_job_attempt_execution",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "execution_id"
+      ],
+      "validatorId": "job.foreignKey"
+    }
+  ]
+}

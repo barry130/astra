@@ -1,0 +1,23 @@
+✔ clear supports uncontrolled input and controlled callbacks without mutating readonly values (57.2063ms)
+✔ search ignores composition and loading, and respects an enter handler cancelling submission (12.5872ms)
+✔ password visibility control toggles and obeys disabled (11.4521ms)
+✔ tabs skip disabled items, connect accessible panels and retain visited content (11.6928ms)
+✔ single page pagination stays quiet, while an out of range page retains a way back (7.2138ms)
+✔ empty tables do not leave wide headers; loading and out of range pagination remain distinct (14.4586ms)
+✔ child pages resolve the closest registered navigation without matching sibling prefixes (0.3598ms)
+✔ log navigation ignores stale pages and exposes recoverable read failures (679.8991ms)
+✔ clearable inputs retain their DOM node and keyboard focus as text appears and disappears (6.9945ms)
+✔ autocomplete suggestions preserve typing focus and restore it after an option is selected (107.9924ms)
+✔ empty chat guidance stays at the top and returning from message history resets its scroll (477.0623ms)
+✔ sequence history actually paginates, and configuration preserves zero and server type labels (513.894ms)
+✔ sequence search keeps the latest configuration response when requests finish out of order (584.3784ms)
+✔ system entity sequences expose readonly state while custom sequences remain editable (545.4932ms)
+✔ clearing a sequence business key invalidates an in-flight type lookup without cancelling the other form (470.7057ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4807.9485

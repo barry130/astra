@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-29",
+  "baseCommit": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "includesUncommittedChanges": true,
+  "scope": "Site create/update default origins and reset time",
+  "productRed": {
+    "backend": {
+      "tests": 16,
+      "errors": 5,
+      "skipped": 0
+    },
+    "frontend": {
+      "tests": 4,
+      "failures": 3,
+      "skipped": 0
+    },
+    "frontendLog": "evidence/red-product-focused-front.log"
+  },
+  "fixtureCorrections": [
+    "Initial frontend mock responses lacked msg; corrected before recording product RED"
+  ],
+  "backend": {
+    "status": "PASS",
+    "tests": 46,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "name": "com.astral.checkin.CheckinDeviceFlowPersistenceTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.astral.checkin.CheckinHttpTransportTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.astral.checkin.CheckinReadBoundaryTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.astral.checkin.CheckinWritePersistenceTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "frontend": {
+    "status": "PASS",
+    "tests": 253,
+    "passed": 253,
+    "failed": 0,
+    "skipped": 0,
+    "siteEditorTests": 4
+  },
+  "staticAndBuild": {
+    "green-focused-front": "PASS",
+    "green-focused-back": "PASS",
+    "green-check-java": "PASS",
+    "green-lint": "PASS",
+    "green-format": "PASS",
+    "green-types": "PASS",
+    "green-frontend-tests": "PASS",
+    "green-build": "PASS",
+    "green-package": "PASS"
+  },
+  "http": "PASS",
+  "browser": {
+    "status": "PASS",
+    "browserId": "2",
+    "tabId": "8",
+    "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+    "checks": [
+      "Reloaded production build after update",
+      "Created site-editor-browser-20261129 while advanced options remained collapsed",
+      "Dialog closed and new row appeared immediately",
+      "Opened edit from new row without a page refresh",
+      "Expanded advanced options: extra origins empty, reset time 04:00:00, automatic origin help visible",
+      "Renamed site and saved successfully; list updated immediately",
+      "Verified stored fields via authenticated HTTP and archived only the temporary fixture"
+    ],
+    "externalRequestsToConfiguredSite": false
+  },
+  "backendArtifact": {
+    "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-297f272425a705f9.jar",
+    "sha256": "297f272425a705f9f0457135a5f5b0970ebfd2c0619a1b0efb93f9a2df158c0e",
+    "inputs": 1291
+  },
+  "backendInputs": 1291,
+  "frontendInputs": 283,
+  "services": {
+    "backend": {
+      "pid": 46020,
+      "executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe",
+      "arguments": [
+        "-Dastral.schema.sync-on-startup=false",
+        "-jar",
+        "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-297f272425a705f9.jar",
+        "--spring.profiles.active=preview",
+        "--spring.config.location=classpath:/application.yml,file:///F:/qtMusic/local/astral-preview/application-preview.properties"
+      ],
+      "directory": "F:\\qtMusic\\local\\astral-preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\backend.log"
+    },
+    "frontend": {
+      "pid": 32248,
+      "executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe",
+      "arguments": [
+        "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone\\server.js"
+      ],
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\frontend.log"
+    },
+    "postgresTest": {
+      "port": 29685,
+      "status": "STOPPED",
+      "dataRetained": true
+    },
+    "readiness": "UP"
+  },
+  "dispatcherEnabled": false,
+  "fixtures": "Two .example sites archived via API; audit and data retained",
+  "notRun": [
+    "Full repository Java suite",
+    "Checkstyle",
+    "SpotBugs",
+    "Blog",
+    "Mobile",
+    "Real website login or task execution"
+  ]
+}

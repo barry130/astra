@@ -1,0 +1,321 @@
+{
+  "status": "PASS_WITH_EXTERNAL_VALIDATION_PENDING",
+  "date": "2026-11-29",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "includesUncommittedChanges": true,
+  "backend": {
+    "tests": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "artifact": {
+      "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-be214830a68dae46.jar",
+      "sha256": "be214830a68dae460d411d92d9c512eb140c7e053a40c0d54fe9856af6dea206",
+      "inputs": 1293
+    }
+  },
+  "frontend": {
+    "tests": 265,
+    "pass": 265,
+    "fail": 0,
+    "skipped": 0
+  },
+  "focusedFrontend": {
+    "tests": 3,
+    "pass": 3,
+    "failedBeforeFix": 3
+  },
+  "http": {
+    "fixture": "PASS",
+    "final": "PASS",
+    "configured": {
+      "siteId": "1001003",
+      "siteVersion": 4,
+      "workflowId": "1000001",
+      "workflowState": "PUBLISHED",
+      "contentHash": "6d2ae503115fe8cf9e090369bdc89acff3e7bf8ebc090e56db19674a305213ce",
+      "enabled": false,
+      "businessTimezone": "Asia/Shanghai",
+      "dayResetAt": "04:00:00",
+      "account": {
+        "id": "1000003",
+        "enabled": false,
+        "sessionHealth": "UNVERIFIED",
+        "hasCookie": false,
+        "useProxyPool": true,
+        "proxyGroupId": "1001005"
+      },
+      "proxyHealthyNodes": 23
+    }
+  },
+  "browser": "PASS",
+  "services": {
+    "backend": {
+      "pid": 24324,
+      "executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe",
+      "arguments": [
+        "-Dastral.schema.sync-on-startup=false",
+        "-jar",
+        "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-be214830a68dae46.jar",
+        "--spring.profiles.active=preview",
+        "--spring.config.location=classpath:/application.yml,file:///F:/qtMusic/local/astral-preview/application-preview.properties"
+      ],
+      "directory": "F:\\qtMusic\\local\\astral-preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\backend.log"
+    },
+    "frontend": {
+      "pid": 33364,
+      "executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe",
+      "arguments": [
+        "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone\\server.js"
+      ],
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\frontend.log"
+    },
+    "postgres": {
+      "pid": 43516,
+      "executable": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe",
+      "directory": "F:\\qtMusic\\local\\pgdata",
+      "port": 5432,
+      "database": "astral_preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\postgres.log"
+    },
+    "redis": {
+      "pid": 19248,
+      "executable": "F:\\qtMusic\\local\\redis8\\Redis-8.10.3-Windows-x64-msys2\\redis-server.exe",
+      "arguments": [
+        "--bind",
+        "127.0.0.1",
+        "--port",
+        "6379",
+        "--protected-mode",
+        "yes",
+        "--save",
+        "",
+        "--appendonly",
+        "no"
+      ],
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralPreview\\redis",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\redis.log"
+    }
+  },
+  "testPostgres": {
+    "port": 29685,
+    "pid": 45856,
+    "observedRunningAtDelivery": false,
+    "dataPreserved": true
+  },
+  "limits": [
+    "No new sign-in request was sent to AnyRouter; real cookie/proxy execution remains unverified.",
+    "Actual reward reset time is unverified; the existing Asia/Shanghai 04:00 site setting was preserved.",
+    "Production frontend build first stopped with a Next.js dependency security advisory; the same build succeeded on retry. Dependencies were not changed.",
+    "Backend Spotless first failed to load jvm.dll; retry passed. This was an environment failure, not a product regression.",
+    "Earlier frontend fixture selector/route errors and a stalled object-formatting assertion were corrected before the recorded valid RED."
+  ],
+  "evidence": [
+    {
+      "path": "evidence/backend-ui-artifact.json",
+      "sha256": "78c10dfbae13af9d7eed1b07791906dc7ece176513d50d2d869d1127d5aeed01"
+    },
+    {
+      "path": "evidence/backend-ui-inputs.json",
+      "sha256": "c11819fb72f6e64276f22eb29f8daf994e7dbf16ae18f864482137d78efe21f5"
+    },
+    {
+      "path": "evidence/browser-observations.json",
+      "sha256": "61850df6d29e1b7831cd1ac78b9d30eb591eb55df62ee798bde43e09bf0ac8a2"
+    },
+    {
+      "path": "evidence/check-retry-command.json",
+      "sha256": "9348b4185a6c25b82c9f23e0e937d111b194d8523740e74384602c7f521e7b8d"
+    },
+    {
+      "path": "evidence/check-retry.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/check-retry.log",
+      "sha256": "51541788bc902cda8a9399e4a6d3b41fba0be05aa08d7fac97d9a2d7e03f1571"
+    },
+    {
+      "path": "evidence/check.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/check.log",
+      "sha256": "5ac06c4d1457e01f23f5943214366385489f284dc01150add9bfddd6650373f2"
+    },
+    {
+      "path": "evidence/final-http.json",
+      "sha256": "3caccaf4ac7bb2c29bfe3ea56240f002868d8d8f2e669ab11307a12ce634758d"
+    },
+    {
+      "path": "evidence/fixture-http.json",
+      "sha256": "e8daddfecc936ebb206f62e868b149b070d7499801f1d263b5d1fd5a3152084a"
+    },
+    {
+      "path": "evidence/frontend-build-build.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/frontend-build-build.log",
+      "sha256": "8aa2c01c1d3ee459df69c209dd54bf7978f9f02b8c9242382561718a867c3186"
+    },
+    {
+      "path": "evidence/frontend-final-format.command.json",
+      "sha256": "5439c13c20623b63624ea66b108226a678c2bfdb758c64d089d60e2aaf73854f"
+    },
+    {
+      "path": "evidence/frontend-final-format.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/frontend-final-format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "evidence/frontend-final-lint.command.json",
+      "sha256": "2f201e3309886d73b5e1d3d67f234cc8f0125a16b640be1bc17abfdacc16910f"
+    },
+    {
+      "path": "evidence/frontend-final-lint.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/frontend-final-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/frontend-final-tests.command.json",
+      "sha256": "b528ff15b774a678f4163419ee9ca5c1da0696af3af5febca1720c7049cce34c"
+    },
+    {
+      "path": "evidence/frontend-final-tests.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/frontend-final-tests.log",
+      "sha256": "dd9e8b540e75645c3489de1f1c23906e85e4ed2fdf5fb06401a0d62ce5e03d12"
+    },
+    {
+      "path": "evidence/frontend-final-types.command.json",
+      "sha256": "5c2ba2b2f48604ec1c505190909c0ed1d5b878935e5dcdf2601731aa25224b24"
+    },
+    {
+      "path": "evidence/frontend-final-types.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/frontend-final-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/frontend-green-final-focused.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/frontend-green-final-focused.log",
+      "sha256": "2b28867557e43e04e5c1aa19c6a8dd4a2f4ccac982a6b0535d999c43ef0296ac"
+    },
+    {
+      "path": "evidence/frontend-red-public-api-focused.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/frontend-red-public-api-focused.log",
+      "sha256": "6606b26e4d594942cbdce049dc73742d48715fb0ad67101b08bc2b70d388d6b5"
+    },
+    {
+      "path": "evidence/frontend-retry-build.command.json",
+      "sha256": "5b6013870d878ba13fdb97a1a8ae401ad20cc6b9a0650e6137b4d54325fbb4f4"
+    },
+    {
+      "path": "evidence/frontend-retry-build.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/frontend-retry-build.log",
+      "sha256": "34b974d4947eb33a7b1eca776e2407ed1a96892db727a5db12d230915eab4264"
+    },
+    {
+      "path": "evidence/frontend-ui-inputs.json",
+      "sha256": "d4ea0567e2de0cb99dfc85981cdfc1d556765100e27042d1b6ef99d8729dcd5b"
+    },
+    {
+      "path": "evidence/package-command.json",
+      "sha256": "d18a34210504896854827f892bbb4dc190d75cd2c5c0daa3b47a12cb52fb9890"
+    },
+    {
+      "path": "evidence/package-inputs.json",
+      "sha256": "c11819fb72f6e64276f22eb29f8daf994e7dbf16ae18f864482137d78efe21f5"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.browser.CheckinBrowserPolicyTest.xml",
+      "sha256": "f99e06405139b2523dd505a4b36c5fe29800a98c02d6d98634f673849e7e1f9b"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.browser.CheckinBrowserRequestValuesTest.xml",
+      "sha256": "b78a7d837346c885f5c89b211689337fcc5facd32b728cf59aad23bb5f5bc3fb"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.browser.CheckinBrowserResponseTest.xml",
+      "sha256": "41244f4eb07fe9823fdada393e5e3e8d7098f809c9788dc067bba022f6967a31"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.browser.CheckinBrowserSessionTest.xml",
+      "sha256": "47cff3943988987473dbc8eb14ae10bc2a3d125d19add86cf32460ea2b2bf087"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.CheckinBrowserAuthorizationWakePostgresTest.xml",
+      "sha256": "c43ccc87809879a15ec7be9906ec6633ab0f527d935f789719778627e027d412"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.CheckinBrowserJobHandlerPostgresTest.xml",
+      "sha256": "92fc5a1e35a9c35f52ec7d2db1a87e62a246f2feeaa377bfc1c08af2df23bbe6"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.CheckinWorkflowCompilerTest.xml",
+      "sha256": "ea4f39aef2dd03635a5d17a5bfb2901db2ef7247b432969a42a3bdeca0ac283a"
+    },
+    {
+      "path": "evidence/package-reports/TEST-com.astral.checkin.CheckinWritePersistenceTest.xml",
+      "sha256": "cc58d3de4ee15820af4a23e45905538aa47d7a26726d5ea08b5951ce7dd250f6"
+    },
+    {
+      "path": "evidence/package-results.json",
+      "sha256": "fdd2b61d5fd33dae3a5045424489252c7f74019bd495a3a8bd8be2ab13d8b2f4"
+    },
+    {
+      "path": "evidence/package.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/package.log",
+      "sha256": "868cf031376a558d49eaf330e596a15a8a2192a0cd7cdca7d3c2b164d89d218d"
+    },
+    {
+      "path": "evidence/red-command.json",
+      "sha256": "5163daac93c770700b3328be94f683be66b2d44548890b4fda8dd357505f0b93"
+    },
+    {
+      "path": "evidence/red-inputs.json",
+      "sha256": "fe5d201008de89a11565c6f208defb048ce174760b4eee582ccca11fb1c12cb1"
+    },
+    {
+      "path": "evidence/red-reports/TEST-com.astral.checkin.browser.CheckinBrowserPolicyTest.xml",
+      "sha256": "915de893b450b256b7f688bec550c15f47a605eda578a33daaaa1aaa8df6a4c7"
+    },
+    {
+      "path": "evidence/red-results.json",
+      "sha256": "e35710a1d7438dcd3a83da46ea263513946028fe942cbd49f82268eb9faabc68"
+    },
+    {
+      "path": "evidence/red.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/red.log",
+      "sha256": "5e439d1d21a530faf3d39b3bdf5c697b83d1f24fa53ad5d496bf3ed2459f087e"
+    }
+  ]
+}

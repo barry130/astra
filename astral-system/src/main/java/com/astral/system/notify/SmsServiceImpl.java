@@ -7,6 +7,8 @@ import com.astral.dao.entity.SysSmsTemplate;
 import com.astral.dao.mapper.SysSmsLogMapper;
 import com.astral.dao.mapper.SysSmsProviderMapper;
 import com.astral.dao.mapper.SysSmsTemplateMapper;
+import com.astral.job.api.JobNotificationBridge.Outcome;
+import com.astral.job.api.JobNotificationBridge.SendResult;
 import com.astral.system.notify.sms.SmsProvider;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.benmanes.caffeine.cache.Cache;
@@ -100,6 +102,50 @@ public class SmsServiceImpl implements SmsService {
             return;
         }
         sendWithProvider(phone, tpl, variables, "system", tpl.getEventCode());
+    }
+
+    @Override
+    public SendResult sendOnce(
+            Long templateId,
+            Long providerId,
+            String phone,
+            String templateCode,
+            String signName,
+            Map<String, String> variables,
+            String deliveryKey) {
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new IllegalStateException("Remote notification must run outside a database transaction");
+        }
+        SysSmsTemplate template = templateId == null ? null : templateMapper.selectById(templateId);
+        SysSmsProvider provider = providerId == null ? null : providerMapper.selectById(providerId);
+        if (template == null
+                || !Integer.valueOf(2).equals(template.getAuditStatus())
+                || !java.util.Objects.equals(templateCode, template.getProviderTemplateCode())
+                || provider == null
+                || !Integer.valueOf(1).equals(provider.getEnabled())) {
+            return new SendResult(Outcome.CONFIRMED_REJECTED, "AUTHORIZATION", null);
+        }
+        SmsProvider transport = providerImpls.entrySet().stream()
+                .filter(entry -> entry.getKey().equalsIgnoreCase(provider.getProviderType()))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElse(null);
+        if (transport == null
+                || phone == null
+                || phone.isBlank()
+                || templateCode == null
+                || templateCode.isBlank()
+                || signName == null
+                || signName.isBlank()) {
+            return new SendResult(Outcome.CONFIRMED_REJECTED, "PREPARE", null);
+        }
+        return transport.sendOnce(
+                provider,
+                phone,
+                signName,
+                templateCode,
+                variables == null ? Map.of() : Map.copyOf(variables),
+                deliveryKey);
     }
 
     /** 按权重在启用供应商池中选择并发送，失败自动换下一个，全失败抛 SMS003 */

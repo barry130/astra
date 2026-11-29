@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinWritePersistenceTest" time="45.03" tests="16" errors="5" skipped="0" failures="0" flakes="0">
+  <testcase name="accountRouteRequiresHealthyPoolAndExplicitFalseClearsTheGroup" classname="com.astral.checkin.CheckinWritePersistenceTest" time="6.113">
+    <system-out>13:32:08.072 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.5.Final
+13:32:10.779 [main] WARN io.micrometer.core.instrument.MeterRegistry -- This Gauge has been already registered (MeterId{name='astral.job.database.active', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+</system-out>
+    <system-err>Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\canace\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</system-err>
+  </testcase>
+  <testcase name="cookieImportVerificationEmitsAuthorizationCompletedOutboxForWaitingAuthWake" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.517" />
+  <testcase name="concurrentDuplicateLabelsLeaveOnlyOneAccountDefinitionPair" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.957" />
+  <testcase name="originLimitIncludesBaseAndRejectedSiteWritesLeaveNoChanges" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.476">
+    <error message="baseUrl origin is not allowed" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: baseUrl origin is not allowed
+	at com.astral.checkin.CheckinService.createSite(CheckinService.java:189)
+	at com.astral.checkin.CheckinWritePersistenceTest.originLimitIncludesBaseAndRejectedSiteWritesLeaveNoChanges(CheckinWritePersistenceTest.java:288)
+</error>
+  </testcase>
+  <testcase name="explicitSessionRevokeIsAuditedAndReplayDoesNotAdvanceGeneration" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.811" />
+  <testcase name="changedIdentityClearsCredentialsAndRefreshStateBeforeItCanBeEnabled" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.324" />
+  <testcase name="siteCreationAddsItsOwnOriginToExtraOriginsAndRetainsSeconds" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.522">
+    <error message="baseUrl origin is not allowed" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: baseUrl origin is not allowed
+	at com.astral.checkin.CheckinService.createSite(CheckinService.java:189)
+	at com.astral.checkin.CheckinWritePersistenceTest.siteCreationAddsItsOwnOriginToExtraOriginsAndRetainsSeconds(CheckinWritePersistenceTest.java:247)
+</error>
+  </testcase>
+  <testcase name="equivalentOriginOrderCanBeSavedWithAccountsButRoutingChangesRemainBlocked" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.657">
+    <error message="Invalid dayResetAt" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: Invalid dayResetAt
+	at com.astral.checkin.CheckinService.siteConfiguration(CheckinService.java:439)
+	at com.astral.checkin.CheckinService.updateSite(CheckinService.java:246)
+	at com.astral.checkin.CheckinWritePersistenceTest.equivalentOriginOrderCanBeSavedWithAccountsButRoutingChangesRemainBlocked(CheckinWritePersistenceTest.java:327)
+</error>
+  </testcase>
+  <testcase name="siteCreationDefaultsToItsOwnOriginAndNormalizesMinutePrecision" classname="com.astral.checkin.CheckinWritePersistenceTest" time="1.796">
+    <error message="Invalid allowedOrigins size" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: Invalid allowedOrigins size
+	at com.astral.checkin.CheckinService.normalizeOrigins(CheckinService.java:1513)
+	at com.astral.checkin.CheckinService.createSite(CheckinService.java:187)
+	at com.astral.checkin.CheckinWritePersistenceTest.siteCreationDefaultsToItsOwnOriginAndNormalizesMinutePrecision(CheckinWritePersistenceTest.java:216)
+</error>
+  </testcase>
+  <testcase name="staleSiteVersionRejectsAccountBeforeCreatingAnyChildRows" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.841" />
+  <testcase name="siteUpdatePreservesOmittedExtrasAndExplicitEmptyClearsOnlyExtras" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.171">
+    <error message="Invalid allowedOrigins size" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: Invalid allowedOrigins size
+	at com.astral.checkin.CheckinService.normalizeOrigins(CheckinService.java:1513)
+	at com.astral.checkin.CheckinService.siteConfiguration(CheckinService.java:425)
+	at com.astral.checkin.CheckinService.updateSite(CheckinService.java:246)
+	at com.astral.checkin.CheckinWritePersistenceTest.siteUpdatePreservesOmittedExtrasAndExplicitEmptyClearsOnlyExtras(CheckinWritePersistenceTest.java:263)
+</error>
+  </testcase>
+  <testcase name="revokeRefusesUnknownAndPreservesCredentialsAndVersion" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.587" />
+  <testcase name="changingIdentityAndEnablingInTheSameSaveIsRejectedWithoutLosingTheOldSession" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.916" />
+  <testcase name="accountAuditFailureRollsBackAccountDefinitionAndResourceTogether" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.84" />
+  <testcase name="createsDisabledAccountWithExactlyOneOwnedDraftAndAccountResource" classname="com.astral.checkin.CheckinWritePersistenceTest" time="3.802" />
+  <testcase name="archiveWaitsForGraphBeforeLockingTheDefinition" classname="com.astral.checkin.CheckinWritePersistenceTest" time="2.644" />
+</testsuite>

@@ -62,7 +62,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [settings, user] = await Promise.all([loadSiteSettings(), getSessionUser()]);
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" data-scroll-behavior="smooth">
       <body id="top" className="bg-canvas text-ink-body flex min-h-dvh flex-col antialiased">
         <a
           href="#main"

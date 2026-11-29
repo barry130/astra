@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "browserId": "2",
+  "tabId": "8",
+  "checks": [
+    "Reloaded the local application after the backend replacement; existing admin session remained valid",
+    "Opened the disabled ECH fixture group and its subscription dialog",
+    "Selected pasted content and entered a synthetic VLESS WebSocket TLS ECH link with the same parameter shape as the affected subscription",
+    "Clicked fetch nodes; the UI displayed 1 discovered and 1 importable node, with the confirm import button enabled",
+    "Cancelled the fixture preview without importing and returned to the affected subscription group",
+    "Affected subscription group still contains zero nodes; no real nodes imported or probed"
+  ],
+  "realSubscriptionPreview": "Verified separately through the real authenticated HTTP endpoint: 58/58 supported",
+  "limitations": [
+    "No actual remote proxy health check",
+    "No real subscription import",
+    "No external site task"
+  ]
+}

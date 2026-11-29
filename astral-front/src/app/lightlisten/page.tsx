@@ -2,15 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Bot, Grid2x2, Headphones, Star, Smartphone, CloudDownload } from 'lucide-react';
 
-/**
- * 轻听音乐介绍页（路由 /lightlisten）
- *
- * 品牌宣传页：还原「轻听」宣传海报的视觉调性 —— 浅蓝天空、白云、漂浮音符、
- * 双端下载徽章、四大卖点卡片与品牌 slogan。纯静态服务端组件，无 antd 组件
- * （避免跟随后台明暗主题翻转，品牌页保持固定浅色天空视觉）。
- * 素材位于 public/lightlisten/（横版 banner、竖版海报、应用图标）。
- */
-
 export const metadata: Metadata = {
   title: '轻听音乐 - 你的私人音乐台',
   description:
@@ -41,26 +32,12 @@ const FEATURES = [
   },
 ];
 
-/** 均衡器装饰条的延迟序列：错落跳动，营造「音乐正在播放」的氛围 */
-const EQ_DELAYS = [0, 0.12, 0.24, 0.06, 0.3, 0.18, 0, 0.24, 0.12, 0.3, 0.06, 0.18, 0.1, 0.22];
-
 /** 双端下载统一跳转：夸克网盘分享页 */
 const DOWNLOAD_URL = 'https://pan.quark.cn/s/5901919384f4';
 
 export default function LightListenPage() {
   return (
     <div className="ql-page">
-      {/* 背景装饰：云朵 + 漂浮音符（纯装饰，读屏跳过） */}
-      <div aria-hidden className="ql-deco">
-        <span className="ql-cloud ql-cloud-1" />
-        <span className="ql-cloud ql-cloud-2" />
-        <span className="ql-cloud ql-cloud-3" />
-        <span className="ql-note ql-note-1">♪</span>
-        <span className="ql-note ql-note-2">♫</span>
-        <span className="ql-note ql-note-3">♩</span>
-        <span className="ql-note ql-note-4">♬</span>
-      </div>
-
       {/* 顶部导航 */}
       <header className="ql-nav">
         <div className="ql-brand">
@@ -86,19 +63,6 @@ export default function LightListenPage() {
               畅享好音乐
             </h1>
             <p className="ql-subtitle">海量曲库 · 个性推荐 · 多端同步</p>
-
-            {/* 均衡器装饰（尊重系统减少动态偏好，见 globals.css） */}
-            <div className="ql-eq" aria-hidden>
-              {EQ_DELAYS.map((d, i) => (
-                <span
-                  key={i}
-                  style={{
-                    height: `${16 + ((i * 7) % 18)}px`,
-                    animationDelay: `${d}s`,
-                  }}
-                />
-              ))}
-            </div>
 
             {/* 双端下载徽章：Android / Windows 均跳转网盘下载页 */}
             <div className="ql-download">

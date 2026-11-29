@@ -20,7 +20,7 @@ interface HomePageProps {
 export async function generateMetadata({ searchParams }: HomePageProps): Promise<Metadata> {
   const page = parsePageNumber((await searchParams).page);
   return {
-    title: page && page > 1 ? `最近刊出 · 第 ${page} 页` : undefined,
+    ...(page && page > 1 ? { title: `最近刊出 · 第 ${page} 页` } : {}),
     alternates: { canonical: pageHref('/', page ?? 1) },
     ...(page === null ? { robots: { index: false, follow: false } } : {}),
   };

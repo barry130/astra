@@ -38,6 +38,7 @@ Thumbs.db
 # Temp
 __pycache__/
 *.py[cod]
+/.verification/
 /docs/audit/2026-11-07/_blog.diff
 *.tmp
 *.bak

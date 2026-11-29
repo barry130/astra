@@ -1,0 +1,48 @@
+ISOLATED_FIXTURE=C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\blog-ui\tests\.artifacts\production-c57c36a9-d9b6-4d1c-9e2f-057acf543215
+▲ Next.js 16.4.3 (Turbopack)
+- Environments: .env.production.local
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\blog-ui\pnpm-lock.yaml as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\blog-ui\tests\.artifacts\production-c57c36a9-d9b6-4d1c-9e2f-057acf543215\pnpm-lock.yaml
+
+✓ Running next.config.ts took 126ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.7s
+  Running TypeScript ...
+  Finished TypeScript in 4.5s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/3) ...
+✓ Generating static pages using 15 workers (3/3) in 224ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/admin/export/[...path]
+├ ƒ /api/admin/meta
+├ ƒ /api/admin/page/[id]
+├ ƒ /api/admin/post/[id]
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/session
+├ ƒ /api/comment
+├ ƒ /categories
+├ ƒ /category/[slug]
+├ ○ /icon.svg
+├ ƒ /post/[slug]
+├ ƒ /robots.txt
+├ ƒ /share/[token]
+├ ƒ /sitemap.xml
+├ ƒ /tag/[slug]
+├ ƒ /wiki
+└ ƒ /wiki/[slug]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+BUILD_RECEIPT=C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\blog-ui\tests\.artifacts\production-c57c36a9-d9b6-4d1c-9e2f-057acf543215\build-receipt.json

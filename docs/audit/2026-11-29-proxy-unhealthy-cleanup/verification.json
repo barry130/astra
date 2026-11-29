@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "uncommittedChangesIncluded": true,
+  "backend": {
+    "tests": 83,
+    "suites": [
+      {
+        "class": "CheckinProxyPostgresTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "CheckinReadBoundaryTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "VlessProfileTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "ProxySubscriptionParserTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "CheckinDeviceFlowPersistenceTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "CheckinDeviceExecutionPostgresTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "CheckinWritePersistenceTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "artifact": {
+      "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-a717f258ea04905a.jar",
+      "sha256": "a717f258ea04905a2282d90546e1e5e4589bbbd1b99d4f0cf260899cc0d36249",
+      "inputs": 1291
+    }
+  },
+  "frontend": {
+    "tests": 249,
+    "pass": 249,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "checks": [
+    "Java Spotless",
+    "ESLint src",
+    "Prettier src",
+    "tsc --noEmit",
+    "Next production build",
+    "readiness",
+    "RSA/Cookie/CSRF/logout",
+    "public API deletion with fixture",
+    "browser confirmation/cancel/focus/list"
+  ],
+  "inputs": {
+    "backendFiles": 1291,
+    "frontendFiles": 282
+  },
+  "userNodesChanged": false,
+  "externalProbes": false,
+  "dispatcherEnabled": false,
+  "testDatabase": {
+    "port": 29685,
+    "stopped": true,
+    "dataRetained": true
+  },
+  "notRun": [
+    "full reactor tests",
+    "Checkstyle",
+    "SpotBugs",
+    "blog",
+    "mobile",
+    "real proxy probes"
+  ]
+}

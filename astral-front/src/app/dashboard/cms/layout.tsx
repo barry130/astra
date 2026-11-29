@@ -47,7 +47,10 @@ export default function CmsLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="space-y-4">
-      <nav className="flex flex-wrap items-center gap-1.5">
+      <nav
+        className="border-border flex items-center gap-1 overflow-x-auto border-b"
+        aria-label="内容管理"
+      >
         {NAV_ITEMS.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
@@ -55,11 +58,12 @@ export default function CmsLayout({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                'rounded-full px-3.5 py-1.5 text-[13px] transition-colors',
+                'shrink-0 border-b-2 px-3.5 py-2.5 text-[13px] whitespace-nowrap transition-colors',
                 active
-                  ? 'bg-card font-semibold text-[var(--color-brand-text)] shadow-[0_1px_2px_rgba(16,32,26,0.1)] ring-1 ring-[color:var(--color-border-light)]'
-                  : 'hover:bg-card/80 text-[color:var(--color-text-tertiary)] hover:text-[color:var(--color-text)]',
+                  ? 'border-primary text-foreground font-medium'
+                  : 'text-muted-foreground hover:text-foreground border-transparent',
               )}
+              aria-current={active ? 'page' : undefined}
             >
               {item.label}
             </Link>
@@ -69,7 +73,7 @@ export default function CmsLayout({ children }: { children: React.ReactNode }) {
           href={blogUrl}
           target="_blank"
           rel="noreferrer"
-          className="hover:bg-card ml-auto flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] text-[color:var(--color-text-tertiary)] transition-colors hover:text-[color:var(--color-brand-text)]"
+          className="text-muted-foreground hover:text-foreground ml-auto flex shrink-0 items-center gap-1 px-3 py-2.5 text-[13px] whitespace-nowrap transition-colors"
           title={blogUrl}
         >
           <ExternalLink className="size-3.5" />

@@ -32,7 +32,13 @@ public class SequenceAutoConfiguration {
     public MetaObjectHandler metaObjectHandler(
             @Lazy SegmentGenerator segmentGenerator,
             EntityIdSequenceProvider entityIdSequenceProvider,
-            SequenceAsyncWriter sequenceAsyncWriter) {
-        return new SequenceMetaObjectHandler(segmentGenerator, entityIdSequenceProvider, sequenceAsyncWriter);
+            SequenceAsyncWriter sequenceAsyncWriter,
+            org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        return new SequenceMetaObjectHandler(
+                segmentGenerator,
+                entityIdSequenceProvider,
+                sequenceAsyncWriter,
+                () -> jdbc.queryForObject(
+                        "SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", java.time.LocalDateTime.class));
     }
 }

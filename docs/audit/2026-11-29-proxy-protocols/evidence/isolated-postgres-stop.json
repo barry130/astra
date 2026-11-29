@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "pid": 3620,
+  "port": 29685,
+  "stopped": true,
+  "dataRetained": true,
+  "directory": "C:/Users/canace/AppData/LocalLow/AstralCheckin-20261128/pgdata",
+  "previewPostgresPort": 5432,
+  "previewServicesKeptRunning": true
+}

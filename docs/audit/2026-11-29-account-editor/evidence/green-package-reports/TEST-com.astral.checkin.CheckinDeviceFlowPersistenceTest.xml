@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="98.618" tests="22" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="externallyBumpedCredentialVersionRejectsLateGrantAsStale" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="5.976">
+    <system-out>15:16:27.173 [main] WARN io.micrometer.core.instrument.MeterRegistry -- This Gauge has been already registered (MeterId{name='astral.job.database.active', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+</system-out>
+    <system-err>Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\canace\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</system-err>
+  </testcase>
+  <testcase name="startRejectsSameRequestIdWithDifferentBodyOrActor" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.529" />
+  <testcase name="stagedAttemptsExpireThroughSweepWithoutProviderCall" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.185" />
+  <testcase name="expiredExchangeCandidateIsTerminalAndPreservesOldCredentials" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.543" />
+  <testcase name="grantedCandidateVerifiesBeforeCredentialActivationAndOutboxCommit" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.665" />
+  <testcase name="manualRefreshRotatesOnceAndReplaySkipsSecondRotation" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="5.293" />
+  <testcase name="poolExhaustionRetainsCandidateAndKeepsBoundedRetryWithoutGate" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="8.098" />
+  <testcase name="subjectMismatchLeavesExistingCredentialsUntouched" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.289" />
+  <testcase name="refreshReplayPrecedesLiveVersionAndRefreshTokenChecks" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.0" />
+  <testcase name="startReplaySurvivesChangedAdmissionAndAccountVersion" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="1.551" />
+  <testcase name="cancellingAttemptPersistsOneReplayableReceiptAndAudit" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.18" />
+  <testcase name="refreshReDriveAfterCrashFinalizesSingleRow" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="7.174" />
+  <testcase name="startReplayReturnsSameAttemptWithoutSecondProviderBegin" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="4.822" />
+  <testcase name="secondWorkerCannotClaimPollHeldByFirstWorker" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="6.613" />
+  <testcase name="activeAuthorizationIsRequesterScopedAndClosesAfterCancellation" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="6.492" />
+  <testcase name="workerRefreshClaimsOnlyDueHealthyAccounts" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="15.292" />
+  <testcase name="transportFailureBacksOffPersistedIntervalAndNextPoll" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="8.16" />
+  <testcase name="getSuppressesVerificationForExpiredOrSupersededAttempts" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.872" />
+  <testcase name="terminalReceiptExpiryAndTombstoneNeverReopenAuthorization" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="1.8" />
+  <testcase name="zeroDedupDaysRetainsTerminalAuthorizationReceiptPermanently" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="1.89" />
+  <testcase name="cancelDuringInFlightPollPreventsLateGrantPersistence" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="3.189" />
+  <testcase name="staleCandidateEpochCancelsWithoutChangingCredentials" classname="com.astral.checkin.CheckinDeviceFlowPersistenceTest" time="2.957" />
+</testsuite>

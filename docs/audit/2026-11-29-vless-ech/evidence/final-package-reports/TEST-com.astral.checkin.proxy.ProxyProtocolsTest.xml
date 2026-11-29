@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.proxy.ProxyProtocolsTest" time="2.329" tests="7" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="socksRejectsAuthenticationDowngradeTruncationAndConnectionRefusal" classname="com.astral.checkin.proxy.ProxyProtocolsTest" time="0.013" />
+  <testcase name="socksEncodesIpv6AsAnAddressInsteadOfADomain" classname="com.astral.checkin.proxy.ProxyProtocolsTest" time="0.002" />
+  <testcase name="socksHandshakeHonorsDeadlineAndRejectsPrivateTargetsBeforeConnecting" classname="com.astral.checkin.proxy.ProxyProtocolsTest" time="0.26" />
+  <testcase name="targetRefusalTriesTheOtherFamilyThroughTheSameProxyBeforeAnyHttpRequest" classname="com.astral.checkin.proxy.ProxyProtocolsTest" time="0.016" />
+  <testcase name="vlessParsesSupportedTransportsWithoutExposingSecrets" classname="com.astral.checkin.proxy.ProxyProtocolsTest" time="0.01" />
+  <testcase name="socksUsesPinnedIpv4AndLeavesApplicationBytesIntactWithAndWithoutAuthentication" classname="com.astral.checkin.proxy.ProxyProtocolsTest" time="0.009" />
+  <testcase name="stalledIpv6HandshakeLeavesTimeToTryIpv4" classname="com.astral.checkin.proxy.ProxyProtocolsTest" time="2.013" />
+</testsuite>

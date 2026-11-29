@@ -1,0 +1,1 @@
+["C:/apache-maven-3.9.6/bin/mvn.cmd", "-B", "-ntp", "-pl", "astral-plugin", "-am", "-Dtest=CheckinProxyPostgresTest", "-Dsurefire.failIfNoSpecifiedTests=false", "-Daudit.postgres.port=29685", "test"]

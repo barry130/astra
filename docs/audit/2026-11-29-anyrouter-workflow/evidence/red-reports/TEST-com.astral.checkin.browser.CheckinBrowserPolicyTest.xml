@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.561" tests="6" errors="1" skipped="0" failures="0" flakes="0">
+  <testcase name="storageStateRejectsUnapprovedOriginsAndScriptLikeExtraFields" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.139" />
+  <testcase name="jsonIdentityAndExplicitResponseReceiptCompileWithoutInventedDomFields" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.037">
+    <error message="content.completion: UNKNOWN_FIELD" type="com.astral.checkin.CheckinBrowserWorkflow$Invalid">com.astral.checkin.CheckinBrowserWorkflow$Invalid: content.completion: UNKNOWN_FIELD
+	at com.astral.checkin.CheckinBrowserWorkflow.invalid(CheckinBrowserWorkflow.java:171)
+	at com.astral.checkin.CheckinBrowserWorkflow.object(CheckinBrowserWorkflow.java:160)
+	at com.astral.checkin.CheckinBrowserWorkflow.compile(CheckinBrowserWorkflow.java:64)
+	at com.astral.checkin.browser.CheckinBrowserPolicyTest.jsonIdentityAndExplicitResponseReceiptCompileWithoutInventedDomFields(CheckinBrowserPolicyTest.java:19)
+</error>
+  </testcase>
+  <testcase name="dnsPolicyRejectsLoopbackPrivateMulticastAndTransitionRanges" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.011" />
+  <testcase name="compilerRejectsBrowserWorkflowDisguisedAsHttpAndEffectSkippingBranches" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.145" />
+  <testcase name="cookieScopeKeepsSameNameDifferentPathsAndHostOnlySemantics" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.005" />
+  <testcase name="originPolicyRejectsCredentialsAndNonHttpProtocols" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.004" />
+</testsuite>

@@ -1,0 +1,25 @@
+{
+  "tableName": "checkin_coverage_plan",
+  "tableComment": "签到覆盖日稠密计划行：账号×业务日逐行（含墓碑），只插入",
+  "moduleName": "checkin",
+  "className": "CheckinCoveragePlan",
+  "clockPolicy": "UTC_DATABASE",
+  "indexes": [
+    { "indexName": "idx_checkin_coverage_plan_1", "columns": ["site_id", "business_date", "account_id"] }
+  ],
+  "managedConstraints": [
+    { "name": "trg_checkin_coverage_plan_guard", "kind": "TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageImmutable" }
+  ],
+  "fields": [
+    { "columnName": "id", "fieldName": "id", "fieldType": "Long", "jdbcType": "BIGINT", "isPrimaryKey": true, "isAutoIncrement": false, "mybatisPlusIdType": "INPUT" },
+    { "columnName": "settlement_id", "fieldName": "settlementId", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "site_id", "fieldName": "siteId", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "business_date", "fieldName": "businessDate", "fieldType": "LocalDate", "jdbcType": "DATE", "isRequired": true },
+    { "columnName": "account_id", "fieldName": "accountId", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "job_definition_id", "fieldName": "jobDefinitionId", "fieldType": "Long", "jdbcType": "BIGINT" },
+    { "columnName": "planned", "fieldName": "planned", "fieldType": "Boolean", "jdbcType": "BOOLEAN", "isRequired": true },
+    { "columnName": "schedule_version", "fieldName": "scheduleVersion", "fieldType": "Long", "jdbcType": "BIGINT" },
+    { "columnName": "calendar_state", "fieldName": "calendarState", "fieldType": "String", "jdbcType": "VARCHAR", "length": 16 },
+    { "columnName": "create_time", "fieldName": "createTime", "fieldType": "LocalDateTime", "jdbcType": "TIMESTAMP", "isRequired": true }
+  ]
+}

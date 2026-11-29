@@ -1,0 +1,551 @@
+{
+  "date": "2026-11-29",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "uncommittedInputsIncluded": true,
+  "backend": {
+    "suites": {
+      "com.astral.checkin.CheckinDeviceFlowPersistenceTest": {
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.astral.checkin.CheckinHttpTransportTest": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.astral.checkin.CheckinReadBoundaryTest": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.astral.checkin.CheckinWritePersistenceTest": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "inputs": 1291,
+    "artifact": {
+      "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-d40af5e786597dc4.jar",
+      "sha256": "d40af5e786597dc4e49af472b9ac30d374a7d6ae61e8e0e1afa900da06e20f38",
+      "inputs": 1291
+    }
+  },
+  "frontend": {
+    "tests": 262,
+    "failed": 0,
+    "skipped": 0,
+    "inputs": 284
+  },
+  "http": {
+    "status": "PASS",
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts/9223372036854775807/cookie-imports",
+        "http": 200,
+        "code": 300,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/sites",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001004/cookie-imports",
+        "http": 200,
+        "code": 403,
+        "errorCode": "AUTH013"
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001004/cookie-imports",
+        "http": 200,
+        "code": 300,
+        "errorCode": null
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001004",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001004",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001004/archive",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/sites/1003006",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/sites/1003006/archive",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/sites",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001005/cookie-imports",
+        "http": 200,
+        "code": 403,
+        "errorCode": "AUTH013"
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001005/cookie-imports",
+        "http": 200,
+        "code": 300,
+        "errorCode": null
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001005",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001005",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/accounts/1001005/archive",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/sites/1003007",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/sites/1003007/archive",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/logout",
+        "http": 200,
+        "code": 200,
+        "errorCode": null
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 401,
+        "errorCode": "AUTH001"
+      }
+    ],
+    "externalSiteRequested": false,
+    "dispatcherEnabled": false
+  },
+  "browser": {
+    "status": "PASS",
+    "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+    "browser": "ChatGPT in-app browser",
+    "siteExecutor": "BROWSER",
+    "publishedWorkflow": false,
+    "checks": [
+      "AnyRouter account Cookie import shows workflow prerequisite and disabled submit",
+      "Origin, Cookie header and optional localStorage instructions visible",
+      "Synthetic 3520-character Cookie wraps and scrolls inside a fixed-height textarea",
+      "Active Cookie dialog has no horizontal overflow at desktop and 375px",
+      "Viewport restored, test draft cancelled and temporary tab closed"
+    ],
+    "desktop": {
+      "viewport": 1280,
+      "activeDialogClientWidth": 567,
+      "activeDialogScrollWidth": 567,
+      "textareaHeight": 96,
+      "textareaFieldSizing": "fixed"
+    },
+    "mobile": {
+      "viewport": 375,
+      "activeDialogClientWidth": 361,
+      "activeDialogScrollWidth": 361
+    },
+    "userAccountChanged": false,
+    "cookieSubmitted": false,
+    "externalSiteRequested": false
+  },
+  "services": {
+    "backendReadiness": "UP",
+    "frontendStatus": 200,
+    "listening": [
+      {
+        "LocalPort": 5432,
+        "OwningProcess": 43516
+      },
+      {
+        "LocalPort": 27000,
+        "OwningProcess": 3992
+      },
+      {
+        "LocalPort": 6379,
+        "OwningProcess": 19248
+      },
+      {
+        "LocalPort": 5432,
+        "OwningProcess": 43516
+      },
+      {
+        "LocalPort": 3000,
+        "OwningProcess": 4296
+      }
+    ],
+    "testPostgres": {
+      "stopped": true,
+      "port": 29685,
+      "dataPreserved": true
+    },
+    "dispatcherEnabled": false
+  },
+  "limitations": [
+    "AnyRouter/Linux DO login and check-in not executed",
+    "Actual third-party session validity not verified",
+    "Dispatcher remains disabled"
+  ],
+  "evidence": [
+    {
+      "path": "evidence/backend-ui-artifact.json",
+      "sha256": "de7a368b6703228570296011658f468685eee91f082ab43e257d3f834ab45f25"
+    },
+    {
+      "path": "evidence/frontend-ui-inputs.json",
+      "sha256": "0ff7b81ebbc693e6bbbf4eea0655767fd9f0bcdb77841b312729464262227e98"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-build.command.json",
+      "sha256": "5b6013870d878ba13fdb97a1a8ae401ad20cc6b9a0650e6137b4d54325fbb4f4"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-build.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-build.log",
+      "sha256": "f11cebf188d7c0f701bf428f2dddb3e9a3d2e7bf67974e17f4db96affc1a48de"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-format.command.json",
+      "sha256": "5439c13c20623b63624ea66b108226a678c2bfdb758c64d089d60e2aaf73854f"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-format.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-lint.command.json",
+      "sha256": "2f201e3309886d73b5e1d3d67f234cc8f0125a16b640be1bc17abfdacc16910f"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-lint.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-tests.command.json",
+      "sha256": "f1bd94d13082da2f0c82a103abc0bddf3669f92ab3b003464d048c1df45b7552"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-tests.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-tests.log",
+      "sha256": "9743f78076d0751852cbb864c8dbc67caf864620980f7773333c9c1124e8ffc3"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-types.command.json",
+      "sha256": "5c2ba2b2f48604ec1c505190909c0ed1d5b878935e5dcdf2601731aa25224b24"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-types.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-final-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-build.command.json",
+      "sha256": "5b6013870d878ba13fdb97a1a8ae401ad20cc6b9a0650e6137b4d54325fbb4f4"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-build.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-build.log",
+      "sha256": "975c81b40f09152243a7a89b8b69c1891db15263300641f4c43849076fe6031e"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-focused-back-inputs.json",
+      "sha256": "c6b2ac6ccf9c0f7f006fe88262185b6bbcf8409d08c210f232bbfa34ae2f2904"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-focused-back-reports/TEST-com.astral.checkin.CheckinWritePersistenceTest.xml",
+      "sha256": "0049c91dfe8fd9772633079f5179f57a42b0a37240942bdb137c69741eb5de78"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-focused-back.command.json",
+      "sha256": "1ad0c1ece39a9e3c652ed68b3948ecc70db20e56a0d26c9e923313c5b5f21a20"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-focused-back.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-focused-back.log",
+      "sha256": "0c1ccacef47607bb08bd08448c763646b13fe7fb329e2a704ab83728ea34008e"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-format.command.json",
+      "sha256": "5439c13c20623b63624ea66b108226a678c2bfdb758c64d089d60e2aaf73854f"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-format.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-lint.command.json",
+      "sha256": "2f201e3309886d73b5e1d3d67f234cc8f0125a16b640be1bc17abfdacc16910f"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-lint.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-package-inputs.json",
+      "sha256": "c6b2ac6ccf9c0f7f006fe88262185b6bbcf8409d08c210f232bbfa34ae2f2904"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-package-reports/TEST-com.astral.checkin.CheckinDeviceFlowPersistenceTest.xml",
+      "sha256": "acccc5c09698ba890c451570db5e6b3ea6f081c8f5e3f3cbcba817651b0e6475"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-package-reports/TEST-com.astral.checkin.CheckinHttpTransportTest.xml",
+      "sha256": "d6cb3ce82e7dadcfc676655ec5acf81ae1b97f3c2d436593a77b4cbe9ca74ec3"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-package-reports/TEST-com.astral.checkin.CheckinReadBoundaryTest.xml",
+      "sha256": "3b1a3ad49efd9960c87aaae9112304e0ebe5c1b5c72f3158e48b5ba87ef75362"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-package-reports/TEST-com.astral.checkin.CheckinWritePersistenceTest.xml",
+      "sha256": "7da8645e4008b80b7480466042be34927c0eaa48f382d3dc3ca661df63a8863b"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-package.command.json",
+      "sha256": "c4add81c2e4ebf315a17ba865ba2bc4cd0ad90d439bd0bbd1241322540716bed"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-package.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-package.log",
+      "sha256": "527e6a126b13de465780fda683e1dd744b8172b19879292973be56b908b1d0b3"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-tests.command.json",
+      "sha256": "f1bd94d13082da2f0c82a103abc0bddf3669f92ab3b003464d048c1df45b7552"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-tests.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-tests.log",
+      "sha256": "50a06292abc001f4b9aef437bd7756fb0171d955035608ebe56382cd0a48a257"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-types.command.json",
+      "sha256": "5c2ba2b2f48604ec1c505190909c0ed1d5b878935e5dcdf2601731aa25224b24"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-types.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-green-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-red-focused-back-inputs.json",
+      "sha256": "168fbf46b72bf5dd9098b0f2dc7b3fe15d074d9a3ba1b9d723115fa1d8dab4ed"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-red-focused-back-reports/TEST-com.astral.checkin.CheckinWritePersistenceTest.xml",
+      "sha256": "eab9fc6825eef884983bc6df335860c7e281bf1e3f3e82e7e9443622a8215c5d"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-red-focused-back.command.json",
+      "sha256": "1ad0c1ece39a9e3c652ed68b3948ecc70db20e56a0d26c9e923313c5b5f21a20"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-red-focused-back.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "evidence/logs/account-editor/cookie-import-red-focused-back.log",
+      "sha256": "84b0fdca973650874b9c1989ab58bac376d96e1f8e58f0af5f50c4b84221af86"
+    },
+    {
+      "path": "evidence/logs/cookie-import/browser.json",
+      "sha256": "d8e51d386aae4020b1ce58a5200aec4fce5c02498bc1d07f600dff431d8b9e9e"
+    },
+    {
+      "path": "evidence/logs/cookie-import/check-java.exit",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/logs/cookie-import/check-java.log",
+      "sha256": "cc9b1b7084df322b198963541af30f925c3b19900abcd1d0f57d4f55f553cf4c"
+    },
+    {
+      "path": "evidence/logs/cookie-import/format-java.log",
+      "sha256": "ef5c09d750b1bc05d0af4559331febb1d71ae0747f0159d9df082bb995694318"
+    },
+    {
+      "path": "evidence/logs/cookie-import/green-front-final.log",
+      "sha256": "623c1c98713a1cead29fc3d83beab982229228c66c828a8853da966cbe101383"
+    },
+    {
+      "path": "evidence/logs/cookie-import/green-front.log",
+      "sha256": "f7cc225e5a0def6799cd11296b76e74cab8ba58d5aa193998d2e95dc5fcdf779"
+    },
+    {
+      "path": "evidence/logs/cookie-import/green-http.json",
+      "sha256": "fc15f8b63029642823220ba2ba72b70ac8f67c750f6d2f8245b4342ba6033f9f"
+    },
+    {
+      "path": "evidence/logs/cookie-import/postgres.log",
+      "sha256": "dff82f51f972460cf0ecafba2c5fc19339bcb423ee59b89be6965b7ebda3686f"
+    },
+    {
+      "path": "evidence/logs/cookie-import/red-front.log",
+      "sha256": "9fe25e7e79f1c87f775a4ca96e0a0a52e05567290098f2a7df1af37f58f6347a"
+    },
+    {
+      "path": "evidence/logs/cookie-import/red-http.json",
+      "sha256": "f9cb2ad4162483f7183db7d07013bd6e9c3981487835cda209ee699907b7b01a"
+    },
+    {
+      "path": "evidence/logs/cookie-import/services.json",
+      "sha256": "8c7fd012a407f604b1af7f74ee88b896a243dab5434bf7263f2377eb5d70fbca"
+    },
+    {
+      "path": "evidence/record_cookie_import.py",
+      "sha256": "beeda04fa9ff44f18411cc990a3cac51ea28a087828a6cdad1d95ca99a2380e4"
+    },
+    {
+      "path": "evidence/verify_account_editor.py",
+      "sha256": "a75e48b9e6bc829866af1a48128c7d71033ca3872aa6fd73631ba9cdc7fe02e9"
+    },
+    {
+      "path": "evidence/verify_cookie_import_http.cjs",
+      "sha256": "bfe6a94cf7206d302f82b741d28f4ee702e648af301398051a7e5399dd296d29"
+    }
+  ]
+}

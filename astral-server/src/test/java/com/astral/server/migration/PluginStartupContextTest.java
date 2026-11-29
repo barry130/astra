@@ -32,6 +32,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration;
+import org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -60,8 +61,10 @@ class PluginStartupContextTest {
             ReflectionTestUtils.invokeMethod(SchemaRegistry.class, "loadClasspathSchemas");
             admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
             var runner = new ApplicationContextRunner()
-                    .withConfiguration(
-                            AutoConfigurations.of(FlywayAutoConfiguration.class, MybatisPlusAutoConfiguration.class))
+                    .withConfiguration(AutoConfigurations.of(
+                            FlywayAutoConfiguration.class,
+                            JdbcTemplateAutoConfiguration.class,
+                            MybatisPlusAutoConfiguration.class))
                     .withUserConfiguration(Fixture.class)
                     .withPropertyValues(
                             "spring.datasource.url=" + url + "?currentSchema=" + schema,

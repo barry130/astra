@@ -29,7 +29,6 @@ import {
 import { fetchDictOptions, DictOption } from '@/api/dict';
 import { usePerm } from '@/lib/perm';
 import FileManager from '@/components/storage/FileManager';
-import ServerSideUpload from '@/components/storage/ServerSideUpload';
 import HttpChannelEditorFields, {
   type HttpChannelFieldsHandle,
 } from '@/components/storage/HttpChannelEditorFields';
@@ -1027,7 +1026,7 @@ export default function StoragePage() {
     <div className="space-y-4">
       <PageHeader
         title="文件存储"
-        description="先建存储配置（含自定义 HTTP 图床），再在文件夹上绑定配置并授权；文件由浏览器直传目标存储，Astral 只管理权限与元数据"
+        description="配置存储渠道，为文件夹设置访问权限，再上传和管理文件。"
       />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -1133,7 +1132,6 @@ export default function StoragePage() {
               label: '文件管理',
               children: (
                 <div className="space-y-4">
-                  {canEdit && <ServerSideUpload canUpload={canEdit} />}
                   <FileManager admin canEdit={canEdit} />
                 </div>
               ),

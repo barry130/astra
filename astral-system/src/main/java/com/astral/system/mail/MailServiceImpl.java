@@ -7,6 +7,8 @@ import com.astral.dao.entity.SysMailTemplate;
 import com.astral.dao.mapper.SysMailAccountMapper;
 import com.astral.dao.mapper.SysMailLogMapper;
 import com.astral.dao.mapper.SysMailTemplateMapper;
+import com.astral.job.api.JobNotificationBridge.Outcome;
+import com.astral.job.api.JobNotificationBridge.SendResult;
 import com.astral.system.notify.NotifyChannel;
 import com.astral.system.notify.NotifyEventRegistry;
 import com.astral.system.notify.WeightedCandidates;
@@ -161,6 +163,95 @@ public class MailServiceImpl implements MailService {
             return;
         }
         sendWithAccount(toEmail, subject, content, "system", scene);
+    }
+
+    @Override
+    public SendResult sendOnce(Long accountId, String recipient, String subject, String content, String deliveryKey) {
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new IllegalStateException("Remote notification must run outside a database transaction");
+        }
+        SysMailAccount account = accountId == null ? null : accountMapper.selectById(accountId);
+        if (account == null || !Integer.valueOf(1).equals(account.getEnabled())) {
+            return new SendResult(Outcome.CONFIRMED_REJECTED, "AUTHORIZATION", null);
+        }
+        JavaMailSenderImpl sender = new JavaMailSenderImpl();
+        MimeMessage message;
+        String receipt;
+        try {
+            sender.setHost(account.getSmtpHost());
+            sender.setPort(account.getSmtpPort());
+            sender.setUsername(account.getUsername());
+            sender.setPassword(account.getPassword());
+            Properties props = new Properties();
+            props.put("mail.smtp.auth", "true");
+            props.put("mail.smtp.timeout", "10000");
+            props.put("mail.smtp.connectiontimeout", "10000");
+            props.put("mail.smtp.writetimeout", "10000");
+            if (Integer.valueOf(1).equals(account.getSslEnable())) {
+                props.put("mail.smtp.ssl.enable", "true");
+            } else {
+                props.put("mail.smtp.starttls.enable", "true");
+                props.put("mail.smtp.starttls.required", "true");
+            }
+            sender.setJavaMailProperties(props);
+            message = sender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(account.getFromAddr(), account.getFromName() == null ? "" : account.getFromName());
+            helper.setTo(recipient);
+            helper.setSubject(subject);
+            helper.setText(content, true);
+            message.saveChanges();
+            receipt = "<"
+                    + java.util.HexFormat.of()
+                            .formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                                    .digest(deliveryKey.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                    + "@astral.local>";
+            message.setHeader("Message-ID", receipt);
+        } catch (Exception invalidMessage) {
+            return new SendResult(Outcome.CONFIRMED_REJECTED, "PREPARE", null);
+        }
+        try {
+            sender.send(message);
+            return new SendResult(Outcome.CONFIRMED_SENT, "ACCEPTED", receipt);
+        } catch (org.springframework.mail.MailAuthenticationException rejected) {
+            return new SendResult(Outcome.CONFIRMED_REJECTED, "AUTHENTICATION", null);
+        } catch (Exception uncertain) {
+            if (uncertain instanceof org.springframework.mail.MailSendException failed
+                    && !failed.getFailedMessages().isEmpty()
+                    && failed.getFailedMessages().values().stream().allMatch(MailServiceImpl::explicitSmtpRejection)) {
+                return new SendResult(Outcome.CONFIRMED_REJECTED, "REJECTED", null);
+            }
+            // The SMTP server may have accepted DATA before its acknowledgement was lost.
+            // One delivery attempt must never invoke the legacy automatic account failover.
+            for (Throwable cause = uncertain; cause != null; cause = cause.getCause()) {
+                if (cause instanceof java.net.ConnectException || cause instanceof java.net.UnknownHostException) {
+                    return new SendResult(Outcome.NOT_SENT_RETRYABLE, "CONNECT", null);
+                }
+            }
+            return new SendResult(Outcome.UNKNOWN, "SUBMITTED", receipt);
+        }
+    }
+
+    private static boolean explicitSmtpRejection(Throwable failure) {
+        var seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Throwable, Boolean>());
+        var pending = new java.util.ArrayDeque<Throwable>();
+        pending.add(failure);
+        while (!pending.isEmpty()) {
+            Throwable current = pending.removeFirst();
+            if (!seen.add(current)) continue;
+            if (current instanceof org.eclipse.angus.mail.smtp.SMTPSendFailedException smtp) {
+                var accepted = smtp.getValidSentAddresses();
+                if (smtp.getReturnCode() >= 400
+                        && smtp.getReturnCode() <= 599
+                        && (accepted == null || accepted.length == 0)) return true;
+            }
+            if (current.getCause() != null) pending.add(current.getCause());
+            if (current instanceof jakarta.mail.MessagingException mailFailure
+                    && mailFailure.getNextException() != null) {
+                pending.add(mailFailure.getNextException());
+            }
+        }
+        return false;
     }
 
     private void sendWithAccount(String toEmail, String subject, String content, String pluginId, String scene) {

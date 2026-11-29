@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+import java.util.Map;
 import lombok.Data;
 
 /**
@@ -36,4 +37,15 @@ public class IndexSchema {
     @JsonProperty("isUnique")
     @JsonAlias("unique")
     private boolean isUnique;
+
+    /** Per-column ordering; unspecified columns default to ASC. */
+    private Map<String, SortOrder> columnOrders;
+
+    /** Restricted predicate for PostgreSQL partial indexes. */
+    private IndexPredicate predicate;
+
+    public enum SortOrder {
+        ASC,
+        DESC
+    }
 }

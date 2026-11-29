@@ -1,0 +1,6 @@
+{
+  "baseline": "HEAD:astral-front/src/components/ui/popover.tsx",
+  "sha256": "8ec32dc0993604900c0ba80c256a279f13e01182cb27b9ac84130a61b6215139",
+  "exit": 1,
+  "other_inputs": "frontend-ui-inputs.json"
+}

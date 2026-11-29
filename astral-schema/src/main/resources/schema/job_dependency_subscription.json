@@ -1,0 +1,140 @@
+{
+  "tableName": "job_dependency_subscription",
+  "tableComment": "依赖订阅历史版本",
+  "moduleName": "job",
+  "className": "JobDependencySubscription",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "trigger_id",
+      "fieldName": "triggerId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "upstream_definition_id",
+      "fieldName": "upstreamDefinitionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "subscription_version",
+      "fieldName": "subscriptionVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true
+    },
+    {
+      "columnName": "effective_from",
+      "fieldName": "effectiveFrom",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true
+    },
+    {
+      "columnName": "effective_to",
+      "fieldName": "effectiveTo",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "closed_reason",
+      "fieldName": "closedReason",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "config_snapshot_json",
+      "fieldName": "configSnapshotJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_dependency_subscription_1",
+      "columns": [
+        "trigger_id",
+        "subscription_version"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_job_dependency_subscription_2",
+      "columns": [
+        "upstream_definition_id",
+        "effective_to",
+        "trigger_id"
+      ],
+      "isUnique": false
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_job_subscription_trigger",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "trigger_id"
+      ],
+      "validatorId": "job.foreignKey"
+    },
+    {
+      "name": "fk_job_subscription_upstream",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "upstream_definition_id"
+      ],
+      "validatorId": "job.foreignKey"
+    }
+  ]
+}

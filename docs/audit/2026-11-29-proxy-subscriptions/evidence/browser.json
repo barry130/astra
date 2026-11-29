@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "browserId": "2",
+  "tabId": "3",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "groupId": "1001005",
+  "groupName": "订阅演示-20261129",
+  "observations": [
+    "Created disabled group through the actual UI; dispatcher remained disabled.",
+    "Opened subscription dialog and switched URL / pasted content.",
+    "Desktop screenshot verified layout and masked URL field.",
+    "375px viewport measured dialog left 14px and width 339.33px, height 371.25px; browser screenshot itself was scaled.",
+    "Initial raw-space Chinese node names were rejected; parser corrected and behavior regression added.",
+    "Final preview listed four nodes: SOCKS5, VLESS, duplicate SOCKS5, unsupported TROJAN; all names visible.",
+    "First import visibly reported added 2, skipped 1, unsupported 1.",
+    "New nodes appeared immediately without page refresh, retaining original names and protocols.",
+    "Reopened dialog and imported same configurations with changed names; visibly reported added 0, skipped 2.",
+    "Returned to node list and marked tab as deliverable; viewport restored."
+  ],
+  "externalSubscriptionVisited": false,
+  "externalProxyProbeRun": false,
+  "realRemoteProviderValidation": "NOT_RUN",
+  "savedUrlUpdateValidation": "Real PostgreSQL service with downloader boundary fixture and real React API adapter; not a third-party endpoint browser run",
+  "fixtureCleanup": "Archived through verified public HTTP API; see ui-cleanup.json"
+}

@@ -1,0 +1,26 @@
+2026-11-29 13:08:19.412 CST [25524] LOG:  starting PostgreSQL 16.4, compiled by Visual C++ build 1940, 64-bit
+2026-11-29 13:08:19.413 CST [25524] LOG:  listening on IPv4 address "127.0.0.1", port 29685
+2026-11-29 13:08:19.476 CST [23688] LOG:  database system was shut down at 2026-11-29 12:54:20 CST
+2026-11-29 13:08:19.532 CST [25524] LOG:  database system is ready to accept connections
+2026-11-29 13:09:54.094 CST [38688] ERROR:  new row for relation "checkin_proxy_node" violates check constraint "subscription_fixture_denied"
+2026-11-29 13:09:54.094 CST [38688] DETAIL:  Failing row contains (1000005, 1000001, HTTP, reject.example, 8080, null, null, 1, t, UNKNOWN, null, 2026-11-29 05:09:54.079745, null, 0, 0, null, 0, null, 1, 41, 41, 2026-11-29 05:09:54.079745, 2026-11-29 05:09:54.079745, null, null, null, null, null).
+2026-11-29 13:09:54.094 CST [38688] STATEMENT:  INSERT INTO checkin_proxy_node  ( id,  group_id, scheme, host, port,    weight, enabled, health_state,  next_probe_at,          version, create_by, update_by, update_time, create_time )  VALUES (  $1,  $2, $3, $4, $5,    $6, $7, $8,  $9,          $10, $11, $12, $13, $14  )
+2026-11-29 13:13:19.148 CST [44856] LOG:  checkpoint starting: time
+2026-11-29 13:13:30.491 CST [45560] ERROR:  duplicate key value violates unique constraint "uk_checkin_account_site_label"
+2026-11-29 13:13:30.491 CST [45560] DETAIL:  Key (site_id, label)=(10001, same) already exists.
+2026-11-29 13:13:30.491 CST [45560] STATEMENT:  INSERT INTO checkin_account  ( id, site_id, label, expected_subject,  auth_type,  site_adapter_type,      credential_version, session_generation, auth_generation,  session_health,      use_proxy_pool,   enabled,  version, create_by, update_by, update_time, create_time )  VALUES (  $1, $2, $3, $4,  $5,  $6,      $7, $8, $9,  $10,      $11,   $12,  $13, $14, $15, $16, $17  )
+2026-11-29 13:13:40.705 CST [38500] ERROR:  new row for relation "job_audit_event" violates check constraint "reject_checkin_account_audit"
+2026-11-29 13:13:40.705 CST [38500] DETAIL:  Failing row contains (10009, 42dd7167-2aba-49d1-aca8-d24b73de4f82, ADMIN, 7002, checkin, ACCOUNT, 10005, CREATE, null, 1, null, {"siteId":"10001","jobDefinitionId":"10006","authType":"COOKIE_I..., null, null, 1, 7002, 7002, 2026-11-29 05:13:40.683712, 2026-11-29 05:13:40.683712).
+2026-11-29 13:13:40.705 CST [38500] STATEMENT:  INSERT INTO job_audit_event  ( id, event_id, actor_type, actor_id, namespace, target_type, target_ref, action,  new_version,  change_summary_json,   version, create_by, update_by, create_time, update_time )  VALUES (  $1, $2, $3, $4, $5, $6, $7, $8,  $9,  $10,   $11, $12, $13, $14, $15  )
+2026-11-29 13:14:36.574 CST [25524] LOG:  could not reserve shared memory region (addr=0000022524510000) for child 00000000000006F8: error code 487
+2026-11-29 13:14:48.316 CST [44988] ERROR:  new row for relation "checkin_proxy_node" violates check constraint "subscription_fixture_denied"
+2026-11-29 13:14:48.316 CST [44988] DETAIL:  Failing row contains (1000005, 1000001, HTTP, reject.example, 8080, null, null, 1, t, UNKNOWN, null, 2026-11-29 05:14:48.306695, null, 0, 0, null, 0, null, 1, 41, 41, 2026-11-29 05:14:48.306695, 2026-11-29 05:14:48.306695, null, null, null, null, null).
+2026-11-29 13:14:48.316 CST [44988] STATEMENT:  INSERT INTO checkin_proxy_node  ( id,  group_id, scheme, host, port,    weight, enabled, health_state,  next_probe_at,          version, create_by, update_by, update_time, create_time )  VALUES (  $1,  $2, $3, $4, $5,    $6, $7, $8,  $9,          $10, $11, $12, $13, $14  )
+2026-11-29 13:18:01.080 CST [44856] LOG:  checkpoint complete: wrote 2496 buffers (15.2%); 0 WAL file(s) added, 0 removed, 7 recycled; write=269.906 s, sync=7.989 s, total=281.933 s; sync files=26797, longest=0.014 s, average=0.001 s; distance=106972 kB, estimate=106972 kB; lsn=1/A474040, redo lsn=1/4724AD0
+2026-11-29 13:20:55.993 CST [25524] LOG:  received fast shutdown request
+2026-11-29 13:20:56.017 CST [25524] LOG:  aborting any active transactions
+2026-11-29 13:20:56.042 CST [25524] LOG:  background worker "logical replication launcher" (PID 24856) exited with exit code 1
+2026-11-29 13:20:56.042 CST [44856] LOG:  shutting down
+2026-11-29 13:20:56.044 CST [44856] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 13:21:02.609 CST [44856] LOG:  checkpoint complete: wrote 958 buffers (5.8%); 0 WAL file(s) added, 0 removed, 6 recycled; write=0.032 s, sync=0.058 s, total=6.567 s; sync files=44, longest=0.006 s, average=0.002 s; distance=95549 kB, estimate=105830 kB; lsn=1/A4740F0, redo lsn=1/A4740F0
+2026-11-29 13:21:02.632 CST [25524] LOG:  database system is shut down

@@ -1,0 +1,12 @@
+✔ default site creation sends an explicit empty extra list and a canonical reset time (2117.0498ms)
+✔ editing shows only extra origins and clearing them persists an explicit empty list (1062.9407ms)
+✔ changing the base URL retains entered extras without retaining the old primary origin (1034.7408ms)
+✔ rejected creation retains the draft and can retry successfully without reopening (903.7661ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6385.6298

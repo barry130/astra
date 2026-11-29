@@ -1,0 +1,172 @@
+{
+  "tableName": "job_dedup",
+  "tableComment": "任务去重回执",
+  "moduleName": "job",
+  "className": "JobDedup",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "kind",
+      "fieldName": "kind",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true
+    },
+    {
+      "columnName": "request_identity",
+      "fieldName": "requestIdentity",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256,
+      "isRequired": true
+    },
+    {
+      "columnName": "request_hash",
+      "fieldName": "requestHash",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "dedup_generation",
+      "fieldName": "dedupGeneration",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "execution_id",
+      "fieldName": "executionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "execution_ref",
+      "fieldName": "executionRef",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "execution_key",
+      "fieldName": "executionKey",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 320,
+      "isRequired": true
+    },
+    {
+      "columnName": "window_expires_at",
+      "fieldName": "windowExpiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "protected_until",
+      "fieldName": "protectedUntil",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "summary_json",
+      "fieldName": "summaryJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_dedup_1",
+      "columns": [
+        "request_identity",
+        "dedup_generation"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "uk_job_dedup_2",
+      "columns": [
+        "execution_key"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_job_dedup_3",
+      "columns": [
+        "request_identity",
+        "create_time",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_dedup_4",
+      "columns": [
+        "window_expires_at",
+        "id"
+      ],
+      "isUnique": false
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_job_dedup_execution",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "execution_id"
+      ],
+      "validatorId": "job.foreignKey"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+2026-11-29 14:47:53.010 CST [34400] LOG:  starting PostgreSQL 16.4, compiled by Visual C++ build 1940, 64-bit
+2026-11-29 14:47:53.011 CST [34400] LOG:  listening on IPv4 address "127.0.0.1", port 29685
+2026-11-29 14:47:53.087 CST [40944] LOG:  database system was shut down at 2026-11-29 14:22:54 CST
+2026-11-29 14:47:53.148 CST [34400] LOG:  database system is ready to accept connections
+2026-11-29 14:52:53.063 CST [28316] LOG:  checkpoint starting: time
+2026-11-29 14:52:53.094 CST [28316] LOG:  checkpoint complete: wrote 2 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.003 s, total=0.031 s; sync files=3, longest=0.002 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/20173078, redo lsn=1/20173040
+2026-11-29 15:07:04.575 CST [43788] ERROR:  duplicate key value violates unique constraint "uk_checkin_account_site_label"
+2026-11-29 15:07:04.575 CST [43788] DETAIL:  Key (site_id, label)=(10001, same) already exists.
+2026-11-29 15:07:04.575 CST [43788] STATEMENT:  INSERT INTO checkin_account  ( id, site_id, label, expected_subject,  auth_type,  site_adapter_type,      credential_version, session_generation, auth_generation,  session_health,      use_proxy_pool,   enabled,  version, create_by, update_by, update_time, create_time )  VALUES (  $1, $2, $3, $4,  $5,  $6,      $7, $8, $9,  $10,      $11,   $12,  $13, $14, $15, $16, $17  )
+2026-11-29 15:07:24.200 CST [21456] ERROR:  new row for relation "job_audit_event" violates check constraint "reject_checkin_account_audit"
+2026-11-29 15:07:24.200 CST [21456] DETAIL:  Failing row contains (10009, 3ebd2660-8a10-474d-9f15-43377c6014c9, ADMIN, 7002, checkin, ACCOUNT, 10005, CREATE, null, 1, null, {"session":"UNVERIFIED","siteId":"10001","jobDefinitionId":"1000..., null, null, 1, 7002, 7002, 2026-11-29 07:07:24.17586, 2026-11-29 07:07:24.17586).
+2026-11-29 15:07:24.200 CST [21456] STATEMENT:  INSERT INTO job_audit_event  ( id, event_id, actor_type, actor_id, namespace, target_type, target_ref, action,  new_version,  change_summary_json,   version, create_by, update_by, create_time, update_time )  VALUES (  $1, $2, $3, $4, $5, $6, $7, $8,  $9,  $10,   $11, $12, $13, $14, $15  )
+2026-11-29 15:07:53.992 CST [28316] LOG:  checkpoint starting: time
+2026-11-29 15:11:36.780 CST [25772] ERROR:  duplicate key value violates unique constraint "uk_checkin_account_site_label"
+2026-11-29 15:11:36.780 CST [25772] DETAIL:  Key (site_id, label)=(10001, same) already exists.
+2026-11-29 15:11:36.780 CST [25772] STATEMENT:  INSERT INTO checkin_account  ( id, site_id, label, expected_subject,  auth_type,  site_adapter_type,      credential_version, session_generation, auth_generation,  session_health,      use_proxy_pool,   enabled,  version, create_by, update_by, update_time, create_time )  VALUES (  $1, $2, $3, $4,  $5,  $6,      $7, $8, $9,  $10,      $11,   $12,  $13, $14, $15, $16, $17  )
+2026-11-29 15:12:01.354 CST [19776] ERROR:  new row for relation "job_audit_event" violates check constraint "reject_checkin_account_audit"
+2026-11-29 15:12:01.354 CST [19776] DETAIL:  Failing row contains (10009, dd6d0ab2-cfe5-4234-a8c2-1368b06f22ce, ADMIN, 7002, checkin, ACCOUNT, 10005, CREATE, null, 1, null, {"authType":"COOKIE_IMPORT","jobDefinitionId":"10006","siteId":"..., null, null, 1, 7002, 7002, 2026-11-29 07:12:01.323485, 2026-11-29 07:12:01.323485).
+2026-11-29 15:12:01.354 CST [19776] STATEMENT:  INSERT INTO job_audit_event  ( id, event_id, actor_type, actor_id, namespace, target_type, target_ref, action,  new_version,  change_summary_json,   version, create_by, update_by, create_time, update_time )  VALUES (  $1, $2, $3, $4, $5, $6, $7, $8,  $9,  $10,   $11, $12, $13, $14, $15  )
+2026-11-29 15:12:03.188 CST [34068] ERROR:  Checkin account and definition binding do not match
+2026-11-29 15:12:03.188 CST [34068] CONTEXT:  PL/pgSQL function checkin_assert_definition_binding(bigint) line 22 at RAISE
+	SQL statement "SELECT checkin_assert_definition_binding(definition_key)"
+	PL/pgSQL function checkin_account_binding_constraint() line 13 at PERFORM
+2026-11-29 15:12:03.188 CST [34068] STATEMENT:  COMMIT
+2026-11-29 15:12:34.558 CST [28316] LOG:  checkpoint complete: wrote 1758 buffers (10.7%); 0 WAL file(s) added, 2 removed, 0 recycled; write=269.077 s, sync=6.347 s, total=280.567 s; sync files=12579, longest=0.019 s, average=0.001 s; distance=47156 kB, estimate=47156 kB; lsn=1/260F5AD8, redo lsn=1/22F80348
+2026-11-29 15:15:11.082 CST [42156] ERROR:  duplicate key value violates unique constraint "uk_checkin_account_site_label"
+2026-11-29 15:15:11.082 CST [42156] DETAIL:  Key (site_id, label)=(10001, same) already exists.
+2026-11-29 15:15:11.082 CST [42156] STATEMENT:  INSERT INTO checkin_account  ( id, site_id, label, expected_subject,  auth_type,  site_adapter_type,      credential_version, session_generation, auth_generation,  session_health,      use_proxy_pool,   enabled,  version, create_by, update_by, update_time, create_time )  VALUES (  $1, $2, $3, $4,  $5,  $6,      $7, $8, $9,  $10,      $11,   $12,  $13, $14, $15, $16, $17  )
+2026-11-29 15:15:33.383 CST [36588] ERROR:  new row for relation "job_audit_event" violates check constraint "reject_checkin_account_audit"
+2026-11-29 15:15:33.383 CST [36588] DETAIL:  Failing row contains (10009, fa26c7ad-f297-4e16-990b-b9acd19312bb, ADMIN, 7002, checkin, ACCOUNT, 10005, CREATE, null, 1, null, {"jobDefinitionId":"10006","authType":"COOKIE_IMPORT","session":..., null, null, 1, 7002, 7002, 2026-11-29 07:15:33.359458, 2026-11-29 07:15:33.359458).
+2026-11-29 15:15:33.383 CST [36588] STATEMENT:  INSERT INTO job_audit_event  ( id, event_id, actor_type, actor_id, namespace, target_type, target_ref, action,  new_version,  change_summary_json,   version, create_by, update_by, create_time, update_time )  VALUES (  $1, $2, $3, $4, $5, $6, $7, $8,  $9,  $10,   $11, $12, $13, $14, $15  )
+2026-11-29 15:17:53.265 CST [28316] LOG:  checkpoint starting: time
+2026-11-29 15:18:12.862 CST [20668] ERROR:  duplicate key value violates unique constraint "uk_checkin_account_site_label"
+2026-11-29 15:18:12.862 CST [20668] DETAIL:  Key (site_id, label)=(10001, same) already exists.
+2026-11-29 15:18:12.862 CST [20668] STATEMENT:  INSERT INTO checkin_account  ( id, site_id, label, expected_subject,  auth_type,  site_adapter_type,      credential_version, session_generation, auth_generation,  session_health,      use_proxy_pool,   enabled,  version, create_by, update_by, update_time, create_time )  VALUES (  $1, $2, $3, $4,  $5,  $6,      $7, $8, $9,  $10,      $11,   $12,  $13, $14, $15, $16, $17  )
+2026-11-29 15:18:36.909 CST [10148] ERROR:  new row for relation "job_audit_event" violates check constraint "reject_checkin_account_audit"
+2026-11-29 15:18:36.909 CST [10148] DETAIL:  Failing row contains (10009, 1518adf6-5135-405e-8981-ee6792929230, ADMIN, 7002, checkin, ACCOUNT, 10005, CREATE, null, 1, null, {"session":"UNVERIFIED","siteId":"10001","jobDefinitionId":"1000..., null, null, 1, 7002, 7002, 2026-11-29 07:18:36.888789, 2026-11-29 07:18:36.888789).
+2026-11-29 15:18:36.909 CST [10148] STATEMENT:  INSERT INTO job_audit_event  ( id, event_id, actor_type, actor_id, namespace, target_type, target_ref, action,  new_version,  change_summary_json,   version, create_by, update_by, create_time, update_time )  VALUES (  $1, $2, $3, $4, $5, $6, $7, $8,  $9,  $10,   $11, $12, $13, $14, $15  )
+2026-11-29 15:22:21.613 CST [28316] LOG:  checkpoint complete: wrote 2204 buffers (13.5%); 0 WAL file(s) added, 0 removed, 8 recycled; write=252.309 s, sync=8.358 s, total=268.349 s; sync files=16718, longest=0.019 s, average=0.001 s; distance=121221 kB, estimate=121221 kB; lsn=1/2DC81440, redo lsn=1/2A5E19A8
+2026-11-29 15:25:42.585 CST [34400] LOG:  received fast shutdown request
+2026-11-29 15:25:42.588 CST [34400] LOG:  aborting any active transactions
+2026-11-29 15:25:42.628 CST [34400] LOG:  background worker "logical replication launcher" (PID 32420) exited with exit code 1
+2026-11-29 15:25:42.645 CST [28316] LOG:  shutting down
+2026-11-29 15:25:42.647 CST [28316] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 15:25:49.715 CST [28316] LOG:  checkpoint complete: wrote 646 buffers (3.9%); 0 WAL file(s) added, 0 removed, 3 recycled; write=0.024 s, sync=0.052 s, total=7.071 s; sync files=21, longest=0.008 s, average=0.003 s; distance=55934 kB, estimate=114692 kB; lsn=1/2DC814F0, redo lsn=1/2DC814F0
+2026-11-29 15:25:49.756 CST [34400] LOG:  database system is shut down

@@ -1,0 +1,58 @@
+✖ saving a workflow closes its editor and immediately publishes using the refreshed site version (1617.1695ms)
+✖ publish errors remain in the confirmation dialog and permit a successful retry (793.1106ms)
+✖ site refresh failures block stale-version writes until retry succeeds (907.3686ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3999.4773
+
+✖ failing tests:
+
+test at tests\checkin-workflow-lifecycle.test.cjs:95:1
+✖ saving a workflow closes its editor and immediately publishes using the refreshed site version (1617.1695ms)
+  AssertionError [ERR_ASSERTION]: successful save must close the editor
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-workflow-lifecycle.test.cjs:100:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\checkin-workflow-lifecycle.test.cjs:115:1
+✖ publish errors remain in the confirmation dialog and permit a successful retry (793.1106ms)
+  AssertionError [ERR_ASSERTION]: failed publish must keep confirmation visible
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-workflow-lifecycle.test.cjs:123:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\checkin-workflow-lifecycle.test.cjs:131:1
+✖ site refresh failures block stale-version writes until retry succeeds (907.3686ms)
+  AssertionError [ERR_ASSERTION]: publish must wait for the new parent version
+  
+  false !== true
+  
+      at TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-workflow-lifecycle.test.cjs:138:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

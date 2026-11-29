@@ -1,0 +1,173 @@
+TAP version 13
+# Subtest: enabled group creation requires a probe URL and sends it after validation
+not ok 1 - enabled group creation requires a probe URL and sends it after validation
+  ---
+  duration_ms: 1039.9856
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\checkin-proxy-editor.test.cjs:106:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    incomplete enabled groups must not be submitted
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:112:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: probe URL rejection preserves the draft and disabled drafts may omit a URL
+not ok 2 - probe URL rejection preserves the draft and disabled drafts may omit a URL
+  ---
+  duration_ms: 435.6761
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\checkin-proxy-editor.test.cjs:122:1'
+  failureType: 'testCodeFailure'
+  error: 'expected configuration field is available'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    fill (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:94:10)
+    TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:131:13)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: editing loads authoritative settings and explicitly clears a disabled group URL
+not ok 3 - editing loads authoritative settings and explicitly clears a disabled group URL
+  ---
+  duration_ms: 378.7303
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\checkin-proxy-editor.test.cjs:144:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:148:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a failed settings read offers retry without allowing an incomplete save
+not ok 4 - a failed settings read offers retry without allowing an incomplete save
+  ---
+  duration_ms: 347.3669
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\checkin-proxy-editor.test.cjs:161:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /fixture read failed/. Input:
+    
+    '编辑代理分组名称选择策略请选择轮询加权随机粘性范围请选择执行实例持久会话启用状态启用停用取消保存分组关闭'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '编辑代理分组名称选择策略请选择轮询加权随机粘性范围请选择执行实例持久会话启用状态启用停用取消保存分组关闭'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:166:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: switching group while reading ignores the previous group settings
+not ok 5 - switching group while reading ignores the previous group settings
+  ---
+  duration_ms: 389.6442
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\checkin-proxy-editor.test.cjs:174:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    each selected group must load its own settings
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:181:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: nodes use supported protocol values and reject an incomplete authentication pair
+not ok 6 - nodes use supported protocol values and reject an incomplete authentication pair
+  ---
+  duration_ms: 434.7188
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\checkin-proxy-editor.test.cjs:193:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'http',
+    +   'https',
+    +   'socks5'
+    -   'HTTP',
+    -   'HTTPS'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'HTTP'
+    1: 'HTTPS'
+  actual:
+    0: 'http'
+    1: 'https'
+    2: 'socks5'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:197:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: node edits preserve blank credentials and reject invalid host or weight without losing input
+not ok 7 - node edits preserve blank credentials and reject invalid host or weight without losing input
+  ---
+  duration_ms: 446.4057
+  type: 'test'
+  location: 'C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\tests\\checkin-proxy-editor.test.cjs:212:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\canace\AppData\LocalLow\AstralCheckin-20261128\frontend-ui\tests\checkin-proxy-editor.test.cjs:218:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4184.0362

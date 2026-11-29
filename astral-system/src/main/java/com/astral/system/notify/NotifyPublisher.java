@@ -187,7 +187,7 @@ public class NotifyPublisher {
     }
 
     /** 收件人解析：FIXED 直取 / PAYLOAD_FIELD 取 payload 字段 / ROLE 按角色展开；测试覆盖列表优先 */
-    private List<String> resolveRecipients(
+    List<String> resolveRecipients(
             SysNotifyRule rule,
             SysNotifyRuleChannel channel,
             List<SysNotifyRuleRecipient> recipients,
@@ -324,7 +324,7 @@ public class NotifyPublisher {
      * 没填就按「事件 × 渠道」自动匹配（邮件/站内信查 sys_mail_template.scene+channel，
      * 短信查 sys_sms_template.event_code）。
      */
-    private Long resolveTemplateId(SysNotifyRule rule, SysNotifyRuleChannel channel) {
+    Long resolveTemplateId(SysNotifyRule rule, SysNotifyRuleChannel channel) {
         String channelCode =
                 channel.getChannel() == null ? "" : channel.getChannel().toUpperCase(Locale.ROOT);
         if (channel.getTemplateId() != null) {

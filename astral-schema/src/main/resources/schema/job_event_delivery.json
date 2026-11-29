@@ -1,0 +1,210 @@
+{
+  "tableName": "job_event_delivery",
+  "tableComment": "任务事件独立投递",
+  "moduleName": "job",
+  "className": "JobEventDelivery",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "event_id",
+      "fieldName": "eventId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "kind",
+      "fieldName": "kind",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true
+    },
+    {
+      "columnName": "target_key",
+      "fieldName": "targetKey",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256,
+      "isRequired": true
+    },
+    {
+      "columnName": "target_snapshot_json",
+      "fieldName": "targetSnapshotJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "quota_state",
+      "fieldName": "quotaState",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true,
+      "defaultValue": "NONE"
+    },
+    {
+      "columnName": "quota_ref",
+      "fieldName": "quotaRef",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 128
+    },
+    {
+      "columnName": "replay_generation",
+      "fieldName": "replayGeneration",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true,
+      "defaultValue": "PENDING"
+    },
+    {
+      "columnName": "next_attempt_at",
+      "fieldName": "nextAttemptAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "attempt_count",
+      "fieldName": "attemptCount",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "owner_id",
+      "fieldName": "ownerId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "owner_epoch",
+      "fieldName": "ownerEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "lease_until",
+      "fieldName": "leaseUntil",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "result_json",
+      "fieldName": "resultJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "finished_at",
+      "fieldName": "finishedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "expires_at",
+      "fieldName": "expiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_event_delivery_1",
+      "columns": [
+        "event_id",
+        "kind",
+        "target_key"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_job_event_delivery_2",
+      "columns": [
+        "state",
+        "next_attempt_at",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_job_event_delivery_3",
+      "columns": [
+        "expires_at",
+        "id"
+      ],
+      "isUnique": false
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_job_delivery_event",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "event_id"
+      ],
+      "validatorId": "job.foreignKey"
+    }
+  ]
+}

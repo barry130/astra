@@ -32,6 +32,10 @@ public class FieldSchema {
     private String comment;
     /** 字段长度（字符串类型使用） */
     private Integer length;
+    /** DECIMAL/NUMERIC total digits; defaults to 10 when omitted. */
+    private Integer precision;
+    /** DECIMAL/NUMERIC fractional digits; defaults to 2 when omitted. */
+    private Integer scale;
     /** 默认值 */
     private String defaultValue;
 

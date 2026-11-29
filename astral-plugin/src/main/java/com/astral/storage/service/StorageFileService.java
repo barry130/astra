@@ -106,7 +106,8 @@ public class StorageFileService {
     }
 
     public Page<StorageFileEntity> pageForAdmin(long current, long size, Long folderId, String keyword) {
-        LambdaQueryWrapper<StorageFileEntity> wrapper = new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<StorageFileEntity> wrapper = new LambdaQueryWrapper<StorageFileEntity>()
+                .ne(StorageFileEntity::getUploaderType, JobArtifactStorageBridge.UPLOADER_TYPE);
         if (folderId != null) {
             wrapper.eq(StorageFileEntity::getFolderId, folderId);
         }
@@ -126,6 +127,7 @@ public class StorageFileService {
                 new Page<>(current, size),
                 new LambdaQueryWrapper<StorageFileEntity>()
                         .eq(StorageFileEntity::getFolderId, folderId)
+                        .ne(StorageFileEntity::getUploaderType, JobArtifactStorageBridge.UPLOADER_TYPE)
                         .ne(StorageFileEntity::getStatus, StorageFileEntity.STATUS_DELETED)
                         .orderByDesc(StorageFileEntity::getCreateTime));
         // 与 pageForAdmin 同边界：内部 provider locator 永不进入任何列表响应。
@@ -139,6 +141,13 @@ public class StorageFileService {
                 .last("LIMIT 1"));
         if (file == null) {
             throw new BusinessException("STORAGE016");
+        }
+        return requireGenericLifecycle(file);
+    }
+
+    private static StorageFileEntity requireGenericLifecycle(StorageFileEntity file) {
+        if (JobArtifactStorageBridge.UPLOADER_TYPE.equals(file.getUploaderType())) {
+            throw new BusinessException("ARTIFACT_OWNER_ACTION_REQUIRED");
         }
         return file;
     }
@@ -154,6 +163,7 @@ public class StorageFileService {
         if (file == null || StorageFileEntity.STATUS_DELETED.equals(file.getStatus())) {
             throw new BusinessException("STORAGE016");
         }
+        requireGenericLifecycle(file);
         boolean uploader = userId != null && userId.equals(file.getUploaderId());
         if (!uploader) {
             folderService.requirePermission(userId, file.getFolderId(), "READ");
@@ -177,6 +187,7 @@ public class StorageFileService {
                 .eq(StorageFileEntity::getUploadId, req.uploadId())
                 .last("LIMIT 1"));
         if (replay != null) {
+            requireGenericLifecycle(replay);
             ticketService.receiveReplay(replay, req);
             fileMapper.lockUploadKey("storage-upload:" + req.uploadId());
             return getByUploadId(req.uploadId(), replay.getUploaderId());
@@ -207,7 +218,7 @@ public class StorageFileService {
                 .eq(StorageFileEntity::getUploadId, req.uploadId())
                 .last("LIMIT 1"));
         if (existing != null) {
-            return existing;
+            return requireGenericLifecycle(existing);
         }
 
         if (req.telegramFileId() == null
@@ -271,6 +282,7 @@ public class StorageFileService {
                 .eq(StorageFileEntity::getUploadId, uploadId)
                 .last("LIMIT 1"));
         if (replay != null) {
+            requireGenericLifecycle(replay);
             fileMapper.lockUploadKey("storage-upload:" + uploadId);
             if (userId == null || !userId.equals(replay.getUploaderId())) throw new BusinessException("STORAGE013");
             return getByUploadId(uploadId, userId);
@@ -292,7 +304,7 @@ public class StorageFileService {
             if (userId == null || !userId.equals(existing.getUploaderId())) {
                 throw new BusinessException("STORAGE013");
             }
-            return existing;
+            return requireGenericLifecycle(existing);
         }
         if (userId == null || !userId.equals(ticketUploader)) {
             throw new BusinessException("STORAGE013");

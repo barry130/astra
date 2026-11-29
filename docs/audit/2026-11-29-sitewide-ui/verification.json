@@ -1,0 +1,290 @@
+{
+  "recordedAt": "2026-11-28T18:25:48.541423+00:00",
+  "repository": "F:\\qtMusic\\astral",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "changesCommitted": false,
+  "scope": "Sitewide frontend UI and discovered UI behavior defects; existing backend work preserved.",
+  "subagentsUsed": false,
+  "inputs": {
+    "frontend": {
+      "count": 278,
+      "allSourceAndStagedHashesMatch": true,
+      "path": "evidence/frontend-ui-inputs.json",
+      "original": "F:\\qtMusic\\local\\astral-preview\\frontend-ui-inputs.json",
+      "sha256": "3f0ec12f27ba2547c57b827ec7d15a300abda924c936fcf09d05091c1075c4e2"
+    },
+    "blog": {
+      "count": 115,
+      "allSourceAndStagedHashesMatch": true,
+      "path": "evidence/blog-ui-inputs.json",
+      "original": "F:\\qtMusic\\local\\astral-preview\\blog-ui-inputs.json",
+      "sha256": "afe614b9a617fd4c874306aed8892dbc3e26f31e7714c9b0ff88867a0836d4a7"
+    }
+  },
+  "frontend": {
+    "checks": {
+      "lint": {
+        "exitCode": 0,
+        "command": [
+          "F:/qtMusic/local/node24/dist/node.exe",
+          "node_modules/eslint/bin/eslint.js",
+          "src"
+        ],
+        "evidence": {
+          "path": "evidence/sitewide-lint.log",
+          "original": "F:\\qtMusic\\local\\astral-preview\\logs\\sitewide-lint.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "format": {
+        "exitCode": 0,
+        "command": [
+          "F:/qtMusic/local/node24/dist/node.exe",
+          "node_modules/prettier/bin/prettier.cjs",
+          "--check",
+          "src"
+        ],
+        "evidence": {
+          "path": "evidence/sitewide-format.log",
+          "original": "F:\\qtMusic\\local\\astral-preview\\logs\\sitewide-format.log",
+          "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+        }
+      },
+      "types": {
+        "exitCode": 0,
+        "command": [
+          "F:/qtMusic/local/node24/dist/node.exe",
+          "node_modules/typescript/bin/tsc",
+          "--noEmit"
+        ],
+        "evidence": {
+          "path": "evidence/sitewide-types.log",
+          "original": "F:\\qtMusic\\local\\astral-preview\\logs\\sitewide-types.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "tests": {
+        "exitCode": 0,
+        "command": [
+          "F:/qtMusic/local/node24/dist/node.exe",
+          "--test",
+          "--test-concurrency=1",
+          "tests\\admin-dictionaries.test.cjs",
+          "tests\\ai-chat-lifecycle.test.cjs",
+          "tests\\ai-knowledge-editor.test.cjs",
+          "tests\\ai-panel-lifecycle.test.cjs",
+          "tests\\ai-request-content.test.cjs",
+          "tests\\api-client.test.cjs",
+          "tests\\auth-provider-ssr.test.cjs",
+          "tests\\auth-session-info.test.cjs",
+          "tests\\auth-session-races.test.cjs",
+          "tests\\checkin-browser-storage.test.cjs",
+          "tests\\checkin-daily-summary.test.cjs",
+          "tests\\dashboard-metrics.test.cjs",
+          "tests\\dict-admin-contracts.test.cjs",
+          "tests\\form-contract.test.cjs",
+          "tests\\form-lifecycle.test.cjs",
+          "tests\\http-download.test.cjs",
+          "tests\\job-checkin-command-ui.test.cjs",
+          "tests\\job-command-session.test.cjs",
+          "tests\\job-editor-lifecycle.test.cjs",
+          "tests\\job-unified-center.test.cjs",
+          "tests\\menu-move.test.cjs",
+          "tests\\message-admin-contracts.test.cjs",
+          "tests\\notice-admin-contracts.test.cjs",
+          "tests\\sitewide-ui.test.cjs",
+          "tests\\storage-channel-editor.test.cjs",
+          "tests\\storage-upload-feedback.test.cjs",
+          "tests\\storage-upload-operation.test.cjs",
+          "tests\\system-admin-contracts.test.cjs",
+          "tests\\system-admin-domain.test.cjs",
+          "tests\\theme-preference.test.cjs"
+        ],
+        "evidence": {
+          "path": "evidence/sitewide-tests.log",
+          "original": "F:\\qtMusic\\local\\astral-preview\\logs\\sitewide-tests.log",
+          "sha256": "91f88289bb7689296aefd9124c68e595dfd55833cc9473fa12df64bab68ada2a"
+        },
+        "counts": {
+          "tests": 203,
+          "pass": 203,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      "build": {
+        "exitCode": 0,
+        "command": [
+          "F:/qtMusic/local/node24/dist/node.exe",
+          "node_modules/next/dist/bin/next",
+          "build"
+        ],
+        "evidence": {
+          "path": "evidence/sitewide-build.log",
+          "original": "F:\\qtMusic\\local\\astral-preview\\logs\\sitewide-build.log",
+          "sha256": "a42825ef2127efc29af39c2472af882cca61a72dd30c0232e5048133cbc30f56"
+        }
+      }
+    },
+    "focusedRegression": {
+      "counts": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "includedInFullSuite": true,
+      "evidence": {
+        "path": "evidence/sitewide-ui-focused-final.log",
+        "original": "F:\\qtMusic\\local\\astral-preview\\logs\\sitewide-ui-focused-final.log",
+        "sha256": "9719ccdbcac7c95729478392f8866b64caf99ea07f2b61c98a9438c0f5b79922"
+      }
+    },
+    "buildId": "zqtieO-xFVOMZgvCEJbG_",
+    "standaloneEntrySha256": "f72d80d134bb00f249bb12bdb95209a7d66bed523019e996d40e3a4ff84c4dc3"
+  },
+  "blog": {
+    "typecheck": {
+      "exitCode": 0,
+      "evidence": {
+        "path": "evidence/sitewide-blog-types.log",
+        "original": "F:\\qtMusic\\local\\astral-preview\\logs\\sitewide-blog-types.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "tests": {
+      "counts": {
+        "tests": 84,
+        "pass": 84,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "evidence": {
+        "path": "evidence/sitewide-blog-tests.log",
+        "original": "F:\\qtMusic\\local\\astral-preview\\logs\\sitewide-blog-tests.log",
+        "sha256": "ce114624a1efbc4368b1a3d08e112d5361bf2e6339ba0714c6f05b51a3914ae8"
+      }
+    },
+    "build": {
+      "exitCode": 0,
+      "dependencyMode": "copy",
+      "receipt": {
+        "path": "evidence/blog-build-receipt.json",
+        "original": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\blog-ui\\tests\\.artifacts\\production-c57c36a9-d9b6-4d1c-9e2f-057acf543215\\build-receipt.json",
+        "sha256": "0c231a927cdbca585dc4cb4af3d335778b54d1910ff5393be7994fd7ea9d0261"
+      },
+      "evidence": {
+        "path": "evidence/sitewide-blog-isolated-final.log",
+        "original": "F:\\qtMusic\\local\\astral-preview\\logs\\sitewide-blog-isolated-final.log",
+        "sha256": "b3efbcc964e8df64a4df5ce9d9cf2626ee81133654fcd908221d3739daad6c4e"
+      }
+    },
+    "reuse": "Blog source, server/react tests and dependency manifests unchanged since their successful checks; final isolated build validates the subsequently changed Windows build script."
+  },
+  "backend": {
+    "reusedArtifact": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-565dda1c7e635aa5.jar",
+    "sha256": "565dda1c7e635aa5c713bcce5f67e2b413615b69c6bb1b40678f79f9d8018554",
+    "inputManifest": {
+      "path": "F:\\qtMusic\\local\\astral-preview\\backend-ui-inputs.json",
+      "sha256": "e31405876bb94f8810e9b775bacd76085617a1028a5414565d07c49986dadabd",
+      "count": 1267,
+      "allCurrentInputsMatch": true
+    },
+    "readiness": "UP",
+    "fullBackendSuiteRerunForUi": false
+  },
+  "http": {
+    "path": "evidence/http-verification.json",
+    "original": "F:\\qtMusic\\local\\astral-preview\\http-verification.json",
+    "sha256": "a24794482945182399b8377889e45dc55231bb0ff5650de4f5cd2276c6e3aed4"
+  },
+  "browser": {
+    "path": "evidence/sitewide-browser-final.json",
+    "original": "F:\\qtMusic\\local\\astral-preview\\sitewide-browser-final.json",
+    "sha256": "2b86afadfb0f6f5d9e897af38814fb8e010b651c61bd0d9e15c89d2a84d4b010"
+  },
+  "runtime": {
+    "observedAt": "2026-11-28T18:25:46.9737754Z",
+    "services": [
+      {
+        "port": 3000,
+        "address": "127.0.0.1",
+        "pid": 17620,
+        "executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe",
+        "commandLine": "F:\\qtMusic\\local\\node24\\dist\\node.exe C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone\\server.js"
+      },
+      {
+        "port": 3001,
+        "address": "127.0.0.1",
+        "pid": 22948,
+        "executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe",
+        "commandLine": "F:\\qtMusic\\local\\node24\\dist\\node.exe C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\blog-ui\\node_modules\\next\\dist\\server\\lib\\start-server.js"
+      },
+      {
+        "port": 27000,
+        "address": "127.0.0.1",
+        "pid": 29608,
+        "executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe",
+        "commandLine": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe -Dastral.schema.sync-on-startup=false -jar F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-565dda1c7e635aa5.jar --spring.profiles.active=preview --spring.config.location=classpath:/application.yml,file:///F:/qtMusic/local/astral-preview/application-preview.properties"
+      },
+      {
+        "port": 5432,
+        "address": "::1",
+        "pid": 43516,
+        "executable": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe",
+        "commandLine": "\"F:/qtMusic/local/pg/pgsql/bin/postgres.exe\"  -D \"F:/qtMusic/local/pgdata\"  "
+      },
+      {
+        "port": 5432,
+        "address": "127.0.0.1",
+        "pid": 43516,
+        "executable": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe",
+        "commandLine": "\"F:/qtMusic/local/pg/pgsql/bin/postgres.exe\"  -D \"F:/qtMusic/local/pgdata\"  "
+      },
+      {
+        "port": 6379,
+        "address": "127.0.0.1",
+        "pid": 19248,
+        "executable": "F:\\qtMusic\\local\\redis8\\Redis-8.10.3-Windows-x64-msys2\\redis-server.exe",
+        "commandLine": "F:\\qtMusic\\local\\redis8\\Redis-8.10.3-Windows-x64-msys2\\redis-server.exe --bind 127.0.0.1 --port 6379 --protected-mode yes --save \"\" --appendonly no"
+      }
+    ],
+    "modes": {
+      "frontend": "production standalone",
+      "blog": "development webpack",
+      "backend": "verified jar"
+    },
+    "stoppedFrontendPids": [
+      33012,
+      25352
+    ]
+  },
+  "database": {
+    "database": "astral_preview",
+    "schema": "astral",
+    "redisDb": 7,
+    "dispatcherEnabled": false,
+    "dataRetained": true
+  },
+  "warnings": [
+    "Frontend build retains the pre-existing custom Cache-Control warning.",
+    "Blog build retains the multiple-lockfile workspace-root warning.",
+    "Earlier jsdom/nwsapi native-selector recursion and Windows junction build failures are environment/fixture findings; final successful checks are recorded separately."
+  ],
+  "unverified": [
+    "Native operating-system IME composition in a real browser.",
+    "External AI, mail, SMS, website automation and remote storage effects.",
+    "Real published blog article, wiki detail and share content absent from the local preview dataset.",
+    "All CRUD actions and every route on every breakpoint; coverage is documented in README.md.",
+    "Production deployment and full backend acceptance rerun."
+  ],
+  "diffCheck": {
+    "exitCode": 0
+  }
+}

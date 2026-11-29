@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "browserId": "2",
+  "tabId": "8",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "checks": [
+    "Reloaded production build after update",
+    "Created site-editor-browser-20261129 while advanced options remained collapsed",
+    "Dialog closed and new row appeared immediately",
+    "Opened edit from new row without a page refresh",
+    "Expanded advanced options: extra origins empty, reset time 04:00:00, automatic origin help visible",
+    "Renamed site and saved successfully; list updated immediately",
+    "Verified stored fields via authenticated HTTP and archived only the temporary fixture"
+  ],
+  "externalRequestsToConfiguredSite": false
+}

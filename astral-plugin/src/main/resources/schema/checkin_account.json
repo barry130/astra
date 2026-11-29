@@ -1,0 +1,314 @@
+{
+  "tableName": "checkin_account",
+  "tableComment": "签到账号与加密凭据",
+  "moduleName": "checkin",
+  "className": "CheckinAccount",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "site_id",
+      "fieldName": "siteId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "label",
+      "fieldName": "label",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 128,
+      "isRequired": true
+    },
+    {
+      "columnName": "expected_subject",
+      "fieldName": "expectedSubject",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256
+    },
+    {
+      "columnName": "job_definition_id",
+      "fieldName": "jobDefinitionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "auth_type",
+      "fieldName": "authType",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "provider_id",
+      "fieldName": "providerId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "site_adapter_type",
+      "fieldName": "siteAdapterType",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "cookie_jar_cipher",
+      "fieldName": "cookieJarCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "browser_storage_cipher",
+      "fieldName": "browserStorageCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "access_token_cipher",
+      "fieldName": "accessTokenCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "refresh_token_cipher",
+      "fieldName": "refreshTokenCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "extra_secrets_cipher",
+      "fieldName": "extraSecretsCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "credential_version",
+      "fieldName": "credentialVersion",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "session_generation",
+      "fieldName": "sessionGeneration",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "auth_generation",
+      "fieldName": "authGeneration",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "token_expires_at",
+      "fieldName": "tokenExpiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "session_health",
+      "fieldName": "sessionHealth",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true,
+      "defaultValue": "UNVERIFIED"
+    },
+    {
+      "columnName": "last_verified_at",
+      "fieldName": "lastVerifiedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "refresh_owner",
+      "fieldName": "refreshOwner",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "refresh_epoch",
+      "fieldName": "refreshEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "refresh_lease_until",
+      "fieldName": "refreshLeaseUntil",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "next_refresh_at",
+      "fieldName": "nextRefreshAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "use_proxy_pool",
+      "fieldName": "useProxyPool",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "isRequired": true,
+      "defaultValue": "false"
+    },
+    {
+      "columnName": "proxy_group_id",
+      "fieldName": "proxyGroupId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "user_agent",
+      "fieldName": "userAgent",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 512
+    },
+    {
+      "columnName": "enabled",
+      "fieldName": "enabled",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "isRequired": true,
+      "defaultValue": "false"
+    },
+    {
+      "columnName": "archived_at",
+      "fieldName": "archivedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_checkin_account_site_label",
+      "columns": [
+        "site_id",
+        "label"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "uk_checkin_account_job_definition",
+      "columns": [
+        "job_definition_id"
+      ],
+      "isUnique": true
+    }
+  ],
+  "managedConstraints": [
+    { "name": "trg_cov_checkin_account_ins", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_checkin_account_upd", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_checkin_account_del", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_checkin_account_guard", "kind": "TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageSourceGuard" },
+    {
+      "name": "ck_checkin_account_proxy",
+      "kind": "CHECK",
+      "columns": [
+        "use_proxy_pool",
+        "proxy_group_id"
+      ],
+      "validatorId": "checkin.proxyPair"
+    },
+    {
+      "name": "ct_checkin_account_job_binding",
+      "kind": "DEFERRED_TRIGGER",
+      "columns": [
+        "id",
+        "job_definition_id"
+      ],
+      "validatorId": "checkin.jobDefinitionBinding"
+    },
+    {
+      "name": "fk_checkin_account_job",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "job_definition_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_account_provider",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "provider_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_account_proxy",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "proxy_group_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_account_site",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "site_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    }
+  ]
+}

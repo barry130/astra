@@ -1,0 +1,1 @@
+["F:/qtMusic/local/node24/dist/node.exe", "--test", "--test-reporter=tap", "tests/popover-lifecycle.test.cjs"]

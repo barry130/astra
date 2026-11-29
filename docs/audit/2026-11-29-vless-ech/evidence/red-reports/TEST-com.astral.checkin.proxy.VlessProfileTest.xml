@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.proxy.VlessProfileTest" time="0.902" tests="5" errors="1" skipped="0" failures="1" flakes="0">
+  <testcase name="defaultsDoNotDisableCertificateChecksOrDiscardActiveUnsupportedOptions" classname="com.astral.checkin.proxy.VlessProfileTest" time="0.237" />
+  <testcase name="subscriptionDefaultsPreserveRealityVisionAndWebSocketConnections" classname="com.astral.checkin.proxy.VlessProfileTest" time="0.514" />
+  <testcase name="echSubscriptionsPreserveTlsSettingsAndLiteralPluses" classname="com.astral.checkin.proxy.VlessProfileTest" time="0.01">
+    <error message="VLESS 链接包含未支持的参数" type="com.astral.checkin.proxy.VlessProfile$InvalidConfiguration">com.astral.checkin.proxy.VlessProfile$InvalidConfiguration: VLESS 链接包含未支持的参数
+	at com.astral.checkin.proxy.VlessProfile.require(VlessProfile.java:186)
+	at com.astral.checkin.proxy.VlessProfile.parseUri(VlessProfile.java:72)
+	at com.astral.checkin.proxy.VlessProfile.parse(VlessProfile.java:47)
+	at com.astral.checkin.proxy.VlessProfileTest.echSubscriptionsPreserveTlsSettingsAndLiteralPluses(VlessProfileTest.java:29)
+</error>
+  </testcase>
+  <testcase name="skippedNodesRetainNamesAndGiveSpecificSafeReasons" classname="com.astral.checkin.proxy.VlessProfileTest" time="0.076" />
+  <testcase name="invalidEchIsRejectedWithoutDroppingItsSecurityRequirementOrExposingItsValue" classname="com.astral.checkin.proxy.VlessProfileTest" time="0.013">
+    <failure message="&#10;Expecting actual:&#10;  &quot;VLESS 链接包含未支持的参数&quot;&#10;to contain:&#10;  &quot;ECH&quot; " type="java.lang.AssertionError">java.lang.AssertionError: 
+
+Expecting actual:
+  "VLESS 链接包含未支持的参数"
+to contain:
+  "ECH" 
+	at com.astral.checkin.proxy.VlessProfileTest.invalidEchIsRejectedWithoutDroppingItsSecurityRequirementOrExposingItsValue(VlessProfileTest.java:64)
+</failure>
+  </testcase>
+</testsuite>

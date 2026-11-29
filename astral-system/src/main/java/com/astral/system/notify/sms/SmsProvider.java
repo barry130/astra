@@ -12,6 +12,28 @@ import java.util.Map;
  */
 public interface SmsProvider {
 
+    /** Conservative compatibility adapter: one call only; an unclassified failure may already have sent. */
+    default com.astral.job.api.JobNotificationBridge.SendResult sendOnce(
+            SysSmsProvider provider,
+            String phone,
+            String signName,
+            String templateCode,
+            Map<String, String> params,
+            String deliveryKey) {
+        try {
+            send(provider, phone, signName, templateCode, params);
+            return new com.astral.job.api.JobNotificationBridge.SendResult(
+                    com.astral.job.api.JobNotificationBridge.Outcome.CONFIRMED_SENT, "ACCEPTED", null);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return new com.astral.job.api.JobNotificationBridge.SendResult(
+                    com.astral.job.api.JobNotificationBridge.Outcome.UNKNOWN, "SUBMITTED", null);
+        } catch (Exception uncertain) {
+            return new com.astral.job.api.JobNotificationBridge.SendResult(
+                    com.astral.job.api.JobNotificationBridge.Outcome.UNKNOWN, "SUBMITTED", null);
+        }
+    }
+
     /** 供应商类型标识（对应 sys_sms_provider.provider_type，如 MOCK / ALIYUN） */
     String type();
 

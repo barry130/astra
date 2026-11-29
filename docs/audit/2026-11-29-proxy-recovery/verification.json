@@ -1,0 +1,478 @@
+{
+  "recordedAt": "2026-11-29T11:54:21.134727+08:00",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "includesUncommittedChanges": true,
+  "commitCreated": false,
+  "subagentsUsed": false,
+  "backendInputCount": 1288,
+  "frontendInputCount": 282,
+  "sourceAndStagedInputHashesRechecked": true,
+  "backendArtifact": {
+    "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-929f3402c44a9771.jar",
+    "sha256": "929f3402c44a9771ee2ce30f8c4e6332e24aa04d15949e6c1ba7951ec30c0793",
+    "inputs": 1288
+  },
+  "frontendBuildId": "mjpKzBud-qr2pbyGRfTZ2",
+  "backend": {
+    "status": "PASS",
+    "tests": 81,
+    "suites": [
+      {
+        "class": "com.astral.checkin.browser.CheckinBrowserGatewayTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.browser.CheckinBrowserSocksTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.CheckinDualStackTransportTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.CheckinHttpTransportTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.CheckinProxyTransportTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.CheckinSubscriptionDownloaderTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.CheckinProxyPostgresTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.Hysteria2ProfileTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.Hysteria2TunnelTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.ProxyProtocolsTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.ProxySubscriptionParserTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.PublicTargetAddressesTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.checkin.proxy.XrayTunnelTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.server.migration.JobCheckinSeedMigrationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "com.astral.server.migration.JobSchemaPersistenceTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "readiness": {
+      "status": "UP"
+    },
+    "fullReactorTests": "NOT_RUN"
+  },
+  "frontend": {
+    "status": "PASS",
+    "tests": 240,
+    "pass": 240,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "productionBuild": "PASS"
+  },
+  "static": {
+    "eslint": "PASS",
+    "prettier": "PASS",
+    "typescript": "PASS",
+    "spotlessAffectedJavaFiles": "PASS",
+    "checkstyle": "NOT_RUN",
+    "spotbugs": "NOT_RUN",
+    "warnings": [
+      "Maven/JDK native-access and deprecated Unsafe warnings remain in the logs.",
+      "Next.js reports the existing custom Cache-Control header configuration."
+    ]
+  },
+  "http": {
+    "status": "PASS",
+    "groupId": "1005011",
+    "groupName": "Hysteria2 验证-4bffb0f8",
+    "nodeId": "1004016",
+    "capabilities": {
+      "vlessAvailable": true,
+      "hysteria2Available": true
+    },
+    "dispatcherEnabled": false,
+    "realSubscriptionRequested": false,
+    "healthProbeRequested": false,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-capabilities",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1005011/subscription/preview",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1005011/subscription/preview",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1005011/subscription/import",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1005011/subscription/import",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1005011",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1004016",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1004016",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1004016/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1005011/subscription",
+        "http": 200,
+        "code": 200
+      }
+    ]
+  },
+  "browser": {
+    "status": "PARTIAL",
+    "desktop": "PASS",
+    "browserId": "2",
+    "tabId": "3",
+    "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "observations": [
+      "Reloaded the latest frontend after starting the Hysteria2 backend.",
+      "The disabled Hysteria2 validation group opened its nodes in a named dialog.",
+      "Its existing disabled Hysteria2 node displayed the protocol and proxy.example:443 without returning credentials.",
+      "The edit dialog selected Hysteria2, left the saved link empty, and showed the core ready notice and UDP requirement.",
+      "Cancelling the edit returned focus to the node Edit button, with one dialog remaining.",
+      "Pasting a synthetic hy2 link produced one discovered node and one importable node.",
+      "The preview dialog measured x=300, y=85.3333, width=672, height=549.3334 inside a 1280x720 viewport; the screenshot showed no sidebar overlap or clipped controls.",
+      "Confirming the synthetic preview completed with zero additions, one duplicate and zero unsupported nodes.",
+      "Completing import returned focus to the subscription button and preserved the existing disabled node.",
+      "Closing the nodes dialog completed its animation, removed all dialogs, and returned focus to the corresponding View Nodes button."
+    ],
+    "narrowViewport": {
+      "status": "BLOCKED",
+      "reason": "The browser viewport set/reset capability repeatedly timed out in this task. The observed viewport remained 1280x720; no narrow-screen pass is claimed."
+    },
+    "fixture": {
+      "groupId": "1005011",
+      "groupName": "Hysteria2 验证-4bffb0f8",
+      "nodeId": "1004016",
+      "groupEnabled": false,
+      "nodeEnabled": false,
+      "subscriptionUrlRequested": false,
+      "healthProbeRequested": false,
+      "userGroupChanged": false
+    }
+  },
+  "cleanup": {
+    "hysteria2": {
+      "status": "PASS",
+      "groupId": "1005011",
+      "nodeId": "1004016",
+      "userDataChanged": false,
+      "evidence": [
+        {
+          "method": "GET",
+          "route": "/api/v1/all/auth/public-key",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "POST",
+          "route": "/api/v1/all/auth/login",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "GET",
+          "route": "/api/v1/all/auth/info",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "GET",
+          "route": "/api/v1/admin/job/settings",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "GET",
+          "route": "/api/v1/admin/plugin/checkin/proxy-groups/1005011/settings",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "GET",
+          "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1004016/settings",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "POST",
+          "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1004016/archive",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "POST",
+          "route": "/api/v1/admin/plugin/checkin/proxy-groups/1005011/archive",
+          "http": 200,
+          "code": 200
+        }
+      ]
+    },
+    "earlierSubscriptionFixture": {
+      "status": "PASS",
+      "groupId": "1004010",
+      "archived": true,
+      "userDataChanged": false,
+      "evidence": [
+        {
+          "method": "GET",
+          "route": "/api/v1/all/auth/public-key",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "POST",
+          "route": "/api/v1/all/auth/login",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "GET",
+          "route": "/api/v1/all/auth/info",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "GET",
+          "route": "/api/v1/admin/job/settings",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "GET",
+          "route": "/api/v1/admin/plugin/checkin/proxy-groups/1004010/settings",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "GET",
+          "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1004010",
+          "http": 200,
+          "code": 200
+        },
+        {
+          "method": "POST",
+          "route": "/api/v1/admin/plugin/checkin/proxy-groups/1004010/archive",
+          "http": 200,
+          "code": 200
+        }
+      ]
+    }
+  },
+  "services": {
+    "backend": {
+      "pid": 35048,
+      "executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe",
+      "arguments": [
+        "-Dastral.schema.sync-on-startup=false",
+        "-jar",
+        "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-929f3402c44a9771.jar",
+        "--spring.profiles.active=preview",
+        "--spring.config.location=classpath:/application.yml,file:///F:/qtMusic/local/astral-preview/application-preview.properties"
+      ],
+      "directory": "F:\\qtMusic\\local\\astral-preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\backend.log"
+    },
+    "frontend": {
+      "pid": 29940,
+      "executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe",
+      "arguments": [
+        "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone\\server.js"
+      ],
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\frontend.log"
+    }
+  },
+  "listeners": [
+    {
+      "LocalAddress": "::1",
+      "LocalPort": 5432,
+      "OwningProcess": 43516
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 27000,
+      "OwningProcess": 35048
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 6379,
+      "OwningProcess": 19248
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 5432,
+      "OwningProcess": 43516
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 3000,
+      "OwningProcess": 29940
+    }
+  ],
+  "testPostgres": {
+    "port": 29685,
+    "stopped": true,
+    "dataPreserved": true,
+    "ownership": {
+      "ProcessId": 29332,
+      "ExecutablePath": "F:\\qtMusic\\local\\pg\\pgsql\\bin\\postgres.exe",
+      "CommandLine": "\"F:/qtMusic/local/pg/pgsql/bin/postgres.exe\"  -D \"C:/Users/canace/AppData/LocalLow/AstralCheckin-20261128/pgdata\" -h 127.0.0.1 -p 29685 "
+    }
+  },
+  "xray": {
+    "version": "26.11.9",
+    "path": "F:/qtMusic/local/xray-v26.11.9/xray.exe",
+    "sha256": "1ca7a2cf61ba2c5d20b21a80d405b57933939751081cb289f07bd8ddf7cc3185"
+  },
+  "boundaries": [
+    "Real user subscription, user node health and external tasks were not requested.",
+    "Dispatcher remains disabled.",
+    "Hysteria2 QUIC/TLS and optional Salamander run against a local real Xray fixture.",
+    "IPv4/IPv6 target and fallback behavior use controlled local fixtures, not a public IPv6 route.",
+    "Port hopping and bandwidth options passed core configuration validation; no live hopping or throughput claim.",
+    "Narrow viewport validation blocked by browser capability timeouts.",
+    "Earlier recovery batches are preserved separately and not added to final test counts.",
+    "The earlier Qt source release publishing issue is not closed by this work."
+  ]
+}

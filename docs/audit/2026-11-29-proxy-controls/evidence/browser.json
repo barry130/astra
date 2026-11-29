@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "browser": "ChatGPT in-app browser",
+  "viewport": [1280, 720],
+  "fixture": "代理操作验证-0338455f",
+  "fixedPagination": {
+    "listScrollHeight": 1342,
+    "listClientHeight": 413,
+    "scrollTopBefore": 0,
+    "scrollTopAfterRealWheel": 930,
+    "pagerTopBefore": 622.6666870117188,
+    "pagerTopAfter": 622.6666870117188,
+    "pagerBottomBefore": 683.3333549499512,
+    "pagerBottomAfter": 683.3333549499512,
+    "dialogBottom": 684,
+    "secondPage": "共 24 条 · 第 2/2 页",
+    "secondPageRows": ["验证节点 21", "验证节点 22", "验证节点 23", "验证节点 24"]
+  },
+  "groupProbeFromSecondPage": {
+    "notice": "已提交 23 个节点，0 个正在探测，跳过 1 个停用或归档节点。结果会自动刷新。",
+    "automaticLastCheckedUpdateObserved": true,
+    "syntheticTarget": "https://localhost/health"
+  },
+  "nodeRestore": {
+    "node": "验证节点 24",
+    "formTitle": "重新启用代理节点",
+    "credentialReentryNotice": true,
+    "enabledSelectorLockedToTrue": true,
+    "submitted": true,
+    "result": "启用 / 未知",
+    "updatedWithoutPageReload": true,
+    "returnedToSecondPage": true,
+    "focusReturnedToUpdatedRowEditButton": true
+  },
+  "groupRestore": {
+    "formTitle": "重新启用代理分组",
+    "latencyStrategyVisibleAndSelected": true,
+    "submitted": true,
+    "result": "启用 / 延迟优先 / 持久会话",
+    "updatedWithoutPageReload": true,
+    "childNodesRemainArchived": true
+  },
+  "deleteConfirmation": {
+    "title": "删除已归档节点",
+    "irreversibleAndHistoryRetentionNotice": true,
+    "cancelKeepsNode": true,
+    "actualDeletionVerifiedViaHttp": true
+  },
+  "userGroupsEditedOrManuallyProbed": false,
+  "narrowViewport": "NOT_RUN",
+  "realRemoteProxyConnectivity": "NOT_RUN"
+}

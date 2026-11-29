@@ -252,6 +252,7 @@ export default function AgentPanel() {
             size="small"
             type="text"
             icon={<EditOutlined />}
+            aria-label={`编辑${row.name}`}
             disabled={!canEdit}
             onClick={() => openAgentModal(row)}
           />
@@ -293,7 +294,14 @@ export default function AgentPanel() {
               }
             }}
           >
-            <Button size="small" type="text" danger icon={<DeleteOutlined />} disabled={!canEdit} />
+            <Button
+              size="small"
+              type="text"
+              danger
+              aria-label={`删除${row.name}`}
+              icon={<DeleteOutlined />}
+              disabled={!canEdit}
+            />
           </Popconfirm>
         </Space>
       ),
@@ -342,14 +350,7 @@ export default function AgentPanel() {
         </Space>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
-          gap: 16,
-          alignItems: 'start',
-        }}
-      >
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <ResizableTable
           resizeKey="ai-agent"
           rowKey="id"
@@ -371,7 +372,7 @@ export default function AgentPanel() {
             />
           ) : (
             <Card>
-              <Empty description="左侧选一个智能体，这里会显示它的版本与发布状态" />
+              <Empty description="选择一个智能体，查看版本与发布状态" />
             </Card>
           )}
         </div>

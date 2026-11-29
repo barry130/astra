@@ -17,7 +17,9 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -68,6 +70,9 @@ public class StorageConfigService {
 
     @Resource
     private ObjectMapper objectMapper;
+
+    @Value("${astral.job.artifacts.storage-config-id:0}")
+    private long artifactConfigId;
 
     public List<StorageConfigEntity> listAll() {
         List<StorageConfigEntity> list = configMapper.selectList(new LambdaQueryWrapper<StorageConfigEntity>()
@@ -160,11 +165,14 @@ public class StorageConfigService {
         return redactSecret(config);
     }
 
+    @Transactional
     public StorageConfigEntity update(Long id, StorageDtos.ConfigUpdateReq req, String operator) {
-        StorageConfigEntity config = requireConfig(id);
+        requireLegacyProvider(requireConfig(id));
+        StorageConfigEntity config = lockConfig(id);
         requireLegacyProvider(config);
         String providerType = normalizeProvider(config.getProviderType());
         String optionsJson = validateAndNormalizeOptions(providerType, req.providerOptions(), config);
+        protectArtifactConfiguration(config, optionsJson);
         if (StorageConfigEntity.PROVIDER_TELEGRAM.equals(providerType)) {
             validateTelegram(req.chatId(), req.workerBaseUrl());
         }
@@ -182,7 +190,19 @@ public class StorageConfigService {
         }
         config.setUpdateBy(operator);
         config.setHealthStatus(StorageConfigEntity.HEALTH_UNKNOWN);
-        configMapper.updateById(config);
+        configMapper.update(
+                null,
+                new LambdaUpdateWrapper<StorageConfigEntity>()
+                        .eq(StorageConfigEntity::getId, id)
+                        .set(req.chatId() != null, StorageConfigEntity::getChatId, req.chatId())
+                        .set(req.workerBaseUrl() != null, StorageConfigEntity::getWorkerBaseUrl, req.workerBaseUrl())
+                        .set(optionsJson != null, StorageConfigEntity::getProviderOptions, optionsJson)
+                        .set(req.maxFileSize() != null, StorageConfigEntity::getMaxFileSize, req.maxFileSize())
+                        .set(req.remark() != null, StorageConfigEntity::getRemark, req.remark())
+                        .set(StorageConfigEntity::getStatus, config.getStatus())
+                        .set(StorageConfigEntity::getUpdateBy, operator)
+                        .set(StorageConfigEntity::getHealthStatus, StorageConfigEntity.HEALTH_UNKNOWN)
+                        .set(StorageConfigEntity::getUpdateTime, LocalDateTime.now(java.time.ZoneOffset.UTC)));
         configCache.evictAll();
         // 停用（ENABLED→DISABLED）时失效该配置下全部文件的边缘缓存：
         // 停用不递增 contentVersion，旧 URL 在签名有效期内仍可从缓存出图
@@ -190,11 +210,16 @@ public class StorageConfigService {
             purgeConfigWorkerCache(config);
         }
         auditService.record("CONFIG_UPDATE", "USER", operator, "CONFIG", String.valueOf(id), null, "OK");
-        return redactSecret(config);
+        return redactSecret(requireConfig(id));
     }
 
+    @Transactional
     public void delete(Long id, String operator) {
-        StorageConfigEntity config = requireConfig(id);
+        requireLegacyProvider(requireConfig(id));
+        StorageConfigEntity config = lockConfig(id);
+        if (artifactConfigId == id || configMapper.hasRetainedArtifacts(id)) {
+            throw new BusinessException("ARTIFACT_OWNER_ACTION_REQUIRED");
+        }
         // CUSTOM_HTTP 的引用检查（文件/文件夹绑定/授权绑定）在新渠道链路里，旧路由直接拒绝
         requireLegacyProvider(config);
         Long fileCount = fileMapper.selectCount(new LambdaQueryWrapper<com.astral.storage.entity.StorageFileEntity>()
@@ -218,6 +243,34 @@ public class StorageConfigService {
         configCache.evictAll();
         auditService.record(
                 "CONFIG_DELETE", "USER", operator, "CONFIG", String.valueOf(id), "name=" + config.getName(), "OK");
+    }
+
+    private StorageConfigEntity lockConfig(Long id) {
+        fileMapper.lockUploadKey("storage-folder-tree");
+        StorageConfigEntity config = configMapper.lockForSend(id);
+        if (config == null) throw new BusinessException("STORAGE002");
+        return config;
+    }
+
+    private void protectArtifactConfiguration(StorageConfigEntity config, String nextOptions) {
+        boolean retained = configMapper.hasRetainedArtifacts(config.getId());
+        if (!retained && artifactConfigId != config.getId()) return;
+        if (!ProviderSupport.isS3Family(config.getProviderType())) {
+            throw new BusinessException("ARTIFACT_OWNER_ACTION_REQUIRED");
+        }
+        StorageConfigEntity candidate = new StorageConfigEntity();
+        candidate.setProviderType(config.getProviderType());
+        candidate.setProviderOptions(nextOptions);
+        var before = s3ObjectService.optionsOf(config);
+        var after = s3ObjectService.optionsOf(candidate);
+        boolean publicUrl =
+                after.publicBaseUrl() != null && !after.publicBaseUrl().isBlank();
+        boolean redirected = !java.util.Objects.equals(before.endpoint(), after.endpoint())
+                || !java.util.Objects.equals(before.region(), after.region())
+                || !java.util.Objects.equals(before.bucket(), after.bucket());
+        if (publicUrl || retained && redirected) {
+            throw new BusinessException("ARTIFACT_OWNER_ACTION_REQUIRED");
+        }
     }
 
     /**
@@ -316,11 +369,34 @@ public class StorageConfigService {
                 log.warn("[Storage] 存储连接测试失败: id={}, provider={}", id, providerType, e);
             }
         }
-        config.setHealthStatus(health);
-        config.setLastTestTime(LocalDateTime.now());
-        config.setLastTestMessage(message);
-        config.setUpdateBy(operator);
-        configMapper.updateById(config);
+        LocalDateTime testedAt = LocalDateTime.now(java.time.ZoneOffset.UTC);
+        int updated = configMapper.update(
+                null,
+                new LambdaUpdateWrapper<StorageConfigEntity>()
+                        .eq(StorageConfigEntity::getId, id)
+                        .eq(StorageConfigEntity::getProviderType, config.getProviderType())
+                        .eq(StorageConfigEntity::getStatus, config.getStatus())
+                        .eq(
+                                config.getConfigVersion() != null,
+                                StorageConfigEntity::getConfigVersion,
+                                config.getConfigVersion())
+                        .isNull(config.getConfigVersion() == null, StorageConfigEntity::getConfigVersion)
+                        .eq(
+                                config.getProviderOptions() != null,
+                                StorageConfigEntity::getProviderOptions,
+                                config.getProviderOptions())
+                        .isNull(config.getProviderOptions() == null, StorageConfigEntity::getProviderOptions)
+                        .eq(
+                                config.getWorkerBaseUrl() != null,
+                                StorageConfigEntity::getWorkerBaseUrl,
+                                config.getWorkerBaseUrl())
+                        .isNull(config.getWorkerBaseUrl() == null, StorageConfigEntity::getWorkerBaseUrl)
+                        .set(StorageConfigEntity::getHealthStatus, health)
+                        .set(StorageConfigEntity::getLastTestTime, testedAt)
+                        .set(StorageConfigEntity::getLastTestMessage, message)
+                        .set(StorageConfigEntity::getUpdateBy, operator)
+                        .set(StorageConfigEntity::getUpdateTime, testedAt));
+        if (updated != 1) throw BusinessException.of("存储配置已变化，请重新测试");
         configCache.evictAll();
         auditService.record("CONFIG_TEST", "USER", operator, "CONFIG", String.valueOf(id), message, health);
         return new StorageDtos.ConfigTestResp(health, message, botUsername);

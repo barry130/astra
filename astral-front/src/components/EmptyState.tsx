@@ -40,7 +40,7 @@ export function EmptyState({
     <div
       role="status"
       aria-label={label}
-      className="flex flex-col items-center"
+      className="flex flex-col items-center px-5"
       style={{ paddingTop: padding, paddingBottom: padding }}
     >
       {image ? (
@@ -60,13 +60,13 @@ export function EmptyState({
       )}
 
       <div className="max-w-[420px] text-center">
-        <div className="text-muted-foreground text-[13.5px] leading-relaxed">{description}</div>
+        <div className="text-foreground text-sm leading-relaxed font-medium">{description}</div>
         {hint ? (
-          <div className="text-muted-foreground/70 mt-1 text-[12.5px] leading-relaxed">{hint}</div>
+          <div className="text-muted-foreground mt-1.5 text-[13px] leading-relaxed">{hint}</div>
         ) : null}
       </div>
 
-      {action ? <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div> : null}
+      {action ? <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div> : null}
     </div>
   );
 }

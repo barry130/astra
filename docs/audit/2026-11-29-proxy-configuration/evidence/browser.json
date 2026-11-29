@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "origin": "http://127.0.0.1:3000",
+  "path": "/dashboard/job?tab=sites",
+  "originalEnabledGroupFailure": "Enabled groups require a probe URL",
+  "enabledGroupRequiredUrlValidation": "PASS",
+  "createGroup": "PASS",
+  "editGroupLoadsProbeUrlAndSavesWithoutPageReload": "PASS",
+  "createDisabledHttpNode": "PASS",
+  "editNodeImmediatelyAfterCreate": "PASS",
+  "archivedGroupStatusAndReadOnlyActions": "PASS",
+  "archivedNodeStatusAndReadOnlyActions": "PASS",
+  "groupId": "1000001",
+  "nodeId": "1000001",
+  "dispatcherEnabled": false,
+  "externalProbeRun": false,
+  "responsiveLayout": "NOT_RUN",
+  "actualProxyConnectivity": "NOT_RUN"
+}

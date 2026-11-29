@@ -58,6 +58,8 @@ Astral 是一套基于 Spring Boot 4.1（Java 25）+ Next.js 16 的全栈后台�
 - 🗂️ **表结构管理**：查看/新建/编辑表结构、生成代码、生成 SQL、导出 JSON
 - 📈 **系统监控**：CPU/内存/JVM 指标、Prometheus 集成
 
+定时任务中心与自动签到插件的入口、首次配置和运行状态说明见 [使用指南](docs/JOB_CHECKIN_GUIDE.md)；开发验收状态见 [续开发记录](docs/audit/2026-11-28-checkin/ACCEPTANCE.md)。首次部署的任务调度器默认关闭。
+
 ### 技术栈
 
 | 层级 | 技术 |

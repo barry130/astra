@@ -1,0 +1,207 @@
+{
+  "tableName": "checkin_proxy_node",
+  "tableComment": "签到代理节点",
+  "moduleName": "checkin",
+  "className": "CheckinProxyNode",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "group_id",
+      "fieldName": "groupId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "scheme",
+      "fieldName": "scheme",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 16,
+      "isRequired": true
+    },
+    {
+      "columnName": "host",
+      "fieldName": "host",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256,
+      "isRequired": true
+    },
+    {
+      "columnName": "port",
+      "fieldName": "port",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true
+    },
+    {
+      "columnName": "username_cipher",
+      "fieldName": "usernameCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "password_cipher",
+      "fieldName": "passwordCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "protocol_config_cipher",
+      "fieldName": "protocolConfigCipher",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isJsonIgnore": true
+    },
+    {
+      "columnName": "weight",
+      "fieldName": "weight",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true
+    },
+    {
+      "columnName": "enabled",
+      "fieldName": "enabled",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "isRequired": true,
+      "defaultValue": "false"
+    },
+    {
+      "columnName": "health_state",
+      "fieldName": "healthState",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true,
+      "defaultValue": "UNKNOWN"
+    },
+    {
+      "columnName": "last_checked_at",
+      "fieldName": "lastCheckedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "next_probe_at",
+      "fieldName": "nextProbeAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "last_latency_ms",
+      "fieldName": "lastLatencyMs",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER"
+    },
+    {
+      "columnName": "consecutive_failures",
+      "fieldName": "consecutiveFailures",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "consecutive_successes",
+      "fieldName": "consecutiveSuccesses",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "probe_owner",
+      "fieldName": "probeOwner",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64
+    },
+    {
+      "columnName": "probe_epoch",
+      "fieldName": "probeEpoch",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "probe_lease_until",
+      "fieldName": "probeLeaseUntil",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {"columnName":"archived_at","fieldName":"archivedAt","fieldType":"LocalDateTime","jdbcType":"TIMESTAMP"},
+    {"columnName":"deleted_at","fieldName":"deletedAt","fieldType":"LocalDateTime","jdbcType":"TIMESTAMP"},
+    {"columnName":"remark","fieldName":"remark","fieldType":"String","jdbcType":"VARCHAR","length":512},
+    {"columnName":"last_probe_code","fieldName":"lastProbeCode","fieldType":"String","jdbcType":"VARCHAR","length":64},
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {"indexName":"idx_checkin_proxy_node_group","columns":["group_id","id"]},
+    {
+      "indexName": "idx_checkin_proxy_node_enabled_probe",
+      "columns": [
+        "enabled",
+        "next_probe_at",
+        "id"
+      ]
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_checkin_proxy_node_group",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "group_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    }
+  ]
+}

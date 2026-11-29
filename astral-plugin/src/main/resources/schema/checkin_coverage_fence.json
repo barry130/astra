@@ -1,0 +1,19 @@
+{
+  "tableName": "checkin_coverage_fence",
+  "tableComment": "签到覆盖账本观察围栏：seen_through 前的事件均已提交于 observed_at 前；只追加",
+  "moduleName": "checkin",
+  "className": "CheckinCoverageFence",
+  "clockPolicy": "UTC_DATABASE",
+  "indexes": [
+    { "indexName": "idx_checkin_coverage_fence_1", "columns": ["seen_through"] }
+  ],
+  "managedConstraints": [
+    { "name": "trg_checkin_coverage_fence_guard", "kind": "TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageImmutable" }
+  ],
+  "fields": [
+    { "columnName": "id", "fieldName": "id", "fieldType": "Long", "jdbcType": "BIGINT", "isPrimaryKey": true, "isAutoIncrement": false, "mybatisPlusIdType": "INPUT" },
+    { "columnName": "seen_through", "fieldName": "seenThrough", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "observed_at", "fieldName": "observedAt", "fieldType": "LocalDateTime", "jdbcType": "TIMESTAMP", "isRequired": true },
+    { "columnName": "create_time", "fieldName": "createTime", "fieldType": "LocalDateTime", "jdbcType": "TIMESTAMP", "isRequired": true }
+  ]
+}

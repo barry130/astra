@@ -1,0 +1,177 @@
+{
+  "tableName": "job_definition",
+  "tableComment": "任务定义",
+  "moduleName": "job",
+  "className": "JobDefinition",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "job_code",
+      "fieldName": "jobCode",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 96,
+      "isRequired": true
+    },
+    {
+      "columnName": "name",
+      "fieldName": "name",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 128,
+      "isRequired": true
+    },
+    {
+      "columnName": "owner_namespace",
+      "fieldName": "ownerNamespace",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "handler_type",
+      "fieldName": "handlerType",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "status",
+      "fieldName": "status",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 24,
+      "isRequired": true,
+      "defaultValue": "PAUSED"
+    },
+    {
+      "columnName": "params_json",
+      "fieldName": "paramsJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "policy_json",
+      "fieldName": "policyJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "isRequired": true,
+      "defaultValue": "{}"
+    },
+    {
+      "columnName": "priority",
+      "fieldName": "priority",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "max_parallel",
+      "fieldName": "maxParallel",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "concurrency_policy",
+      "fieldName": "concurrencyPolicy",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true,
+      "defaultValue": "SERIAL"
+    },
+    {
+      "columnName": "description",
+      "fieldName": "description",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 1000
+    },
+    {
+      "columnName": "archived_at",
+      "fieldName": "archivedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "version",
+      "fieldName": "version",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true,
+      "defaultValue": "1"
+    },
+    {
+      "columnName": "create_by",
+      "fieldName": "createBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "update_by",
+      "fieldName": "updateBy",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_job_definition_1",
+      "columns": [
+        "owner_namespace",
+        "job_code"
+      ],
+      "isUnique": true
+    }
+  ],
+  "managedConstraints": [
+    { "name": "trg_cov_job_definition_ins", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_job_definition_upd", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_job_definition_del", "kind": "DEFERRED_TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageCapture" },
+    { "name": "trg_cov_job_definition_guard", "kind": "TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageSourceGuard" },
+    {
+      "name": "ct_job_definition_checkin_binding",
+      "kind": "DEFERRED_TRIGGER",
+      "columns": [
+        "id",
+        "owner_namespace",
+        "handler_type",
+        "job_code",
+        "params_json"
+      ],
+      "validatorId": "checkin.jobDefinitionBinding"
+    }
+  ]
+}

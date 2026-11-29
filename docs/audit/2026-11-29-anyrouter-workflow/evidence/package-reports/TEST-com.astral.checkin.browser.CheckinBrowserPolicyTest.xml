@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.43" tests="6" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="storageStateRejectsUnapprovedOriginsAndScriptLikeExtraFields" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.1" />
+  <testcase name="jsonIdentityAndExplicitResponseReceiptCompileWithoutInventedDomFields" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.028" />
+  <testcase name="dnsPolicyRejectsLoopbackPrivateMulticastAndTransitionRanges" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.008" />
+  <testcase name="compilerRejectsBrowserWorkflowDisguisedAsHttpAndEffectSkippingBranches" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.094" />
+  <testcase name="cookieScopeKeepsSameNameDifferentPathsAndHostOnlySemantics" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.003" />
+  <testcase name="originPolicyRejectsCredentialsAndNonHttpProtocols" classname="com.astral.checkin.browser.CheckinBrowserPolicyTest" time="0.004" />
+</testsuite>

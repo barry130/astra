@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "groupId": "1006012",
+  "groupName": "VLESS 兼容验证-b6cb9c48",
+  "nodeId": "1005017",
+  "dispatcherEnabled": false,
+  "realSubscriptionRequested": false,
+  "healthProbeRequested": false,
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-capabilities",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/subscription/preview",
+      "http": 200,
+      "code": 403
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/subscription/preview",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/subscription/import",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/proxy-groups/1006012/subscription/import",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1006012",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1005017",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1005017",
+      "http": 200,
+      "code": 300
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1005017/settings",
+      "http": 200,
+      "code": 200
+    }
+  ]
+}

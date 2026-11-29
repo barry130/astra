@@ -68,6 +68,8 @@ export default function PermissionPage() {
   const [typeFilter, setTypeFilter] = useState<string | undefined>(undefined);
   const [sideFilter, setSideFilter] = useState<string | undefined>(undefined);
   const [keyword, setKeyword] = useState('');
+  const [pageNum, setPageNum] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [form] = Form.useForm<PermissionWrite>();
 
   const fetchPermissions = useCallback(
@@ -134,6 +136,15 @@ export default function PermissionPage() {
         return String(a.permissionCode || '').localeCompare(String(b.permissionCode || ''));
       });
   }, [permissions, domainFilter, typeFilter, sideFilter, keyword]);
+
+  useEffect(() => {
+    setPageNum(1);
+  }, [domainFilter, typeFilter, sideFilter, keyword]);
+
+  const currentPage = Math.min(pageNum, Math.max(1, Math.ceil(dataSource.length / pageSize)));
+  useEffect(() => {
+    setPageNum(currentPage);
+  }, [currentPage]);
 
   const handleAdd = () => {
     setEditingPermission(null);
@@ -222,7 +233,7 @@ export default function PermissionPage() {
     },
     {
       title: '操作',
-      width: 150,
+      width: 180,
       render: (_: unknown, record: PermissionRow) => (
         <>
           <Button
@@ -325,10 +336,19 @@ export default function PermissionPage() {
       />
       <ResizableTable
         columns={columns}
-        dataSource={dataSource}
+        dataSource={dataSource.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
         rowKey="id"
         loading={loading}
-        pagination={false}
+        pagination={{
+          current: currentPage,
+          pageSize,
+          total: dataSource.length,
+          showSizeChanger: true,
+          onChange: (page, size) => {
+            setPageNum(page);
+            setPageSize(size);
+          },
+        }}
         scroll={{ x: 'max-content' }}
       />
       <Modal

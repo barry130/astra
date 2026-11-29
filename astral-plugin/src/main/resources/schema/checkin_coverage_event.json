@@ -1,0 +1,28 @@
+{
+  "tableName": "checkin_coverage_event",
+  "tableComment": "签到覆盖不可变转换账本：6 张覆盖相关表的业务变更同事务白名单投影，只追加",
+  "moduleName": "checkin",
+  "className": "CheckinCoverageEvent",
+  "clockPolicy": "UTC_DATABASE",
+  "indexes": [
+    { "indexName": "idx_checkin_coverage_event_1", "columns": ["table_name", "row_id"] },
+    { "indexName": "idx_checkin_coverage_event_2", "columns": ["occurred_at"] }
+  ],
+  "managedConstraints": [
+    { "name": "trg_checkin_coverage_event_guard", "kind": "TRIGGER", "columns": ["id"], "validatorId": "checkin.coverageImmutable" }
+  ],
+  "fields": [
+    { "columnName": "id", "fieldName": "id", "fieldType": "Long", "jdbcType": "BIGINT", "isPrimaryKey": true, "isAutoIncrement": false, "mybatisPlusIdType": "INPUT" },
+    { "columnName": "table_name", "fieldName": "tableName", "fieldType": "String", "jdbcType": "VARCHAR", "length": 64, "isRequired": true },
+    { "columnName": "op", "fieldName": "op", "fieldType": "String", "jdbcType": "VARCHAR", "length": 1, "isRequired": true },
+    { "columnName": "row_id", "fieldName": "rowId", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "site_id", "fieldName": "siteId", "fieldType": "Long", "jdbcType": "BIGINT" },
+    { "columnName": "before_json", "fieldName": "beforeJson", "fieldType": "String", "jdbcType": "TEXT" },
+    { "columnName": "after_json", "fieldName": "afterJson", "fieldType": "String", "jdbcType": "TEXT" },
+    { "columnName": "occurred_at", "fieldName": "occurredAt", "fieldType": "LocalDateTime", "jdbcType": "TIMESTAMP", "isRequired": true },
+    { "columnName": "tx_id", "fieldName": "txId", "fieldType": "Long", "jdbcType": "BIGINT", "isRequired": true },
+    { "columnName": "chain_hash", "fieldName": "chainHash", "fieldType": "String", "jdbcType": "CHAR", "length": 64, "isRequired": true },
+    { "columnName": "prev_event_id", "fieldName": "prevEventId", "fieldType": "Long", "jdbcType": "BIGINT" },
+    { "columnName": "create_time", "fieldName": "createTime", "fieldType": "LocalDateTime", "jdbcType": "TIMESTAMP", "isRequired": true }
+  ]
+}

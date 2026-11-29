@@ -38,7 +38,7 @@ export function SectionCard({
       {hasHeader && (
         <CardHeader
           className={cn(
-            'flex flex-row items-start justify-between gap-4 space-y-0',
+            'flex flex-col items-start justify-between gap-4 space-y-0 sm:flex-row',
             headerClassName,
           )}
         >
@@ -46,7 +46,9 @@ export function SectionCard({
             {title ? <CardTitle>{title}</CardTitle> : null}
             {description ? <CardDescription>{description}</CardDescription> : null}
           </div>
-          {actions ? <div className="shrink-0">{actions}</div> : null}
+          {actions ? (
+            <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>
+          ) : null}
         </CardHeader>
       )}
       <CardContent className={contentClassName}>{children}</CardContent>

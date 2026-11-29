@@ -1,0 +1,136 @@
+{
+  "status": "PASS",
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/job/settings",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites/1004008/workflow-versions",
+      "http": 200,
+      "code": 403,
+      "errorCode": "AUTH013"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites/1004008/workflow-versions",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/workflow-versions/1001002/validate",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1004008",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/workflow-versions/1001002/publish",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1004008",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1004008",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/plugin/checkin/sites/1004008/archive",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1001003",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/plugin/checkin/sites/1001003/workflow-versions?pageNum=1&pageSize=20",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/logout",
+      "http": 200,
+      "code": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/info",
+      "http": 200,
+      "code": 401,
+      "errorCode": "AUTH001"
+    }
+  ],
+  "configured": {
+    "siteId": "1001003",
+    "siteVersion": 3,
+    "workflowId": "1000001",
+    "workflowState": "DRAFT",
+    "contentHash": "6d2ae503115fe8cf9e090369bdc89acff3e7bf8ebc090e56db19674a305213ce",
+    "enabled": false,
+    "businessTimezone": "Asia/Shanghai",
+    "dayResetAt": "04:00:00"
+  },
+  "externalSiteRequested": false,
+  "dispatcherEnabled": false
+}

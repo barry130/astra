@@ -1,0 +1,203 @@
+{
+  "tableName": "checkin_operation",
+  "tableComment": "签到外部动作账本",
+  "moduleName": "checkin",
+  "className": "CheckinOperation",
+  "clockPolicy": "UTC_DATABASE",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "operation_id",
+      "fieldName": "operationId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "execution_id",
+      "fieldName": "executionId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "execution_ref",
+      "fieldName": "executionRef",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "attempt_no",
+      "fieldName": "attemptNo",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "isRequired": true
+    },
+    {
+      "columnName": "site_id",
+      "fieldName": "siteId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "account_id",
+      "fieldName": "accountId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "credential_version",
+      "fieldName": "credentialVersion",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "isRequired": true
+    },
+    {
+      "columnName": "proxy_lease_id",
+      "fieldName": "proxyLeaseId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT"
+    },
+    {
+      "columnName": "business_date",
+      "fieldName": "businessDate",
+      "fieldType": "LocalDate",
+      "jdbcType": "DATE",
+      "isRequired": true
+    },
+    {
+      "columnName": "step_id",
+      "fieldName": "stepId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 96,
+      "isRequired": true
+    },
+    {
+      "columnName": "effect_type",
+      "fieldName": "effectType",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "state",
+      "fieldName": "state",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 32,
+      "isRequired": true
+    },
+    {
+      "columnName": "request_hash",
+      "fieldName": "requestHash",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 64,
+      "isRequired": true
+    },
+    {
+      "columnName": "remote_reference",
+      "fieldName": "remoteReference",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "length": 256
+    },
+    {
+      "columnName": "evidence_json",
+      "fieldName": "evidenceJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT"
+    },
+    {
+      "columnName": "sent_at",
+      "fieldName": "sentAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "confirmed_at",
+      "fieldName": "confirmedAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "expires_at",
+      "fieldName": "expiresAt",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP"
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "isRequired": true,
+      "isAutoFill": "INSERT"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_checkin_operation_identity",
+      "columns": [
+        "operation_id"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_checkin_operation_account_day_state",
+      "columns": [
+        "account_id",
+        "business_date",
+        "state"
+      ]
+    }
+  ],
+  "managedConstraints": [
+    {
+      "name": "fk_checkin_operation_account",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "account_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_operation_execution",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "execution_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_operation_proxy",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "proxy_lease_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    },
+    {
+      "name": "fk_checkin_operation_site",
+      "kind": "FOREIGN_KEY",
+      "columns": [
+        "site_id"
+      ],
+      "validatorId": "checkin.foreignKey"
+    }
+  ]
+}

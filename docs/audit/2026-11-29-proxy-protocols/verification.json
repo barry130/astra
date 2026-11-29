@@ -1,0 +1,394 @@
+{
+  "recordedAt": "2026-11-29T08:31:20.343368+08:00",
+  "head": "527bc76f32a9e8e63c22d20b85471f494e57d599",
+  "workingTreeIncludesPriorChanges": true,
+  "commitCreated": false,
+  "backendInputCount": 1273,
+  "frontendInputCount": 280,
+  "inputHashesRechecked": true,
+  "backendArtifact": {
+    "jar": "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-f3a3604b01110cde.jar",
+    "sha256": "f3a3604b01110cde2354b4ef050baa474ab9007d180f40b929e6566c2f5ee171",
+    "inputs": 1273
+  },
+  "frontendBuildId": "GaZQ64fkcfXBIWnrCb11Y",
+  "tests": {
+    "finalPackage": {
+      "status": "PASS",
+      "tests": 34,
+      "classes": [
+        {
+          "class": "com.astral.checkin.browser.CheckinBrowserSocksTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.astral.checkin.CheckinProxyTransportTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.astral.checkin.proxy.CheckinProxyPostgresTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.astral.checkin.proxy.ProxyProtocolsTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.astral.checkin.proxy.XrayTunnelTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.astral.server.migration.JobCheckinSeedMigrationTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.astral.server.migration.JobSchemaPersistenceTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "frontend": {
+      "tests": 226,
+      "pass": 226,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "earlierBroaderBackend": {
+      "status": "PARTIAL",
+      "pluginTests": 196,
+      "pluginPassed": 184,
+      "pluginSkipped": 12,
+      "skipReason": "audit.chrome.executable was not supplied for Chrome lifecycle tests",
+      "serverTests": 14,
+      "serverErrors": 1,
+      "errorReason": "New migration fixture omitted mandatory health_policy_json; corrected and covered by final package",
+      "finalInputDifference": "Later additions cover gateway SOCKS forwarding, Xray config/deadline, and disposal logging",
+      "combinedWithFinalCounts": false
+    }
+  },
+  "static": {
+    "eslint": "PASS",
+    "prettier": "PASS",
+    "typescript": "PASS",
+    "spotlessChangedJavaFiles": "PASS (15 files)",
+    "spotlessBroad": "FAIL on pre-existing formatting outside protocol scope; left unchanged"
+  },
+  "http": {
+    "status": "PASS",
+    "groupId": "1001004",
+    "nodeIds": [
+      "1001003",
+      "1001004"
+    ],
+    "fixturesArchived": true,
+    "dispatcherEnabled": false,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-capabilities",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 403
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001003",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001004",
+        "http": 200,
+        "code": 300
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001004/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001004",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "PUT",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001004",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes?groupId=1001004",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001003/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001003/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001004/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001004/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1001004/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/logout",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/info",
+        "http": 200,
+        "code": 401
+      }
+    ]
+  },
+  "browser": {
+    "status": "PASS",
+    "date": "2026-11-29",
+    "origin": "http://127.0.0.1:3000",
+    "url": "/dashboard/job?tab=sites",
+    "browser": "ChatGPT in-app browser",
+    "groupId": "1000003",
+    "nodeIds": [
+      "1001005",
+      "1001006"
+    ],
+    "checks": [
+      "Protocol selector exposes HTTP, HTTPS, SOCKS5 and VLESS",
+      "VLESS replaces endpoint and credential fields with a masked share-link field",
+      "Capability request retry recovers after deploying the new backend, without a page reload",
+      "VLESS core ready message rendered",
+      "Create disabled VLESS node and immediately open edit without reload",
+      "VLESS edit shows endpoint, leaves share-link blank and retains encrypted configuration when saving weight",
+      "Create another node starts with fresh default draft",
+      "Create disabled SOCKS5 node and immediately reopen it with the saved host and port",
+      "Switching SOCKS5 to VLESS hides unrelated fields",
+      "Saving VLESS without a required link shows an actionable validation message",
+      "Switch back to SOCKS5 after validation failure and save successfully without reload",
+      "Reopen the VLESS node and observe weight 2 with blank masked share-link input",
+      "Screenshot inspected: dialog fields and action buttons visible and aligned at desktop viewport",
+      "Both fixture nodes stayed disabled and no probe action was clicked"
+    ],
+    "notRun": [
+      "Real user proxy endpoint",
+      "External TLS or Reality handshake",
+      "New mobile viewport audit"
+    ]
+  },
+  "uiFixtureCleanup": {
+    "status": "PASS",
+    "groupId": "1000003",
+    "nodeIds": [
+      "1001005",
+      "1001006"
+    ],
+    "fixturesArchived": true,
+    "externalProbeRun": false,
+    "evidence": [
+      {
+        "method": "GET",
+        "route": "/api/v1/all/auth/public-key",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/all/auth/login",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000003/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001005/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001005/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001005/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001006/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001006/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-nodes/1001006/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "POST",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000003/archive",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/plugin/checkin/proxy-groups/1000003/settings",
+        "http": 200,
+        "code": 200
+      },
+      {
+        "method": "GET",
+        "route": "/api/v1/admin/job/settings",
+        "http": 200,
+        "code": 200
+      }
+    ]
+  },
+  "services": {
+    "backend": {
+      "pid": 42392,
+      "executable": "C:\\Users\\canace\\.jdks\\temurin-25.0.4.1\\bin\\java.exe",
+      "arguments": [
+        "-Dastral.schema.sync-on-startup=false",
+        "-jar",
+        "F:\\qtMusic\\local\\astral-preview\\artifacts\\astral-server-f3a3604b01110cde.jar",
+        "--spring.profiles.active=preview",
+        "--spring.config.location=classpath:/application.yml,file:///F:/qtMusic/local/astral-preview/application-preview.properties"
+      ],
+      "directory": "F:\\qtMusic\\local\\astral-preview",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\backend.log"
+    },
+    "frontend": {
+      "pid": 38028,
+      "executable": "F:\\qtMusic\\local\\node24\\dist\\node.exe",
+      "arguments": [
+        "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone\\server.js"
+      ],
+      "directory": "C:\\Users\\canace\\AppData\\LocalLow\\AstralCheckin-20261128\\frontend-ui\\.next\\standalone",
+      "log": "F:\\qtMusic\\local\\astral-preview\\logs\\frontend.log"
+    }
+  },
+  "xray": {
+    "version": "26.11.9",
+    "path": "F:/qtMusic/local/xray-v26.11.9/xray.exe",
+    "sha256": "1ca7a2cf61ba2c5d20b21a80d405b57933939751081cb289f07bd8ddf7cc3185"
+  },
+  "boundaries": [
+    "No user proxy node or external website task executed",
+    "VLESS TCP/WS/gRPC forwarding uses real local Xray; TLS/Reality/Vision validated by real core config loading only",
+    "No live remote TLS/Reality handshake, UDP, IPv6 literal, subscriptions, XHTTP, VMess, Shadowsocks or Trojan acceptance",
+    "Dispatcher remains disabled"
+  ]
+}

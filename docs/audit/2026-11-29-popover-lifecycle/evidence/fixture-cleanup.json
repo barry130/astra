@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "evidence": [
+    {
+      "method": "GET",
+      "route": "/api/v1/all/auth/public-key",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/login",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/qt/source-releases?pageNum=1&pageSize=100",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/system/config/page?pageNum=1&pageSize=100",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/v1/admin/system/config/1000001",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/qt/source-releases?pageNum=1&pageSize=100",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/system/config/page?pageNum=1&pageSize=100&configName=%E5%BC%B9%E5%B1%82%E4%BA%A4%E4%BA%92%E5%9B%9E%E5%BD%92%EF%BC%88%E4%B8%B4%E6%97%B6%EF%BC%89",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/all/auth/logout",
+      "http": 200,
+      "code": 200
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "backendReadiness": "UP",
+  "frontendStatus": 200,
+  "listening": [
+    {
+      "LocalPort": 5432,
+      "OwningProcess": 43516
+    },
+    {
+      "LocalPort": 27000,
+      "OwningProcess": 3992
+    },
+    {
+      "LocalPort": 6379,
+      "OwningProcess": 19248
+    },
+    {
+      "LocalPort": 5432,
+      "OwningProcess": 43516
+    },
+    {
+      "LocalPort": 3000,
+      "OwningProcess": 4296
+    }
+  ],
+  "testPostgres": {
+    "stopped": true,
+    "port": 29685,
+    "dataPreserved": true
+  },
+  "dispatcherEnabled": false
+}

@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:3000/dashboard/job?tab=sites",
+  "browser": "ChatGPT in-app browser",
+  "siteExecutor": "BROWSER",
+  "publishedWorkflow": false,
+  "checks": [
+    "AnyRouter account Cookie import shows workflow prerequisite and disabled submit",
+    "Origin, Cookie header and optional localStorage instructions visible",
+    "Synthetic 3520-character Cookie wraps and scrolls inside a fixed-height textarea",
+    "Active Cookie dialog has no horizontal overflow at desktop and 375px",
+    "Viewport restored, test draft cancelled and temporary tab closed"
+  ],
+  "desktop": {
+    "viewport": 1280,
+    "activeDialogClientWidth": 567,
+    "activeDialogScrollWidth": 567,
+    "textareaHeight": 96,
+    "textareaFieldSizing": "fixed"
+  },
+  "mobile": {
+    "viewport": 375,
+    "activeDialogClientWidth": 361,
+    "activeDialogScrollWidth": 361
+  },
+  "userAccountChanged": false,
+  "cookieSubmitted": false,
+  "externalSiteRequested": false
+}

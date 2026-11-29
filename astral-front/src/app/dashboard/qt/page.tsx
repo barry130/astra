@@ -521,7 +521,7 @@ export default function QtAdminPage() {
     <div className="space-y-4">
       <PageHeader
         title="轻听 API 管理"
-        description="面向 qt-uniappx 的音乐 App 后端：签到、收藏与版本更新（astral-plugin 内置 Qt 插件；公告统一走 feedback 插件）"
+        description="管理轻听的版本更新、音源包与下载加速。"
         actions={
           <Space>
             <Button icon={<ReloadOutlined spin={loading} />} onClick={refresh}>

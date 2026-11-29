@@ -293,7 +293,7 @@ export default function HomePage() {
               </Link>
 
               <Link
-                href="/lightlisten/imgbed"
+                href="/files"
                 prefetch={false}
                 className={`${styles.appCard} group bg-card grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-[color:var(--color-border-light)] p-5 sm:gap-6 sm:px-7 sm:py-6`}
               >

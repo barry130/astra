@@ -9,6 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { profileApi, ProfileInfo, ProfileSession, TotpSetupInfo } from '@/api/profile';
 import { encryptPassword } from '@/lib/crypto';
 import { getErrorMessage } from '@/lib/error-message';
+import { formatDateTime } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -245,10 +246,12 @@ function ProfileContent() {
                 {info?.userType}
               </InfoRow>
               <InfoRow variant="inline" label="最后登录">
-                {info?.loginTime ? `${info.loginTime}（IP ${info.loginIp || '-'}）` : '-'}
+                {info?.loginTime
+                  ? `${formatDateTime(info.loginTime)}（IP ${info.loginIp || '-'}）`
+                  : '-'}
               </InfoRow>
               <InfoRow variant="inline" label="密码上次修改">
-                {info?.pwdUpdateTime || '-'}
+                {formatDateTime(info?.pwdUpdateTime)}
               </InfoRow>
               <InfoRow variant="inline" label="动态验证码">
                 <Badge variant={info?.totpEnabled ? 'default' : 'secondary'}>
@@ -428,8 +431,8 @@ function ProfileContent() {
                   sessions.map((s) => (
                     <TableRow key={s.id}>
                       <TableCell>{s.loginIp || '-'}</TableCell>
-                      <TableCell>{s.createTime || '-'}</TableCell>
-                      <TableCell>{s.expireTime || '-'}</TableCell>
+                      <TableCell>{formatDateTime(s.createTime)}</TableCell>
+                      <TableCell>{formatDateTime(s.expireTime)}</TableCell>
                       <TableCell>
                         <Button
                           variant="outline"
