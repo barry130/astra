@@ -29,6 +29,7 @@ COPY pom.xml .
 COPY astral-common/pom.xml astral-common/
 COPY astral-schema/pom.xml astral-schema/
 COPY astral-dao/pom.xml astral-dao/
+COPY astral-job/pom.xml astral-job/
 COPY astral-log/pom.xml astral-log/
 COPY astral-auth/pom.xml astral-auth/
 COPY astral-system/pom.xml astral-system/
@@ -49,6 +50,7 @@ COPY astral-server/pom.xml astral-server/
 COPY astral-common/src astral-common/src
 COPY astral-schema/src astral-schema/src
 COPY astral-dao/src astral-dao/src
+COPY astral-job/src astral-job/src
 COPY astral-log/src astral-log/src
 COPY astral-auth/src astral-auth/src
 COPY astral-system/src astral-system/src

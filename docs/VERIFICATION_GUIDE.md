@@ -31,10 +31,12 @@
 | 管理前端 TS/TSX / 共享组件 | ESLint、Prettier、tsc、相关真实 React/请求行为测试；页面/路由/共享行为变更及全项目交付跑生产构建 | `astral-front/tests/*.test.cjs`，条件表单重点看 `form-lifecycle`、`message-admin-contracts` |
 | Blog | 按锁安装、类型、server/React 回归与隔离构建；公开 URL/canonical/SSR 检查按变更选择 | `test:server`、`test:react`、`build:isolated`，见 [博客说明](../astral-blog/README.md) |
 | 浏览器相关交互 | 环境就绪且已有授权时检查实际 Cookie/CORS、焦点/滚轮/IME、窄屏、下载等涉及行为；不可执行则明确待验 | 合成 DOM/HTTP 只作为补充，不填充浏览器 PASS |
-| 打包 / CI / nginx / Worker | 临时仓库归档、fake Docker 标签顺序、两种 nginx 布局语法、Worker/gateway 边界，按变更执行 | `scripts/test_pack.py`、`scripts/test_release.py`、`scripts/verify-nginx.py` 及各服务测试 |
+| 打包 / CI / nginx / Worker | Docker builder 模块输入完整性、临时仓库归档、fake Docker 标签顺序、两种 nginx 布局语法、Worker/gateway 边界，按变更执行 | `scripts/test_backend_docker.py`、`scripts/test_pack.py`、`scripts/test_release.py`、`scripts/verify-nginx.py` 及各服务测试 |
 | 仅 Markdown/说明性文档 | 相对链接/锚点、命令与现有脚本/配置一致、证据来源、`git diff --check` | 不因纯文档改动重复启动服务或全量构建 |
 
 必须核对同一规则的关联写入口：创建、完整保存、局部修改、开关、批量、删除、AI 工具和初始化。修复一个入口后检索调用链，并记录其余入口已受同一约束或另有回归的依据。
+
+根 POM 新增 Maven 模块时，须同步 `astral-server/Dockerfile` 中该模块的 POM 与源码 `COPY`。执行 `python -m unittest discover -s scripts -p 'test_*.py'` 检查 builder 输入、源码归档和发布顺序；后端打包还须使用 Dockerfile 对应的干净输入执行构建并检查交付 JAR。按 `COPY` 指令暂存后在宿主机打包，只证明这些输入可构建，不能记为 Docker 镜像或 CNB 流水线验收通过。
 
 ## 3. 后端与前端检查命令
 
