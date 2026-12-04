@@ -36,17 +36,17 @@ public final class CheckinBrowserRetentionExtension {
         if (TransactionSynchronizationManager.isActualTransactionActive() || limit < 1 || limit > 1000)
             throw new IllegalArgumentException("Invalid browser retention page");
         List<Object> args = new ArrayList<>();
-        String cursor = "";
-        if (after != null) {
-            cursor = " AND (expires_at,id)>(?,?)";
-            args.add(after.expiresAt());
-            args.add(after.id());
-        }
+        args.add(after == null ? null : after.expiresAt());
+        args.add(after == null ? null : after.expiresAt());
+        args.add(after == null ? null : after.id());
         args.add(limit + 1);
-        List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT id,expires_at FROM checkin_browser_session_candidate WHERE expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'"
-                        + cursor + " ORDER BY expires_at,id LIMIT ?",
-                args.toArray());
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT id,expires_at FROM checkin_browser_session_candidate
+                WHERE expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """, args.toArray());
         int scanned = 0, deleted = 0, protectedCount = 0, gone = 0;
         Cursor next = after;
         for (var row : rows.subList(0, Math.min(limit, rows.size()))) {

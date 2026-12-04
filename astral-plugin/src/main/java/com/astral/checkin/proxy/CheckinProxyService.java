@@ -36,10 +36,6 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public final class CheckinProxyService {
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final String LIVE = "state IN ('ACTIVE','QUARANTINED')";
-    private static final String AUTH_ACTIVE = "('CREATED','PENDING','PROVIDER_AUTHORIZED','EXCHANGING')";
-    private static final String TERMINAL = "('SUCCEEDED','FAILED','TIMED_OUT','CANCELLED','SKIPPED')";
-    private static final String UNRESOLVED = "('PREPARED','SENT','UNKNOWN')";
     private static final String NAMESPACE = CheckinPlugin.ID;
     private static final int TTL_MINUTES = 15;
     private static final int PROBE_LIMIT = 4;
@@ -499,13 +495,12 @@ public final class CheckinProxyService {
             if (account.archived()
                     || authAttemptId == null && !account.enabled()
                     || !Objects.equals(groupId, account.groupId())) throw new ProxyUnavailable();
-            if (authAttemptId != null
-                    && !exists(
-                            "SELECT 1 FROM checkin_auth_attempt a JOIN checkin_account c ON c.id=a.account_id"
-                                    + " WHERE a.id=? AND a.account_id=? AND a.generation=c.auth_generation AND a.state IN "
-                                    + AUTH_ACTIVE,
-                            authAttemptId,
-                            accountId)) throw new ProxyUnavailable();
+            if (authAttemptId != null && !exists("""
+                            SELECT 1 FROM checkin_auth_attempt a
+                            JOIN checkin_account c ON c.id=a.account_id
+                            WHERE a.id=? AND a.account_id=? AND a.generation=c.auth_generation
+                              AND a.state IN ('CREATED','PENDING','PROVIDER_AUTHORIZED','EXCHANGING')
+                            """, authAttemptId, accountId)) throw new ProxyUnavailable();
             if (groupId == null) return ProxyRoute.direct();
             String scope = authAttemptId != null ? "AUTH" : executionId != null ? "EXECUTION" : "SESSION";
             String ref = authAttemptId != null
@@ -654,9 +649,11 @@ public final class CheckinProxyService {
             lockAccount(lease.accountId());
             group(lease.groupId(), true);
             node(lease.nodeId(), true);
-            jdbc.update(
-                    "UPDATE checkin_proxy_lease SET state='QUARANTINED',expires_at=NULL WHERE id=? AND " + LIVE,
-                    lease.id());
+            jdbc.update("""
+                    UPDATE checkin_proxy_lease
+                    SET state='QUARANTINED', expires_at=NULL
+                    WHERE id=? AND state IN ('ACTIVE','QUARANTINED')
+                    """, lease.id());
         });
     }
 
@@ -704,26 +701,29 @@ public final class CheckinProxyService {
                 return;
             }
             boolean done = switch (live.scope()) {
-                case "EXECUTION" ->
-                    exists(
-                            "SELECT 1 FROM job_execution WHERE id=? AND state IN " + TERMINAL
-                                    + " AND NOT has_pending_effects AND (started_at IS NULL OR stopped_at IS NOT NULL)"
-                                    + " AND owner_id IS NULL AND reconcile_owner IS NULL",
-                            live.executionId());
-                case "AUTH" ->
-                    !"QUARANTINED".equals(live.state())
-                            && exists(
-                                    "SELECT 1 FROM checkin_auth_attempt WHERE id=? AND state NOT IN " + AUTH_ACTIVE
-                                            + " AND state NOT IN ('UNKNOWN','VERIFIED') AND lease_owner IS NULL",
-                                    live.authAttemptId());
+                case "EXECUTION" -> exists("""
+                            SELECT 1 FROM job_execution
+                            WHERE id=?
+                              AND state IN ('SUCCEEDED','FAILED','TIMED_OUT','CANCELLED','SKIPPED')
+                              AND NOT has_pending_effects
+                              AND (started_at IS NULL OR stopped_at IS NOT NULL)
+                              AND owner_id IS NULL AND reconcile_owner IS NULL
+                            """, live.executionId());
+                case "AUTH" -> !"QUARANTINED".equals(live.state()) && exists("""
+                                    SELECT 1 FROM checkin_auth_attempt
+                                    WHERE id=?
+                                      AND state NOT IN ('CREATED','PENDING','PROVIDER_AUTHORIZED','EXCHANGING')
+                                      AND state NOT IN ('UNKNOWN','VERIFIED')
+                                      AND lease_owner IS NULL
+                                    """, live.authAttemptId());
                 case "SESSION" ->
                     !"QUARANTINED".equals(live.state())
                             && (live.generation() != account.generation() || account.archived())
-                            && !exists(
-                                    "SELECT 1 FROM checkin_proxy_lease WHERE account_id=?"
-                                            + " AND node_id=? AND scope<>'SESSION' AND " + LIVE,
-                                    live.accountId(),
-                                    live.nodeId());
+                            && !exists("""
+                                    SELECT 1 FROM checkin_proxy_lease
+                                    WHERE account_id=? AND node_id=? AND scope<>'SESSION'
+                                      AND state IN ('ACTIVE','QUARANTINED')
+                                    """, live.accountId(), live.nodeId());
                 default -> false;
             };
             if (done) jdbc.update("UPDATE checkin_proxy_lease SET state='RELEASED',expires_at=NULL WHERE id=?", id);
@@ -1018,7 +1018,9 @@ public final class CheckinProxyService {
 
     private Group group(long id, boolean lock) {
         Group row = first(jdbc.query(
-                "SELECT * FROM checkin_proxy_group WHERE id=? AND deleted_at IS NULL" + (lock ? " FOR UPDATE" : ""),
+                lock
+                        ? "SELECT * FROM checkin_proxy_group WHERE id=? AND deleted_at IS NULL FOR UPDATE"
+                        : "SELECT * FROM checkin_proxy_group WHERE id=? AND deleted_at IS NULL",
                 (rs, number) -> new Group(
                         rs.getLong("id"),
                         rs.getString("name"),
@@ -1045,7 +1047,9 @@ public final class CheckinProxyService {
 
     private Node node(long id, boolean lock) {
         Node row = first(jdbc.query(
-                "SELECT * FROM checkin_proxy_node WHERE id=? AND deleted_at IS NULL" + (lock ? " FOR UPDATE" : ""),
+                lock
+                        ? "SELECT * FROM checkin_proxy_node WHERE id=? AND deleted_at IS NULL FOR UPDATE"
+                        : "SELECT * FROM checkin_proxy_node WHERE id=? AND deleted_at IS NULL",
                 (rs, number) -> new Node(
                         rs.getLong("id"),
                         rs.getLong("group_id"),
@@ -1076,11 +1080,10 @@ public final class CheckinProxyService {
     }
 
     private Lease findLease(String scope, String ref) {
-        return first(jdbc.query(
-                "SELECT * FROM checkin_proxy_lease WHERE scope=? AND scope_ref=? AND " + LIVE,
-                CheckinProxyService::lease,
-                scope,
-                ref));
+        return first(jdbc.query("""
+                SELECT * FROM checkin_proxy_lease
+                WHERE scope=? AND scope_ref=? AND state IN ('ACTIVE','QUARANTINED')
+                """, CheckinProxyService::lease, scope, ref));
     }
 
     private Lease leaseById(long id) {
@@ -1124,11 +1127,11 @@ public final class CheckinProxyService {
     }
 
     private boolean unresolved(Lease lease) {
-        return exists(
-                        "SELECT 1 FROM checkin_operation WHERE (proxy_lease_id=? OR execution_id=?) AND state IN "
-                                + UNRESOLVED,
-                        lease.id(),
-                        lease.executionId())
+        return exists("""
+                        SELECT 1 FROM checkin_operation
+                        WHERE (proxy_lease_id=? OR execution_id=?)
+                          AND state IN ('PREPARED','SENT','UNKNOWN')
+                        """, lease.id(), lease.executionId())
                 || lease.authAttemptId() != null
                         && exists(
                                 "SELECT 1 FROM checkin_auth_attempt WHERE id=? AND state='UNKNOWN'",
@@ -1136,11 +1139,17 @@ public final class CheckinProxyService {
     }
 
     private boolean groupInUse(long id) {
-        return exists("SELECT 1 FROM checkin_proxy_lease WHERE group_id=? AND " + LIVE, id);
+        return exists("""
+                SELECT 1 FROM checkin_proxy_lease
+                WHERE group_id=? AND state IN ('ACTIVE','QUARANTINED')
+                """, id);
     }
 
     private boolean liveNode(long id) {
-        return exists("SELECT 1 FROM checkin_proxy_lease WHERE node_id=? AND " + LIVE, id);
+        return exists("""
+                SELECT 1 FROM checkin_proxy_lease
+                WHERE node_id=? AND state IN ('ACTIVE','QUARANTINED')
+                """, id);
     }
 
     private boolean exists(String sql, Object... args) {

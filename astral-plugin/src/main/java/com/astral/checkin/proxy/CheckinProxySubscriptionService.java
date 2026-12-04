@@ -203,8 +203,17 @@ public final class CheckinProxySubscriptionService {
 
     private GroupState group(long groupId, boolean lock) {
         List<GroupState> rows = jdbc.query(
-                "SELECT version,archived_at,subscription_url_cipher,subscription_preview_cipher,subscription_updated_at FROM checkin_proxy_group WHERE id=? AND deleted_at IS NULL"
-                        + (lock ? " FOR UPDATE" : ""),
+                lock ? """
+                          SELECT version,archived_at,subscription_url_cipher,subscription_preview_cipher,
+                                 subscription_updated_at
+                          FROM checkin_proxy_group
+                          WHERE id=? AND deleted_at IS NULL FOR UPDATE
+                          """ : """
+                          SELECT version,archived_at,subscription_url_cipher,subscription_preview_cipher,
+                                 subscription_updated_at
+                          FROM checkin_proxy_group
+                          WHERE id=? AND deleted_at IS NULL
+                          """,
                 (row, number) -> new GroupState(
                         row.getInt("version"),
                         row.getObject("archived_at") != null,

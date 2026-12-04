@@ -38,13 +38,15 @@ import tools.jackson.databind.json.JsonMapper;
 /** Admin commands share namespace authorization, parent locks, receipts and immutable public projections. */
 @Service
 public final class JobExecutionAdminService {
-    private static final String NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
-    private static final String COLUMNS =
-            "id,definition_id,trigger_id,state,outcome,reason_code,source,scheduled_for,available_at,"
-                    + "deadline_at,started_at,finished_at,cancel_requested_at,attempt_count,retry_count,effective_priority,definition_version,"
-                    + "schedule_version,calendar_version,business_date,next_reconcile_at,reconcile_attempts,reconcile_reason,log_state,"
-                    + "lease_until,next_check_at,owner_epoch,retry_of_execution_id,version";
+    private static final String EXECUTION_BY_ID_SQL = """
+            SELECT id,definition_id,trigger_id,state,outcome,reason_code,source,scheduled_for,available_at,
+                   deadline_at,started_at,finished_at,cancel_requested_at,attempt_count,retry_count,
+                   effective_priority,definition_version,schedule_version,calendar_version,business_date,
+                   next_reconcile_at,reconcile_attempts,reconcile_reason,log_state,lease_until,next_check_at,
+                   owner_epoch,retry_of_execution_id,version
+            FROM job_execution WHERE id=?
+            """;
     private final JdbcTemplate jdbc;
     private final JobExecutionMapper executions;
     private final JobCommandReceiptMapper receipts;
@@ -102,63 +104,71 @@ public final class JobExecutionAdminService {
 
     public Page page(int pageNum, int pageSize, Long definitionId, String namespace, String state, boolean queue) {
         if (pageNum < 1 || pageSize < 1 || pageSize > 100) throw new IllegalArgumentException("Invalid page bounds");
-        StringBuilder where = new StringBuilder(" WHERE 1=1");
-        List<Object> args = new ArrayList<>();
-        if (definitionId != null) {
-            where.append(" AND e.definition_id=?");
-            args.add(definitionId);
-        }
-        if (namespace != null && !namespace.isBlank()) {
-            where.append(" AND d.owner_namespace=?");
-            args.add(namespace);
-        }
-        if (state != null && !state.isBlank()) {
-            where.append(" AND e.state=?");
-            args.add(state);
-        }
-        if (queue)
-            where.append(
-                    " AND e.state IN ('READY','SCHEDULED','RUNNING','BLOCKED','WAITING_AUTH','RETRY_WAIT','UNKNOWN')");
-        Long total = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM job_execution e JOIN job_definition d ON d.id=e.definition_id" + where,
-                Long.class,
-                args.toArray());
-        var pageArgs = new ArrayList<>(args);
+        String namespaceFilter = namespace == null || namespace.isBlank() ? null : namespace;
+        String stateFilter = state == null || state.isBlank() ? null : state;
+        Object[] filterArgs = {
+            definitionId, definitionId, namespaceFilter, namespaceFilter, stateFilter, stateFilter, queue
+        };
+        Long total = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM job_execution e JOIN job_definition d ON d.id=e.definition_id
+                WHERE (CAST(? AS bigint) IS NULL OR e.definition_id=?)
+                  AND (CAST(? AS text) IS NULL OR d.owner_namespace=?)
+                  AND (CAST(? AS text) IS NULL OR e.state=?)
+                  AND (CAST(? AS boolean) = FALSE
+                       OR e.state IN ('READY','SCHEDULED','RUNNING','BLOCKED','WAITING_AUTH','RETRY_WAIT','UNKNOWN'))
+                """, Long.class, filterArgs);
+        var pageArgs = new ArrayList<>(java.util.Arrays.asList(filterArgs));
         pageArgs.add(pageSize);
         pageArgs.add((long) (pageNum - 1) * pageSize);
-        String selected = java.util.Arrays.stream(COLUMNS.split(","))
-                .map(column -> "e." + column)
-                .collect(java.util.stream.Collectors.joining(","));
-        List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT " + selected + " FROM job_execution e JOIN job_definition d ON d.id=e.definition_id" + where
-                        + (queue ? " ORDER BY e.effective_priority DESC,e.scheduled_for,e.id" : " ORDER BY e.id DESC")
-                        + " LIMIT ? OFFSET ?",
-                pageArgs.toArray());
+        String pageSql = queue ? """
+                  SELECT e.id,e.definition_id,e.trigger_id,e.state,e.outcome,e.reason_code,e.source,e.scheduled_for,
+                         e.available_at,e.deadline_at,e.started_at,e.finished_at,e.cancel_requested_at,e.attempt_count,
+                         e.retry_count,e.effective_priority,e.definition_version,e.schedule_version,e.calendar_version,
+                         e.business_date,e.next_reconcile_at,e.reconcile_attempts,e.reconcile_reason,e.log_state,
+                         e.lease_until,e.next_check_at,e.owner_epoch,e.retry_of_execution_id,e.version
+                  FROM job_execution e JOIN job_definition d ON d.id=e.definition_id
+                  WHERE (CAST(? AS bigint) IS NULL OR e.definition_id=?)
+                    AND (CAST(? AS text) IS NULL OR d.owner_namespace=?)
+                    AND (CAST(? AS text) IS NULL OR e.state=?)
+                    AND (CAST(? AS boolean) = FALSE
+                         OR e.state IN ('READY','SCHEDULED','RUNNING','BLOCKED','WAITING_AUTH','RETRY_WAIT','UNKNOWN'))
+                  ORDER BY e.effective_priority DESC,e.scheduled_for,e.id LIMIT ? OFFSET ?
+                  """ : """
+                  SELECT e.id,e.definition_id,e.trigger_id,e.state,e.outcome,e.reason_code,e.source,e.scheduled_for,
+                         e.available_at,e.deadline_at,e.started_at,e.finished_at,e.cancel_requested_at,e.attempt_count,
+                         e.retry_count,e.effective_priority,e.definition_version,e.schedule_version,e.calendar_version,
+                         e.business_date,e.next_reconcile_at,e.reconcile_attempts,e.reconcile_reason,e.log_state,
+                         e.lease_until,e.next_check_at,e.owner_epoch,e.retry_of_execution_id,e.version
+                  FROM job_execution e JOIN job_definition d ON d.id=e.definition_id
+                  WHERE (CAST(? AS bigint) IS NULL OR e.definition_id=?)
+                    AND (CAST(? AS text) IS NULL OR d.owner_namespace=?)
+                    AND (CAST(? AS text) IS NULL OR e.state=?)
+                    AND (CAST(? AS boolean) = FALSE
+                         OR e.state IN ('READY','SCHEDULED','RUNNING','BLOCKED','WAITING_AUTH','RETRY_WAIT','UNKNOWN'))
+                  ORDER BY e.id DESC LIMIT ? OFFSET ?
+                  """;
+        List<Map<String, Object>> rows = jdbc.queryForList(pageSql, pageArgs.toArray());
         for (Map<String, Object> row : rows) authorize(require(((Number) row.get("id")).longValue()), "VIEW");
         return new Page(rows.stream().map(this::projection).toList(), total == null ? 0 : total, pageNum, pageSize);
     }
 
     public List<Map<String, Object>> attempts(long id) {
         authorize(require(id), "VIEW");
-        return jdbc
-                .queryForList(
-                        "SELECT id,attempt_no,kind,state,started_at,finished_at,attempt_deadline_at,duration_ms,error_category,error_code,summary,owner_epoch "
-                                + "FROM job_attempt WHERE execution_id=? ORDER BY attempt_no LIMIT 1000",
-                        id)
-                .stream()
-                .map(this::projection)
-                .toList();
+        return jdbc.queryForList("""
+                        SELECT id,attempt_no,kind,state,started_at,finished_at,attempt_deadline_at,duration_ms,
+                               error_category,error_code,summary,owner_epoch
+                        FROM job_attempt WHERE execution_id=? ORDER BY attempt_no LIMIT 1000
+                        """, id).stream().map(this::projection).toList();
     }
 
     public Map<String, Object> logs(long id, long afterSequence) {
         if (afterSequence < 0) throw new IllegalArgumentException("Invalid log cursor");
         JobExecution execution = require(id);
         authorize(execution, "VIEW");
-        List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT id,attempt_id,sequence_no,occurred_at,phase,step_id,level,event_code,elapsed_ms,detail_json "
-                        + "FROM job_run_log WHERE execution_id=? AND sequence_no>? ORDER BY sequence_no LIMIT 501",
-                id,
-                afterSequence);
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT id,attempt_id,sequence_no,occurred_at,phase,step_id,level,event_code,elapsed_ms,detail_json
+                FROM job_run_log WHERE execution_id=? AND sequence_no>? ORDER BY sequence_no LIMIT 501
+                """, id, afterSequence);
         boolean more = rows.size() > 500;
         if (more) rows = rows.subList(0, 500);
         long next = rows.isEmpty() ? afterSequence : ((Number) rows.getLast().get("sequence_no")).longValue();
@@ -260,12 +270,12 @@ public final class JobExecutionAdminService {
             if (!"UNKNOWN".equals(execution.getState()))
                 throw new IllegalArgumentException("Only UNKNOWN executions can be reconciled");
             LocalDateTime now = now();
-            jdbc.update(
-                    "UPDATE job_execution SET reconcile_mode='AUTO',next_reconcile_at=?,reconcile_reason='MANUAL_REQUEST',"
-                            + "version=version+1,update_time=? WHERE id=?",
-                    now,
-                    now,
-                    id);
+            jdbc.update("""
+                    UPDATE job_execution
+                    SET reconcile_mode='AUTO',next_reconcile_at=?,reconcile_reason='MANUAL_REQUEST',
+                        version=version+1,update_time=?
+                    WHERE id=?
+                    """, now, now, id);
             return commandView(id);
         });
     }
@@ -401,8 +411,7 @@ public final class JobExecutionAdminService {
     }
 
     private Map<String, Object> commandView(long id) {
-        Map<String, Object> view =
-                projection(jdbc.queryForMap("SELECT " + COLUMNS + " FROM job_execution WHERE id=?", id));
+        Map<String, Object> view = projection(jdbc.queryForMap(EXECUTION_BY_ID_SQL, id));
         String proof = stopProof(id);
         if (proof != null) view.put("stopProof", proof);
         return view;
@@ -426,7 +435,8 @@ public final class JobExecutionAdminService {
     }
 
     private LocalDateTime now() {
-        return Objects.requireNonNull(jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class));
+        return Objects.requireNonNull(
+                jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class));
     }
 
     private Map<String, Object> projection(Map<String, Object> row) {

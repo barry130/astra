@@ -84,12 +84,12 @@ final class CapacityMetricsRecorder implements AutoCloseable {
         jdbc.query("SELECT state, COUNT(*) FROM job_execution GROUP BY state", row -> {
             state.put("executions_" + row.getString(1), row.getLong(2));
         });
-        state.put(
-                "executions_readyOldestSeconds",
-                jdbc.queryForObject(
-                        "SELECT COALESCE(EXTRACT(EPOCH FROM ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - MIN(create_time))), 0)"
-                                + " FROM job_execution WHERE state='READY'",
-                        Double.class));
+        state.put("executions_readyOldestSeconds", jdbc.queryForObject("""
+                        SELECT COALESCE(
+                            EXTRACT(EPOCH FROM ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - MIN(create_time))), 0)
+                        FROM job_execution
+                        WHERE state='READY'
+                        """, Double.class));
         state.put(
                 "outbox_pending",
                 jdbc.queryForObject("SELECT COUNT(*) FROM job_outbox WHERE state='PENDING'", Long.class));
@@ -98,13 +98,16 @@ final class CapacityMetricsRecorder implements AutoCloseable {
                 jdbc.queryForObject("SELECT COUNT(*) FROM job_attempt WHERE state='RUNNING'", Integer.class));
         state.put("attempts_total", jdbc.queryForObject("SELECT COUNT(*) FROM job_attempt", Long.class));
         // In-flight executions per kind: the real per-pool occupancy evidence.
-        jdbc.query(
-                "SELECT d.handler_type, COUNT(*) FROM job_attempt a JOIN job_execution e ON e.id=a.execution_id"
-                        + " JOIN job_definition d ON d.id=e.definition_id"
-                        + " WHERE a.state='RUNNING' GROUP BY d.handler_type",
-                row -> {
-                    state.put("running_" + row.getString(1), row.getLong(2));
-                });
+        jdbc.query("""
+                SELECT d.handler_type, COUNT(*)
+                FROM job_attempt a
+                JOIN job_execution e ON e.id=a.execution_id
+                JOIN job_definition d ON d.id=e.definition_id
+                WHERE a.state='RUNNING'
+                GROUP BY d.handler_type
+                """, row -> {
+            state.put("running_" + row.getString(1), row.getLong(2));
+        });
         postgresActivity(state);
         // Test-side reference transaction: how fast a single small transaction completes right now.
         long begin = System.nanoTime();
@@ -119,25 +122,27 @@ final class CapacityMetricsRecorder implements AutoCloseable {
                 jdbc.queryForObject(
                         "SELECT COUNT(*) FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND state='active'",
                         Integer.class));
-        state.put(
-                "pgIdleInTransaction",
-                jdbc.queryForObject(
-                        "SELECT COUNT(*) FROM pg_stat_activity WHERE pid<>pg_backend_pid()"
-                                + " AND state='idle in transaction'",
-                        Integer.class));
-        jdbc.query(
-                "SELECT COALESCE(wait_event_type,'none'), COUNT(*) FROM pg_stat_activity"
-                        + " WHERE pid<>pg_backend_pid() GROUP BY wait_event_type",
-                row -> {
-                    state.put("pgWait_" + row.getString(1), row.getLong(2));
-                });
+        state.put("pgIdleInTransaction", jdbc.queryForObject("""
+                        SELECT COUNT(*)
+                        FROM pg_stat_activity
+                        WHERE pid<>pg_backend_pid() AND state='idle in transaction'
+                        """, Integer.class));
+        jdbc.query("""
+                SELECT COALESCE(wait_event_type,'none'), COUNT(*)
+                FROM pg_stat_activity
+                WHERE pid<>pg_backend_pid()
+                GROUP BY wait_event_type
+                """, row -> {
+            state.put("pgWait_" + row.getString(1), row.getLong(2));
+        });
         // Concurrency of job-table transactions is the <=8 database transaction budget.
-        state.put(
-                "pgJobTransactions",
-                jdbc.queryForObject(
-                        "SELECT COUNT(*) FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND state IN ('active','idle in transaction')"
-                                + " AND query ILIKE '%job_%'",
-                        Integer.class));
+        state.put("pgJobTransactions", jdbc.queryForObject("""
+                        SELECT COUNT(*)
+                        FROM pg_stat_activity
+                        WHERE pid<>pg_backend_pid()
+                          AND state IN ('active','idle in transaction')
+                          AND query ILIKE '%job_%'
+                        """, Integer.class));
     }
 
     private Map<String, Object> nodeState(CapacityTestNode node) {
@@ -197,8 +202,13 @@ final class CapacityMetricsRecorder implements AutoCloseable {
     Map<String, Map<String, Long>> executionKinds(long firstDefinition, long lastDefinition) {
         Map<String, Map<String, Long>> kinds = new LinkedHashMap<>();
         jdbc.query(
-                "SELECT d.handler_type, e.state, COUNT(*) FROM job_execution e JOIN job_definition d ON d.id=e.definition_id"
-                        + " WHERE e.definition_id BETWEEN ? AND ? GROUP BY d.handler_type, e.state",
+                """
+                SELECT d.handler_type, e.state, COUNT(*)
+                FROM job_execution e
+                JOIN job_definition d ON d.id=e.definition_id
+                WHERE e.definition_id BETWEEN ? AND ?
+                GROUP BY d.handler_type, e.state
+                """,
                 row -> {
                     kinds.computeIfAbsent(row.getString(1), ignored -> new LinkedHashMap<>())
                             .put(row.getString(2), row.getLong(3));
@@ -210,10 +220,12 @@ final class CapacityMetricsRecorder implements AutoCloseable {
 
     /** Registered live worker nodes; the acceptance needs two distinct node identities. */
     int liveNodes() {
-        Integer live = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM job_node WHERE state='ACTIVE'"
-                        + " AND heartbeat_at > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - INTERVAL '30 seconds'",
-                Integer.class);
+        Integer live = jdbc.queryForObject("""
+                SELECT COUNT(*)
+                FROM job_node
+                WHERE state='ACTIVE'
+                  AND heartbeat_at > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - INTERVAL '30 seconds'
+                """, Integer.class);
         return live == null ? 0 : live;
     }
 
@@ -224,40 +236,40 @@ final class CapacityMetricsRecorder implements AutoCloseable {
 
     /** Materialization latency: execution creation minus scheduled fire time, in seconds percentiles. */
     Map<String, Double> materializationLatency(long firstDefinition, long lastDefinition) {
-        return percentiles(
-                "SELECT EXTRACT(EPOCH FROM (e.create_time - e.scheduled_for)) FROM job_execution e"
-                        + " WHERE e.trigger_id IS NOT NULL AND e.definition_id BETWEEN ? AND ?",
-                firstDefinition,
-                lastDefinition);
+        return percentiles("""
+                SELECT EXTRACT(EPOCH FROM (e.create_time - e.scheduled_for))
+                FROM job_execution e
+                WHERE e.trigger_id IS NOT NULL AND e.definition_id BETWEEN ? AND ?
+                """, firstDefinition, lastDefinition);
     }
 
     /** Queue wait: first execute attempt start minus execution creation, in seconds percentiles. */
     Map<String, Double> queueWait(long firstDefinition, long lastDefinition) {
-        return percentiles(
-                "SELECT EXTRACT(EPOCH FROM (a.started_at - e.create_time)) FROM job_attempt a"
-                        + " JOIN job_execution e ON e.id=a.execution_id"
-                        + " WHERE a.kind='EXECUTE' AND a.attempt_no=1 AND e.definition_id BETWEEN ? AND ?",
-                firstDefinition,
-                lastDefinition);
+        return percentiles("""
+                SELECT EXTRACT(EPOCH FROM (a.started_at - e.create_time))
+                FROM job_attempt a
+                JOIN job_execution e ON e.id=a.execution_id
+                WHERE a.kind='EXECUTE' AND a.attempt_no=1 AND e.definition_id BETWEEN ? AND ?
+                """, firstDefinition, lastDefinition);
     }
 
     /** End-to-end execution duration, in seconds percentiles. */
     Map<String, Double> executionDuration(long firstDefinition, long lastDefinition) {
-        return percentiles(
-                "SELECT EXTRACT(EPOCH FROM (e.finished_at - e.create_time)) FROM job_execution e"
-                        + " WHERE e.finished_at IS NOT NULL AND e.definition_id BETWEEN ? AND ?",
-                firstDefinition,
-                lastDefinition);
+        return percentiles("""
+                SELECT EXTRACT(EPOCH FROM (e.finished_at - e.create_time))
+                FROM job_execution e
+                WHERE e.finished_at IS NOT NULL AND e.definition_id BETWEEN ? AND ?
+                """, firstDefinition, lastDefinition);
     }
 
     /** Execute-attempt duration including external I/O, in milliseconds. */
     Map<String, Double> attemptDurationMillis(long firstDefinition, long lastDefinition) {
-        return percentiles(
-                "SELECT EXTRACT(EPOCH FROM (a.finished_at - a.started_at)) * 1000 FROM job_attempt a"
-                        + " JOIN job_execution e ON e.id=a.execution_id"
-                        + " WHERE a.kind='EXECUTE' AND a.finished_at IS NOT NULL AND e.definition_id BETWEEN ? AND ?",
-                firstDefinition,
-                lastDefinition);
+        return percentiles("""
+                SELECT EXTRACT(EPOCH FROM (a.finished_at - a.started_at)) * 1000
+                FROM job_attempt a
+                JOIN job_execution e ON e.id=a.execution_id
+                WHERE a.kind='EXECUTE' AND a.finished_at IS NOT NULL AND e.definition_id BETWEEN ? AND ?
+                """, firstDefinition, lastDefinition);
     }
 
     private Map<String, Double> percentiles(String sql, Object... arguments) {
@@ -290,8 +302,13 @@ final class CapacityMetricsRecorder implements AutoCloseable {
     Map<String, Map<String, Long>> failureClassification(long firstDefinition, long lastDefinition) {
         Map<String, Map<String, Long>> failures = new LinkedHashMap<>();
         jdbc.query(
-                "SELECT e.state, e.reason_code, COUNT(*) FROM job_execution e WHERE e.definition_id BETWEEN ? AND ?"
-                        + " AND e.state NOT IN ('SUCCEEDED','SKIPPED') GROUP BY e.state, e.reason_code",
+                """
+                SELECT e.state, e.reason_code, COUNT(*)
+                FROM job_execution e
+                WHERE e.definition_id BETWEEN ? AND ?
+                  AND e.state NOT IN ('SUCCEEDED','SKIPPED')
+                GROUP BY e.state, e.reason_code
+                """,
                 row -> {
                     failures.computeIfAbsent(row.getString(1), ignored -> new LinkedHashMap<>())
                             .put(String.valueOf(row.getString(2)), row.getLong(3));
@@ -313,13 +330,11 @@ final class CapacityMetricsRecorder implements AutoCloseable {
                         lastDefinition,
                         Timestamp.from(burstAt)));
         Double maxOffsetSeconds = jdbc.queryForObject(
-                "SELECT COALESCE(MAX(EXTRACT(EPOCH FROM (create_time - ?))), 0) FROM job_execution"
-                        + " WHERE definition_id BETWEEN ? AND ? AND scheduled_for=?",
-                Double.class,
-                Timestamp.from(burstAt),
-                firstDefinition,
-                lastDefinition,
-                Timestamp.from(burstAt));
+                """
+                SELECT COALESCE(MAX(EXTRACT(EPOCH FROM (create_time - ?))), 0)
+                FROM job_execution
+                WHERE definition_id BETWEEN ? AND ? AND scheduled_for=?
+                """, Double.class, Timestamp.from(burstAt), firstDefinition, lastDefinition, Timestamp.from(burstAt));
         result.put("maxMaterializationSeconds", maxOffsetSeconds == null ? 0 : maxOffsetSeconds);
         return result;
     }

@@ -43,7 +43,6 @@ final class JobLogBuffer implements AutoCloseable {
     private static final int RESERVED = 1_000;
     private static final int MAX_BYTES = 16_384;
     private static final Set<String> TERMINAL = Set.of("SUCCEEDED", "FAILED", "TIMED_OUT", "CANCELLED", "SKIPPED");
-    private static final String NOW = "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')";
     private final Object gate = new Object();
     private final ArrayDeque<Entry> queue = new ArrayDeque<>();
     private final Map<Source, Loss> dropped = new LinkedHashMap<>();
@@ -296,7 +295,7 @@ final class JobLogBuffer implements AutoCloseable {
             long startedAt = System.nanoTime();
             Set<Long> ids = new TreeSet<>(closeBatch);
             entries.forEach(entry -> ids.add(entry.source().executionId()));
-            LocalDateTime now = jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class);
+            LocalDateTime now = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class);
             for (Long id : ids) {
                 applyRemainingBudget(startedAt);
                 List<JobExecution> found = jdbc.query(
@@ -357,7 +356,8 @@ final class JobLogBuffer implements AutoCloseable {
         long remaining = TimeUnit.MILLISECONDS.toNanos(500) - (System.nanoTime() - startedAt);
         if (remaining <= 0) throw new TransientDataAccessResourceException("Job log batch exceeded its SQL budget");
         long millis = Math.max(1, TimeUnit.NANOSECONDS.toMillis(remaining));
-        jdbc.execute("SET LOCAL statement_timeout='" + millis + "ms'");
+        jdbc.queryForObject(
+                "SELECT set_config('statement_timeout', ?, true)", String.class, Long.toString(millis) + "ms");
     }
 
     private boolean valid(JobExecution execution, JobAttempt attempt, Source source, LocalDateTime now) {
@@ -402,13 +402,15 @@ final class JobLogBuffer implements AutoCloseable {
         return Objects.requireNonNull(transactions.execute(status -> {
             jdbc.execute("SET LOCAL lock_timeout='50ms'");
             jdbc.execute("SET LOCAL statement_timeout='500ms'");
-            LocalDateTime now = jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class);
-            List<JobExecution> overdue = jdbc.query(
-                    "SELECT * FROM job_execution WHERE log_state='OPEN' AND state IN "
-                            + "('SUCCEEDED','FAILED','TIMED_OUT','CANCELLED','SKIPPED') AND finished_at < " + NOW
-                            + "-INTERVAL '2 seconds' ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED",
-                    BeanPropertyRowMapper.newInstance(JobExecution.class),
-                    Math.min(limit, BATCH_SIZE));
+            LocalDateTime now = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class);
+            List<JobExecution> overdue =
+                    jdbc.query("""
+                    SELECT * FROM job_execution
+                    WHERE log_state='OPEN'
+                      AND state IN ('SUCCEEDED','FAILED','TIMED_OUT','CANCELLED','SKIPPED')
+                      AND finished_at < CURRENT_TIMESTAMP AT TIME ZONE 'UTC' - INTERVAL '2 seconds'
+                    ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+                    """, BeanPropertyRowMapper.newInstance(JobExecution.class), Math.min(limit, BATCH_SIZE));
             for (JobExecution execution : overdue) {
                 gap(execution, null, "TERMINAL_FLUSH_NOT_CONFIRMED", now);
                 jdbc.update(
@@ -458,12 +460,13 @@ final class JobLogBuffer implements AutoCloseable {
             LocalDateTime committed,
             long startedAt) {
         applyRemainingBudget(startedAt);
-        Map<String, Object> allocated = jdbc.queryForMap(
-                "UPDATE job_execution SET next_log_seq=next_log_seq+1,log_last_committed_at=? "
-                        + "WHERE id=? RETURNING next_log_seq,"
-                        + "COALESCE((snapshot_json::jsonb #>> '{policy,retention,logDays}')::integer,0) AS log_days",
-                committed,
-                executionId);
+        Map<String, Object> allocated = jdbc.queryForMap("""
+                UPDATE job_execution
+                SET next_log_seq=next_log_seq+1,log_last_committed_at=?
+                WHERE id=?
+                RETURNING next_log_seq,
+                          COALESCE((snapshot_json::jsonb #>> '{policy,retention,logDays}')::integer,0) AS log_days
+                """, committed, executionId);
         long sequence = ((Number) allocated.get("next_log_seq")).longValue();
         int retentionDays = ((Number) allocated.get("log_days")).intValue();
         JobRunLog log = new JobRunLog();

@@ -52,9 +52,15 @@ class JobLogConcurrencyPostgresTest {
             assertEquals(1L, fixture.countLogs("WARM_DETAIL"));
             fixture.jdbc.update("DELETE FROM job_run_log WHERE execution_id=1");
             fixture.jdbc.update("UPDATE job_execution SET next_log_seq=0,log_last_committed_at=NULL WHERE id=1");
-            fixture.jdbc.execute("CREATE FUNCTION delay_budget_details() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN "
-                    + "IF NEW.event_code='BUDGET_FIRST' THEN PERFORM pg_sleep(0.4); "
-                    + "ELSIF NEW.event_code='BUDGET_SECOND' THEN PERFORM pg_sleep(0.3); END IF; RETURN NEW; END $$");
+            fixture.jdbc.execute("""
+                    CREATE FUNCTION delay_budget_details() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN
+                        IF NEW.event_code='BUDGET_FIRST' THEN PERFORM pg_sleep(0.4);
+                        ELSIF NEW.event_code='BUDGET_SECOND' THEN PERFORM pg_sleep(0.3);
+                        END IF;
+                        RETURN NEW;
+                    END $$
+                    """);
             fixture.jdbc.execute(
                     "CREATE TRIGGER delay_budget_details BEFORE INSERT ON job_run_log FOR EACH ROW EXECUTE FUNCTION delay_budget_details()");
             try {

@@ -22,7 +22,6 @@ public final class JobQueueMetrics implements ApplicationListener<ApplicationRea
     private static final List<String> ACTIVE_STATES =
             List.of("READY", "RUNNING", "SCHEDULED", "BLOCKED", "RETRY_WAIT", "WAITING_AUTH", "UNKNOWN");
     private static final List<String> OUTBOX_STATES = List.of("PENDING", "PARTIAL", "PENDING_MANUAL");
-    private static final String NOW = "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')";
     private final JdbcTemplate jdbc;
     private final AtomicBoolean started = new AtomicBoolean();
     private final ScheduledExecutorService sampler = Executors.newSingleThreadScheduledExecutor(
@@ -75,39 +74,46 @@ public final class JobQueueMetrics implements ApplicationListener<ApplicationRea
             Map<String, Double> next = new HashMap<>();
             ACTIVE_STATES.forEach(state -> next.put("queue." + state, 0.0));
             OUTBOX_STATES.forEach(state -> next.put("outbox." + state, 0.0));
-            jdbc.query(
-                    "SELECT state,COUNT(*) FROM job_execution WHERE state IN "
-                            + "('READY','RUNNING','SCHEDULED','BLOCKED','RETRY_WAIT','WAITING_AUTH','UNKNOWN') GROUP BY state",
-                    row -> {
-                        next.put("queue." + row.getString(1), row.getDouble(2));
-                    });
-            jdbc.query(
-                    "SELECT state,COUNT(*) FROM job_outbox WHERE state IN "
-                            + "('PENDING','PARTIAL','PENDING_MANUAL') GROUP BY state",
-                    row -> {
-                        next.put("outbox." + row.getString(1), row.getDouble(2));
-                    });
-            next.put(
-                    "queue.oldest.seconds",
-                    number("SELECT GREATEST(0,COALESCE(EXTRACT(EPOCH FROM (" + NOW
-                            + "-MIN(ready_since))),0)) FROM job_execution WHERE state='READY' AND available_at<="
-                            + NOW));
+            jdbc.query("""
+                    SELECT state,COUNT(*) FROM job_execution
+                    WHERE state IN ('READY','RUNNING','SCHEDULED','BLOCKED','RETRY_WAIT','WAITING_AUTH','UNKNOWN')
+                    GROUP BY state
+                    """, row -> {
+                next.put("queue." + row.getString(1), row.getDouble(2));
+            });
+            jdbc.query("""
+                    SELECT state,COUNT(*) FROM job_outbox
+                    WHERE state IN ('PENDING','PARTIAL','PENDING_MANUAL')
+                    GROUP BY state
+                    """, row -> {
+                next.put("outbox." + row.getString(1), row.getDouble(2));
+            });
+            next.put("queue.oldest.seconds", number("""
+                            SELECT GREATEST(0,COALESCE(EXTRACT(EPOCH FROM (
+                                CURRENT_TIMESTAMP AT TIME ZONE 'UTC' - MIN(ready_since))),0))
+                            FROM job_execution
+                            WHERE state='READY'
+                              AND available_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            """));
             // The oldest UNKNOWN attempt has an immutable completion time; reconciliation updates do not reset it.
-            next.put(
-                    "unknown.oldest.seconds",
-                    number("SELECT GREATEST(0,COALESCE(EXTRACT(EPOCH FROM ("
-                            + NOW
-                            + "-MIN(a.finished_at))),0)) FROM job_attempt a JOIN job_execution e ON e.id=a.execution_id "
-                            + "WHERE e.state='UNKNOWN' AND a.state IN ('UNKNOWN','LOST')"));
-            next.put(
-                    "trigger.due",
-                    number("SELECT COUNT(*) FROM job_trigger t JOIN job_definition d ON d.id=t.definition_id "
-                            + "WHERE t.status='ACTIVE' AND d.status='ACTIVE' AND t.next_fire_at<=" + NOW));
+            next.put("unknown.oldest.seconds", number("""
+                            SELECT GREATEST(0,COALESCE(EXTRACT(EPOCH FROM (
+                                CURRENT_TIMESTAMP AT TIME ZONE 'UTC' - MIN(a.finished_at))),0))
+                            FROM job_attempt a
+                            JOIN job_execution e ON e.id=a.execution_id
+                            WHERE e.state='UNKNOWN' AND a.state IN ('UNKNOWN','LOST')
+                            """));
+            next.put("trigger.due", number("""
+                            SELECT COUNT(*) FROM job_trigger t
+                            JOIN job_definition d ON d.id=t.definition_id
+                            WHERE t.status='ACTIVE' AND d.status='ACTIVE'
+                              AND t.next_fire_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            """));
             next.put("permit.quarantined", number("SELECT COUNT(*) FROM job_permit WHERE state='QUARANTINED'"));
-            next.put(
-                    "resource.rate.waiting",
-                    number("SELECT COUNT(*) FROM job_execution "
-                            + "WHERE state='BLOCKED' AND reason_code='RATE_LIMITED'"));
+            next.put("resource.rate.waiting", number("""
+                            SELECT COUNT(*) FROM job_execution
+                            WHERE state='BLOCKED' AND reason_code='RATE_LIMITED'
+                            """));
             values = Map.copyOf(next);
             sampledAt = System.nanoTime();
         } catch (RuntimeException unavailable) {

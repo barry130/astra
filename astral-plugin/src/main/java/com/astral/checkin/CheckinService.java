@@ -776,17 +776,16 @@ public class CheckinService {
     }
 
     private void requireNoLiveAccountExecution(CheckinAccount account) {
-        Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM job_execution WHERE definition_id=? AND state IN "
-                        + "('SCHEDULED','READY','RUNNING','RETRY_WAIT','WAITING_AUTH','BLOCKED','UNKNOWN')",
-                Integer.class,
-                account.getJobDefinitionId());
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM job_execution
+                WHERE definition_id=?
+                  AND state IN ('SCHEDULED','READY','RUNNING','RETRY_WAIT','WAITING_AUTH','BLOCKED','UNKNOWN')
+                """, Integer.class, account.getJobDefinitionId());
         if (count == null || count > 0) throw BusinessException.of("ACCOUNT_ROUTE_IN_USE");
-        Integer routes = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM checkin_proxy_lease WHERE account_id=? "
-                        + "AND state IN ('ACTIVE','QUARANTINED')",
-                Integer.class,
-                account.getId());
+        Integer routes = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM checkin_proxy_lease
+                WHERE account_id=? AND state IN ('ACTIVE','QUARANTINED')
+                """, Integer.class, account.getId());
         if (routes == null || routes > 0) throw BusinessException.of("ACCOUNT_ROUTE_IN_USE");
     }
 

@@ -209,12 +209,14 @@ class CheckinBrowserAuthorizationWakePostgresTest {
             try {
                 var source = new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", "");
                 jdbc = new JdbcTemplate(source);
-                jdbc.execute("CREATE TABLE sys_dict_type(id BIGINT PRIMARY KEY,dict_code VARCHAR(64));CREATE TABLE"
-                        + " sys_dict_data(id BIGINT PRIMARY KEY,dict_type_id BIGINT,dict_value"
-                        + " VARCHAR(64),dict_label VARCHAR(128),dict_sort INT,status INT);CREATE TABLE"
-                        + " sequence_segment(id BIGSERIAL,biz_key VARCHAR(128) UNIQUE,min_value"
-                        + " BIGINT,max_value BIGINT,current_max_value BIGINT,step INT,version INT,update_time"
-                        + " TIMESTAMP)");
+                jdbc.execute("""
+                        CREATE TABLE sys_dict_type(id BIGINT PRIMARY KEY,dict_code VARCHAR(64));
+                        CREATE TABLE sys_dict_data(id BIGINT PRIMARY KEY,dict_type_id BIGINT,dict_value
+                            VARCHAR(64),dict_label VARCHAR(128),dict_sort INT,status INT);
+                        CREATE TABLE sequence_segment(id BIGSERIAL,biz_key VARCHAR(128) UNIQUE,min_value
+                            BIGINT,max_value BIGINT,current_max_value BIGINT,step INT,version INT,update_time
+                            TIMESTAMP)
+                        """);
                 Path migration = Path.of(
                         System.getProperty("basedir"),
                         "..",
@@ -391,47 +393,37 @@ class CheckinBrowserAuthorizationWakePostgresTest {
             transaction.executeWithoutResult(status -> {
                 LocalDateTime now =
                         jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class);
-                jdbc.update(
-                        "INSERT INTO checkin_site(id,site_code,name,base_url,allowed_origins_json,template_type,"
-                                + "executor_type,business_timezone,day_reset_at,enabled,version,create_time,update_time)"
-                                + " VALUES(1,'wake','Wake',?,?,'BUTTON_REWARD','BROWSER','UTC','00:00',TRUE,1,?,?)",
-                        remote.origin + "/",
-                        serde.writeValueAsString(List.of(remote.origin)),
-                        now,
-                        now);
-                jdbc.update(
-                        "INSERT INTO checkin_workflow_version(id,site_id,version_no,state,executor_type,steps_json,"
-                                + "input_schema_json,capabilities_json,content_hash,version,create_time,update_time)"
-                                + " VALUES(6,1,1,'PUBLISHED','BROWSER',?,'{}','[]',?,1,?,?)",
-                        workflow,
-                        CheckinBrowserLedger.hash(workflow),
-                        now,
-                        now);
+                jdbc.update("""
+                        INSERT INTO checkin_site(id,site_code,name,base_url,allowed_origins_json,template_type,
+                            executor_type,business_timezone,day_reset_at,enabled,version,create_time,update_time)
+                        VALUES(1,'wake','Wake',?,?,'BUTTON_REWARD','BROWSER','UTC','00:00',TRUE,1,?,?)
+                        """, remote.origin + "/", serde.writeValueAsString(List.of(remote.origin)), now, now);
+                jdbc.update("""
+                        INSERT INTO checkin_workflow_version(id,site_id,version_no,state,executor_type,steps_json,
+                            input_schema_json,capabilities_json,content_hash,version,create_time,update_time)
+                        VALUES(6,1,1,'PUBLISHED','BROWSER',?,'{}','[]',?,1,?,?)
+                        """, workflow, CheckinBrowserLedger.hash(workflow), now, now);
                 jdbc.update("UPDATE checkin_site SET published_workflow_id=6 WHERE id=1");
-                jdbc.update(
-                        "INSERT INTO job_definition(id,job_code,name,owner_namespace,handler_type,status,params_json,"
-                                + "policy_json,version,create_time,update_time)"
-                                + " VALUES(3,'account:2','Wake','checkin','CHECKIN_BROWSER','ACTIVE',"
-                                + "'{\"accountId\":\"2\"}','{}',1,?,?)",
-                        now,
-                        now);
-                jdbc.update(
-                        "INSERT INTO checkin_account(id,site_id,label,expected_subject,job_definition_id,auth_type,"
-                                + "site_adapter_type,cookie_jar_cipher,credential_version,session_generation,"
-                                + "auth_generation,session_health,enabled,version,create_time,update_time)"
-                                + " VALUES(2,1,'Wake','Alice',3,'COOKIE_IMPORT','BROWSER_COOKIE',NULL,1,1,1,'VALID',TRUE,1,?,?)",
-                        now,
-                        now);
+                jdbc.update("""
+                        INSERT INTO job_definition(id,job_code,name,owner_namespace,handler_type,status,params_json,
+                            policy_json,version,create_time,update_time)
+                        VALUES(3,'account:2','Wake','checkin','CHECKIN_BROWSER','ACTIVE',
+                            '{"accountId":"2"}','{}',1,?,?)
+                        """, now, now);
+                jdbc.update("""
+                        INSERT INTO checkin_account(id,site_id,label,expected_subject,job_definition_id,auth_type,
+                            site_adapter_type,cookie_jar_cipher,credential_version,session_generation,
+                            auth_generation,session_health,enabled,version,create_time,update_time)
+                        VALUES(2,1,'Wake','Alice',3,'COOKIE_IMPORT','BROWSER_COOKIE',NULL,1,1,1,'VALID',TRUE,1,?,?)
+                        """, now, now);
                 long resourceId = 10;
                 for (String resourceKey : List.of(
                         "checkin:account:2", "checkin:site:1", "origin:" + CheckinBrowserLedger.hash(remote.origin))) {
-                    jdbc.update(
-                            "INSERT INTO job_resource(id,resource_key,kind,max_concurrent,enabled,version,"
-                                    + "create_time,update_time) VALUES(?,?,'ACCOUNT',1,TRUE,1,?,?)",
-                            resourceId++,
-                            resourceKey,
-                            now,
-                            now);
+                    jdbc.update("""
+                            INSERT INTO job_resource(id,resource_key,kind,max_concurrent,enabled,version,
+                                create_time,update_time)
+                            VALUES(?,?,'ACCOUNT',1,TRUE,1,?,?)
+                            """, resourceId++, resourceKey, now, now);
                 }
             });
         }

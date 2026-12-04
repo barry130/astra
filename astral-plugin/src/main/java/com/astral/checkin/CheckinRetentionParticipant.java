@@ -24,9 +24,51 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 public final class CheckinRetentionParticipant implements JobRetentionParticipant, JobArtifactService.ReferencePolicy {
     private static final Logger LOG = LoggerFactory.getLogger(CheckinRetentionParticipant.class);
-    private static final String NOW = "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')";
     private static final Set<String> TERMINAL = Set.of("SUCCEEDED", "FAILED", "TIMED_OUT", "CANCELLED", "SKIPPED");
     private static final Set<String> AUTH_TERMINAL = Set.of("VERIFIED", "FAILED", "EXPIRED", "CANCELLED");
+    private static final Map<String, String> REMAINING_SQL =
+            Map.of("DAILY_RESULTS", """
+            SELECT COUNT(*) FROM checkin_daily_result
+            WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+            """, "OPERATIONS", """
+            SELECT COUNT(*) FROM checkin_operation
+            WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+            """, "AUTH_TEMP", """
+            SELECT COUNT(*) FROM checkin_auth_attempt
+            WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+            """);
+    private static final Map<String, String> CANDIDATE_SQL =
+            Map.of("DAILY_RESULTS", """
+            SELECT id,expires_at FROM checkin_daily_result
+            WHERE expires_at IS NOT NULL AND expires_at<=?
+              AND (CAST(? AS timestamp) IS NULL
+                   OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+            ORDER BY expires_at,id LIMIT ?
+            """, "OPERATIONS", """
+            SELECT id,expires_at FROM checkin_operation
+            WHERE expires_at IS NOT NULL AND expires_at<=?
+              AND (CAST(? AS timestamp) IS NULL
+                   OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+            ORDER BY expires_at,id LIMIT ?
+            """, "AUTH_TEMP", """
+            SELECT id,expires_at FROM checkin_auth_attempt
+            WHERE expires_at IS NOT NULL AND expires_at<=?
+              AND (CAST(? AS timestamp) IS NULL
+                   OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+            ORDER BY expires_at,id LIMIT ?
+            """);
+    private static final Map<String, String> ROW_SQL = Map.of(
+            "DAILY_RESULTS", "SELECT * FROM checkin_daily_result WHERE id=?",
+            "OPERATIONS", "SELECT * FROM checkin_operation WHERE id=?",
+            "AUTH_TEMP", "SELECT * FROM checkin_auth_attempt WHERE id=?");
+    private static final Map<String, String> ROW_LOCK_SQL = Map.of(
+            "DAILY_RESULTS", "SELECT * FROM checkin_daily_result WHERE id=? FOR UPDATE",
+            "OPERATIONS", "SELECT * FROM checkin_operation WHERE id=? FOR UPDATE",
+            "AUTH_TEMP", "SELECT * FROM checkin_auth_attempt WHERE id=? FOR UPDATE");
+    private static final Map<String, String> DELETE_SQL = Map.of(
+            "DAILY_RESULTS", "DELETE FROM checkin_daily_result WHERE id=?",
+            "OPERATIONS", "DELETE FROM checkin_operation WHERE id=?",
+            "AUTH_TEMP", "DELETE FROM checkin_auth_attempt WHERE id=?");
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
 
@@ -89,21 +131,23 @@ public final class CheckinRetentionParticipant implements JobRetentionParticipan
         requireTransaction();
         String reference = "artifact:" + artifact.artifactId();
         String numeric = Long.toString(artifact.artifactId());
-        return exists(
-                        "SELECT 1 FROM checkin_operation WHERE (execution_id=? OR execution_ref=?) AND (state NOT IN ('CONFIRMED_SUCCESS','CONFIRMED_FAILURE') OR expires_at IS NULL OR expires_at>"
-                                + NOW
-                                + ") AND (POSITION(? IN COALESCE(evidence_json,''))>0 OR evidence_json::jsonb->>'artifactId'=?)",
-                        artifact.executionId(),
-                        Long.toString(artifact.executionId()),
-                        reference,
-                        numeric)
-                || exists(
-                        "SELECT 1 FROM checkin_daily_result WHERE (expires_at IS NULL OR expires_at>" + NOW
-                                + ") AND (execution_id=? OR execution_ref=?) AND (POSITION(? IN evidence_json)>0 OR evidence_json::jsonb->>'artifactId'=?)",
-                        artifact.executionId(),
-                        Long.toString(artifact.executionId()),
-                        reference,
-                        numeric);
+        return exists("""
+                        SELECT 1 FROM checkin_operation
+                        WHERE (execution_id=? OR execution_ref=?)
+                          AND (state NOT IN ('CONFIRMED_SUCCESS','CONFIRMED_FAILURE')
+                               OR expires_at IS NULL
+                               OR expires_at>CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                          AND (POSITION(? IN COALESCE(evidence_json,''))>0
+                               OR evidence_json::jsonb->>'artifactId'=?)
+                        """, artifact.executionId(), Long.toString(artifact.executionId()), reference, numeric)
+                || exists("""
+                        SELECT 1 FROM checkin_daily_result
+                        WHERE (expires_at IS NULL
+                               OR expires_at>CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                          AND (execution_id=? OR execution_ref=?)
+                          AND (POSITION(? IN evidence_json)>0
+                               OR evidence_json::jsonb->>'artifactId'=?)
+                        """, artifact.executionId(), Long.toString(artifact.executionId()), reference, numeric);
     }
 
     @Override
@@ -121,9 +165,7 @@ public final class CheckinRetentionParticipant implements JobRetentionParticipan
     public long remainingDue(String ledger) {
         if (com.astral.checkin.browser.CheckinBrowserRetentionExtension.LEDGER.equals(ledger)
                 && browserRetention != null) return browserRetention.remainingDue();
-        return bounded(() -> jdbc.queryForObject(
-                "SELECT COUNT(*) FROM " + table(ledger) + " WHERE expires_at IS NOT NULL AND expires_at<=" + NOW,
-                Long.class));
+        return bounded(() -> jdbc.queryForObject(remainingSql(ledger), Long.class));
     }
 
     @Override
@@ -136,19 +178,13 @@ public final class CheckinRetentionParticipant implements JobRetentionParticipan
             throw new IllegalArgumentException("Invalid plugin retention page");
         checkpoint.run();
         LocalDateTime cutoff = bounded(this::now);
-        String table = table(ledger);
         List<Object> args = new ArrayList<>();
         args.add(cutoff);
-        String cursor = "";
-        if (after != null) {
-            cursor = " AND (expires_at,id)>(?,?)";
-            args.add(after.expiresAt());
-            args.add(after.id());
-        }
+        args.add(after == null ? null : after.expiresAt());
+        args.add(after == null ? null : after.expiresAt());
+        args.add(after == null ? null : after.id());
         args.add(limit + 1);
-        String candidateSql = "SELECT id,expires_at FROM " + table + " WHERE expires_at IS NOT NULL AND expires_at<=?"
-                + cursor + " ORDER BY expires_at,id LIMIT ?";
-        List<Map<String, Object>> candidates = bounded(() -> jdbc.queryForList(candidateSql, args.toArray()));
+        List<Map<String, Object>> candidates = bounded(() -> jdbc.queryForList(candidateSql(ledger), args.toArray()));
         int scanned = 0, deleted = 0, protectedCount = 0, gone = 0;
         Cursor next = after;
         for (Map<String, Object> candidate : candidates.subList(0, Math.min(limit, candidates.size()))) {
@@ -174,8 +210,7 @@ public final class CheckinRetentionParticipant implements JobRetentionParticipan
     }
 
     private int remove(String ledger, long id, LocalDateTime cutoff, boolean preview) {
-        String table = table(ledger);
-        Map<String, Object> hint = row(table, id, false);
+        Map<String, Object> hint = row(ledger, id, false);
         if (hint == null) return -1;
         if (!lockAccount(number(hint, "account_id"))) return 0;
         if (hint.get("execution_id") != null) {
@@ -186,7 +221,7 @@ public final class CheckinRetentionParticipant implements JobRetentionParticipan
                     && (!TERMINAL.contains(text(executions.getFirst(), "state"))
                             || Boolean.TRUE.equals(executions.getFirst().get("has_pending_effects")))) return 0;
         }
-        Map<String, Object> row = row(table, id, true);
+        Map<String, Object> row = row(ledger, id, true);
         if (row == null) return -1;
         if (row.get("expires_at") == null || time(row.get("expires_at")).isAfter(cutoff)) return 0;
         if ("DAILY_RESULTS".equals(ledger)) {
@@ -215,13 +250,14 @@ public final class CheckinRetentionParticipant implements JobRetentionParticipan
         if (preview) return 1;
         if ("AUTH_TEMP".equals(ledger))
             jdbc.update("DELETE FROM checkin_proxy_lease WHERE auth_attempt_id=? AND state='RELEASED'", id);
-        if (jdbc.update("DELETE FROM " + table + " WHERE id=?", id) != 1)
+        if (jdbc.update(deleteSql(ledger), id) != 1)
             throw new IllegalStateException("Checkin retention lost locked ledger");
         return 1;
     }
 
     private boolean lockAccount(long accountId) {
-        Map<String, Object> hint = row("checkin_account", accountId, false);
+        List<Map<String, Object>> hints = jdbc.queryForList("SELECT * FROM checkin_account WHERE id=?", accountId);
+        Map<String, Object> hint = hints.isEmpty() ? null : hints.getFirst();
         if (hint == null) return false;
         jdbc.queryForList("SELECT pg_advisory_xact_lock_shared(hashtextextended(?,0))", "astral:job:graph:checkin");
         Object definition = hint.get("job_definition_id");
@@ -266,10 +302,12 @@ public final class CheckinRetentionParticipant implements JobRetentionParticipan
         if (!target.matches("[1-9][0-9]{0,18}")) return true;
         long accountId = Long.parseLong(target);
         if (!lockAccount(accountId)) return true;
-        return exists(
-                "SELECT 1 FROM checkin_auth_attempt WHERE account_id=? AND (state NOT IN ('VERIFIED','FAILED','EXPIRED','CANCELLED') OR lease_until>"
-                        + NOW + ")",
-                accountId);
+        return exists("""
+                SELECT 1 FROM checkin_auth_attempt
+                WHERE account_id=?
+                  AND (state NOT IN ('VERIFIED','FAILED','EXPIRED','CANCELLED')
+                       OR lease_until>CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                """, accountId);
     }
 
     @Override
@@ -325,23 +363,27 @@ public final class CheckinRetentionParticipant implements JobRetentionParticipan
                 reference);
     }
 
-    private String table(String ledger) {
-        return switch (ledger) {
-            case "DAILY_RESULTS" -> "checkin_daily_result";
-            case "OPERATIONS" -> "checkin_operation";
-            case "AUTH_TEMP" -> "checkin_auth_attempt";
-            default -> throw new IllegalArgumentException("Unknown Checkin ledger");
-        };
+    private static String remainingSql(String ledger) {
+        return Objects.requireNonNull(REMAINING_SQL.get(ledger), "Unknown Checkin ledger");
     }
 
-    private Map<String, Object> row(String table, long id, boolean lock) {
-        List<Map<String, Object>> rows =
-                jdbc.queryForList("SELECT * FROM " + table + " WHERE id=?" + (lock ? " FOR UPDATE" : ""), id);
+    private static String candidateSql(String ledger) {
+        return Objects.requireNonNull(CANDIDATE_SQL.get(ledger), "Unknown Checkin ledger");
+    }
+
+    private static String deleteSql(String ledger) {
+        return Objects.requireNonNull(DELETE_SQL.get(ledger), "Unknown Checkin ledger");
+    }
+
+    private Map<String, Object> row(String ledger, long id, boolean lock) {
+        String sql = lock ? ROW_LOCK_SQL.get(ledger) : ROW_SQL.get(ledger);
+        if (sql == null) throw new IllegalArgumentException("Unknown Checkin ledger");
+        List<Map<String, Object>> rows = jdbc.queryForList(sql, id);
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
     private boolean exists(String sql, Object... args) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(" + sql + ")", Boolean.class, args));
+        return !jdbc.queryForList(sql, args).isEmpty();
     }
 
     private static long number(Map<String, Object> row, String key) {
@@ -365,7 +407,8 @@ public final class CheckinRetentionParticipant implements JobRetentionParticipan
     }
 
     private LocalDateTime now() {
-        return Objects.requireNonNull(jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class));
+        return Objects.requireNonNull(
+                jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class));
     }
 
     private static void requireTransaction() {

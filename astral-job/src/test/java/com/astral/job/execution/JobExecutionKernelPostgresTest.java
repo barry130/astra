@@ -232,9 +232,15 @@ class JobExecutionKernelPostgresTest {
             var context = f.kernel.contextFor(lease);
             long before = f.jdbc.queryForObject(
                     "SELECT next_log_seq FROM job_execution WHERE id=?", Long.class, lease.executionId());
-            f.jdbc.execute(
-                    "CREATE FUNCTION fail_log_batch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN "
-                            + "IF NEW.event_code='SECOND_DETAIL' THEN RAISE EXCEPTION 'fixture rejected log batch'; END IF; RETURN NEW; END $$");
+            f.jdbc.execute("""
+                    CREATE FUNCTION fail_log_batch() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN
+                        IF NEW.event_code='SECOND_DETAIL' THEN
+                            RAISE EXCEPTION 'fixture rejected log batch';
+                        END IF;
+                        RETURN NEW;
+                    END $$
+                    """);
             f.jdbc.execute(
                     "CREATE TRIGGER fail_log_batch BEFORE INSERT ON job_run_log FOR EACH ROW EXECUTE FUNCTION fail_log_batch()");
             context.log("FIRST_DETAIL", "INFO", Map.of("step", 1));
@@ -360,20 +366,15 @@ class JobExecutionKernelPostgresTest {
             f.kernel.contextFor(lease).log("ASYNC_RETENTION", "INFO", Map.of("safe", true));
             org.awaitility.Awaitility.await()
                     .atMost(java.time.Duration.ofSeconds(3))
-                    .untilAsserted(() -> assertEquals(
-                            1L,
-                            f.jdbc.queryForObject(
-                                    "SELECT COUNT(*) FROM job_run_log WHERE execution_id=? "
-                                            + "AND event_code='ASYNC_RETENTION'",
-                                    Long.class,
-                                    lease.executionId())));
-            assertEquals(
-                    0L,
-                    f.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_run_log WHERE execution_id=? "
-                                    + "AND expires_at IS DISTINCT FROM occurred_at+INTERVAL '1 day'",
-                            Long.class,
-                            lease.executionId()));
+                    .untilAsserted(() -> assertEquals(1L, f.jdbc.queryForObject("""
+                                    SELECT COUNT(*) FROM job_run_log
+                                    WHERE execution_id=? AND event_code='ASYNC_RETENTION'
+                                    """, Long.class, lease.executionId())));
+            assertEquals(0L, f.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_run_log
+                            WHERE execution_id=?
+                              AND expires_at IS DISTINCT FROM occurred_at+INTERVAL '1 day'
+                            """, Long.class, lease.executionId()));
         }
     }
 
@@ -385,14 +386,17 @@ class JobExecutionKernelPostgresTest {
                     .enqueue(definition, new JobExecutionKernel.ManualRequest("log-ranges-pages", 1, null, null, null))
                     .executionId());
             long cursor = f.jdbc.queryForObject("SELECT next_log_seq FROM job_execution WHERE id=?", Long.class, id);
-            f.jdbc.update(
-                    "INSERT INTO job_run_log(id,execution_id,sequence_no,occurred_at,phase,level,event_code,detail_json,create_time,update_time) "
-                            + "SELECT 9000000+series,?,?+series,CURRENT_TIMESTAMP,'RECOVERY','WARN',"
-                            + "CASE WHEN series=501 THEN 'LOG_GAP' ELSE 'LOG_DROPPED' END,"
-                            + "CASE WHEN series=501 THEN '{\"lostCount\":\"unknown\"}' ELSE '{\"droppedCount\":1}' END,"
-                            + "CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM generate_series(1,501) series",
-                    id,
-                    cursor);
+            f.jdbc.update("""
+                    INSERT INTO job_run_log(
+                        id,execution_id,sequence_no,occurred_at,phase,level,event_code,detail_json,
+                        create_time,update_time)
+                    SELECT 9000000+series,?,?+series,CURRENT_TIMESTAMP,'RECOVERY','WARN',
+                           CASE WHEN series=501 THEN 'LOG_GAP' ELSE 'LOG_DROPPED' END,
+                           CASE WHEN series=501 THEN '{"lostCount":"unknown"}'
+                                ELSE '{"droppedCount":1}' END,
+                           CURRENT_TIMESTAMP,CURRENT_TIMESTAMP
+                    FROM generate_series(1,501) series
+                    """, id, cursor);
             f.jdbc.update(
                     "UPDATE job_execution SET next_log_seq=next_log_seq+501,log_state='INCOMPLETE' WHERE id=?", id);
             var first = f.adminService.logs(id, cursor);
@@ -2166,12 +2170,11 @@ class JobExecutionKernelPostgresTest {
             assertEquals(2, claimed.size());
             assertEquals(1, f.jdbc.queryForObject("SELECT COUNT(*) FROM job_circuit", Integer.class));
             assertEquals("HALF_OPEN", f.circuits.read(circuit).state());
-            assertEquals(
-                    2,
-                    f.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_permit p JOIN job_resource r ON r.id=p.resource_id"
-                                    + " WHERE r.kind='CIRCUIT' AND p.state IN ('ACTIVE','QUARANTINED')",
-                            Integer.class));
+            assertEquals(2, f.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_permit p
+                            JOIN job_resource r ON r.id=p.resource_id
+                            WHERE r.kind='CIRCUIT' AND p.state IN ('ACTIVE','QUARANTINED')
+                            """, Integer.class));
             for (var lease : claimed) f.kernel.complete(lease, successful());
             assertEquals("CLOSED", f.circuits.read(circuit).state());
             assertEquals(
@@ -2209,12 +2212,11 @@ class JobExecutionKernelPostgresTest {
                     "UNKNOWN",
                     f.jdbc.queryForObject(
                             "SELECT state FROM job_execution WHERE id=?", String.class, lease.executionId()));
-            assertEquals(
-                    1,
-                    f.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_permit p JOIN job_resource r ON r.id=p.resource_id"
-                                    + " WHERE r.kind='CIRCUIT' AND p.state='QUARANTINED'",
-                            Integer.class));
+            assertEquals(1, f.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_permit p
+                            JOIN job_resource r ON r.id=p.resource_id
+                            WHERE r.kind='CIRCUIT' AND p.state='QUARANTINED'
+                            """, Integer.class));
             assertEquals(
                     "JOB_LEASE_LOST",
                     assertThrows(BusinessException.class, () -> f.kernel.complete(lease, successful()))
@@ -2367,11 +2369,16 @@ class JobExecutionKernelPostgresTest {
             f.jdbc.update(
                     "UPDATE job_outbox SET state='PENDING',finished_at=NULL WHERE aggregate_type='JOB_EXECUTION' AND aggregate_id=?",
                     pending);
-            f.jdbc.update(
-                    "INSERT INTO job_artifact(id,artifact_key,execution_id,attempt_id,owner_namespace,mime,size_bytes,sha256,state,create_time,update_time) "
-                            + "SELECT 900001,'retention-proof',e.id,a.id,'system','image/png',1,repeat('0',64),'DELETING',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP "
-                            + "FROM job_execution e JOIN job_attempt a ON a.execution_id=e.id WHERE e.id=? LIMIT 1",
-                    artifact);
+            f.jdbc.update("""
+                    INSERT INTO job_artifact(
+                        id,artifact_key,execution_id,attempt_id,owner_namespace,mime,size_bytes,sha256,
+                        state,create_time,update_time)
+                    SELECT 900001,'retention-proof',e.id,a.id,'system','image/png',1,repeat('0',64),
+                           'DELETING',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP
+                    FROM job_execution e
+                    JOIN job_attempt a ON a.execution_id=e.id
+                    WHERE e.id=? LIMIT 1
+                    """, artifact);
             var page = f.retention.cleanupExecutions(null, 100);
             assertEquals(3, page.protectedCount());
             assertEquals(0, page.deleted());
@@ -2389,9 +2396,17 @@ class JobExecutionKernelPostgresTest {
         try (Fixture f = new Fixture()) {
             long first = retentionFixture(f, "retention-first");
             long second = retentionFixture(f, "retention-second");
-            f.jdbc.execute("CREATE FUNCTION block_retention_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN "
-                    + "IF OLD.id=" + second
-                    + " THEN RAISE EXCEPTION 'fixture retention failure'; END IF; RETURN OLD; END $$");
+            f.jdbc.execute("CREATE TEMP TABLE retention_blocked_ids(id bigint)");
+            f.jdbc.update("INSERT INTO retention_blocked_ids(id) VALUES (?)", second);
+            f.jdbc.execute("""
+                    CREATE FUNCTION block_retention_delete() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN
+                        IF EXISTS (SELECT 1 FROM retention_blocked_ids WHERE id=OLD.id) THEN
+                            RAISE EXCEPTION 'fixture retention failure';
+                        END IF;
+                        RETURN OLD;
+                    END $$
+                    """);
             f.jdbc.execute(
                     "CREATE TRIGGER block_retention_delete BEFORE DELETE ON job_execution FOR EACH ROW EXECUTE FUNCTION block_retention_delete()");
             var failed = f.retention.cleanupExecutions(null, 100);

@@ -620,10 +620,12 @@ class CheckinWritePersistenceTest {
         assertThat(saved.enabled()).isFalse();
         assertThat(saved.sessionHealth()).isEqualTo("UNVERIFIED");
         assertThat(saved.credentialVersion()).isEqualTo("2");
-        Map<String, Object> row = jdbc.queryForMap(
-                "SELECT token_expires_at,next_refresh_at,refresh_owner,"
-                        + "refresh_lease_until,last_verified_at,refresh_epoch,session_generation FROM checkin_account WHERE id=?",
-                Long.parseLong(account.id()));
+        Map<String, Object> row = jdbc.queryForMap("""
+                SELECT token_expires_at,next_refresh_at,refresh_owner,refresh_lease_until,last_verified_at,
+                    refresh_epoch,session_generation
+                FROM checkin_account
+                WHERE id=?
+                """, Long.parseLong(account.id()));
         assertThat(row)
                 .containsEntry("token_expires_at", null)
                 .containsEntry("next_refresh_at", null)
@@ -904,7 +906,7 @@ class CheckinWritePersistenceTest {
         assertThat(payload.get("result")).isEqualTo("VERIFIED");
         assertThat(payload.get("credentialVersion"))
                 .isEqualTo(Long.toString(jdbc.queryForObject(
-                        "SELECT credential_version FROM checkin_account WHERE id=" + account.id(), Long.class)));
+                        "SELECT credential_version FROM checkin_account WHERE id=?", Long.class, account.id())));
         assertThat(payload.get("businessDate"))
                 .isEqualTo(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"))
                         .toString());

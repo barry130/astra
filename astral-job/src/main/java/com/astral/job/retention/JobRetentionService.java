@@ -34,11 +34,6 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public final class JobRetentionService {
     private static final Logger log = LoggerFactory.getLogger(JobRetentionService.class);
-    private static final String NOW = "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')";
-    private static final String EXPIRY =
-            "CASE WHEN (retention_snapshot_json::jsonb->>'executionDays') ~ '^[0-9]{1,4}$' "
-                    + "THEN CASE WHEN (retention_snapshot_json::jsonb->>'executionDays')::int BETWEEN 1 AND 3650 "
-                    + "THEN finished_at+(retention_snapshot_json::jsonb->>'executionDays')::int*INTERVAL '1 day' END END";
     private static final List<String> TERMINAL = List.of("SUCCEEDED", "FAILED", "TIMED_OUT", "CANCELLED", "SKIPPED");
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
     private final JdbcTemplate jdbc;
@@ -177,27 +172,27 @@ public final class JobRetentionService {
             if (execution.getVersion() != expected.version()
                     || !historyHash(execution.getRetentionSnapshotJson()).equals(expected.snapshotHash())
                     || historyProtected(parents)) return false;
-            if (jdbc.update(
-                            "UPDATE job_execution SET retention_snapshot_json=?,version=version+1,update_time=" + NOW
-                                    + " WHERE id=? AND version=?",
-                            json.writeValueAsString(retention),
-                            execution.getId(),
-                            expected.version())
-                    != 1) throw new IllegalStateException("Historical retention lost its version fence");
+            if (jdbc.update("""
+                            UPDATE job_execution
+                            SET retention_snapshot_json=?,version=version+1,
+                                update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            WHERE id=? AND version=?
+                            """, json.writeValueAsString(retention), execution.getId(), expected.version()) != 1)
+                throw new IllegalStateException("Historical retention lost its version fence");
             int logDays = JobPolicyRules.integer(retention, "logDays", 0, 3650),
                     artifactDays = JobPolicyRules.integer(retention, "artifactDays", 0, 3650);
-            jdbc.update(
-                    "UPDATE job_run_log SET expires_at=CASE WHEN ?=0 THEN NULL ELSE occurred_at+?*INTERVAL '1 day' END,version=version+1,update_time="
-                            + NOW + " WHERE execution_id=?",
-                    logDays,
-                    logDays,
-                    execution.getId());
-            jdbc.update(
-                    "UPDATE job_artifact SET expires_at=CASE WHEN ?=0 THEN NULL ELSE create_time+?*INTERVAL '1 day' END,version=version+1,update_time="
-                            + NOW + " WHERE execution_id=? AND state='AVAILABLE'",
-                    artifactDays,
-                    artifactDays,
-                    execution.getId());
+            jdbc.update("""
+                    UPDATE job_run_log
+                    SET expires_at=CASE WHEN ?=0 THEN NULL ELSE occurred_at+?*INTERVAL '1 day' END,
+                        version=version+1,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE execution_id=?
+                    """, logDays, logDays, execution.getId());
+            jdbc.update("""
+                    UPDATE job_artifact
+                    SET expires_at=CASE WHEN ?=0 THEN NULL ELSE create_time+?*INTERVAL '1 day' END,
+                        version=version+1,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE execution_id=? AND state='AVAILABLE'
+                    """, artifactDays, artifactDays, execution.getId());
             audit.append(
                     actorId,
                     parents.definition().getOwnerNamespace(),
@@ -227,11 +222,18 @@ public final class JobRetentionService {
     }
 
     public long remainingExecutions() {
-        return bounded(() -> jdbc.queryForObject(
-                "SELECT COUNT(*) FROM (SELECT " + EXPIRY
-                        + " AS expires_at FROM job_execution WHERE finished_at IS NOT NULL) retained WHERE expires_at IS NOT NULL AND expires_at<="
-                        + NOW,
-                Long.class));
+        return bounded(() -> jdbc.queryForObject("""
+                SELECT COUNT(*) FROM (
+                    SELECT id,
+                           CASE WHEN (retention_snapshot_json::jsonb->>'executionDays') ~ '^[0-9]{1,4}$'
+                                  AND (retention_snapshot_json::jsonb->>'executionDays')::int BETWEEN 1 AND 3650
+                                THEN finished_at
+                                     +(retention_snapshot_json::jsonb->>'executionDays')::int*INTERVAL '1 day'
+                           END AS expires_at
+                    FROM job_execution WHERE finished_at IS NOT NULL
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """, Long.class));
     }
 
     private boolean historyProtected(Parents parents) {
@@ -306,17 +308,26 @@ public final class JobRetentionService {
     private List<Candidate> candidates(Cursor after, int limit, LocalDateTime cutoff) {
         var args = new ArrayList<Object>();
         args.add(cutoff);
-        String cursorClause = "";
-        if (after != null) {
-            cursorClause = " AND (expires_at,id)>(?,?)";
-            args.add(after.expiresAt());
-            args.add(after.id());
-        }
+        args.add(after == null ? null : after.expiresAt());
+        args.add(after == null ? null : after.expiresAt());
+        args.add(after == null ? null : after.id());
         args.add(limit + 1);
         return jdbc.query(
-                "SELECT id,expires_at FROM (SELECT id," + EXPIRY
-                        + " AS expires_at FROM job_execution WHERE finished_at IS NOT NULL) candidates "
-                        + "WHERE expires_at<=?" + cursorClause + " ORDER BY expires_at,id LIMIT ?",
+                """
+                SELECT id,expires_at FROM (
+                    SELECT id,
+                           CASE WHEN (retention_snapshot_json::jsonb->>'executionDays') ~ '^[0-9]{1,4}$'
+                                  AND (retention_snapshot_json::jsonb->>'executionDays')::int BETWEEN 1 AND 3650
+                                THEN finished_at
+                                     +(retention_snapshot_json::jsonb->>'executionDays')::int*INTERVAL '1 day'
+                           END AS expires_at
+                    FROM job_execution WHERE finished_at IS NOT NULL
+                ) candidates
+                WHERE expires_at<=?
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """,
                 (rs, row) -> new Candidate(
                         rs.getLong("id"), rs.getTimestamp("expires_at").toLocalDateTime()),
                 args.toArray());
@@ -358,13 +369,17 @@ public final class JobRetentionService {
                 participants.get(parents.definition().getOwnerNamespace());
         if (participant != null) participant.detachExecution(execution);
         // Durable request identities outlive details, including permanent manual request windows.
-        jdbc.update(
-                "UPDATE job_dedup SET execution_id=NULL,version=version+1,update_time=" + NOW + " WHERE execution_id=?",
-                id);
-        jdbc.update(
-                "UPDATE job_execution SET retry_of_execution_id=NULL,version=version+1,update_time=" + NOW
-                        + " WHERE retry_of_execution_id=?",
-                id);
+        jdbc.update("""
+                    UPDATE job_dedup
+                    SET execution_id=NULL,version=version+1,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE execution_id=?
+                    """, id);
+        jdbc.update("""
+                    UPDATE job_execution
+                    SET retry_of_execution_id=NULL,version=version+1,
+                        update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE retry_of_execution_id=?
+                    """, id);
         jdbc.update("DELETE FROM job_run_log WHERE execution_id=?", id);
         jdbc.update("DELETE FROM job_permit WHERE execution_id=? AND state='RELEASED'", id);
         // A DELETED artifact means the storage adapter already confirmed remote absence.
@@ -395,13 +410,16 @@ public final class JobRetentionService {
                 || exists(
                         "SELECT 1 FROM job_trigger WHERE type='FIXED_DELAY' AND delay_pending=TRUE AND last_execution_ref=?",
                         Long.toString(id))) return true;
-        return exists(
-                "SELECT 1 FROM job_outbox o WHERE o.aggregate_type='JOB_EXECUTION' AND o.aggregate_id=? AND "
-                        + "(o.state NOT IN ('SENT','PARTIAL') OR o.finished_at IS NULL "
-                        + "OR EXISTS(SELECT 1 FROM job_event_delivery d WHERE d.event_id=o.event_id "
-                        + "AND d.state NOT IN ('SUCCEEDED','FAILED_FINAL','SKIPPED')) "
-                        + "OR EXISTS(SELECT 1 FROM job_alert_bucket b WHERE b.first_event_id=o.event_id AND b.state='OPEN'))",
-                id);
+        return exists("""
+                SELECT 1 FROM job_outbox o
+                WHERE o.aggregate_type='JOB_EXECUTION' AND o.aggregate_id=?
+                  AND (o.state NOT IN ('SENT','PARTIAL') OR o.finished_at IS NULL
+                       OR EXISTS(SELECT 1 FROM job_event_delivery d
+                                 WHERE d.event_id=o.event_id
+                                   AND d.state NOT IN ('SUCCEEDED','FAILED_FINAL','SKIPPED'))
+                       OR EXISTS(SELECT 1 FROM job_alert_bucket b
+                                 WHERE b.first_event_id=o.event_id AND b.state='OPEN'))
+                """, id);
     }
 
     private Parents lockParents(long id) {
@@ -430,7 +448,7 @@ public final class JobRetentionService {
     }
 
     private boolean exists(String query, Object... args) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(" + query + ")", Boolean.class, args));
+        return !jdbc.queryForList(query, args).isEmpty();
     }
 
     private <T> T one(Class<T> type, String query, Object... args) {
@@ -439,6 +457,7 @@ public final class JobRetentionService {
     }
 
     private LocalDateTime now() {
-        return Objects.requireNonNull(jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class));
+        return Objects.requireNonNull(
+                jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class));
     }
 }

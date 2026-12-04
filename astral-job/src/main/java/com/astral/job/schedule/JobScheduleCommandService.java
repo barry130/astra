@@ -37,10 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @Service
 public final class JobScheduleCommandService {
-    private static final String NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
     private static final int CANCEL_LIMIT = 100;
-    private static final String CANCELLABLE =
-            "'READY','SCHEDULED','RETRY_WAIT','BLOCKED','WAITING_AUTH','RUNNING','UNKNOWN'";
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
     private final JdbcTemplate jdbc;
     private final JobTransactionTemplate transactions;
@@ -243,28 +240,32 @@ public final class JobScheduleCommandService {
     }
 
     private List<Long> affected(long calendarId, int limit) {
-        return jdbc.queryForList(
-                "SELECT e.id FROM job_execution e JOIN job_trigger t ON t.id=e.trigger_id"
-                        + " WHERE t.calendar_id=? AND e.state IN (" + CANCELLABLE + ") ORDER BY e.id LIMIT ?",
-                Long.class,
-                calendarId,
-                limit);
+        return jdbc.queryForList("""
+                SELECT e.id FROM job_execution e JOIN job_trigger t ON t.id=e.trigger_id
+                WHERE t.calendar_id=?
+                  AND e.state IN ('READY','SCHEDULED','RETRY_WAIT','BLOCKED','WAITING_AUTH','RUNNING','UNKNOWN')
+                ORDER BY e.id LIMIT ?
+                """, Long.class, calendarId, limit);
     }
 
     private long count(long calendarId) {
-        Long total = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM job_execution e JOIN job_trigger t ON t.id=e.trigger_id"
-                        + " WHERE t.calendar_id=? AND e.state IN (" + CANCELLABLE + ")",
-                Long.class,
-                calendarId);
+        Long total = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM job_execution e JOIN job_trigger t ON t.id=e.trigger_id
+                WHERE t.calendar_id=?
+                  AND e.state IN ('READY','SCHEDULED','RETRY_WAIT','BLOCKED','WAITING_AUTH','RUNNING','UNKNOWN')
+                """, Long.class, calendarId);
         return total == null ? 0 : total;
     }
 
     private List<Map<String, Object>> rows(long calendarId, int limit) {
         return jdbc.query(
-                "SELECT e.id,e.definition_id,e.trigger_id,e.state,e.business_date,e.scheduled_for"
-                        + " FROM job_execution e JOIN job_trigger t ON t.id=e.trigger_id"
-                        + " WHERE t.calendar_id=? AND e.state IN (" + CANCELLABLE + ") ORDER BY e.id LIMIT ?",
+                """
+                SELECT e.id,e.definition_id,e.trigger_id,e.state,e.business_date,e.scheduled_for
+                FROM job_execution e JOIN job_trigger t ON t.id=e.trigger_id
+                WHERE t.calendar_id=?
+                  AND e.state IN ('READY','SCHEDULED','RETRY_WAIT','BLOCKED','WAITING_AUTH','RUNNING','UNKNOWN')
+                ORDER BY e.id LIMIT ?
+                """,
                 (rs, index) -> {
                     Map<String, Object> row = new LinkedHashMap<>();
                     row.put("executionId", Long.toString(rs.getLong("id")));
@@ -309,8 +310,11 @@ public final class JobScheduleCommandService {
 
     private JobCommandReceipt receipt(String namespace, String kind, long target, String requestId) {
         List<JobCommandReceipt> rows = jdbc.query(
-                "SELECT * FROM job_command_receipt WHERE namespace=? AND command_kind=? AND target_ref=? AND"
-                        + " request_id=? FOR UPDATE",
+                """
+                SELECT * FROM job_command_receipt
+                WHERE namespace=? AND command_kind=? AND target_ref=? AND request_id=?
+                FOR UPDATE
+                """,
                 BeanPropertyRowMapper.newInstance(JobCommandReceipt.class),
                 namespace,
                 kind,

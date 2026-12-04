@@ -31,7 +31,6 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public final class JobAlertService {
     private static final Logger log = LoggerFactory.getLogger(JobAlertService.class);
-    private static final String NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
     private static final List<String> SUMMARY_FIELDS = List.of(
             "executionId",
@@ -91,23 +90,20 @@ public final class JobAlertService {
                 Objects.toString(policy.get("settingsVersion"), ""),
                 window)));
         LocalDateTime now = now();
-        List<JobAlertBucket> active = jdbc.query(
-                "SELECT * FROM job_alert_bucket WHERE aggregate_key=? AND state='OPEN' ORDER BY opened_at,id LIMIT 1"
-                        + " FOR UPDATE",
-                BeanPropertyRowMapper.newInstance(JobAlertBucket.class),
-                key);
+        List<JobAlertBucket> active = jdbc.query("""
+                SELECT * FROM job_alert_bucket
+                WHERE aggregate_key=? AND state='OPEN'
+                ORDER BY opened_at,id LIMIT 1 FOR UPDATE
+                """, BeanPropertyRowMapper.newInstance(JobAlertBucket.class), key);
         if (!active.isEmpty()) {
             JobAlertBucket bucket = active.getFirst();
             if (now.isBefore(bucket.getEmitAt())) {
                 int count = Math.addExact(bucket.getSuppressedCount(), 1);
-                requireOne(jdbc.update(
-                        "UPDATE job_alert_bucket SET suppressed_count=?,last_event_id=?,"
-                                + "version=version+1,update_time=? WHERE id=? AND version=? AND state='OPEN'",
-                        count,
-                        event.getEventId(),
-                        now,
-                        bucket.getId(),
-                        bucket.getVersion()));
+                requireOne(jdbc.update("""
+                        UPDATE job_alert_bucket
+                        SET suppressed_count=?,last_event_id=?,version=version+1,update_time=?
+                        WHERE id=? AND version=? AND state='OPEN'
+                        """, count, event.getEventId(), now, bucket.getId(), bucket.getVersion()));
                 payload.put("notificationSuppressed", true);
                 return;
             }
@@ -130,12 +126,12 @@ public final class JobAlertService {
     /** The maintenance lane can run concurrently on every node; Definition then bucket locks serialize closure. */
     public int closeDue(int limit) {
         if (limit < 1 || limit > 1000) throw new IllegalArgumentException("Alert batch must be [1,1000]");
-        List<Map<String, Object>> due = jdbc.queryForList(
-                "SELECT b.id,b.version,o.payload_json FROM job_alert_bucket b "
-                        + "LEFT JOIN job_outbox o ON o.event_id=b.first_event_id WHERE b.state='OPEN' AND b.emit_at<="
-                        + NOW
-                        + " ORDER BY GREATEST(b.emit_at,b.update_time),b.id LIMIT ?",
-                limit);
+        List<Map<String, Object>> due = jdbc.queryForList("""
+                SELECT b.id,b.version,o.payload_json FROM job_alert_bucket b
+                LEFT JOIN job_outbox o ON o.event_id=b.first_event_id
+                WHERE b.state='OPEN' AND b.emit_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                ORDER BY GREATEST(b.emit_at,b.update_time),b.id LIMIT ?
+                """, limit);
         int closed = 0;
         for (Map<String, Object> seed : due) {
             try {
@@ -160,11 +156,11 @@ public final class JobAlertService {
                 // A compare-and-set avoids disturbing a concurrent closer or a newly recorded failure.
                 // No earlier parent is acquired here; this independent update holds only the bucket row lock.
                 try {
-                    jdbc.update(
-                            "UPDATE job_alert_bucket SET update_time=" + NOW
-                                    + ",version=version+1 WHERE id=? AND version=? AND state='OPEN'",
-                            seed.get("id"),
-                            seed.get("version"));
+                    jdbc.update("""
+                            UPDATE job_alert_bucket
+                            SET update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',version=version+1
+                            WHERE id=? AND version=? AND state='OPEN'
+                            """, seed.get("id"), seed.get("version"));
                 } catch (RuntimeException retryFailure) {
                     log.warn(
                             "Alert bucket {} retry ordering unchanged after {}",
@@ -188,12 +184,11 @@ public final class JobAlertService {
                 BeanPropertyRowMapper.newInstance(JobOutbox.class),
                 bucket.getFirstEventId());
         if (first.isEmpty()) throw new IllegalStateException("Active alert lost its original event");
-        requireOne(jdbc.update(
-                "UPDATE job_alert_bucket SET state='CLOSED',version=version+1,update_time=? "
-                        + "WHERE id=? AND state='OPEN' AND version=?",
-                now,
-                bucket.getId(),
-                bucket.getVersion()));
+        requireOne(jdbc.update("""
+                UPDATE job_alert_bucket
+                SET state='CLOSED',version=version+1,update_time=?
+                WHERE id=? AND state='OPEN' AND version=?
+                """, now, bucket.getId(), bucket.getVersion()));
         if (bucket.getSuppressedCount() == 0) return;
         Map<String, Object> original = object(first.getFirst().getPayloadJson());
         Map<String, Object> payload = new LinkedHashMap<>();
@@ -225,7 +220,7 @@ public final class JobAlertService {
     }
 
     private LocalDateTime now() {
-        return jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class);
+        return jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class);
     }
 
     private static void requireOne(int changed) {

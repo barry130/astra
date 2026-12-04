@@ -123,11 +123,13 @@ class CheckinDeviceFlowPersistenceTest {
     void poolExhaustionRetainsCandidateAndKeepsBoundedRetryWithoutGate() throws Exception {
         try (Fixture fixture = new Fixture()) {
             long accountId = fixture.seedDeviceAccount();
-            fixture.jdbc.update(
-                    "INSERT INTO checkin_proxy_group(id,name,strategy,sticky_scope,enabled,health_policy_json,"
-                            + "selection_cursor,version,create_time,update_time)"
-                            + " VALUES(77,'empty-pool','ROUND_ROBIN','EXECUTION',TRUE,'{}',0,1,"
-                            + "CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
+            fixture.jdbc.update("""
+                    INSERT INTO checkin_proxy_group(
+                        id,name,strategy,sticky_scope,enabled,health_policy_json,selection_cursor,
+                        version,create_time,update_time)
+                    VALUES(77,'empty-pool','ROUND_ROBIN','EXECUTION',TRUE,'{}',0,1,
+                        CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+                    """);
             fixture.jdbc.update(
                     "UPDATE checkin_account SET use_proxy_pool=true, proxy_group_id=77 WHERE id=?", accountId);
             long attemptId = fixture.stageExchangeCandidate(accountId, false);
@@ -556,8 +558,11 @@ class CheckinDeviceFlowPersistenceTest {
                     BusinessException.class,
                     () -> fixture.service.startDeviceFlow(accountId, ACTOR, "expired-start", 1));
             assertEquals("JOB_REQUEST_ID_EXPIRED", expired.getErrorCode());
-            fixture.jdbc.update("UPDATE job_command_receipt SET state='TOMBSTONE', result_json='{}', expires_at=NULL "
-                    + "WHERE request_id='expired-start'");
+            fixture.jdbc.update("""
+                    UPDATE job_command_receipt
+                    SET state='TOMBSTONE', result_json='{}', expires_at=NULL
+                    WHERE request_id='expired-start'
+                    """);
             BusinessException tombstone = assertThrows(
                     BusinessException.class,
                     () -> fixture.service.startDeviceFlow(accountId, ACTOR, "expired-start", 1));
@@ -962,8 +967,11 @@ class CheckinDeviceFlowPersistenceTest {
                 accounts.insert(account);
                 LocalDateTime now = utc();
                 jdbc.update(
-                        "INSERT INTO job_definition(id, job_code, name, owner_namespace, handler_type, "
-                                + "params_json, create_time, update_time) VALUES(?, ?, ?, 'checkin', 'CHECKIN', ?, ?, ?)",
+                        """
+                        INSERT INTO job_definition(
+                            id, job_code, name, owner_namespace, handler_type, params_json, create_time, update_time)
+                        VALUES(?, ?, ?, 'checkin', 'CHECKIN', ?, ?, ?)
+                        """,
                         definitionId,
                         "account:" + account.getId(),
                         "checkin-account-" + account.getId(),

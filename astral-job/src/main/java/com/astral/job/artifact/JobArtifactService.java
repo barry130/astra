@@ -44,7 +44,6 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public final class JobArtifactService {
     private static final Logger LOG = LoggerFactory.getLogger(JobArtifactService.class);
-    private static final String NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
     private static final int MAX_BYTES = 8 * 1024 * 1024;
     private static final Set<String> TERMINAL = Set.of("SUCCEEDED", "FAILED", "TIMED_OUT", "CANCELLED", "SKIPPED");
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
@@ -130,9 +129,6 @@ public final class JobArtifactService {
 
     private record CleanupCandidate(
             long id, LocalDateTime dueAt, String state, LocalDateTime nextCleanupAt, String ownerId) {}
-
-    private static final String EFFECTIVE_DUE =
-            "CASE WHEN locator_json::jsonb->>'putConfirmed'='true' THEN expires_at ELSE LEAST(expires_at,create_time+INTERVAL '1 hour') END";
 
     private static final class RuntimeFenceFailure extends RuntimeException {
         private static final long serialVersionUID = 1L;
@@ -424,17 +420,30 @@ public final class JobArtifactService {
         LocalDateTime cutoff = localTx(tx -> now());
         List<Object> args = new ArrayList<>();
         args.add(cutoff);
-        String cursor = "";
         if (after != null) {
-            cursor = " AND (effective_due,id)>(?,?)";
             args.add(after.expiresAt());
             args.add(after.id());
         }
         args.add(limit + 1);
-        String candidateSql =
-                "SELECT id,effective_due,state,next_cleanup_at,delete_owner FROM (SELECT id," + EFFECTIVE_DUE
-                        + " AS effective_due,state,next_cleanup_at,delete_owner FROM job_artifact WHERE state<>'DELETED') due WHERE effective_due IS NOT NULL AND effective_due<=?"
-                        + cursor + " ORDER BY effective_due,id LIMIT ?";
+        String candidateSql = after == null ? """
+                  SELECT id,effective_due,state,next_cleanup_at,delete_owner
+                  FROM (SELECT id,
+                               CASE WHEN locator_json::jsonb->>'putConfirmed'='true' THEN expires_at
+                                    ELSE LEAST(expires_at,create_time+INTERVAL '1 hour') END AS effective_due,
+                               state,next_cleanup_at,delete_owner
+                        FROM job_artifact WHERE state<>'DELETED') due
+                  WHERE effective_due IS NOT NULL AND effective_due<=?
+                  ORDER BY effective_due,id LIMIT ?
+                  """ : """
+                  SELECT id,effective_due,state,next_cleanup_at,delete_owner
+                  FROM (SELECT id,
+                               CASE WHEN locator_json::jsonb->>'putConfirmed'='true' THEN expires_at
+                                    ELSE LEAST(expires_at,create_time+INTERVAL '1 hour') END AS effective_due,
+                               state,next_cleanup_at,delete_owner
+                        FROM job_artifact WHERE state<>'DELETED') due
+                  WHERE effective_due IS NOT NULL AND effective_due<=? AND (effective_due,id)>(?,?)
+                  ORDER BY effective_due,id LIMIT ?
+                  """;
         List<CleanupCandidate> candidates = localTx(tx -> jdbc.query(
                 candidateSql,
                 (row, n) -> new CleanupCandidate(
@@ -837,7 +846,8 @@ public final class JobArtifactService {
     }
 
     private LocalDateTime now() {
-        return Objects.requireNonNull(jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class));
+        return Objects.requireNonNull(
+                jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class));
     }
 
     private static String digest(byte[] bytes) {

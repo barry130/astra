@@ -36,7 +36,6 @@ import tools.jackson.databind.json.JsonMapper;
 /** Host-only operations. Public views are explicit projections, never serialized persistence entities. */
 @Service
 public final class JobOperationsService {
-    private static final String NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
     private final JdbcTemplate jdbc;
     private final JobCommandReceiptMapper receipts;
@@ -252,31 +251,48 @@ public final class JobOperationsService {
 
     public Page<CircuitView> circuits(Query query) {
         return reads.execute(tx -> {
-            StringBuilder where = new StringBuilder(" WHERE 1=1");
-            List<Object> args = new ArrayList<>();
-            filter(where, args, "state", query.state());
-            if (present(query.ownerNamespace())) {
-                where.append(" AND owner_namespace=?");
-                args.add(query.ownerNamespace());
-            }
-            if (query.definitionId() != null) {
-                where.append(" AND definition_id::text=?");
-                args.add(query.definitionId().toString());
-            }
-            List<Map<String, Object>> ownership = jdbc.queryForList(
-                    "SELECT DISTINCT owner_namespace,scope_kind,scope_ref,definition_id FROM job_circuit" + where
-                            + " LIMIT 1001",
-                    args.toArray());
+            String state = present(query.state()) ? query.state() : null;
+            String namespace = present(query.ownerNamespace()) ? query.ownerNamespace() : null;
+            String definitionId =
+                    query.definitionId() == null ? null : query.definitionId().toString();
+            List<Map<String, Object>> ownership =
+                    jdbc.queryForList("""
+                    SELECT DISTINCT owner_namespace,scope_kind,scope_ref,definition_id FROM job_circuit
+                    WHERE (CAST(? AS text) IS NULL OR state=?)
+                      AND (CAST(? AS text) IS NULL OR owner_namespace=?)
+                      AND (CAST(? AS text) IS NULL OR definition_id::text=?)
+                    LIMIT 1001
+                    """, state, state, namespace, namespace, definitionId, definitionId);
             if (ownership.size() > 1000)
                 throw new IllegalArgumentException("Circuit authorization scope exceeds its bounded budget");
             for (Map<String, Object> association : ownership) {
                 authorizeCircuit(scope(association), "VIEW");
             }
-            long total = total("job_circuit", where, args);
+            Long totalValue = jdbc.queryForObject(
+                    """
+                    SELECT COUNT(*) FROM job_circuit
+                    WHERE (CAST(? AS text) IS NULL OR state=?)
+                      AND (CAST(? AS text) IS NULL OR owner_namespace=?)
+                      AND (CAST(? AS text) IS NULL OR definition_id::text=?)
+                    """, Long.class, state, state, namespace, namespace, definitionId, definitionId);
+            long total = totalValue == null ? 0 : totalValue;
             List<JobCircuit> rows = jdbc.query(
-                    "SELECT * FROM job_circuit" + where + " ORDER BY id DESC LIMIT ? OFFSET ?",
+                    """
+                    SELECT * FROM job_circuit
+                    WHERE (CAST(? AS text) IS NULL OR state=?)
+                      AND (CAST(? AS text) IS NULL OR owner_namespace=?)
+                      AND (CAST(? AS text) IS NULL OR definition_id::text=?)
+                    ORDER BY id DESC LIMIT ? OFFSET ?
+                    """,
                     BeanPropertyRowMapper.newInstance(JobCircuit.class),
-                    paged(args, query));
+                    state,
+                    state,
+                    namespace,
+                    namespace,
+                    definitionId,
+                    definitionId,
+                    query.pageSize(),
+                    (long) (query.pageNum() - 1) * query.pageSize());
             List<CircuitView> views = new ArrayList<>();
             for (JobCircuit circuit : rows) {
                 Association owner = circuitOwner(circuit);
@@ -376,22 +392,38 @@ public final class JobOperationsService {
 
     public Page<AuditView> auditEvents(Query query) {
         return reads.execute(tx -> {
-            StringBuilder where = new StringBuilder(" WHERE 1=1");
-            List<Object> args = new ArrayList<>();
-            filter(where, args, "namespace", query.ownerNamespace());
-            filter(where, args, "action", query.action());
-            List<String> namespaces = jdbc.queryForList(
-                    "SELECT DISTINCT namespace FROM job_audit_event" + where + " LIMIT 1001",
-                    String.class,
-                    args.toArray());
+            String namespace = present(query.ownerNamespace()) ? query.ownerNamespace() : null;
+            String action = present(query.action()) ? query.action() : null;
+            List<String> namespaces = jdbc.queryForList("""
+                    SELECT DISTINCT namespace FROM job_audit_event
+                    WHERE (CAST(? AS text) IS NULL OR namespace=?)
+                      AND (CAST(? AS text) IS NULL OR action=?)
+                    LIMIT 1001
+                    """, String.class, namespace, namespace, action, action);
             if (namespaces.size() > 1000)
                 throw new IllegalArgumentException("Audit authorization scope exceeds its bounded budget");
-            for (String namespace : namespaces) authorize(namespace, "VIEW", 0);
-            long total = total("job_audit_event", where, args);
+            for (String scopeNamespace : namespaces) authorize(scopeNamespace, "VIEW", 0);
+            Long totalValue = jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM job_audit_event
+                    WHERE (CAST(? AS text) IS NULL OR namespace=?)
+                      AND (CAST(? AS text) IS NULL OR action=?)
+                    """, Long.class, namespace, namespace, action, action);
+            long total = totalValue == null ? 0 : totalValue;
             List<Map<String, Object>> rows = jdbc.queryForList(
-                    "SELECT id,event_id,actor_type,actor_id,namespace,target_type,target_ref,action,old_version,new_version,request_id,create_time,change_summary_json FROM job_audit_event"
-                            + where + " ORDER BY id DESC LIMIT ? OFFSET ?",
-                    paged(args, query));
+                    """
+                    SELECT id,event_id,actor_type,actor_id,namespace,target_type,target_ref,action,old_version,
+                           new_version,request_id,create_time,change_summary_json
+                    FROM job_audit_event
+                    WHERE (CAST(? AS text) IS NULL OR namespace=?)
+                      AND (CAST(? AS text) IS NULL OR action=?)
+                    ORDER BY id DESC LIMIT ? OFFSET ?
+                    """,
+                    namespace,
+                    namespace,
+                    action,
+                    action,
+                    query.pageSize(),
+                    (long) (query.pageNum() - 1) * query.pageSize());
             List<AuditView> result = new ArrayList<>();
             for (Map<String, Object> row : rows) {
                 authorize(
@@ -419,25 +451,26 @@ public final class JobOperationsService {
 
     public Page<DeliveryView> eventDeliveries(Query query) {
         return reads.execute(tx -> {
-            StringBuilder where = new StringBuilder(" WHERE 1=1");
-            List<Object> args = new ArrayList<>();
-            filter(where, args, "v.state", query.state());
-            filter(where, args, "v.kind", query.kind());
-            filter(where, args, "v.event_id", query.eventId());
-            if (present(query.ownerNamespace())) {
-                where.append(" AND d.owner_namespace=?");
-                args.add(query.ownerNamespace());
-            }
-            if (query.definitionId() != null) {
-                where.append(" AND d.id=?");
-                args.add(query.definitionId());
-            }
-            String source =
-                    " job_event_delivery v LEFT JOIN job_outbox o ON o.event_id=v.event_id LEFT JOIN job_execution e ON o.aggregate_type='JOB_EXECUTION' AND e.id=o.aggregate_id LEFT JOIN job_definition d ON d.id=e.definition_id";
+            String state = present(query.state()) ? query.state() : null;
+            String kind = present(query.kind()) ? query.kind() : null;
+            String eventId = present(query.eventId()) ? query.eventId() : null;
+            String namespace = present(query.ownerNamespace()) ? query.ownerNamespace() : null;
+            Long definitionId = query.definitionId();
             List<Map<String, Object>> scope = jdbc.queryForList(
-                    "SELECT DISTINCT d.owner_namespace,CASE WHEN d.owner_namespace IS NULL THEN v.event_id ELSE NULL END AS event_ref FROM"
-                            + source + where + " LIMIT 1001",
-                    args.toArray());
+                    """
+                    SELECT DISTINCT d.owner_namespace,
+                           CASE WHEN d.owner_namespace IS NULL THEN v.event_id ELSE NULL END AS event_ref
+                    FROM job_event_delivery v
+                    LEFT JOIN job_outbox o ON o.event_id=v.event_id
+                    LEFT JOIN job_execution e ON o.aggregate_type='JOB_EXECUTION' AND e.id=o.aggregate_id
+                    LEFT JOIN job_definition d ON d.id=e.definition_id
+                    WHERE (CAST(? AS text) IS NULL OR v.state=?)
+                      AND (CAST(? AS text) IS NULL OR v.kind=?)
+                      AND (CAST(? AS text) IS NULL OR v.event_id=?)
+                      AND (CAST(? AS text) IS NULL OR d.owner_namespace=?)
+                      AND (CAST(? AS bigint) IS NULL OR d.id=?)
+                    LIMIT 1001
+                    """, state, state, kind, kind, eventId, eventId, namespace, namespace, definitionId, definitionId);
             if (scope.size() > 1000)
                 throw new IllegalArgumentException("Delivery authorization scope exceeds its bounded budget");
             for (Map<String, Object> association : scope) {
@@ -446,14 +479,61 @@ public final class JobOperationsService {
                         : new Association(text(association, "owner_namespace"), 0);
                 authorize(owner.namespace(), "VIEW", owner.definitionId());
             }
-            Long count = jdbc.queryForObject("SELECT COUNT(*) FROM" + source + where, Long.class, args.toArray());
+            Long count = jdbc.queryForObject(
+                    """
+                    SELECT COUNT(*)
+                    FROM job_event_delivery v
+                    LEFT JOIN job_outbox o ON o.event_id=v.event_id
+                    LEFT JOIN job_execution e ON o.aggregate_type='JOB_EXECUTION' AND e.id=o.aggregate_id
+                    LEFT JOIN job_definition d ON d.id=e.definition_id
+                    WHERE (CAST(? AS text) IS NULL OR v.state=?)
+                      AND (CAST(? AS text) IS NULL OR v.kind=?)
+                      AND (CAST(? AS text) IS NULL OR v.event_id=?)
+                      AND (CAST(? AS text) IS NULL OR d.owner_namespace=?)
+                      AND (CAST(? AS bigint) IS NULL OR d.id=?)
+                    """,
+                    Long.class,
+                    state,
+                    state,
+                    kind,
+                    kind,
+                    eventId,
+                    eventId,
+                    namespace,
+                    namespace,
+                    definitionId,
+                    definitionId);
             List<Map<String, Object>> rows = jdbc.queryForList(
-                    "SELECT v.id,v.event_id,v.kind,v.state,v.target_key,v.attempt_count,v.replay_generation,v.quota_state,v.next_attempt_at,v.finished_at,v.create_time,v.version,d.owner_namespace,d.id AS definition_id,"
-                            + "(o.event_id IS NOT NULL AND (o.expires_at IS NULL OR o.expires_at > "
-                            + NOW
-                            + ")) AS event_retained FROM"
-                            + source + where + " ORDER BY v.id DESC LIMIT ? OFFSET ?",
-                    paged(args, query));
+                    """
+                    SELECT v.id,v.event_id,v.kind,v.state,v.target_key,v.attempt_count,v.replay_generation,
+                           v.quota_state,v.next_attempt_at,v.finished_at,v.create_time,v.version,
+                           d.owner_namespace,d.id AS definition_id,
+                           (o.event_id IS NOT NULL
+                            AND (o.expires_at IS NULL OR o.expires_at > CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))
+                               AS event_retained
+                    FROM job_event_delivery v
+                    LEFT JOIN job_outbox o ON o.event_id=v.event_id
+                    LEFT JOIN job_execution e ON o.aggregate_type='JOB_EXECUTION' AND e.id=o.aggregate_id
+                    LEFT JOIN job_definition d ON d.id=e.definition_id
+                    WHERE (CAST(? AS text) IS NULL OR v.state=?)
+                      AND (CAST(? AS text) IS NULL OR v.kind=?)
+                      AND (CAST(? AS text) IS NULL OR v.event_id=?)
+                      AND (CAST(? AS text) IS NULL OR d.owner_namespace=?)
+                      AND (CAST(? AS bigint) IS NULL OR d.id=?)
+                    ORDER BY v.id DESC LIMIT ? OFFSET ?
+                    """,
+                    state,
+                    state,
+                    kind,
+                    kind,
+                    eventId,
+                    eventId,
+                    namespace,
+                    namespace,
+                    definitionId,
+                    definitionId,
+                    query.pageSize(),
+                    (long) (query.pageNum() - 1) * query.pageSize());
             List<DeliveryView> result = new ArrayList<>();
             for (Map<String, Object> row : rows) {
                 Association owner = row.get("owner_namespace") == null
@@ -570,7 +650,7 @@ public final class JobOperationsService {
 
     private JobCircuit circuit(long id, boolean lock) {
         List<JobCircuit> rows = jdbc.query(
-                "SELECT * FROM job_circuit WHERE id=?" + (lock ? " FOR UPDATE" : ""),
+                lock ? "SELECT * FROM job_circuit WHERE id=? FOR UPDATE" : "SELECT * FROM job_circuit WHERE id=?",
                 BeanPropertyRowMapper.newInstance(JobCircuit.class),
                 id);
         if (rows.isEmpty()) throw new BusinessException("JOB_CIRCUIT_NOT_FOUND");
@@ -627,18 +707,6 @@ public final class JobOperationsService {
         return json.writeValueAsString(safe);
     }
 
-    private long total(String table, StringBuilder where, List<Object> args) {
-        Long value = jdbc.queryForObject("SELECT COUNT(*) FROM " + table + where, Long.class, args.toArray());
-        return value == null ? 0 : value;
-    }
-
-    private static void filter(StringBuilder where, List<Object> args, String column, String value) {
-        if (present(value)) {
-            where.append(" AND ").append(column).append("=?");
-            args.add(value);
-        }
-    }
-
     private static Object[] paged(List<Object> values, Query query) {
         List<Object> args = new ArrayList<>(values);
         args.add(query.pageSize());
@@ -651,7 +719,8 @@ public final class JobOperationsService {
     }
 
     private LocalDateTime now() {
-        return Objects.requireNonNull(jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class));
+        return Objects.requireNonNull(
+                jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class));
     }
 
     private static long count(Map<String, Long> counts, String key) {

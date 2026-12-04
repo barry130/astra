@@ -118,10 +118,13 @@ public final class CheckinDailySummaryOwnerPolicy implements JobOwnerPolicy {
     }
 
     private Map<String, Object> site(long id, boolean lock) {
-        var rows = jdbc.queryForList(
-                "SELECT id,name,business_timezone,day_reset_at,enabled,archived_at,version FROM checkin_site WHERE id=?"
-                        + (lock ? " FOR UPDATE" : ""),
-                id);
+        var rows = jdbc.queryForList(lock ? """
+                          SELECT id,name,business_timezone,day_reset_at,enabled,archived_at,version
+                          FROM checkin_site WHERE id=? FOR UPDATE
+                          """ : """
+                          SELECT id,name,business_timezone,day_reset_at,enabled,archived_at,version
+                          FROM checkin_site WHERE id=?
+                          """, id);
         if (rows.size() != 1) throw new BusinessException("JOB_OWNER_MISMATCH");
         return rows.getFirst();
     }

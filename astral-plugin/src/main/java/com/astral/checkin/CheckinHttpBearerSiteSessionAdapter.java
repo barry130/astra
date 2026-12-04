@@ -87,12 +87,11 @@ final class CheckinHttpBearerSiteSessionAdapter implements CheckinSiteSessionAda
                 || Boolean.TRUE.equals(account.getUseProxyPool()) == route.isDirect()) {
             throw new CheckinHttpTransport.Failure("TARGET_NOT_ALLOWED");
         }
-        String workflowJson = jdbc.query(
-                "SELECT steps_json FROM checkin_workflow_version WHERE id=? AND site_id=? "
-                        + "AND state='PUBLISHED' AND revoked_at IS NULL",
-                rs -> rs.next() ? rs.getString(1) : null,
-                site.getPublishedWorkflowId(),
-                site.getId());
+        String workflowJson =
+                jdbc.query("""
+                SELECT steps_json FROM checkin_workflow_version
+                WHERE id=? AND site_id=? AND state='PUBLISHED' AND revoked_at IS NULL
+                """, rs -> rs.next() ? rs.getString(1) : null, site.getPublishedWorkflowId(), site.getId());
         if (workflowJson == null) throw new CheckinHttpTransport.Failure("PUBLISHED_WORKFLOW_UNAVAILABLE");
         CheckinWorkflow.Compiled workflow;
         try {

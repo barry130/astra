@@ -421,7 +421,7 @@ final class CheckinOwnerPolicy implements JobOwnerPolicy {
 
     private CheckinSite site(long id, boolean lock) {
         return jdbc.queryForObject(
-                "SELECT * FROM checkin_site WHERE id = ?" + (lock ? " FOR UPDATE" : ""),
+                lock ? "SELECT * FROM checkin_site WHERE id = ? FOR UPDATE" : "SELECT * FROM checkin_site WHERE id = ?",
                 (rs, row) -> {
                     CheckinSite value = new CheckinSite();
                     value.setId(rs.getLong("id"));
@@ -447,7 +447,9 @@ final class CheckinOwnerPolicy implements JobOwnerPolicy {
 
     private CheckinAccount account(long id, boolean lock) {
         return jdbc.queryForObject(
-                "SELECT * FROM checkin_account WHERE id = ?" + (lock ? " FOR UPDATE" : ""),
+                lock
+                        ? "SELECT * FROM checkin_account WHERE id = ? FOR UPDATE"
+                        : "SELECT * FROM checkin_account WHERE id = ?",
                 (rs, row) -> {
                     CheckinAccount value = new CheckinAccount();
                     value.setId(rs.getLong("id"));

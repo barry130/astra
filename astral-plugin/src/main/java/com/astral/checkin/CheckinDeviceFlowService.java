@@ -217,14 +217,14 @@ public class CheckinDeviceFlowService {
         positive(actorId);
         requireRow(accountRow(positive(accountId)));
         List<CheckinAuthAttempt> rows = jdbc.query(
-                "SELECT a.* FROM checkin_auth_attempt a JOIN checkin_account c ON c.id=a.account_id "
-                        + "WHERE a.account_id=? AND a.requested_by=? AND a.generation=c.auth_generation "
-                        + "AND c.archived_at IS NULL AND a.state IN ('CREATED','PENDING','PROVIDER_AUTHORIZED','EXCHANGING') "
-                        + "AND (a.expires_at IS NULL OR a.expires_at>?) ORDER BY a.generation DESC LIMIT 1",
-                BeanPropertyRowMapper.newInstance(CheckinAuthAttempt.class),
-                accountId,
-                actorId,
-                dbNow());
+                """
+                SELECT a.* FROM checkin_auth_attempt a JOIN checkin_account c ON c.id=a.account_id
+                WHERE a.account_id=? AND a.requested_by=? AND a.generation=c.auth_generation
+                  AND c.archived_at IS NULL
+                  AND a.state IN ('CREATED','PENDING','PROVIDER_AUTHORIZED','EXCHANGING')
+                  AND (a.expires_at IS NULL OR a.expires_at>?)
+                ORDER BY a.generation DESC LIMIT 1
+                """, BeanPropertyRowMapper.newInstance(CheckinAuthAttempt.class), accountId, actorId, dbNow());
         return rows.isEmpty() ? null : view(rows.getFirst());
     }
 
@@ -251,21 +251,20 @@ public class CheckinDeviceFlowService {
             LocalDateTime now = dbNow();
             if (ACTIVE_STATES.contains(attempt.getState())) {
                 if (Objects.equals(account.getAuthGeneration(), attempt.getGeneration())) {
-                    requireOne(jdbc.update(
-                            "UPDATE checkin_account SET auth_generation=auth_generation+1, "
-                                    + "refresh_owner=NULL, refresh_lease_until=NULL, refresh_epoch=refresh_epoch+1 "
-                                    + "WHERE id=? AND auth_generation=?",
-                            account.getId(),
-                            attempt.getGeneration()));
+                    requireOne(jdbc.update("""
+                            UPDATE checkin_account
+                            SET auth_generation=auth_generation+1,refresh_owner=NULL,
+                                refresh_lease_until=NULL,refresh_epoch=refresh_epoch+1
+                            WHERE id=? AND auth_generation=?
+                            """, account.getId(), attempt.getGeneration()));
                 }
-                requireOne(jdbc.update(
-                        "UPDATE checkin_auth_attempt SET state='CANCELLED', failure_code=NULL, "
-                                + "device_code_cipher=NULL, user_code_cipher=NULL, candidate_credentials_cipher=NULL, "
-                                + "verification_uri=NULL, next_poll_at=NULL, lease_owner=NULL, lease_until=NULL "
-                                + "WHERE id=? AND generation=? AND lease_epoch=?",
-                        attempt.getId(),
-                        attempt.getGeneration(),
-                        attempt.getLeaseEpoch()));
+                requireOne(jdbc.update("""
+                        UPDATE checkin_auth_attempt
+                        SET state='CANCELLED',failure_code=NULL,device_code_cipher=NULL,user_code_cipher=NULL,
+                            candidate_credentials_cipher=NULL,verification_uri=NULL,next_poll_at=NULL,
+                            lease_owner=NULL,lease_until=NULL
+                        WHERE id=? AND generation=? AND lease_epoch=?
+                        """, attempt.getId(), attempt.getGeneration(), attempt.getLeaseEpoch()));
                 recordAudit(
                         "ADMIN",
                         actorId,
@@ -399,27 +398,23 @@ public class CheckinDeviceFlowService {
         CheckinAuthAttempt attempt = requireRow(attempts.lock(attemptId));
         if (!"CREATED".equals(attempt.getState())) return view(attempt);
         if (!Objects.equals(account.getAuthGeneration(), attempt.getGeneration())) {
-            requireOne(jdbc.update(
-                    "UPDATE checkin_auth_attempt SET state='CANCELLED', failure_code='SUPERSEDED', "
-                            + "device_code_cipher=NULL, user_code_cipher=NULL, candidate_credentials_cipher=NULL, "
-                            + "verification_uri=NULL, next_poll_at=NULL "
-                            + "WHERE id=? AND kind='" + KIND_DEVICE + "' AND state='CREATED' AND generation=? "
-                            + "AND lease_epoch=?",
-                    attemptId,
-                    attempt.getGeneration(),
-                    attempt.getLeaseEpoch()));
+            requireOne(jdbc.update("""
+                    UPDATE checkin_auth_attempt
+                    SET state='CANCELLED',failure_code='SUPERSEDED',device_code_cipher=NULL,user_code_cipher=NULL,
+                        candidate_credentials_cipher=NULL,verification_uri=NULL,next_poll_at=NULL
+                    WHERE id=? AND kind=? AND state='CREATED' AND generation=? AND lease_epoch=?
+                    """, attemptId, KIND_DEVICE, attempt.getGeneration(), attempt.getLeaseEpoch()));
             settleReceipts(account.getId(), dbNow());
             return view(requireRow(attemptRow(attemptId)));
         }
         LocalDateTime now = dbNow();
         if (failureCode != null) {
             requireOne(jdbc.update(
-                    "UPDATE checkin_auth_attempt SET state='FAILED', failure_code=? WHERE id=? AND kind='" + KIND_DEVICE
-                            + "' AND state='CREATED' AND generation=? AND lease_epoch=?",
-                    failureCode,
-                    attemptId,
-                    attempt.getGeneration(),
-                    attempt.getLeaseEpoch()));
+                    """
+                    UPDATE checkin_auth_attempt
+                    SET state='FAILED',failure_code=?
+                    WHERE id=? AND kind=? AND state='CREATED' AND generation=? AND lease_epoch=?
+                    """, failureCode, attemptId, KIND_DEVICE, attempt.getGeneration(), attempt.getLeaseEpoch()));
         } else {
             long lifetime = Math.min(authorization.expiresInSeconds(), MAX_ATTEMPT_LIFETIME_SECONDS);
             long interval = Math.max(1, authorization.intervalSeconds());
@@ -433,10 +428,13 @@ public class CheckinDeviceFlowService {
                             1,
                             completeJson(authorization.verificationUriComplete()));
             requireOne(jdbc.update(
-                    "UPDATE checkin_auth_attempt SET state='PENDING', device_code_cipher=?, user_code_cipher=?, "
-                            + "candidate_credentials_cipher=?, verification_uri=?, expires_at=?, next_poll_at=?, "
-                            + "poll_interval_seconds=?, failure_code=NULL WHERE id=? AND kind='" + KIND_DEVICE
-                            + "' AND state='CREATED' AND generation=? AND lease_epoch=?",
+                    """
+                    UPDATE checkin_auth_attempt
+                    SET state='PENDING',device_code_cipher=?,user_code_cipher=?,candidate_credentials_cipher=?,
+                        verification_uri=?,expires_at=?,next_poll_at=?,poll_interval_seconds=?,
+                        failure_code=NULL
+                    WHERE id=? AND kind=? AND state='CREATED' AND generation=? AND lease_epoch=?
+                    """,
                     deviceCipher,
                     userCipher,
                     completeCipher,
@@ -445,6 +443,7 @@ public class CheckinDeviceFlowService {
                     now.plusSeconds(interval),
                     interval,
                     attemptId,
+                    KIND_DEVICE,
                     attempt.getGeneration(),
                     attempt.getLeaseEpoch()));
         }
@@ -484,10 +483,11 @@ public class CheckinDeviceFlowService {
                 }
                 if (!Objects.equals(priorAttempt.getGeneration(), account.getAuthGeneration())
                         || !Objects.equals(priorAttempt.getBaseCredentialVersion(), account.getCredentialVersion())) {
-                    jdbc.update(
-                            "UPDATE checkin_auth_attempt SET state='CANCELLED', failure_code='SUPERSEDED' "
-                                    + "WHERE id=? AND state='CREATED'",
-                            priorAttempt.getId());
+                    jdbc.update("""
+                            UPDATE checkin_auth_attempt
+                            SET state='CANCELLED', failure_code='SUPERSEDED'
+                            WHERE id=? AND state='CREATED'
+                            """, priorAttempt.getId());
                     settleReceipts(accountId, now);
                     return new RefreshClaim(null, view(requireRow(attemptRow(priorAttempt.getId()))));
                 }
@@ -506,19 +506,25 @@ public class CheckinDeviceFlowService {
             throw BusinessException.of("Refresh token unavailable for this account");
         }
         LocalDateTime lease = now.plus(REFRESH_LEASE);
-        String claimSql =
-                "UPDATE checkin_account SET refresh_owner=?, refresh_epoch=refresh_epoch+1, refresh_lease_until=? "
-                        + "WHERE id=? AND auth_type='" + KIND_DEVICE + "' AND archived_at IS NULL "
-                        + "AND refresh_token_cipher IS NOT NULL "
-                        + "AND (refresh_lease_until IS NULL OR refresh_lease_until<=?)";
         int claimed;
         if (dueOnly) {
-            claimSql = claimSql
-                    + " AND next_refresh_at IS NOT NULL AND next_refresh_at<=? "
-                    + "AND (session_health IS NULL OR session_health<>'AUTH_REQUIRED')";
-            claimed = jdbc.update(claimSql, NODE, lease, accountId, now, now);
+            claimed = jdbc.update("""
+                    UPDATE checkin_account
+                    SET refresh_owner=?, refresh_epoch=refresh_epoch+1, refresh_lease_until=?
+                    WHERE id=? AND auth_type=? AND archived_at IS NULL
+                      AND refresh_token_cipher IS NOT NULL
+                      AND (refresh_lease_until IS NULL OR refresh_lease_until<=?)
+                      AND next_refresh_at IS NOT NULL AND next_refresh_at<=?
+                      AND (session_health IS NULL OR session_health<>'AUTH_REQUIRED')
+                    """, NODE, lease, accountId, KIND_DEVICE, now, now);
         } else {
-            claimed = jdbc.update(claimSql, NODE, lease, accountId, now);
+            claimed = jdbc.update("""
+                    UPDATE checkin_account
+                    SET refresh_owner=?, refresh_epoch=refresh_epoch+1, refresh_lease_until=?
+                    WHERE id=? AND auth_type=? AND archived_at IS NULL
+                      AND refresh_token_cipher IS NOT NULL
+                      AND (refresh_lease_until IS NULL OR refresh_lease_until<=?)
+                    """, NODE, lease, accountId, KIND_DEVICE, now);
         }
         if (claimed != 1) {
             if (dueOnly) {
@@ -638,19 +644,22 @@ public class CheckinDeviceFlowService {
                     true);
             String cipher = seal(claimed.attemptId(), "candidate_credentials_cipher", 1, candidate);
             requireOne(jdbc.update(
-                    "UPDATE checkin_auth_attempt SET state='EXCHANGING',failure_code=NULL,"
-                            + "candidate_credentials_cipher=?,expires_at=?,lease_owner=NULL,lease_until=NULL "
-                            + "WHERE id=? AND kind='" + KIND_REFRESH + "' AND state='CREATED' AND generation=?",
+                    """
+                    UPDATE checkin_auth_attempt
+                    SET state='EXCHANGING', failure_code=NULL, candidate_credentials_cipher=?,
+                        expires_at=?, lease_owner=NULL, lease_until=NULL
+                    WHERE id=? AND kind=? AND state='CREATED' AND generation=?
+                    """,
                     cipher,
                     now.plusSeconds(EXCHANGE_CANDIDATE_TTL_SECONDS),
                     claimed.attemptId(),
+                    KIND_REFRESH,
                     claimed.generation()));
-            requireOne(jdbc.update(
-                    "UPDATE checkin_account SET refresh_owner=NULL,refresh_lease_until=NULL "
-                            + "WHERE id=? AND refresh_epoch=? AND refresh_owner=?",
-                    claimed.accountId(),
-                    claimed.refreshEpoch(),
-                    NODE));
+            requireOne(jdbc.update("""
+                    UPDATE checkin_account
+                    SET refresh_owner=NULL, refresh_lease_until=NULL
+                    WHERE id=? AND refresh_epoch=? AND refresh_owner=?
+                    """, claimed.accountId(), claimed.refreshEpoch(), NODE));
             recordAudit(
                     manual ? "ADMIN" : "SYSTEM",
                     actorId == null ? 0L : actorId,
@@ -665,20 +674,23 @@ public class CheckinDeviceFlowService {
                 ? "AUTH_REQUIRED"
                 : outcome.errorCode() == null ? "TRANSPORT_ERROR" : sanitize(outcome.errorCode());
         jdbc.update(
-                "UPDATE checkin_account SET next_refresh_at=?,refresh_owner=NULL,refresh_lease_until=NULL "
-                        + "WHERE id=? AND auth_generation=? AND credential_version=? AND refresh_epoch=? AND refresh_owner=?",
+                """
+                UPDATE checkin_account
+                SET next_refresh_at=?, refresh_owner=NULL, refresh_lease_until=NULL
+                WHERE id=? AND auth_generation=? AND credential_version=? AND refresh_epoch=?
+                  AND refresh_owner=?
+                """,
                 outcome.status() == RefreshStatus.AUTH_REQUIRED ? null : now.plusSeconds(REFRESH_RETRY_BACKOFF_SECONDS),
                 claimed.accountId(),
                 claimed.generation(),
                 claimed.baseCredentialVersion(),
                 claimed.refreshEpoch(),
                 NODE);
-        requireOne(jdbc.update(
-                "UPDATE checkin_auth_attempt SET state='FAILED',failure_code=? " + "WHERE id=? AND kind='"
-                        + KIND_REFRESH + "' AND state='CREATED' AND generation=?",
-                failure,
-                claimed.attemptId(),
-                claimed.generation()));
+        requireOne(jdbc.update("""
+                UPDATE checkin_auth_attempt
+                SET state='FAILED', failure_code=?
+                WHERE id=? AND kind=? AND state='CREATED' AND generation=?
+                """, failure, claimed.attemptId(), KIND_REFRESH, claimed.generation()));
         recordAudit(
                 manual ? "ADMIN" : "SYSTEM",
                 actorId == null ? 0L : actorId,
@@ -772,15 +784,12 @@ public class CheckinDeviceFlowService {
         requireRow(sites.lock(accountHint.getSiteId()));
         CheckinAccount account = requireRow(accounts.lock(accountHint.getId()));
         LocalDateTime now = dbNow();
-        int claimed = jdbc.update(
-                "UPDATE checkin_auth_attempt SET lease_owner=?, lease_epoch=lease_epoch+1, lease_until=? "
-                        + "WHERE id=? AND kind='" + KIND_DEVICE + "' AND state='PENDING' AND next_poll_at<=? "
-                        + "AND (lease_until IS NULL OR lease_until<=?)",
-                NODE,
-                now.plus(POLL_LEASE),
-                attemptId,
-                now,
-                now);
+        int claimed = jdbc.update("""
+                UPDATE checkin_auth_attempt
+                SET lease_owner=?, lease_epoch=lease_epoch+1, lease_until=?
+                WHERE id=? AND kind=? AND state='PENDING' AND next_poll_at<=?
+                  AND (lease_until IS NULL OR lease_until<=?)
+                """, NODE, now.plus(POLL_LEASE), attemptId, KIND_DEVICE, now, now);
         if (claimed != 1) {
             return null;
         }
@@ -835,12 +844,15 @@ public class CheckinDeviceFlowService {
             final long backoff = Math.min(claimed.intervalSeconds() * 2, MAX_TRANSPORT_BACKOFF_SECONDS);
             tx.execute(status -> {
                 jdbc.update(
-                        "UPDATE checkin_auth_attempt SET next_poll_at=?, poll_interval_seconds=?, lease_owner=NULL, "
-                                + "lease_until=NULL WHERE id=? AND kind='" + KIND_DEVICE + "' AND state='PENDING' "
-                                + "AND lease_epoch=?",
+                        """
+                        UPDATE checkin_auth_attempt
+                        SET next_poll_at=?, poll_interval_seconds=?, lease_owner=NULL, lease_until=NULL
+                        WHERE id=? AND kind=? AND state='PENDING' AND lease_epoch=?
+                        """,
                         dbNow().plusSeconds(backoff),
                         backoff,
                         claimed.attemptId(),
+                        KIND_DEVICE,
                         claimed.leaseEpoch());
                 return null;
             });
@@ -873,11 +885,14 @@ public class CheckinDeviceFlowService {
                     return;
                 }
                 requireOne(jdbc.update(
-                        "UPDATE checkin_auth_attempt SET next_poll_at=?, lease_owner=NULL, lease_until=NULL "
-                                + "WHERE id=? AND kind='" + KIND_DEVICE + "' AND state='PENDING' AND lease_epoch=? "
-                                + "AND lease_until>?",
+                        """
+                        UPDATE checkin_auth_attempt
+                        SET next_poll_at=?, lease_owner=NULL, lease_until=NULL
+                        WHERE id=? AND kind=? AND state='PENDING' AND lease_epoch=? AND lease_until>?
+                        """,
                         now.plusSeconds(claimed.intervalSeconds()),
                         claimed.attemptId(),
+                        KIND_DEVICE,
                         claimed.leaseEpoch(),
                         now));
             }
@@ -888,14 +903,11 @@ public class CheckinDeviceFlowService {
                                 outcome.intervalSeconds() == null ? 0 : outcome.intervalSeconds()),
                         3_600L);
                 requireOne(jdbc.update(
-                        "UPDATE checkin_auth_attempt SET poll_interval_seconds=?, next_poll_at=?, "
-                                + "lease_owner=NULL, lease_until=NULL WHERE id=? AND kind='" + KIND_DEVICE
-                                + "' AND state='PENDING' AND lease_epoch=? AND lease_until>?",
-                        next,
-                        now.plusSeconds(next),
-                        claimed.attemptId(),
-                        claimed.leaseEpoch(),
-                        now));
+                        """
+                        UPDATE checkin_auth_attempt
+                        SET poll_interval_seconds=?, next_poll_at=?, lease_owner=NULL, lease_until=NULL
+                        WHERE id=? AND kind=? AND state='PENDING' AND lease_epoch=? AND lease_until>?
+                        """, next, now.plusSeconds(next), claimed.attemptId(), KIND_DEVICE, claimed.leaseEpoch(), now));
             }
             case ACCESS_DENIED -> finishTerminal(claimed.attemptId(), "DENIED", "ACCESS_DENIED", claimed.leaseEpoch());
             case EXPIRED_TOKEN ->
@@ -907,12 +919,15 @@ public class CheckinDeviceFlowService {
                 }
                 long backoff = Math.min(claimed.intervalSeconds() * 2, MAX_TRANSPORT_BACKOFF_SECONDS);
                 requireOne(jdbc.update(
-                        "UPDATE checkin_auth_attempt SET next_poll_at=?, poll_interval_seconds=?, lease_owner=NULL, "
-                                + "lease_until=NULL WHERE id=? AND kind='" + KIND_DEVICE + "' AND state='PENDING' "
-                                + "AND lease_epoch=? AND lease_until>?",
+                        """
+                        UPDATE checkin_auth_attempt
+                        SET next_poll_at=?, poll_interval_seconds=?, lease_owner=NULL, lease_until=NULL
+                        WHERE id=? AND kind=? AND state='PENDING' AND lease_epoch=? AND lease_until>?
+                        """,
                         now.plusSeconds(backoff),
                         backoff,
                         claimed.attemptId(),
+                        KIND_DEVICE,
                         claimed.leaseEpoch(),
                         now));
             }
@@ -953,14 +968,18 @@ public class CheckinDeviceFlowService {
                         false);
                 String candidateCipher = seal(claimed.attemptId(), "candidate_credentials_cipher", 1, candidate);
                 requireOne(jdbc.update(
-                        "UPDATE checkin_auth_attempt SET state='EXCHANGING', failure_code=NULL, "
-                                + "device_code_cipher=NULL, user_code_cipher=NULL, candidate_credentials_cipher=?, "
-                                + "expires_at=?, next_poll_at=NULL, lease_owner=NULL, lease_until=NULL "
-                                + "WHERE id=? AND kind='" + KIND_DEVICE + "' AND state='PENDING' "
-                                + "AND generation=? AND lease_epoch=? AND lease_owner=? AND lease_until>?",
+                        """
+                        UPDATE checkin_auth_attempt
+                        SET state='EXCHANGING', failure_code=NULL, device_code_cipher=NULL,
+                            user_code_cipher=NULL, candidate_credentials_cipher=?, expires_at=?,
+                            next_poll_at=NULL, lease_owner=NULL, lease_until=NULL
+                        WHERE id=? AND kind=? AND state='PENDING'
+                          AND generation=? AND lease_epoch=? AND lease_owner=? AND lease_until>?
+                        """,
                         candidateCipher,
                         now.plusSeconds(EXCHANGE_CANDIDATE_TTL_SECONDS),
                         claimed.attemptId(),
+                        KIND_DEVICE,
                         claimed.generation(),
                         claimed.leaseEpoch(),
                         NODE,
@@ -983,15 +1002,13 @@ public class CheckinDeviceFlowService {
     }
 
     private void finishTerminal(long attemptId, String state, String failureCode, long leaseEpoch) {
-        jdbc.update(
-                "UPDATE checkin_auth_attempt SET state=?, failure_code=?, device_code_cipher=NULL, "
-                        + "user_code_cipher=NULL, candidate_credentials_cipher=NULL, verification_uri=NULL, "
-                        + "next_poll_at=NULL, lease_owner=NULL, lease_until=NULL "
-                        + "WHERE id=? AND kind='" + KIND_DEVICE + "' AND state='PENDING' AND lease_epoch=?",
-                state,
-                failureCode,
-                attemptId,
-                leaseEpoch);
+        jdbc.update("""
+                UPDATE checkin_auth_attempt
+                SET state=?, failure_code=?, device_code_cipher=NULL, user_code_cipher=NULL,
+                    candidate_credentials_cipher=NULL, verification_uri=NULL, next_poll_at=NULL,
+                    lease_owner=NULL, lease_until=NULL
+                WHERE id=? AND kind=? AND state='PENDING' AND lease_epoch=?
+                """, state, failureCode, attemptId, KIND_DEVICE, leaseEpoch);
         CheckinAuthAttempt attempt = attemptRow(attemptId);
         if (attempt != null) settleReceipts(attempt.getAccountId(), dbNow());
     }
@@ -1027,12 +1044,11 @@ public class CheckinDeviceFlowService {
                 return;
             }
             LocalDateTime now = dbNow();
-            List<Long> dueAttempts = jdbc.queryForList(
-                    "SELECT id FROM checkin_auth_attempt WHERE kind='" + KIND_DEVICE + "' AND state='PENDING' "
-                            + "AND next_poll_at<=? ORDER BY next_poll_at LIMIT ?",
-                    Long.class,
-                    now,
-                    WORKER_BATCH);
+            List<Long> dueAttempts = jdbc.queryForList("""
+                    SELECT id FROM checkin_auth_attempt
+                    WHERE kind=? AND state='PENDING' AND next_poll_at<=?
+                    ORDER BY next_poll_at LIMIT ?
+                    """, Long.class, KIND_DEVICE, now, WORKER_BATCH);
             for (Long attemptId : dueAttempts) {
                 try {
                     pollAttempt(attemptId);
@@ -1043,13 +1059,12 @@ public class CheckinDeviceFlowService {
                             ex.getClass().getSimpleName());
                 }
             }
-            List<Long> exchanging = jdbc.queryForList(
-                    "SELECT id FROM checkin_auth_attempt WHERE state='EXCHANGING' "
-                            + "AND (expires_at<=? OR lease_until IS NULL OR lease_until<=?) ORDER BY expires_at,id LIMIT ?",
-                    Long.class,
-                    now,
-                    now,
-                    WORKER_BATCH);
+            List<Long> exchanging = jdbc.queryForList("""
+                    SELECT id FROM checkin_auth_attempt
+                    WHERE state='EXCHANGING'
+                      AND (expires_at<=? OR lease_until IS NULL OR lease_until<=?)
+                    ORDER BY expires_at, id LIMIT ?
+                    """, Long.class, now, now, WORKER_BATCH);
             for (Long attemptId : exchanging) {
                 try {
                     exchangeAttempt(attemptId);
@@ -1060,12 +1075,11 @@ public class CheckinDeviceFlowService {
                             ex.getClass().getSimpleName());
                 }
             }
-            List<Long> staleStaged = jdbc.queryForList(
-                    "SELECT id FROM checkin_auth_attempt WHERE kind='" + KIND_DEVICE + "' AND state='CREATED' "
-                            + "AND expires_at<=? ORDER BY expires_at LIMIT ?",
-                    Long.class,
-                    now,
-                    WORKER_BATCH);
+            List<Long> staleStaged = jdbc.queryForList("""
+                    SELECT id FROM checkin_auth_attempt
+                    WHERE kind=? AND state='CREATED' AND expires_at<=?
+                    ORDER BY expires_at LIMIT ?
+                    """, Long.class, KIND_DEVICE, now, WORKER_BATCH);
             for (Long attemptId : staleStaged) {
                 try {
                     expireStaged(attemptId);
@@ -1076,14 +1090,14 @@ public class CheckinDeviceFlowService {
                             ex.getClass().getSimpleName());
                 }
             }
-            List<Long> dueAccounts = jdbc.queryForList(
-                    "SELECT id FROM checkin_account WHERE auth_type='" + KIND_DEVICE + "' AND archived_at IS NULL "
-                            + "AND enabled=TRUE AND refresh_token_cipher IS NOT NULL AND next_refresh_at IS NOT NULL "
-                            + "AND next_refresh_at<=? AND (session_health IS NULL OR session_health<>'AUTH_REQUIRED') "
-                            + "ORDER BY next_refresh_at LIMIT ?",
-                    Long.class,
-                    now,
-                    WORKER_BATCH);
+            List<Long> dueAccounts = jdbc.queryForList("""
+                    SELECT id FROM checkin_account
+                    WHERE auth_type=? AND archived_at IS NULL AND enabled=TRUE
+                      AND refresh_token_cipher IS NOT NULL AND next_refresh_at IS NOT NULL
+                      AND next_refresh_at<=?
+                      AND (session_health IS NULL OR session_health<>'AUTH_REQUIRED')
+                    ORDER BY next_refresh_at LIMIT ?
+                    """, Long.class, KIND_DEVICE, now, WORKER_BATCH);
             for (Long accountId : dueAccounts) {
                 try {
                     sweepRefresh(accountId);
@@ -1105,11 +1119,11 @@ public class CheckinDeviceFlowService {
         tx.execute(status -> {
             CheckinAuthAttempt attempt = requireRow(attempts.lock(attemptId));
             if (KIND_DEVICE.equals(attempt.getKind()) && "CREATED".equals(attempt.getState())) {
-                requireOne(jdbc.update(
-                        "UPDATE checkin_auth_attempt SET state='EXPIRED', failure_code='STAGE_WINDOW_ELAPSED' "
-                                + "WHERE id=? AND kind='" + KIND_DEVICE + "' AND state='CREATED' AND lease_epoch=?",
-                        attemptId,
-                        attempt.getLeaseEpoch()));
+                requireOne(jdbc.update("""
+                        UPDATE checkin_auth_attempt
+                        SET state='EXPIRED', failure_code='STAGE_WINDOW_ELAPSED'
+                        WHERE id=? AND kind=? AND state='CREATED' AND lease_epoch=?
+                        """, attemptId, KIND_DEVICE, attempt.getLeaseEpoch()));
                 settleReceipts(attempt.getAccountId(), dbNow());
             }
             return null;
@@ -1262,15 +1276,12 @@ public class CheckinDeviceFlowService {
             return null;
         }
         int claimed = jdbc.update(
-                "UPDATE checkin_auth_attempt SET lease_owner=?,lease_epoch=lease_epoch+1,lease_until=? "
-                        + "WHERE id=? AND state='EXCHANGING' AND generation=? AND expires_at>? "
-                        + "AND (lease_until IS NULL OR lease_until<=?)",
-                NODE,
-                now.plusSeconds(EXCHANGE_LEASE_SECONDS),
-                attemptId,
-                candidate.generation(),
-                now,
-                now);
+                """
+                UPDATE checkin_auth_attempt
+                SET lease_owner=?, lease_epoch=lease_epoch+1, lease_until=?
+                WHERE id=? AND state='EXCHANGING' AND generation=? AND expires_at>?
+                  AND (lease_until IS NULL OR lease_until<=?)
+                """, NODE, now.plusSeconds(EXCHANGE_LEASE_SECONDS), attemptId, candidate.generation(), now, now);
         if (claimed != 1) return null;
         CheckinAuthAttempt leased = requireRow(attemptRow(attemptId));
         boolean pooled = Boolean.TRUE.equals(account.getUseProxyPool());
@@ -1367,12 +1378,16 @@ public class CheckinDeviceFlowService {
                 ? null
                 : nextRefreshAt(candidate.tokenExpiresAt(), candidate.expiresInSeconds());
         int activated = jdbc.update(
-                "UPDATE checkin_account SET access_token_cipher=?,refresh_token_cipher=?,"
-                        + "token_expires_at=?,credential_version=?,version=version+1,session_generation=session_generation+1,"
-                        + "auth_generation=?,refresh_epoch=refresh_epoch+1,refresh_owner=NULL,refresh_lease_until=NULL,"
-                        + "next_refresh_at=?,session_health='VALID',last_verified_at=?,update_time=?,update_by=? "
-                        + "WHERE id=? AND archived_at IS NULL AND auth_generation=? AND credential_version=? "
-                        + "AND version=? AND session_generation=? AND refresh_epoch=?",
+                """
+                UPDATE checkin_account
+                SET access_token_cipher=?, refresh_token_cipher=?, token_expires_at=?,
+                    credential_version=?, version=version+1, session_generation=session_generation+1,
+                    auth_generation=?, refresh_epoch=refresh_epoch+1, refresh_owner=NULL,
+                    refresh_lease_until=NULL, next_refresh_at=?, session_health='VALID',
+                    last_verified_at=?, update_time=?, update_by=?
+                WHERE id=? AND archived_at IS NULL AND auth_generation=? AND credential_version=?
+                  AND version=? AND session_generation=? AND refresh_epoch=?
+                """,
                 candidate.accessTokenCipher(),
                 candidate.refreshTokenCipher(),
                 candidate.tokenExpiresAt(),
@@ -1389,14 +1404,12 @@ public class CheckinDeviceFlowService {
                 candidate.sessionGeneration(),
                 candidate.refreshEpoch());
         requireOne(activated);
-        requireOne(jdbc.update(
-                "UPDATE checkin_auth_attempt SET state='VERIFIED',failure_code=NULL,"
-                        + "candidate_credentials_cipher=NULL,lease_owner=NULL,lease_until=NULL "
-                        + "WHERE id=? AND state='EXCHANGING' AND generation=? AND lease_epoch=? AND lease_owner=?",
-                claim.attemptId(),
-                candidate.generation(),
-                claim.leaseEpoch(),
-                NODE));
+        requireOne(jdbc.update("""
+                UPDATE checkin_auth_attempt
+                SET state='VERIFIED', failure_code=NULL, candidate_credentials_cipher=NULL,
+                    lease_owner=NULL, lease_until=NULL
+                WHERE id=? AND state='EXCHANGING' AND generation=? AND lease_epoch=? AND lease_owner=?
+                """, claim.attemptId(), candidate.generation(), claim.leaseEpoch(), NODE));
         if (claim.pooled()) {
             // The account CAS above installs session_generation+1; the AUTH lease is promoted to the
             // session lease atomically inside this same transaction (lead ruling, 2026-11-20).
@@ -1427,19 +1440,20 @@ public class CheckinDeviceFlowService {
             LocalDateTime now,
             String reason,
             String terminalState) {
-        int updated = jdbc.update(
-                "UPDATE checkin_auth_attempt SET state=?,failure_code=?,"
-                        + "candidate_credentials_cipher=NULL,lease_owner=NULL,lease_until=NULL "
-                        + "WHERE id=? AND state='EXCHANGING' AND generation=?",
-                terminalState,
-                sanitize(reason),
-                attempt.getId(),
-                attempt.getGeneration());
+        int updated = jdbc.update("""
+                UPDATE checkin_auth_attempt
+                SET state=?, failure_code=?, candidate_credentials_cipher=NULL,
+                    lease_owner=NULL, lease_until=NULL
+                WHERE id=? AND state='EXCHANGING' AND generation=?
+                """, terminalState, sanitize(reason), attempt.getId(), attempt.getGeneration());
         if (updated == 1) {
             if ("TOKEN_REFRESH".equals(attempt.getKind())) {
                 jdbc.update(
-                        "UPDATE checkin_account SET next_refresh_at=?,update_time=? WHERE id=? "
-                                + "AND auth_generation=? AND credential_version=? AND refresh_epoch=?",
+                        """
+                        UPDATE checkin_account
+                        SET next_refresh_at=?, update_time=?
+                        WHERE id=? AND auth_generation=? AND credential_version=? AND refresh_epoch=?
+                        """,
                         now.plusSeconds(REFRESH_RETRY_BACKOFF_SECONDS),
                         now,
                         account.getId(),
@@ -1671,8 +1685,10 @@ public class CheckinDeviceFlowService {
 
     private JobCommandReceipt findReceipt(String commandKind, long accountId, String requestId) {
         List<JobCommandReceipt> found = jdbc.query(
-                "SELECT * FROM job_command_receipt WHERE namespace=? AND command_kind=? AND target_ref=? "
-                        + "AND request_id=?",
+                """
+                SELECT * FROM job_command_receipt
+                WHERE namespace=? AND command_kind=? AND target_ref=? AND request_id=?
+                """,
                 BeanPropertyRowMapper.newInstance(JobCommandReceipt.class),
                 CheckinPlugin.ID,
                 commandKind,
@@ -1710,16 +1726,16 @@ public class CheckinDeviceFlowService {
     private void settleReceipts(long accountId, LocalDateTime now) {
         int days = JobPolicyRules.integer(settings.current().group("retention"), "dedupDays", 0, 3650);
         LocalDateTime expiresAt = days == 0 ? null : now.plusDays(days);
-        jdbc.update(
-                "UPDATE job_command_receipt r SET state='DONE', expires_at=?, version=r.version+1, update_time=? "
-                        + "FROM checkin_auth_attempt a WHERE r.namespace=? AND r.state='PENDING' "
-                        + "AND r.command_kind IN ('DEVICE_FLOW_START','TOKEN_REFRESH','AUTH_ATTEMPT_CANCEL') "
-                        + "AND r.result_json::jsonb->>'attemptId'=a.id::text AND a.account_id=? "
-                        + "AND a.state NOT IN ('CREATED','PENDING','PROVIDER_AUTHORIZED','EXCHANGING')",
-                expiresAt,
-                now,
-                CheckinPlugin.ID,
-                accountId);
+        jdbc.update("""
+                UPDATE job_command_receipt r
+                SET state='DONE', expires_at=?, version=r.version+1, update_time=?
+                FROM checkin_auth_attempt a
+                WHERE r.namespace=? AND r.state='PENDING'
+                  AND r.command_kind IN ('DEVICE_FLOW_START','TOKEN_REFRESH','AUTH_ATTEMPT_CANCEL')
+                  AND r.result_json::jsonb->>'attemptId'=a.id::text
+                  AND a.account_id=?
+                  AND a.state NOT IN ('CREATED','PENDING','PROVIDER_AUTHORIZED','EXCHANGING')
+                """, expiresAt, now, CheckinPlugin.ID, accountId);
     }
 
     private static long receiptAttemptId(JobCommandReceipt receipt) {

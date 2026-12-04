@@ -310,7 +310,9 @@ public final class JobArtifactStorageBridge implements JobArtifactStorage {
     private StorageFolderEntity privateFolder(boolean lock) {
         if (folderId < 1) throw unavailable();
         List<StorageFolderEntity> rows = jdbc.query(
-                "SELECT * FROM sys_storage_folder WHERE id=?" + (lock ? " FOR UPDATE" : ""),
+                lock
+                        ? "SELECT * FROM sys_storage_folder WHERE id=? FOR UPDATE"
+                        : "SELECT * FROM sys_storage_folder WHERE id=?",
                 BeanPropertyRowMapper.newInstance(StorageFolderEntity.class),
                 folderId);
         if (rows.size() != 1) throw unavailable();
@@ -325,7 +327,9 @@ public final class JobArtifactStorageBridge implements JobArtifactStorage {
     private StorageConfigEntity config(long id, boolean lock) {
         if (id < 1) throw unavailable();
         List<StorageConfigEntity> rows = jdbc.query(
-                "SELECT * FROM sys_storage_config WHERE id=?" + (lock ? " FOR SHARE" : ""),
+                lock
+                        ? "SELECT * FROM sys_storage_config WHERE id=? FOR SHARE"
+                        : "SELECT * FROM sys_storage_config WHERE id=?",
                 BeanPropertyRowMapper.newInstance(StorageConfigEntity.class),
                 id);
         if (rows.size() != 1) throw unavailable();

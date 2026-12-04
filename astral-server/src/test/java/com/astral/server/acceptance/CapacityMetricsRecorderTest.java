@@ -62,15 +62,26 @@ class CapacityMetricsRecorderTest {
             var jdbc =
                     new JdbcTemplate(new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", ""));
             jdbc.execute("CREATE TABLE job_node(state TEXT,heartbeat_at TIMESTAMP)");
-            jdbc.execute("INSERT INTO job_node VALUES"
-                    + " ('ACTIVE',(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '15 seconds'),"
-                    + " ('ACTIVE',(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '31 seconds'),"
-                    + " ('STOPPED',CURRENT_TIMESTAMP AT TIME ZONE 'UTC')");
-            jdbc.execute("CREATE TABLE job_execution(definition_id BIGINT,trigger_id BIGINT,"
-                    + "scheduled_for TIMESTAMP,create_time TIMESTAMP)");
-            jdbc.execute("INSERT INTO job_execution VALUES"
-                    + " (10,1,'2026-01-01 00:00:00','2026-01-01 00:00:02'),"
-                    + " (10,NULL,'2026-01-01 00:00:00','2026-01-01 01:00:00')");
+            jdbc.execute("""
+                    INSERT INTO job_node
+                    VALUES
+                        ('ACTIVE',(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '15 seconds'),
+                        ('ACTIVE',(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '31 seconds'),
+                        ('STOPPED',CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                    """);
+            jdbc.execute("""
+                    CREATE TABLE job_execution(
+                        definition_id BIGINT,
+                        trigger_id BIGINT,
+                        scheduled_for TIMESTAMP,
+                        create_time TIMESTAMP)
+                    """);
+            jdbc.execute("""
+                    INSERT INTO job_execution
+                    VALUES
+                        (10,1,'2026-01-01 00:00:00','2026-01-01 00:00:02'),
+                        (10,NULL,'2026-01-01 00:00:00','2026-01-01 01:00:00')
+                    """);
             try (var recorder = new CapacityMetricsRecorder(jdbc, List.of(), List::of)) {
                 assertEquals(1, recorder.liveNodes());
                 assertEquals(2.0, recorder.materializationLatency(10, 10).get("p95"));

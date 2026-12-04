@@ -81,10 +81,12 @@ import tools.jackson.databind.json.JsonMapper;
 /** PostgreSQL transaction boundary for dispatch, execution leases and the external-effect journal. */
 @Service
 public final class JobExecutionKernel implements org.springframework.beans.factory.DisposableBean {
-    private static final String DB_NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
-    private static final String LIVE = "'SCHEDULED','READY','RUNNING','RETRY_WAIT','WAITING_AUTH','BLOCKED','UNKNOWN'";
     private static final String DEFINITION_LOCK_SQL = "SELECT * FROM job_definition WHERE id = ? FOR UPDATE";
     private static final String EXECUTION_LOCK_SQL = "SELECT * FROM job_execution WHERE id = ? FOR UPDATE";
+    private static final String DEFINITION_LOCK_NOWAIT_SQL =
+            "SELECT * FROM job_definition WHERE id = ? FOR UPDATE NOWAIT";
+    private static final String EXECUTION_LOCK_SKIP_SQL =
+            "SELECT * FROM job_execution WHERE id = ? FOR UPDATE SKIP LOCKED";
     private static final TypeReference<Map<String, Object>> JSON_OBJECT = new TypeReference<>() {};
     private static final TypeReference<List<Long>> JSON_IDS = new TypeReference<>() {};
     private static final TypeReference<List<EffectEntry>> JSON_EFFECTS = new TypeReference<>() {};
@@ -489,7 +491,8 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
         Objects.requireNonNull(executionClass, "executionClass");
         bounded(ownerId, "ownerId", 64);
         List<Long> ids = jdbc.queryForList("""
-                SELECT id FROM job_execution WHERE state = 'READY' AND available_at <= """ + DB_NOW + """
+                SELECT id FROM job_execution
+                WHERE state = 'READY' AND available_at <= CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
                  ORDER BY effective_priority DESC, scheduled_for, id LIMIT 100
                 """, Long.class);
         for (long id : ids) {
@@ -510,8 +513,7 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
         if (candidate == null) {
             return null;
         }
-        JobDefinition definition =
-                one(JobDefinition.class, DEFINITION_LOCK_SQL + " NOWAIT", candidate.getDefinitionId());
+        JobDefinition definition = one(JobDefinition.class, DEFINITION_LOCK_NOWAIT_SQL, candidate.getDefinitionId());
         if (definition == null) return null;
         LocalDateTime now = now();
         if (!eligible(candidate, now)) {
@@ -568,7 +570,7 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
             return null;
         }
         JobCircuitService.Admission circuitAdmission = circuits.admit(circuit);
-        JobExecution current = one(JobExecution.class, EXECUTION_LOCK_SQL + " SKIP LOCKED", id);
+        JobExecution current = one(JobExecution.class, EXECUTION_LOCK_SKIP_SQL, id);
         if (!eligible(current, now)) {
             return null;
         }
@@ -651,11 +653,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
     }
 
     private List<Long> activeIds(long definitionId) {
-        return jdbc.queryForList(
-                "SELECT id FROM job_execution WHERE definition_id = ? AND state IN (" + LIVE
-                        + ") ORDER BY scheduled_for,id LIMIT 1001",
-                Long.class,
-                definitionId);
+        return jdbc.queryForList("""
+                SELECT id FROM job_execution
+                WHERE definition_id = ?
+                  AND state IN ('SCHEDULED','READY','RUNNING','RETRY_WAIT','WAITING_AUTH','BLOCKED','UNKNOWN')
+                ORDER BY scheduled_for,id LIMIT 1001
+                """, Long.class, definitionId);
     }
 
     private List<Long> cancellationPredecessors(long definitionId, LocalDateTime now) {
@@ -683,7 +686,7 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
     }
 
     private void blockCandidate(long id, LocalDateTime now, String reason, boolean aging) {
-        JobExecution e = one(JobExecution.class, EXECUTION_LOCK_SQL + " SKIP LOCKED", id);
+        JobExecution e = one(JobExecution.class, EXECUTION_LOCK_SKIP_SQL, id);
         if (eligible(e, now)) {
             markBlocked(e, now, reason, aging);
         }
@@ -814,7 +817,7 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
     }
 
     private LocalDateTime now() {
-        LocalDateTime result = jdbc.queryForObject("SELECT " + DB_NOW, LocalDateTime.class);
+        LocalDateTime result = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class);
         return Objects.requireNonNull(result, "database clock");
     }
 
@@ -947,16 +950,16 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
 
     public int materializeDue(int limit) {
         if (limit < 1 || limit > 1000) throw new IllegalArgumentException("Invalid trigger scan batch");
-        List<Long> candidates = jdbc.queryForList(
-                """
+        List<Long> candidates = jdbc.queryForList("""
                 SELECT t.id FROM job_trigger t JOIN job_definition d ON d.id=t.definition_id
-                WHERE (t.status='ACTIVE' AND d.status='ACTIVE' AND t.next_fire_at<=
-                """ + DB_NOW
-                        + ") OR (t.type='FIXED_DELAY' AND t.delay_pending=TRUE AND t.status IN ('ACTIVE','PAUSED') "
-                        + "AND EXISTS(SELECT 1 FROM job_execution e WHERE e.id::text=t.last_execution_ref AND e.state IN ('SUCCEEDED','FAILED','TIMED_OUT','CANCELLED','SKIPPED'))) "
-                        + "ORDER BY t.next_fire_at NULLS FIRST,t.id LIMIT ?",
-                Long.class,
-                limit);
+                WHERE (t.status='ACTIVE' AND d.status='ACTIVE'
+                       AND t.next_fire_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                   OR (t.type='FIXED_DELAY' AND t.delay_pending=TRUE AND t.status IN ('ACTIVE','PAUSED')
+                       AND EXISTS(SELECT 1 FROM job_execution e
+                                  WHERE e.id::text=t.last_execution_ref
+                                    AND e.state IN ('SUCCEEDED','FAILED','TIMED_OUT','CANCELLED','SKIPPED')))
+                ORDER BY t.next_fire_at NULLS FIRST,t.id LIMIT ?
+                """, Long.class, limit);
         int total = 0;
         for (long id : candidates) {
             try {
@@ -1119,19 +1122,24 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
     /** Persistent maintenance is independent from the business worker queue. A scan never submits network I/O. */
     public int maintain(int limit) {
         if (limit < 1 || limit > 1000) throw new IllegalArgumentException("Maintenance batch must be in [1,1000]");
-        List<Long> ids = jdbc.queryForList(
-                "SELECT e.id FROM job_execution e WHERE "
-                        + "(e.state='RUNNING' AND (e.lease_until<=" + DB_NOW + " OR e.deadline_at<=" + DB_NOW
-                        + " OR EXISTS(SELECT 1 FROM job_attempt a WHERE a.execution_id=e.id AND a.state='RUNNING' AND a.attempt_deadline_at<="
-                        + DB_NOW + ")))"
-                        + " OR (e.state IN ('SCHEDULED','RETRY_WAIT','BLOCKED','WAITING_AUTH','READY') AND (e.deadline_at<="
-                        + DB_NOW
-                        + " OR e.cancel_requested_at IS NOT NULL OR (e.state IN ('SCHEDULED','RETRY_WAIT') AND e.available_at<="
-                        + DB_NOW
-                        + ") OR (e.state IN ('BLOCKED','WAITING_AUTH') AND e.next_check_at<=" + DB_NOW + ")))"
-                        + " OR (e.aging_eligible=TRUE AND e.next_age_at<=" + DB_NOW + ") ORDER BY e.id LIMIT ?",
-                Long.class,
-                limit);
+        List<Long> ids = jdbc.queryForList("""
+                SELECT e.id FROM job_execution e
+                WHERE (e.state='RUNNING'
+                       AND (e.lease_until<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            OR e.deadline_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            OR EXISTS(SELECT 1 FROM job_attempt a
+                                      WHERE a.execution_id=e.id AND a.state='RUNNING'
+                                        AND a.attempt_deadline_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC')))
+                   OR (e.state IN ('SCHEDULED','RETRY_WAIT','BLOCKED','WAITING_AUTH','READY')
+                       AND (e.deadline_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            OR e.cancel_requested_at IS NOT NULL
+                            OR (e.state IN ('SCHEDULED','RETRY_WAIT')
+                                AND e.available_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                            OR (e.state IN ('BLOCKED','WAITING_AUTH')
+                                AND e.next_check_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC')))
+                   OR (e.aging_eligible=TRUE AND e.next_age_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                ORDER BY e.id LIMIT ?
+                """, Long.class, limit);
         int processed = 0;
         for (long id : ids) {
             try {
@@ -1164,7 +1172,7 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
             circuits.lockProbeResource(maintenanceCircuit);
             circuits.lock(maintenanceCircuit);
         }
-        JobExecution current = one(JobExecution.class, EXECUTION_LOCK_SQL + " SKIP LOCKED", id);
+        JobExecution current = one(JobExecution.class, EXECUTION_LOCK_SKIP_SQL, id);
         if (current == null || state(current).terminal() || "UNKNOWN".equals(current.getState())) return false;
         LocalDateTime now = now();
         if ("RUNNING".equals(current.getState())) {
@@ -1203,11 +1211,11 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                         pending ? "EFFECT_UNKNOWN" : "STOP_UNCONFIRMED",
                         now,
                         attempt.getId());
-            jdbc.update(
-                    "UPDATE job_permit SET state='QUARANTINED',reason='STOP_UNCONFIRMED',version=version+1,update_time=? "
-                            + "WHERE execution_id=? AND state='ACTIVE'",
-                    now,
-                    id);
+            jdbc.update("""
+                    UPDATE job_permit
+                    SET state='QUARANTINED',reason='STOP_UNCONFIRMED',version=version+1,update_time=?
+                    WHERE execution_id=? AND state='ACTIVE'
+                    """, now, id);
             appendLog(
                     id,
                     null,
@@ -1254,13 +1262,11 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                 // The state machine has no WAITING_AUTH -> BLOCKED edge: an execution waiting for
                 // authorization keeps waiting while any gate is unmet, maintenance reschedules the local
                 // check, and only authorization completion (restore) or expiry (SKIPPED) ends the wait.
-                jdbc.update(
-                        "UPDATE job_execution SET next_check_at=?, version=version+1, update_time=? WHERE id=?"
-                                + " AND state='WAITING_AUTH' AND version=?",
-                        now.plusSeconds(60),
-                        now,
-                        current.getId(),
-                        current.getVersion());
+                jdbc.update("""
+                        UPDATE job_execution
+                        SET next_check_at=?, version=version+1, update_time=?
+                        WHERE id=? AND state='WAITING_AUTH' AND version=?
+                        """, now.plusSeconds(60), now, current.getId(), current.getVersion());
                 return true;
             }
             markBlocked(current, now, gate, false);
@@ -1358,11 +1364,10 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                             || "RECONCILER_STOP_UNCONFIRMED".equals(source.getErrorCode())
                                     && "UNKNOWN".equals(source.getState())))
                 throw new BusinessException("JOB_RECONCILE_BUSY");
-        Integer queryPermits = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM job_permit p JOIN job_attempt a ON a.id=p.attempt_id "
-                        + "WHERE p.execution_id=? AND a.kind='RECONCILE' AND p.state IN ('ACTIVE','QUARANTINED')",
-                Integer.class,
-                id);
+        Integer queryPermits = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM job_permit p JOIN job_attempt a ON a.id=p.attempt_id
+                WHERE p.execution_id=? AND a.kind='RECONCILE' AND p.state IN ('ACTIVE','QUARANTINED')
+                """, Integer.class, id);
         if (queryPermits != null && queryPermits > 0) throw new BusinessException("JOB_RECONCILE_BUSY");
         boolean success = "CONFIRMED_SUCCESS".equals(resolution);
         Map<String, Object> evidence = Map.of(
@@ -1430,17 +1435,14 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                 : execution.getCancelRequestedAt() != null
                         ? "CANCELLED"
                         : !execution.getDeadlineAt().isAfter(now) ? "TIMED_OUT" : "FAILED";
-        jdbc.update(
-                "UPDATE job_execution SET state=?,outcome=?,reason_code=?,result_json=?,has_pending_effects=FALSE,finished_at=?,"
-                        + "reconcile_owner=NULL,reconcile_lease_until=NULL,reconcile_epoch=reconcile_epoch+1,reconcile_mode='NONE',next_reconcile_at=NULL,"
-                        + "attempt_count=attempt_count+1,version=version+1,update_time=? WHERE id=?",
-                next,
-                success ? "SUCCESS" : next,
-                resolution,
-                write(evidence),
-                now,
-                now,
-                id);
+        jdbc.update("""
+                UPDATE job_execution
+                SET state=?,outcome=?,reason_code=?,result_json=?,has_pending_effects=FALSE,finished_at=?,
+                    reconcile_owner=NULL,reconcile_lease_until=NULL,reconcile_epoch=reconcile_epoch+1,
+                    reconcile_mode='NONE',next_reconcile_at=NULL,attempt_count=attempt_count+1,
+                    version=version+1,update_time=?
+                WHERE id=?
+                """, next, success ? "SUCCESS" : next, resolution, write(evidence), now, now, id);
         jdbc.update(
                 "UPDATE job_permit SET state='RELEASED',released_at=?,reason=?,version=version+1,update_time=? WHERE execution_id=? AND state IN ('ACTIVE','QUARANTINED')",
                 now,
@@ -1517,12 +1519,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
     /** Revokes this node's ability after its shutdown budget; does not assert physical stop. */
     public void abandon(Lease lease) {
         shortTx(() -> {
-            jdbc.update(
-                    "UPDATE job_execution SET lease_until=" + DB_NOW + ",version=version+1,update_time=" + DB_NOW
-                            + " WHERE id=? AND owner_id=? AND owner_epoch=? AND state='RUNNING'",
-                    lease.executionId(),
-                    lease.ownerId(),
-                    lease.epoch());
+            jdbc.update("""
+                    UPDATE job_execution
+                    SET lease_until=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',version=version+1,
+                        update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE id=? AND owner_id=? AND owner_epoch=? AND state='RUNNING'
+                    """, lease.executionId(), lease.ownerId(), lease.epoch());
             return null;
         });
         shortTx(() -> maintainCandidate(lease.executionId()));
@@ -1532,9 +1534,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
         shortTx(() -> {
             LocalDateTime now = now();
             int changed = jdbc.update(
-                    "UPDATE job_execution SET lease_until = ?, heartbeat_at = ?, version = version + 1, update_time = ? "
-                            + "WHERE id = ? AND state = 'RUNNING' AND owner_id = ? AND owner_epoch = ? AND lease_until > "
-                            + DB_NOW,
+                    """
+                    UPDATE job_execution
+                    SET lease_until = ?, heartbeat_at = ?, version = version + 1, update_time = ?
+                    WHERE id = ? AND state = 'RUNNING' AND owner_id = ? AND owner_epoch = ?
+                      AND lease_until > CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    """,
                     now.plusSeconds(engineInt("leaseSeconds", 30, 600)),
                     now,
                     now,
@@ -1551,8 +1556,11 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                     lease.epoch());
             if (attemptChanged != 1) throw new BusinessException(JobError.LEASE_LOST.code());
             jdbc.update(
-                    "UPDATE job_permit SET lease_until = ?, update_time = ?, version = version + 1 "
-                            + "WHERE execution_id = ? AND attempt_id = ? AND owner_epoch = ? AND state = 'ACTIVE'",
+                    """
+                    UPDATE job_permit
+                    SET lease_until = ?, update_time = ?, version = version + 1
+                    WHERE execution_id = ? AND attempt_id = ? AND owner_epoch = ? AND state = 'ACTIVE'
+                    """,
                     now.plusSeconds(engineInt("leaseSeconds", 30, 600)),
                     now,
                     lease.executionId(),
@@ -1751,7 +1759,7 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
             } catch (JobGateException unavailable) {
                 return null;
             }
-            JobExecution current = one(JobExecution.class, EXECUTION_LOCK_SQL + " SKIP LOCKED", id);
+            JobExecution current = one(JobExecution.class, EXECUTION_LOCK_SKIP_SQL, id);
             if (current == null
                     || !"UNKNOWN".equals(current.getState())
                     || !"AUTO".equals(current.getReconcileMode())
@@ -1760,11 +1768,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                     || current.getReconcileLeaseUntil() != null
                             && current.getReconcileLeaseUntil().isAfter(now)) return null;
             if (!handler.capabilities().contains(JobHandler.Capability.RECONCILABLE)) {
-                jdbc.update(
-                        "UPDATE job_execution SET reconcile_mode='MANUAL',reconcile_reason='HANDLER_NOT_RECONCILABLE',"
-                                + "next_reconcile_at=NULL,version=version+1,update_time=? WHERE id=? AND state='UNKNOWN'",
-                        now,
-                        id);
+                jdbc.update("""
+                        UPDATE job_execution
+                        SET reconcile_mode='MANUAL',reconcile_reason='HANDLER_NOT_RECONCILABLE',
+                            next_reconcile_at=NULL,version=version+1,update_time=?
+                        WHERE id=? AND state='UNKNOWN'
+                        """, now, id);
                 return null;
             }
             boolean manualRequest = "MANUAL_REQUEST".equals(current.getReconcileReason());
@@ -1772,11 +1781,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                     && (current.getReconcileAttempts() >= engineInt("reconcileMaxAttempts", 1, 100)
                             || current.getReconcileDeadlineAt() != null
                                     && !current.getReconcileDeadlineAt().isAfter(now))) {
-                jdbc.update(
-                        "UPDATE job_execution SET reconcile_mode='MANUAL',reconcile_reason='NEEDS_MANUAL_REVIEW',"
-                                + "next_reconcile_at=NULL,version=version+1,update_time=? WHERE id=?",
-                        now,
-                        id);
+                jdbc.update("""
+                        UPDATE job_execution
+                        SET reconcile_mode='MANUAL',reconcile_reason='NEEDS_MANUAL_REVIEW',
+                            next_reconcile_at=NULL,version=version+1,update_time=?
+                        WHERE id=?
+                        """, now, id);
                 return null;
             }
             List<Resource> physical = resources.stream()
@@ -1789,16 +1799,18 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                     Integer.class,
                     id);
             if (stale != null && stale > 0) {
-                jdbc.update(
-                        "UPDATE job_execution SET reconcile_mode='MANUAL',reconcile_reason='RECONCILER_STOP_UNCONFIRMED',"
-                                + "next_reconcile_at=NULL,version=version+1,update_time=? WHERE id=?",
-                        now,
-                        id);
-                jdbc.update(
-                        "UPDATE job_permit SET state='QUARANTINED',reason='RECONCILER_STOP_UNCONFIRMED',update_time=?,version=version+1 "
-                                + "WHERE execution_id=? AND state='ACTIVE'",
-                        now,
-                        id);
+                jdbc.update("""
+                        UPDATE job_execution
+                        SET reconcile_mode='MANUAL',reconcile_reason='RECONCILER_STOP_UNCONFIRMED',
+                            next_reconcile_at=NULL,version=version+1,update_time=?
+                        WHERE id=?
+                        """, now, id);
+                jdbc.update("""
+                        UPDATE job_permit
+                        SET state='QUARANTINED',reason='RECONCILER_STOP_UNCONFIRMED',
+                            update_time=?,version=version+1
+                        WHERE execution_id=? AND state='ACTIVE'
+                        """, now, id);
                 return null;
             }
             long epoch = current.getReconcileEpoch() + 1;
@@ -1814,15 +1826,13 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
             attempt.setCheckpointJson("{}");
             attempts.insert(attempt);
             JobMetrics.committed(() -> JobMetrics.increment("attempts", "family", "RECONCILE"));
-            jdbc.update(
-                    "UPDATE job_execution SET reconcile_owner=?,reconcile_epoch=?,reconcile_lease_until=?,"
-                            + "reconcile_attempts=reconcile_attempts+?,attempt_count=attempt_count+1,version=version+1,update_time=? WHERE id=?",
-                    ownerId,
-                    epoch,
-                    now.plusSeconds(60),
-                    manualRequest ? 0 : 1,
-                    now,
-                    id);
+            jdbc.update("""
+                    UPDATE job_execution
+                    SET reconcile_owner=?,reconcile_epoch=?,reconcile_lease_until=?,
+                        reconcile_attempts=reconcile_attempts+?,attempt_count=attempt_count+1,
+                        version=version+1,update_time=?
+                    WHERE id=?
+                    """, ownerId, epoch, now.plusSeconds(60), manualRequest ? 0 : 1, now, id);
             allocate(physical, id, attempt.getId(), epoch, now.plusSeconds(60), now);
             appendLog(
                     id,
@@ -1839,10 +1849,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
     public boolean reconcileOne(String ownerId, ExecutionClass executionClass) {
         if (TransactionSynchronizationManager.isActualTransactionActive())
             throw new IllegalStateException("Reconcile requires no transaction");
-        List<Long> candidates = jdbc.queryForList(
-                "SELECT id FROM job_execution WHERE state='UNKNOWN' AND reconcile_mode='AUTO' AND next_reconcile_at<="
-                        + DB_NOW + " ORDER BY next_reconcile_at,id LIMIT 100",
-                Long.class);
+        List<Long> candidates = jdbc.queryForList("""
+                SELECT id FROM job_execution
+                WHERE state='UNKNOWN' AND reconcile_mode='AUTO'
+                  AND next_reconcile_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                ORDER BY next_reconcile_at,id LIMIT 100
+                """, Long.class);
         for (long id : candidates) {
             try {
                 var claimed = claimReconcile(id, ownerId, executionClass);
@@ -1861,11 +1873,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
         if (TransactionSynchronizationManager.isActualTransactionActive())
             throw new IllegalStateException("Reconcile requires no ambient transaction");
         if (limit < 1 || limit > 1000) throw new IllegalArgumentException("Invalid reconcile batch");
-        List<Long> ids = jdbc.queryForList(
-                "SELECT id FROM job_execution WHERE state='UNKNOWN' AND reconcile_mode='AUTO' "
-                        + "AND next_reconcile_at<=" + DB_NOW + " ORDER BY next_reconcile_at,id LIMIT ?",
-                Long.class,
-                limit);
+        List<Long> ids = jdbc.queryForList("""
+                SELECT id FROM job_execution
+                WHERE state='UNKNOWN' AND reconcile_mode='AUTO'
+                  AND next_reconcile_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                ORDER BY next_reconcile_at,id LIMIT ?
+                """, Long.class, limit);
         int completed = 0;
         for (long id : ids) {
             Optional<Lease> lease;
@@ -1954,19 +1967,26 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                 if (!"UNKNOWN".equals(execution.getState())
                         || execution.getReconcileEpoch() != lease.epoch()
                         || !lease.ownerId().equals(execution.getReconcileOwner())) return null;
-                jdbc.update(
-                        "UPDATE job_execution SET reconcile_epoch=reconcile_epoch+1,reconcile_owner=NULL,reconcile_lease_until=NULL,"
-                                + "reconcile_mode='MANUAL',next_reconcile_at=NULL,reconcile_reason='RECONCILER_STOP_UNCONFIRMED',version=version+1,update_time="
-                                + DB_NOW + " WHERE id=?",
-                        execution.getId());
-                jdbc.update(
-                        "UPDATE job_attempt SET state='UNKNOWN',error_code='RECONCILER_STOP_UNCONFIRMED',version=version+1,update_time="
-                                + DB_NOW + " WHERE id=? AND state='RUNNING'",
-                        lease.attemptId());
-                jdbc.update(
-                        "UPDATE job_permit SET state='QUARANTINED',reason='RECONCILER_STOP_UNCONFIRMED',version=version+1,update_time="
-                                + DB_NOW + " WHERE attempt_id=? AND state='ACTIVE'",
-                        lease.attemptId());
+                jdbc.update("""
+                        UPDATE job_execution
+                        SET reconcile_epoch=reconcile_epoch+1,reconcile_owner=NULL,reconcile_lease_until=NULL,
+                            reconcile_mode='MANUAL',next_reconcile_at=NULL,
+                            reconcile_reason='RECONCILER_STOP_UNCONFIRMED',version=version+1,
+                            update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE id=?
+                        """, execution.getId());
+                jdbc.update("""
+                        UPDATE job_attempt
+                        SET state='UNKNOWN',error_code='RECONCILER_STOP_UNCONFIRMED',version=version+1,
+                            update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE id=? AND state='RUNNING'
+                        """, lease.attemptId());
+                jdbc.update("""
+                        UPDATE job_permit
+                        SET state='QUARANTINED',reason='RECONCILER_STOP_UNCONFIRMED',version=version+1,
+                            update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE attempt_id=? AND state='ACTIVE'
+                        """, lease.attemptId());
                 return null;
             });
         } catch (RuntimeException unavailable) {
@@ -1988,23 +2008,28 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                         || attempt.getOwnerEpoch() != lease.epoch()
                         || !"UNKNOWN".equals(attempt.getState())
                         || !"RECONCILER_STOP_UNCONFIRMED".equals(attempt.getErrorCode())) return null;
-                jdbc.update(
-                        "UPDATE job_attempt SET state='TIMED_OUT',finished_at=" + DB_NOW
-                                + ",version=version+1,update_time=" + DB_NOW + " WHERE id=?",
-                        lease.attemptId());
-                jdbc.update(
-                        "UPDATE job_permit SET state='RELEASED',released_at=" + DB_NOW
-                                + ",version=version+1,update_time=" + DB_NOW
-                                + " WHERE attempt_id=? AND state='QUARANTINED'",
-                        lease.attemptId());
+                jdbc.update("""
+                        UPDATE job_attempt
+                        SET state='TIMED_OUT',finished_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                            version=version+1,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE id=?
+                        """, lease.attemptId());
+                jdbc.update("""
+                        UPDATE job_permit
+                        SET state='RELEASED',released_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                            version=version+1,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE attempt_id=? AND state='QUARANTINED'
+                        """, lease.attemptId());
                 if ("UNKNOWN".equals(execution.getState())
                         && execution.getReconcileEpoch() == lease.epoch() + 1
                         && "RECONCILER_STOP_UNCONFIRMED".equals(execution.getReconcileReason()))
-                    jdbc.update(
-                            "UPDATE job_execution SET reconcile_mode='AUTO',next_reconcile_at=" + DB_NOW
-                                    + ",reconcile_reason='QUERY_STOP_CONFIRMED',version=version+1,update_time=" + DB_NOW
-                                    + " WHERE id=?",
-                            execution.getId());
+                    jdbc.update("""
+                            UPDATE job_execution
+                            SET reconcile_mode='AUTO',next_reconcile_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                                reconcile_reason='QUERY_STOP_CONFIRMED',version=version+1,
+                                update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            WHERE id=?
+                            """, execution.getId());
                 return null;
             });
         } catch (RuntimeException unavailable) {
@@ -2042,8 +2067,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
             if (success)
                 handlers.require(handlerType(execution)).persistResult(context(execution, lease, true), result);
             jdbc.update(
-                    "UPDATE job_attempt SET state=?,finished_at=?,error_code=?,error_category=?,checkpoint_json=?,"
-                            + "version=version+1,update_time=? WHERE id=?",
+                    """
+                    UPDATE job_attempt
+                    SET state=?,finished_at=?,error_code=?,error_category=?,checkpoint_json=?,
+                        version=version+1,update_time=?
+                    WHERE id=?
+                    """,
                     switch (result.outcome()) {
                         case SUCCESS, ALREADY_DONE, YIELD -> "SUCCEEDED";
                         case AUTH_REQUIRED, BLOCKED -> "CANCELLED";
@@ -2103,12 +2132,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                     circuits.recordResult(
                             binding, object(original.getFirst().getCheckpointJson()), result, false, false);
                 }
-                jdbc.update(
-                        "UPDATE job_permit SET state='RELEASED',released_at=?,reason='RECONCILED_SUCCESS',update_time=?,version=version+1 "
-                                + "WHERE execution_id=? AND state='QUARANTINED'",
-                        now,
-                        now,
-                        execution.getId());
+                jdbc.update("""
+                        UPDATE job_permit
+                        SET state='RELEASED',released_at=?,reason='RECONCILED_SUCCESS',
+                            update_time=?,version=version+1
+                        WHERE execution_id=? AND state='QUARANTINED'
+                        """, now, now, execution.getId());
                 terminalOutbox(execution, "SUCCEEDED", result.outcome().name(), reason, now);
             }
             appendLog(
@@ -2282,13 +2311,13 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                         write(checkpoint),
                         now,
                         source.getId());
-                jdbc.update(
-                        "UPDATE job_execution SET stopped_at=?,next_reconcile_at=CASE WHEN state='UNKNOWN' THEN ? ELSE next_reconcile_at END,"
-                                + "version=version+1,update_time=? WHERE id=?",
-                        now,
-                        now,
-                        now,
-                        execution.getId());
+                jdbc.update("""
+                        UPDATE job_execution
+                        SET stopped_at=?,
+                            next_reconcile_at=CASE WHEN state='UNKNOWN' THEN ? ELSE next_reconcile_at END,
+                            version=version+1,update_time=?
+                        WHERE id=?
+                        """, now, now, now, execution.getId());
                 return null;
             });
         }
@@ -2361,17 +2390,18 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
                             outcome.name(),
                             evidence);
                     checkpoint.put("pendingEffects", entries);
-                    jdbc.update(
-                            "UPDATE job_attempt SET checkpoint_json=?,update_time=" + DB_NOW
-                                    + ",version=version+1 WHERE id=?",
-                            write(checkpoint),
-                            source.getId());
-                    jdbc.update(
-                            "UPDATE job_execution SET has_pending_effects=?,version=version+1,update_time=" + DB_NOW
-                                    + " WHERE id=? AND reconcile_epoch=?",
-                            !unresolvedEffects(current.getId()).isEmpty(),
-                            current.getId(),
-                            lease.epoch());
+                    jdbc.update("""
+                            UPDATE job_attempt
+                            SET checkpoint_json=?,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                                version=version+1
+                            WHERE id=?
+                            """, write(checkpoint), source.getId());
+                    jdbc.update("""
+                            UPDATE job_execution
+                            SET has_pending_effects=?,version=version+1,
+                                update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            WHERE id=? AND reconcile_epoch=?
+                            """, !unresolvedEffects(current.getId()).isEmpty(), current.getId(), lease.epoch());
                 } else
                     updateEffects(
                             context, effects -> replaceEffect(effects, handle.effectId(), outcome.name(), evidence));
@@ -2428,14 +2458,19 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
         List<EffectEntry> effects = update.apply(new ArrayList<>(parseEffects(attempt.getCheckpointJson())));
         checkpoint.put("journalVersion", 1);
         checkpoint.put("pendingEffects", effects);
+        jdbc.update("""
+                UPDATE job_attempt
+                SET checkpoint_json = ?, update_time = CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                    version = version + 1
+                WHERE id = ?
+                """, write(checkpoint), context.attemptId());
         jdbc.update(
-                "UPDATE job_attempt SET checkpoint_json = ?, update_time = " + DB_NOW
-                        + ", version = version + 1 WHERE id = ?",
-                write(checkpoint),
-                context.attemptId());
-        jdbc.update(
-                "UPDATE job_execution SET has_pending_effects = ?, version = version + 1, update_time = " + DB_NOW
-                        + " WHERE id = ? AND owner_epoch = ?",
+                """
+                UPDATE job_execution
+                SET has_pending_effects = ?, version = version + 1,
+                    update_time = CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                WHERE id = ? AND owner_epoch = ?
+                """,
                 effects.stream().anyMatch(effect -> !isConfirmed(effect.status())),
                 context.executionId(),
                 context.ownerEpoch());
@@ -2476,16 +2511,13 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
     }
 
     private void finishUnclaimed(JobExecution execution, String state, String reason, LocalDateTime now) {
-        jdbc.update(
-                "UPDATE job_execution SET state=?,reason_code=?,outcome=?,finished_at=?,stopped_at=?,"
-                        + "next_check_at=NULL,aging_eligible=FALSE,next_age_at=NULL,version=version+1,update_time=? WHERE id=?",
-                state,
-                reason,
-                state,
-                now,
-                now,
-                now,
-                execution.getId());
+        jdbc.update("""
+                UPDATE job_execution
+                SET state=?,reason_code=?,outcome=?,finished_at=?,stopped_at=?,
+                    next_check_at=NULL,aging_eligible=FALSE,next_age_at=NULL,
+                    version=version+1,update_time=?
+                WHERE id=?
+                """, state, reason, state, now, now, now, execution.getId());
         terminalOutbox(execution, state, state, reason, now);
     }
 
@@ -2594,14 +2626,11 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
         }
         for (Resource resource : resources) {
             BigDecimal tokens = availableTokens(resource, now);
-            if (tokens != null)
-                jdbc.update(
-                        "UPDATE job_resource SET tokens = ?, refilled_at = ?, "
-                                + "version = version + 1, update_time = ? WHERE id = ?",
-                        tokens.subtract(BigDecimal.ONE),
-                        now,
-                        now,
-                        resource.id());
+            if (tokens != null) jdbc.update("""
+                        UPDATE job_resource
+                        SET tokens = ?, refilled_at = ?, version = version + 1, update_time = ?
+                        WHERE id = ?
+                        """, tokens.subtract(BigDecimal.ONE), now, now, resource.id());
         }
     }
 
@@ -2768,12 +2797,12 @@ public final class JobExecutionKernel implements org.springframework.beans.facto
      */
     public int wakeWaitingAuth(String namespace, String businessKey, LocalDate businessDate, String eventId) {
         if (namespace == null || businessKey == null || businessKey.isBlank() || businessDate == null) return 0;
-        List<Long> candidates = jdbc.queryForList(
-                "SELECT id FROM job_execution WHERE business_key=? AND business_date=? AND state='WAITING_AUTH'"
-                        + " AND cancel_requested_at IS NULL ORDER BY id",
-                Long.class,
-                businessKey,
-                businessDate);
+        List<Long> candidates = jdbc.queryForList("""
+                SELECT id FROM job_execution
+                WHERE business_key=? AND business_date=? AND state='WAITING_AUTH'
+                  AND cancel_requested_at IS NULL
+                ORDER BY id
+                """, Long.class, businessKey, businessDate);
         int woken = 0;
         for (long id : candidates) {
             try {

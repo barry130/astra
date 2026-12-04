@@ -151,11 +151,12 @@ public final class JobWorkerRuntime implements ApplicationListener<ApplicationRe
         if (!registered || !due(lastHeartbeat, setting("heartbeatSeconds", 5, 60))) return;
         lastHeartbeat = System.nanoTime();
         try {
-            jdbc.update(
-                    "UPDATE job_node SET heartbeat_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',state=?,"
-                            + "update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',version=version+1 WHERE node_id=?",
-                    draining.get() ? "DRAINING" : "ACTIVE",
-                    nodeId);
+            jdbc.update("""
+                    UPDATE job_node
+                    SET heartbeat_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC', state=?,
+                        update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC', version=version+1
+                    WHERE node_id=?
+                    """, draining.get() ? "DRAINING" : "ACTIVE", nodeId);
         } catch (RuntimeException failure) {
             LOG.warn("Job node heartbeat unavailable");
         }
@@ -265,11 +266,12 @@ public final class JobWorkerRuntime implements ApplicationListener<ApplicationRe
                 boolean stopped = active.isEmpty()
                         && (standard == null || standard.isTerminated())
                         && (browser == null || browser.isTerminated());
-                jdbc.update(
-                        "UPDATE job_node SET state=?,heartbeat_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',"
-                                + "update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',version=version+1 WHERE node_id=?",
-                        stopped ? "STOPPED" : "DRAINING",
-                        nodeId);
+                jdbc.update("""
+                        UPDATE job_node
+                        SET state=?, heartbeat_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                            update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC', version=version+1
+                        WHERE node_id=?
+                        """, stopped ? "STOPPED" : "DRAINING", nodeId);
             } catch (RuntimeException failure) {
                 LOG.warn("Job node stop marker unavailable");
             }

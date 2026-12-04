@@ -194,9 +194,18 @@ class JobSchedulePreviewTest {
         try {
             var jdbc =
                     new JdbcTemplate(new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", ""));
-            jdbc.execute("CREATE TABLE job_calendar(id BIGINT PRIMARY KEY,name VARCHAR(128),timezone VARCHAR(64),"
-                    + "enabled BOOLEAN,excluded_weekdays TEXT);"
-                    + "CREATE TABLE job_calendar_date(calendar_id BIGINT,local_date DATE,action VARCHAR(16))");
+            jdbc.execute("""
+                    CREATE TABLE job_calendar(
+                        id BIGINT PRIMARY KEY,
+                        name VARCHAR(128),
+                        timezone VARCHAR(64),
+                        enabled BOOLEAN,
+                        excluded_weekdays TEXT);
+                    CREATE TABLE job_calendar_date(
+                        calendar_id BIGINT,
+                        local_date DATE,
+                        action VARCHAR(16))
+                    """);
             jdbc.update("INSERT INTO job_calendar VALUES(1,'Excluded','UTC',TRUE,'[1,2,3,4,5,6,7]')");
             var input = trigger("CRON");
             input.put("expression", "* * * * * *");

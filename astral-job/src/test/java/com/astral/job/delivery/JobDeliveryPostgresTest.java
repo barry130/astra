@@ -108,18 +108,28 @@ class JobDeliveryPostgresTest {
                             claim.getId())
                     != null);
             JobEventDelivery dependency = fixture.insertDependency(outbox.getEventId(), "old-trigger", 1);
-            fixture.jdbc.update("INSERT INTO"
-                    + " job_definition(id,job_code,name,owner_namespace,handler_type,status,params_json,policy_json,priority,max_parallel,concurrency_policy,create_time,update_time)"
-                    + " VALUES(7001,'dependency','Dependency','system','FIXTURE','ACTIVE','{}','{}',0,1,'SERIAL',CURRENT_TIMESTAMP"
-                    + " AT TIME ZONE 'UTC',CURRENT_TIMESTAMP AT TIME ZONE 'UTC') ON CONFLICT DO NOTHING");
-            fixture.jdbc.update("INSERT INTO"
-                    + " job_trigger(id,definition_id,name,type,status,timezone,subscription_version,schedule_version,misfire_policy,misfire_grace_seconds,catch_up_limit,catch_up_age_seconds,jitter_seconds,delay_pending,version,create_time,update_time)"
-                    + " VALUES(901,7001,'dependency','DEPENDENCY','ACTIVE','UTC',2,1,'SKIP',60,1,86400,0,FALSE,1,CURRENT_TIMESTAMP"
-                    + " AT TIME ZONE 'UTC',CURRENT_TIMESTAMP AT TIME ZONE 'UTC')");
-            fixture.jdbc.update(
-                    "UPDATE job_event_delivery SET state='SUCCEEDED',finished_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'"
-                            + " WHERE event_id=? AND kind='NOTIFY'",
-                    outbox.getEventId());
+            fixture.jdbc.update("""
+                    INSERT INTO job_definition(
+                        id,job_code,name,owner_namespace,handler_type,status,params_json,policy_json,
+                        priority,max_parallel,concurrency_policy,create_time,update_time)
+                    VALUES(7001,'dependency','Dependency','system','FIXTURE','ACTIVE','{}','{}',0,1,'SERIAL',
+                           CURRENT_TIMESTAMP AT TIME ZONE 'UTC',CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                    ON CONFLICT DO NOTHING
+                    """);
+            fixture.jdbc.update("""
+                    INSERT INTO job_trigger(
+                        id,definition_id,name,type,status,timezone,subscription_version,schedule_version,
+                        misfire_policy,misfire_grace_seconds,catch_up_limit,catch_up_age_seconds,
+                        jitter_seconds,delay_pending,version,create_time,update_time)
+                    VALUES(901,7001,'dependency','DEPENDENCY','ACTIVE','UTC',2,1,'SKIP',60,1,86400,0,
+                           FALSE,1,CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                           CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                    """);
+            fixture.jdbc.update("""
+                    UPDATE job_event_delivery
+                    SET state='SUCCEEDED', finished_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE event_id=? AND kind='NOTIFY'
+                    """, outbox.getEventId());
             fixture.delivery.deliver(fixture.delivery.claim("node-c"));
             assertEquals(
                     "SKIPPED",
@@ -295,11 +305,12 @@ class JobDeliveryPostgresTest {
             fixture.delivery.expand(outbox.getEventId());
             JobEventDelivery claim = fixture.delivery.claim("sending-node");
             fixture.jdbc.update(
-                    "UPDATE job_event_delivery SET"
-                            + " state='IN_FLIGHT',quota_state='RESERVED',quota_ref='q1:test:1',result_json=?,lease_until='2000-01-01'"
-                            + " WHERE id=?",
-                    JsonMapper.builder().build().writeValueAsString(Map.of("stage", "SENDING")),
-                    claim.getId());
+                    """
+                    UPDATE job_event_delivery
+                    SET state='IN_FLIGHT', quota_state='RESERVED', quota_ref='q1:test:1',
+                        result_json=?, lease_until='2000-01-01'
+                    WHERE id=?
+                    """, JsonMapper.builder().build().writeValueAsString(Map.of("stage", "SENDING")), claim.getId());
             fixture.delivery.recoverExpired(100);
             fixture.delivery.deliver(claim);
             assertEquals(
@@ -410,11 +421,10 @@ class JobDeliveryPostgresTest {
                     0,
                     fixture.jdbc.queryForObject(
                             "SELECT attempt_count FROM job_event_delivery WHERE id=?", Integer.class, row.getId()));
-            assertTrue(fixture.jdbc.queryForObject(
-                    "SELECT (result_json::jsonb->>'generationStartedAt')::timestamp > TIMESTAMP '2000-01-01' FROM"
-                            + " job_event_delivery WHERE id=?",
-                    Boolean.class,
-                    row.getId()));
+            assertTrue(fixture.jdbc.queryForObject("""
+                    SELECT (result_json::jsonb->>'generationStartedAt')::timestamp > TIMESTAMP '2000-01-01'
+                    FROM job_event_delivery WHERE id=?
+                    """, Boolean.class, row.getId()));
         }
     }
 
@@ -494,10 +504,11 @@ class JobDeliveryPostgresTest {
                         "UPDATE job_event_delivery SET state='SUCCEEDED' WHERE event_id=?", outbox.getEventId());
                 if (!"SENT".equals(expected))
                     fixture.jdbc.update(
-                            "UPDATE job_event_delivery SET state=? WHERE id=(SELECT MIN(id) FROM job_event_delivery"
-                                    + " WHERE event_id=?)",
-                            "PARTIAL".equals(expected) ? "SKIPPED" : "DELIVERY_UNKNOWN",
-                            outbox.getEventId());
+                            """
+                            UPDATE job_event_delivery
+                            SET state=?
+                            WHERE id=(SELECT MIN(id) FROM job_event_delivery WHERE event_id=?)
+                            """, "PARTIAL".equals(expected) ? "SKIPPED" : "DELIVERY_UNKNOWN", outbox.getEventId());
                 fixture.delivery.aggregateDue(100);
                 assertEquals(
                         expected,
@@ -553,12 +564,10 @@ class JobDeliveryPostgresTest {
                     fixture.jdbc.queryForObject(
                             "SELECT state FROM job_outbox WHERE event_id=?", String.class, outbox.getEventId()));
             assertEquals(0, fixture.jdbc.queryForObject("SELECT COUNT(*) FROM job_event_delivery", Integer.class));
-            assertEquals(
-                    1,
-                    fixture.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_audit_event WHERE"
-                                    + " change_summary_json::jsonb->>'reasonCode'='RECIPIENT_LIMIT'",
-                            Integer.class));
+            assertEquals(1, fixture.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_audit_event
+                            WHERE change_summary_json::jsonb->>'reasonCode'='RECIPIENT_LIMIT'
+                            """, Integer.class));
         }
     }
 
@@ -618,11 +627,12 @@ class JobDeliveryPostgresTest {
                                     () -> fixture.delivery.replay(
                                             row.getId(), "quota-review", row.getVersion(), "reviewed", 42))
                             .getErrorCode());
-            fixture.jdbc.update(
-                    "UPDATE job_event_delivery SET"
-                            + " state='DELIVERY_UNKNOWN',quota_state='RESERVED',quota_ref='original-unknown-reservation'"
-                            + " WHERE id=?",
-                    row.getId());
+            fixture.jdbc.update("""
+                    UPDATE job_event_delivery
+                    SET state='DELIVERY_UNKNOWN', quota_state='RESERVED',
+                        quota_ref='original-unknown-reservation'
+                    WHERE id=?
+                    """, row.getId());
             fixture.delivery.replay(row.getId(), "quota-review", row.getVersion(), "confirmed duplicate risk", 42);
             assertEquals(0, fixture.bridge.settleReleased);
             assertTrue(fixture.jdbc
@@ -639,10 +649,11 @@ class JobDeliveryPostgresTest {
             fixture.delivery.expand(outbox.getEventId());
             fixture.jdbc.update(
                     "UPDATE job_event_delivery SET state='SUCCEEDED' WHERE event_id=?", outbox.getEventId());
-            fixture.jdbc.update(
-                    "UPDATE job_event_delivery SET quota_state='CONSUME_PENDING',quota_ref='q1:test:1' WHERE"
-                            + " id=(SELECT MIN(id) FROM job_event_delivery WHERE event_id=?)",
-                    outbox.getEventId());
+            fixture.jdbc.update("""
+                    UPDATE job_event_delivery
+                    SET quota_state='CONSUME_PENDING', quota_ref='q1:test:1'
+                    WHERE id=(SELECT MIN(id) FROM job_event_delivery WHERE event_id=?)
+                    """, outbox.getEventId());
             fixture.delivery.aggregateDue(100);
             assertEquals(
                     "PENDING",
@@ -669,10 +680,11 @@ class JobDeliveryPostgresTest {
             fixture.jdbc.update(
                     "UPDATE job_event_delivery SET state='SUCCEEDED',quota_state='CONSUMED' WHERE event_id=?",
                     outbox.getEventId());
-            fixture.jdbc.update(
-                    "UPDATE job_event_delivery SET quota_state='CONSUME_PENDING' WHERE id=(SELECT MIN(id) FROM"
-                            + " job_event_delivery WHERE event_id=?)",
-                    outbox.getEventId());
+            fixture.jdbc.update("""
+                    UPDATE job_event_delivery
+                    SET quota_state='CONSUME_PENDING'
+                    WHERE id=(SELECT MIN(id) FROM job_event_delivery WHERE event_id=?)
+                    """, outbox.getEventId());
             fixture.delivery.aggregateDue(100);
             assertEquals(
                     0,
@@ -776,19 +788,14 @@ class JobDeliveryPostgresTest {
                     "UPDATE job_event_delivery SET state='DELIVERY_UNKNOWN',quota_state='RESERVED' WHERE event_id=?",
                     unknown.getEventId());
             fixture.delivery.aggregateDue(100);
-            assertEquals(
-                    0,
-                    fixture.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_outbox WHERE event_id=? AND (expires_at IS NOT NULL OR"
-                                    + " finished_at IS NOT NULL)",
-                            Integer.class,
-                            unknown.getEventId()));
-            assertEquals(
-                    0,
-                    fixture.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_event_delivery WHERE event_id=? AND expires_at IS NOT NULL",
-                            Integer.class,
-                            unknown.getEventId()));
+            assertEquals(0, fixture.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_outbox
+                            WHERE event_id=? AND (expires_at IS NOT NULL OR finished_at IS NOT NULL)
+                            """, Integer.class, unknown.getEventId()));
+            assertEquals(0, fixture.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_event_delivery
+                            WHERE event_id=? AND expires_at IS NOT NULL
+                            """, Integer.class, unknown.getEventId()));
         }
     }
 
@@ -816,19 +823,14 @@ class JobDeliveryPostgresTest {
                             LocalDateTime.class,
                             row.getEventId()));
             fixture.delivery.replay(row.getId(), "permanent-replay", row.getVersion(), "operator confirmed", 42);
-            assertEquals(
-                    0,
-                    fixture.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_command_receipt WHERE request_id='permanent-replay' AND"
-                                    + " expires_at IS NOT NULL",
-                            Integer.class));
-            assertEquals(
-                    0,
-                    fixture.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_outbox WHERE event_id=? AND (finished_at IS NOT NULL OR"
-                                    + " expires_at IS NOT NULL)",
-                            Integer.class,
-                            row.getEventId()));
+            assertEquals(0, fixture.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_command_receipt
+                            WHERE request_id='permanent-replay' AND expires_at IS NOT NULL
+                            """, Integer.class));
+            assertEquals(0, fixture.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_outbox
+                            WHERE event_id=? AND (finished_at IS NOT NULL OR expires_at IS NOT NULL)
+                            """, Integer.class, row.getEventId()));
             assertEquals(
                     0,
                     fixture.jdbc.queryForObject(
@@ -911,12 +913,10 @@ class JobDeliveryPostgresTest {
                                 "SELECT payload_json FROM job_outbox WHERE event_id=?",
                                 String.class,
                                 outbox.getEventId()));
-                if (attempt < 5)
-                    assertTrue(fixture.jdbc.queryForObject(
-                            "SELECT next_attempt_at > CURRENT_TIMESTAMP AT TIME ZONE 'UTC' FROM job_outbox WHERE"
-                                    + " event_id=?",
-                            Boolean.class,
-                            outbox.getEventId()));
+                if (attempt < 5) assertTrue(fixture.jdbc.queryForObject("""
+                            SELECT next_attempt_at > CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            FROM job_outbox WHERE event_id=?
+                            """, Boolean.class, outbox.getEventId()));
                 fixture.jdbc.update(
                         "UPDATE job_outbox SET next_attempt_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC' WHERE event_id=?",
                         outbox.getEventId());
@@ -1004,12 +1004,11 @@ class JobDeliveryPostgresTest {
                     fixture.jdbc.queryForObject(
                             "SELECT COUNT(*) FROM job_event_delivery WHERE kind='DEPENDENCY' AND state='PENDING'",
                             Integer.class));
-            assertEquals(
-                    1,
-                    fixture.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_event_delivery WHERE kind='NOTIFY' AND state='SKIPPED' AND"
-                                    + " result_json::jsonb->>'stage'='NO_NOTIFICATION_EVENT'",
-                            Integer.class));
+            assertEquals(1, fixture.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_event_delivery
+                            WHERE kind='NOTIFY' AND state='SKIPPED'
+                              AND result_json::jsonb->>'stage'='NO_NOTIFICATION_EVENT'
+                            """, Integer.class));
             assertEquals(0, fixture.delivery.expand(row.getEventId()));
         }
     }
@@ -1022,12 +1021,10 @@ class JobDeliveryPostgresTest {
                     "EXECUTION_FAILED",
                     JsonMapper.builder().build().writeValueAsString(Map.of("notificationSuppressed", true)));
             assertEquals(1, fixture.delivery.expand(row.getEventId()));
-            assertEquals(
-                    1,
-                    fixture.jdbc.queryForObject(
-                            "SELECT COUNT(*) FROM job_event_delivery WHERE state='SKIPPED' AND"
-                                    + " result_json::jsonb->>'stage'='ALERT_AGGREGATED'",
-                            Integer.class));
+            assertEquals(1, fixture.jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM job_event_delivery
+                            WHERE state='SKIPPED' AND result_json::jsonb->>'stage'='ALERT_AGGREGATED'
+                            """, Integer.class));
             assertTrue(fixture.delivery.claim("node") == null);
         }
     }
@@ -1054,10 +1051,24 @@ class JobDeliveryPostgresTest {
             jdbc = new JdbcTemplate(source);
             bridge.jdbc = jdbc;
             jdbc.execute("CREATE TABLE sys_config(id BIGINT PRIMARY KEY,config_key VARCHAR(128),config_value TEXT)");
-            jdbc.execute("CREATE TABLE IF NOT EXISTS sys_notice(id BIGINT PRIMARY KEY,user_id BIGINT,title"
-                    + " VARCHAR(128),content TEXT,scene VARCHAR(64),sender VARCHAR(64),notice_type"
-                    + " VARCHAR(32),channel VARCHAR(64),display BIGINT,is_show BIGINT,is_top BIGINT,audience"
-                    + " VARCHAR(32),url VARCHAR(512),create_time TIMESTAMP,update_time TIMESTAMP)");
+            jdbc.execute("""
+                    CREATE TABLE IF NOT EXISTS sys_notice(
+                        id BIGINT PRIMARY KEY,
+                        user_id BIGINT,
+                        title VARCHAR(128),
+                        content TEXT,
+                        scene VARCHAR(64),
+                        sender VARCHAR(64),
+                        notice_type VARCHAR(32),
+                        channel VARCHAR(64),
+                        display BIGINT,
+                        is_show BIGINT,
+                        is_top BIGINT,
+                        audience VARCHAR(32),
+                        url VARCHAR(512),
+                        create_time TIMESTAMP,
+                        update_time TIMESTAMP)
+                    """);
             new ResourceDatabasePopulator(new FileSystemResource(java.nio.file.Path.of(
                             System.getProperty("basedir"),
                             "..",

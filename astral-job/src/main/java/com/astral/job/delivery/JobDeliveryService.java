@@ -38,7 +38,6 @@ import tools.jackson.databind.json.JsonMapper;
 /** Durable outbox and per-recipient delivery state machine. Remote transports never run in a DB transaction. */
 @Service
 public final class JobDeliveryService {
-    private static final String NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
     private static final int MAX_TARGETS = 1000;
     private static final int MAX_ATTEMPTS = 5;
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
@@ -82,11 +81,12 @@ public final class JobDeliveryService {
 
     public int expandDue(String ownerId, int limit) {
         if (limit < 1 || limit > 100) throw new IllegalArgumentException("Outbox batch must be [1,100]");
-        List<String> events = jdbc.queryForList(
-                "SELECT event_id FROM job_outbox WHERE expanded_at IS NULL AND state='PENDING' "
-                        + "AND next_attempt_at <= " + NOW + " ORDER BY id LIMIT ?",
-                String.class,
-                limit);
+        List<String> events = jdbc.queryForList("""
+                SELECT event_id FROM job_outbox
+                WHERE expanded_at IS NULL AND state='PENDING'
+                  AND next_attempt_at <= CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                ORDER BY id LIMIT ?
+                """, String.class, limit);
         int expanded = 0;
         for (String eventId : events) {
             // The emitting transaction has already committed, so the event row is durable and no
@@ -167,14 +167,11 @@ public final class JobDeliveryService {
                 deliveries.insert(delivery);
                 inserted++;
             }
-            jdbc.update(
-                    "UPDATE job_outbox SET expanded_at=?,plan_hash=?,state=?,version=version+1,update_time=? WHERE"
-                            + " event_id=? AND expanded_at IS NULL",
-                    now,
-                    planHash,
-                    "PENDING",
-                    now,
-                    eventId);
+            jdbc.update("""
+                    UPDATE job_outbox
+                    SET expanded_at=?,plan_hash=?,state=?,version=version+1,update_time=?
+                    WHERE event_id=? AND expanded_at IS NULL
+                    """, now, planHash, "PENDING", now, eventId);
             return inserted;
         });
     }
@@ -189,14 +186,11 @@ public final class JobDeliveryService {
                     || attempts >= MAX_ATTEMPTS
                     || !now.isBefore(row.getCreateTime().plusHours(24));
             LocalDateTime next = exhausted ? now : now.plusSeconds(Math.min(1800, 30L << Math.min(attempts - 1, 5)));
-            jdbc.update(
-                    "UPDATE job_outbox SET state=?,attempt_count=?,next_attempt_at=?,update_time=?,version=version+1"
-                            + " WHERE id=?",
-                    exhausted ? "PENDING_MANUAL" : "PENDING",
-                    attempts,
-                    next,
-                    now,
-                    row.getId());
+            jdbc.update("""
+                    UPDATE job_outbox
+                    SET state=?,attempt_count=?,next_attempt_at=?,update_time=?,version=version+1
+                    WHERE id=?
+                    """, exhausted ? "PENDING_MANUAL" : "PENDING", attempts, next, now, row.getId());
             if (exhausted)
                 audit.append(
                         0,
@@ -218,28 +212,31 @@ public final class JobDeliveryService {
 
     public int aggregateDue(int limit) {
         if (limit < 1 || limit > 1000) throw new IllegalArgumentException("Outbox aggregation batch must be [1,1000]");
-        List<String> events = jdbc.queryForList(
-                "SELECT event_id FROM job_outbox WHERE expanded_at IS NOT NULL "
-                        + "AND state IN ('PENDING','PENDING_MANUAL') ORDER BY update_time,id LIMIT ?",
-                String.class,
-                limit);
+        List<String> events = jdbc.queryForList("""
+                SELECT event_id FROM job_outbox
+                WHERE expanded_at IS NOT NULL AND state IN ('PENDING','PENDING_MANUAL')
+                ORDER BY update_time,id LIMIT ?
+                """, String.class, limit);
         int aggregated = 0;
         for (String eventId : events) {
             Boolean changed = transactions.execute(tx -> {
-                List<JobOutbox> rows = jdbc.query(
-                        "SELECT * FROM job_outbox WHERE event_id=? AND expanded_at IS NOT NULL "
-                                + "AND state IN ('PENDING','PENDING_MANUAL') FOR UPDATE SKIP LOCKED",
-                        BeanPropertyRowMapper.newInstance(JobOutbox.class),
-                        eventId);
+                List<JobOutbox> rows = jdbc.query("""
+                        SELECT * FROM job_outbox
+                        WHERE event_id=? AND expanded_at IS NOT NULL
+                          AND state IN ('PENDING','PENDING_MANUAL')
+                        FOR UPDATE SKIP LOCKED
+                        """, BeanPropertyRowMapper.newInstance(JobOutbox.class), eventId);
                 if (rows.isEmpty()) return false;
-                Map<String, Object> counts = jdbc.queryForMap(
-                        "SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE state IN"
-                                + " ('PENDING','IN_FLIGHT','FAILED_RETRYABLE','SENDING') OR quota_state IN"
-                                + " ('RELEASE_PENDING','CONSUME_PENDING')) AS pending, COUNT(*) FILTER (WHERE"
-                                + " state='DELIVERY_UNKNOWN') AS unknown, COUNT(*) FILTER (WHERE state='SUCCEEDED') AS"
-                                + " succeeded, COUNT(*) FILTER (WHERE state='FAILED_FINAL') AS failed FROM"
-                                + " job_event_delivery WHERE event_id=?",
-                        eventId);
+                Map<String, Object> counts = jdbc.queryForMap("""
+                        SELECT COUNT(*) AS total,
+                               COUNT(*) FILTER (WHERE state IN
+                                   ('PENDING','IN_FLIGHT','FAILED_RETRYABLE','SENDING')
+                                   OR quota_state IN ('RELEASE_PENDING','CONSUME_PENDING')) AS pending,
+                               COUNT(*) FILTER (WHERE state='DELIVERY_UNKNOWN') AS unknown,
+                               COUNT(*) FILTER (WHERE state='SUCCEEDED') AS succeeded,
+                               COUNT(*) FILTER (WHERE state='FAILED_FINAL') AS failed
+                        FROM job_event_delivery WHERE event_id=?
+                        """, eventId);
                 boolean pending = ((Number) counts.get("pending")).longValue() > 0;
                 boolean unknown = ((Number) counts.get("unknown")).longValue() > 0;
                 long total = ((Number) counts.get("total")).longValue();
@@ -260,21 +257,16 @@ public final class JobDeliveryService {
                 if (Objects.equals(original.getState(), state)
                         && Objects.equals(original.getFinishedAt(), finished)
                         && Objects.equals(original.getExpiresAt(), expires)) return false;
-                jdbc.update(
-                        "UPDATE job_outbox SET state=?,finished_at=?,expires_at=?,update_time=?,version=version+1"
-                                + " WHERE event_id=?",
-                        state,
-                        finished,
-                        expires,
-                        now,
-                        eventId);
-                jdbc.update(
-                        "UPDATE job_event_delivery SET expires_at=?,update_time=?,version=version+1"
-                                + " WHERE event_id=? AND expires_at IS DISTINCT FROM ?",
-                        expires,
-                        now,
-                        eventId,
-                        expires);
+                jdbc.update("""
+                        UPDATE job_outbox
+                        SET state=?,finished_at=?,expires_at=?,update_time=?,version=version+1
+                        WHERE event_id=?
+                        """, state, finished, expires, now, eventId);
+                jdbc.update("""
+                        UPDATE job_event_delivery
+                        SET expires_at=?,update_time=?,version=version+1
+                        WHERE event_id=? AND expires_at IS DISTINCT FROM ?
+                        """, expires, now, eventId, expires);
                 return true;
             });
             if (Boolean.TRUE.equals(changed)) aggregated++;
@@ -309,29 +301,28 @@ public final class JobDeliveryService {
         if (kind != null && !Set.of("NOTIFY", "DEPENDENCY").contains(kind))
             throw new IllegalArgumentException("Unknown delivery kind");
         return transactions.execute(tx -> {
-            List<JobEventDelivery> rows = jdbc.query(
-                    "SELECT * FROM job_event_delivery WHERE state IN ('PENDING','FAILED_RETRYABLE') "
-                            + "AND quota_state IN ('NONE','RELEASED') AND next_attempt_at <= " + NOW
-                            + " AND (lease_until IS NULL OR lease_until <= " + NOW + ") "
-                            + "AND (?::varchar IS NULL OR kind=?) ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
-                    BeanPropertyRowMapper.newInstance(JobEventDelivery.class),
-                    kind,
-                    kind);
+            List<JobEventDelivery> rows =
+                    jdbc.query("""
+                    SELECT * FROM job_event_delivery
+                    WHERE state IN ('PENDING','FAILED_RETRYABLE')
+                      AND quota_state IN ('NONE','RELEASED')
+                      AND next_attempt_at <= CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                      AND (lease_until IS NULL OR lease_until <= CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                      AND (?::varchar IS NULL OR kind=?)
+                    ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
+                    """, BeanPropertyRowMapper.newInstance(JobEventDelivery.class), kind, kind);
             if (rows.isEmpty()) return null;
             JobEventDelivery row = rows.getFirst();
             LocalDateTime now = now();
             long epoch = row.getOwnerEpoch() == null ? 1 : row.getOwnerEpoch() + 1;
             int attempts = row.getAttemptCount() == null ? 1 : row.getAttemptCount() + 1;
-            jdbc.update(
-                    "UPDATE job_event_delivery SET"
-                            + " state='IN_FLIGHT',result_json=jsonb_set(COALESCE(result_json::jsonb,'{}'::jsonb),'{stage}','\"CLAIMED\"'::jsonb)::text,owner_id=?,owner_epoch=?,lease_until=?,attempt_count=?,version=version+1,update_time=?"
-                            + " WHERE id=?",
-                    ownerId,
-                    epoch,
-                    now.plusSeconds(60),
-                    attempts,
-                    now,
-                    row.getId());
+            jdbc.update("""
+                    UPDATE job_event_delivery
+                    SET state='IN_FLIGHT',
+                        result_json=jsonb_set(COALESCE(result_json::jsonb,'{}'::jsonb),'{stage}','"CLAIMED"'::jsonb)::text,
+                        owner_id=?,owner_epoch=?,lease_until=?,attempt_count=?,version=version+1,update_time=?
+                    WHERE id=?
+                    """, ownerId, epoch, now.plusSeconds(60), attempts, now, row.getId());
             row.setState("IN_FLIGHT");
             row.setOwnerId(ownerId);
             row.setOwnerEpoch(epoch);
@@ -411,9 +402,13 @@ public final class JobDeliveryService {
 
     private boolean currentClaim(JobEventDelivery claim, String stage) {
         Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM job_event_delivery WHERE id=? AND state='IN_FLIGHT' "
-                        + "AND owner_id=? AND owner_epoch=? AND replay_generation=? AND lease_until>" + NOW
-                        + " AND COALESCE(result_json::jsonb ->> 'stage','CLAIMED')=?",
+                """
+                SELECT COUNT(*) FROM job_event_delivery
+                WHERE id=? AND state='IN_FLIGHT'
+                  AND owner_id=? AND owner_epoch=? AND replay_generation=?
+                  AND lease_until>CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                  AND COALESCE(result_json::jsonb ->> 'stage','CLAIMED')=?
+                """,
                 Integer.class,
                 claim.getId(),
                 claim.getOwnerId(),
@@ -425,12 +420,15 @@ public final class JobDeliveryService {
 
     private boolean markStage(JobEventDelivery claim, String previous, String next) {
         return Boolean.TRUE.equals(transactions.execute(tx -> jdbc.update(
-                        "UPDATE job_event_delivery SET"
-                                + " result_json=jsonb_set(COALESCE(result_json::jsonb,'{}'::jsonb),'{stage}',to_jsonb(?::text))::text,"
-                                + "version=version+1,update_time=" + NOW
-                                + " WHERE id=? AND state='IN_FLIGHT' AND owner_id=? "
-                                + "AND owner_epoch=? AND replay_generation=? AND lease_until>" + NOW
-                                + " AND COALESCE(result_json::jsonb ->> 'stage','CLAIMED')=?",
+                        """
+                        UPDATE job_event_delivery
+                        SET result_json=jsonb_set(COALESCE(result_json::jsonb,'{}'::jsonb),'{stage}',to_jsonb(?::text))::text,
+                            version=version+1,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE id=? AND state='IN_FLIGHT' AND owner_id=?
+                          AND owner_epoch=? AND replay_generation=?
+                          AND lease_until>CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                          AND COALESCE(result_json::jsonb ->> 'stage','CLAIMED')=?
+                        """,
                         next,
                         claim.getId(),
                         claim.getOwnerId(),
@@ -442,12 +440,15 @@ public final class JobDeliveryService {
 
     private boolean persistQuota(JobEventDelivery claim, String reference) {
         return Boolean.TRUE.equals(transactions.execute(tx -> jdbc.update(
-                        "UPDATE job_event_delivery SET"
-                                + " quota_state='RESERVED',quota_ref=?,version=version+1,update_time="
-                                + NOW
-                                + " WHERE id=? AND state='IN_FLIGHT' AND owner_id=? AND owner_epoch=? AND"
-                                + " replay_generation=? AND"
-                                + " lease_until>" + NOW + " AND result_json::jsonb ->> 'stage'='RESERVING'",
+                        """
+                        UPDATE job_event_delivery
+                        SET quota_state='RESERVED',quota_ref=?,version=version+1,
+                            update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE id=? AND state='IN_FLIGHT' AND owner_id=? AND owner_epoch=?
+                          AND replay_generation=?
+                          AND lease_until>CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                          AND result_json::jsonb ->> 'stage'='RESERVING'
+                        """,
                         reference,
                         claim.getId(),
                         claim.getOwnerId(),
@@ -482,10 +483,14 @@ public final class JobDeliveryService {
                 : "NONE";
         // The known business result never changes during quota recovery; a pending quota prevents another claim.
         return jdbc.update(
-                        "UPDATE job_event_delivery SET"
-                                + " state=?,quota_state=?,result_json=?,next_attempt_at=?,finished_at=?,lease_until=NULL,version=version+1,update_time=?"
-                                + " WHERE id=? AND state='IN_FLIGHT' AND owner_id=? AND owner_epoch=? AND"
-                                + " replay_generation=? AND lease_until>" + NOW,
+                        """
+                        UPDATE job_event_delivery
+                        SET state=?,quota_state=?,result_json=?,next_attempt_at=?,finished_at=?,
+                            lease_until=NULL,version=version+1,update_time=?
+                        WHERE id=? AND state='IN_FLIGHT' AND owner_id=? AND owner_epoch=?
+                          AND replay_generation=?
+                          AND lease_until>CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        """,
                         classified.state(),
                         quotaState,
                         result(claim, stage, receipt),
@@ -535,22 +540,21 @@ public final class JobDeliveryService {
 
     public int settlePendingQuota(int limit) {
         if (limit < 1 || limit > 1000) throw new IllegalArgumentException("Quota compensation batch must be [1,1000]");
-        List<Long> ids = jdbc.queryForList(
-                "SELECT id FROM job_event_delivery WHERE quota_state IN "
-                        + "('RELEASE_PENDING','CONSUME_PENDING') ORDER BY id LIMIT ?",
-                Long.class,
-                limit);
+        List<Long> ids = jdbc.queryForList("""
+                SELECT id FROM job_event_delivery
+                WHERE quota_state IN ('RELEASE_PENDING','CONSUME_PENDING')
+                ORDER BY id LIMIT ?
+                """, Long.class, limit);
         int settled = 0;
         for (long id : ids) if (settleDeliveryQuota(id)) settled++;
         return settled;
     }
 
     private boolean settleDeliveryQuota(long id) {
-        List<JobEventDelivery> rows = jdbc.query(
-                "SELECT * FROM job_event_delivery WHERE id=? "
-                        + "AND quota_state IN ('RELEASE_PENDING','CONSUME_PENDING')",
-                BeanPropertyRowMapper.newInstance(JobEventDelivery.class),
-                id);
+        List<JobEventDelivery> rows = jdbc.query("""
+                SELECT * FROM job_event_delivery
+                WHERE id=? AND quota_state IN ('RELEASE_PENDING','CONSUME_PENDING')
+                """, BeanPropertyRowMapper.newInstance(JobEventDelivery.class), id);
         if (rows.isEmpty()) return false;
         JobEventDelivery row = rows.getFirst();
         boolean consumed = "CONSUME_PENDING".equals(row.getQuotaState());
@@ -566,8 +570,12 @@ public final class JobDeliveryService {
                 bridge.settleQuota(target, deliveryKey(row), reference, consumed);
             }
             return jdbc.update(
-                            "UPDATE job_event_delivery SET quota_state=?,quota_ref=?,version=version+1,update_time="
-                                    + NOW + " WHERE id=? AND quota_state=? AND replay_generation=?",
+                            """
+                            UPDATE job_event_delivery
+                            SET quota_state=?,quota_ref=?,version=version+1,
+                                update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            WHERE id=? AND quota_state=? AND replay_generation=?
+                            """,
                             consumed ? "CONSUMED" : "RELEASED",
                             reference,
                             id,
@@ -583,11 +591,13 @@ public final class JobDeliveryService {
     public void recoverExpired(int limit) {
         if (limit < 1 || limit > 1000) throw new IllegalArgumentException("Recovery batch must be [1,1000]");
         transactions.executeWithoutResult(tx -> {
-            List<JobEventDelivery> rows = jdbc.query(
-                    "SELECT * FROM job_event_delivery WHERE state IN ('IN_FLIGHT','SENDING') " + "AND lease_until<="
-                            + NOW + " ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED",
-                    BeanPropertyRowMapper.newInstance(JobEventDelivery.class),
-                    limit);
+            List<JobEventDelivery> rows =
+                    jdbc.query("""
+                    SELECT * FROM job_event_delivery
+                    WHERE state IN ('IN_FLIGHT','SENDING')
+                      AND lease_until<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+                    """, BeanPropertyRowMapper.newInstance(JobEventDelivery.class), limit);
             for (JobEventDelivery row : rows) {
                 String stage = object(row.getResultJson())
                         .getOrDefault("stage", "CLAIMED")
@@ -601,10 +611,13 @@ public final class JobDeliveryService {
                                 : JobNotificationBridge.Outcome.NOT_SENT_RETRYABLE,
                         now());
                 jdbc.update(
-                        "UPDATE job_event_delivery SET"
-                                + " state=?,quota_state=?,result_json=?,next_attempt_at=?,finished_at=?,"
-                                + "lease_until=NULL,owner_epoch=owner_epoch+1,version=version+1,update_time=" + NOW
-                                + " WHERE id=?",
+                        """
+                        UPDATE job_event_delivery
+                        SET state=?,quota_state=?,result_json=?,next_attempt_at=?,finished_at=?,
+                            lease_until=NULL,owner_epoch=owner_epoch+1,version=version+1,
+                            update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE id=?
+                        """,
                         finish.state(),
                         uncertain ? row.getQuotaState() : reservationIntent ? "RELEASE_PENDING" : "NONE",
                         result(row, uncertain ? "OWNER_LOST_AFTER_SEND" : "OWNER_LOST_BEFORE_SEND", null),
@@ -644,8 +657,12 @@ public final class JobDeliveryService {
             JobOutbox retainedEvent = events.isEmpty() ? null : lockOutbox(events.getFirst());
             JobEventDelivery row = retainedEvent == null ? null : lockDelivery(deliveryId);
             List<JobCommandReceipt> existing = jdbc.query(
-                    "SELECT * FROM job_command_receipt WHERE namespace='system' AND command_kind='DELIVERY_REPLAY' AND"
-                            + " target_ref=? AND request_id=? FOR UPDATE",
+                    """
+                    SELECT * FROM job_command_receipt
+                    WHERE namespace='system' AND command_kind='DELIVERY_REPLAY'
+                      AND target_ref=? AND request_id=?
+                    FOR UPDATE
+                    """,
                     BeanPropertyRowMapper.newInstance(JobCommandReceipt.class),
                     Long.toString(deliveryId),
                     requestId);
@@ -677,9 +694,13 @@ public final class JobDeliveryService {
             int previousGeneration = row.getReplayGeneration() == null ? 0 : row.getReplayGeneration();
             int generation = Math.addExact(previousGeneration, 1);
             int changed = jdbc.update(
-                    "UPDATE job_event_delivery SET"
-                            + " state='PENDING',replay_generation=?,quota_state='NONE',quota_ref=NULL,attempt_count=0,result_json=?,next_attempt_at=?,finished_at=NULL,expires_at=NULL,owner_id=NULL,lease_until=NULL,owner_epoch=owner_epoch+1,version=version+1,update_time=?"
-                            + " WHERE id=? AND version=?",
+                    """
+                    UPDATE job_event_delivery
+                    SET state='PENDING',replay_generation=?,quota_state='NONE',quota_ref=NULL,
+                        attempt_count=0,result_json=?,next_attempt_at=?,finished_at=NULL,expires_at=NULL,
+                        owner_id=NULL,lease_until=NULL,owner_epoch=owner_epoch+1,version=version+1,update_time=?
+                    WHERE id=? AND version=?
+                    """,
                     generation,
                     json.writeValueAsString(Map.of("stage", "REPLAYED", "generationStartedAt", now.toString())),
                     now,
@@ -729,17 +750,16 @@ public final class JobDeliveryService {
             receipt.setResultJson(json.writeValueAsString(response));
             receipt.setExpiresAt(retentionExpiry(retainedEvent, now));
             receipts.insert(receipt);
-            jdbc.update(
-                    "UPDATE job_outbox SET"
-                            + " state='PENDING',finished_at=NULL,expires_at=NULL,version=version+1,update_time=? WHERE"
-                            + " event_id=?",
-                    now,
-                    row.getEventId());
-            jdbc.update(
-                    "UPDATE job_event_delivery SET expires_at=NULL,update_time=?,version=version+1"
-                            + " WHERE event_id=? AND expires_at IS NOT NULL",
-                    now,
-                    row.getEventId());
+            jdbc.update("""
+                    UPDATE job_outbox
+                    SET state='PENDING',finished_at=NULL,expires_at=NULL,version=version+1,update_time=?
+                    WHERE event_id=?
+                    """, now, row.getEventId());
+            jdbc.update("""
+                    UPDATE job_event_delivery
+                    SET expires_at=NULL,update_time=?,version=version+1
+                    WHERE event_id=? AND expires_at IS NOT NULL
+                    """, now, row.getEventId());
             return response;
         });
     }
@@ -797,11 +817,10 @@ public final class JobDeliveryService {
         Object version = snapshot.get("subscriptionVersion");
         if (trigger == null || version == null) return false;
         Integer valid = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM job_trigger WHERE id=? AND type='DEPENDENCY' AND status='ACTIVE' AND"
-                        + " subscription_version=?",
-                Integer.class,
-                Long.parseLong(trigger.toString()),
-                Integer.parseInt(version.toString()));
+                """
+                SELECT COUNT(*) FROM job_trigger
+                WHERE id=? AND type='DEPENDENCY' AND status='ACTIVE' AND subscription_version=?
+                """, Integer.class, Long.parseLong(trigger.toString()), Integer.parseInt(version.toString()));
         return valid != null && valid == 1;
     }
 
@@ -860,7 +879,7 @@ public final class JobDeliveryService {
     }
 
     private LocalDateTime now() {
-        return jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class);
+        return jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class);
     }
 
     private record OutboxSeed(String eventId, String eventType, String payloadJson) {}

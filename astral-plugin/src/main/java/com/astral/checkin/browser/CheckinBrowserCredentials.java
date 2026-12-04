@@ -214,10 +214,16 @@ public final class CheckinBrowserCredentials {
     public void activate(JobContext context) {
         if (!org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
             throw new IllegalStateException("BROWSER_CANDIDATE_ACTIVATION_REQUIRES_TRANSACTION");
-        String epochColumn = context.reconciliation() ? "reconcile_epoch" : "owner_epoch";
         if (jdbc.queryForObject(
-                        "SELECT COUNT(*) FROM job_execution e JOIN job_attempt a ON a.execution_id=e.id WHERE e.id=? AND a.id=? AND e."
-                                + epochColumn + "=? AND a.owner_epoch=? AND a.state='RUNNING'",
+                        context.reconciliation() ? """
+                                  SELECT COUNT(*) FROM job_execution e JOIN job_attempt a ON a.execution_id=e.id
+                                  WHERE e.id=? AND a.id=? AND e.reconcile_epoch=?
+                                    AND a.owner_epoch=? AND a.state='RUNNING'
+                                  """ : """
+                                  SELECT COUNT(*) FROM job_execution e JOIN job_attempt a ON a.execution_id=e.id
+                                  WHERE e.id=? AND a.id=? AND e.owner_epoch=?
+                                    AND a.owner_epoch=? AND a.state='RUNNING'
+                                  """,
                         Integer.class,
                         context.executionId(),
                         context.attemptId(),

@@ -32,6 +32,16 @@ class JobCheckinSeedMigrationTest {
     private static final String SCRIPT = "db/migration/V20261120001__job_checkin_seeds.sql";
     private static final List<String> TABLES = List.of("sys_dict_type", "sys_dict_data", "sys_permission", "sys_menu");
 
+    private static String maxIdSql(String table) {
+        return switch (table) {
+            case "sys_dict_type" -> "SELECT max(id) FROM sys_dict_type";
+            case "sys_dict_data" -> "SELECT max(id) FROM sys_dict_data";
+            case "sys_permission" -> "SELECT max(id) FROM sys_permission";
+            case "sys_menu" -> "SELECT max(id) FROM sys_menu";
+            default -> throw new IllegalArgumentException("Unknown seeded table");
+        };
+    }
+
     @Test
     void freshMigrationCoversRuntimeEnumsAndIndependentNavigation() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -277,8 +287,10 @@ class JobCheckinSeedMigrationTest {
     void circuitUpgradePreservesLegacyOwnershipAndAllocatesBeyondLeasedDictionaryIds() throws Exception {
         try (Fixture f = new Fixture()) {
             f.flyway("20261120003").migrate();
-            f.jdbc.execute("INSERT INTO job_circuit(id,circuit_key,policy_version,create_time,update_time) "
-                    + "VALUES(800003,'legacy:unbound',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
+            f.jdbc.execute("""
+                    INSERT INTO job_circuit(id,circuit_key,policy_version,create_time,update_time)
+                    VALUES(800003,'legacy:unbound',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+                    """);
             f.jdbc.update(
                     "UPDATE sequence_segment SET max_value=15000000,current_max_value=15000000,version=90 WHERE biz_key='sys_dict_data_id'");
             assertEquals(1, f.flyway("20261120004").migrate().migrationsExecuted);
@@ -375,12 +387,12 @@ class JobCheckinSeedMigrationTest {
             assertEquals(
                     "HTTP",
                     fixture.jdbc.queryForObject("SELECT scheme FROM checkin_proxy_node WHERE id=800002", String.class));
-            assertEquals(
-                    1,
-                    fixture.jdbc.queryForObject(
-                            "SELECT count(*) FROM sys_dict_data d JOIN sys_dict_type t ON t.id=d.dict_type_id "
-                                    + "WHERE t.dict_code='checkin_proxy_scheme' AND d.dict_value='HYSTERIA2'",
-                            Integer.class));
+            assertEquals(1, fixture.jdbc.queryForObject("""
+                            SELECT count(*)
+                            FROM sys_dict_data d
+                            JOIN sys_dict_type t ON t.id=d.dict_type_id
+                            WHERE t.dict_code='checkin_proxy_scheme' AND d.dict_value='HYSTERIA2'
+                            """, Integer.class));
             assertEquals(0, fixture.flyway(null).migrate().migrationsExecuted);
             for (String table : List.of("checkin_proxy_group", "checkin_proxy_node")) {
                 try (var input = getClass().getResourceAsStream("/schema/" + table + ".json")) {
@@ -409,7 +421,7 @@ class JobCheckinSeedMigrationTest {
 
     private static void assertHighWater(Fixture f) {
         for (String table : TABLES) {
-            long maximum = f.jdbc.queryForObject("SELECT max(id) FROM " + table, Long.class);
+            long maximum = f.jdbc.queryForObject(maxIdSql(table), Long.class);
             long boundary = f.jdbc.queryForObject(
                     "SELECT max_value FROM sequence_segment WHERE biz_key=?", Long.class, table + "_id");
             assertTrue(boundary > maximum, table);

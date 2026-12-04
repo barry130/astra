@@ -157,10 +157,12 @@ class JobAuthorizationWakePostgresTest {
             assertEquals(0, f.wakes.wake(staleEvent));
             assertEquals("WAITING_AUTH", f.text("SELECT state FROM job_execution WHERE id=?", waiting.executionId()));
 
-            f.jdbc.update(
-                    "UPDATE job_execution SET deadline_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second',"
-                            + " next_check_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second' WHERE id=?",
-                    waiting.executionId());
+            f.jdbc.update("""
+                    UPDATE job_execution
+                    SET deadline_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second',
+                        next_check_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'
+                    WHERE id=?
+                    """, waiting.executionId());
             String sameDayEvent = f.authEvent(waiting.businessKey(), waiting.businessDate());
             assertEquals(0, f.wakes.wake(sameDayEvent));
             assertEquals("WAITING_AUTH", f.text("SELECT state FROM job_execution WHERE id=?", waiting.executionId()));
@@ -178,14 +180,18 @@ class JobAuthorizationWakePostgresTest {
             // live execution on the same definition queues behind the first and claim() stays empty.
             Fixture.WaitRef retry = f.waitingForAuth(f.definition(), "wake-retry");
             Fixture.WaitRef scheduled = f.waitingForAuth(f.definition(), "wake-scheduled");
-            f.jdbc.update(
-                    "UPDATE job_execution SET available_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')+INTERVAL '1 hour',"
-                            + " wait_kind='RETRY' WHERE id=?",
-                    retry.executionId());
-            f.jdbc.update(
-                    "UPDATE job_execution SET available_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')+INTERVAL '1 hour',"
-                            + " wait_kind='NONE' WHERE id=?",
-                    scheduled.executionId());
+            f.jdbc.update("""
+                    UPDATE job_execution
+                    SET available_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')+INTERVAL '1 hour',
+                        wait_kind='RETRY'
+                    WHERE id=?
+                    """, retry.executionId());
+            f.jdbc.update("""
+                    UPDATE job_execution
+                    SET available_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')+INTERVAL '1 hour',
+                        wait_kind='NONE'
+                    WHERE id=?
+                    """, scheduled.executionId());
             LocalDateTime retryAvailable =
                     f.time("SELECT available_at FROM job_execution WHERE id=?", retry.executionId());
             LocalDateTime scheduledAvailable =
@@ -241,12 +247,25 @@ class JobAuthorizationWakePostgresTest {
                         config_name VARCHAR(128) NOT NULL,config_value TEXT,config_type INTEGER,description VARCHAR(256),
                         create_time TIMESTAMP,update_time TIMESTAMP)
                         """);
-                jdbc.execute("CREATE TABLE sys_dict_type(id BIGINT PRIMARY KEY,dict_code VARCHAR(64));CREATE TABLE"
-                        + " sys_dict_data(id BIGINT PRIMARY KEY,dict_type_id BIGINT,dict_value"
-                        + " VARCHAR(64),dict_label VARCHAR(128),dict_sort INT,status INT);CREATE TABLE"
-                        + " sequence_segment(id BIGSERIAL,biz_key VARCHAR(128) UNIQUE,min_value"
-                        + " BIGINT,max_value BIGINT,current_max_value BIGINT,step INT,version INT,update_time"
-                        + " TIMESTAMP)");
+                jdbc.execute("""
+                        CREATE TABLE sys_dict_type(id BIGINT PRIMARY KEY,dict_code VARCHAR(64));
+                        CREATE TABLE sys_dict_data(
+                            id BIGINT PRIMARY KEY,
+                            dict_type_id BIGINT,
+                            dict_value VARCHAR(64),
+                            dict_label VARCHAR(128),
+                            dict_sort INT,
+                            status INT);
+                        CREATE TABLE sequence_segment(
+                            id BIGSERIAL,
+                            biz_key VARCHAR(128) UNIQUE,
+                            min_value BIGINT,
+                            max_value BIGINT,
+                            current_max_value BIGINT,
+                            step INT,
+                            version INT,
+                            update_time TIMESTAMP)
+                        """);
                 try {
                     jdbc.execute(java.nio.file.Files.readString(Path.of(
                             System.getProperty("basedir"),
@@ -425,10 +444,11 @@ class JobAuthorizationWakePostgresTest {
         }
 
         void makeDue(long execution) {
-            jdbc.update(
-                    "UPDATE job_execution SET next_check_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'"
-                            + " WHERE id=?",
-                    execution);
+            jdbc.update("""
+                    UPDATE job_execution
+                    SET next_check_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'
+                    WHERE id=?
+                    """, execution);
         }
 
         LocalDateTime dbNow() {

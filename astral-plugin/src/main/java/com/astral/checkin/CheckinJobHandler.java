@@ -481,11 +481,12 @@ public class CheckinJobHandler implements JobHandler {
     private void assertBearerCurrent(Frozen frozen) {
         if (frozen.accessToken() == null) return;
         long accountId = Long.parseLong(text(frozen.snapshot(), "accountId"));
-        Map<String, Object> live = jdbc.queryForMap(
-                "SELECT credential_version,auth_type,site_adapter_type,session_health,expected_subject,"
-                        + "(token_expires_at IS NULL OR token_expires_at>CURRENT_TIMESTAMP AT TIME ZONE 'UTC') AS token_live "
-                        + "FROM checkin_account WHERE id=?",
-                accountId);
+        Map<String, Object> live = jdbc.queryForMap("""
+                SELECT credential_version,auth_type,site_adapter_type,session_health,expected_subject,
+                       (token_expires_at IS NULL
+                        OR token_expires_at>CURRENT_TIMESTAMP AT TIME ZONE 'UTC') AS token_live
+                FROM checkin_account WHERE id=?
+                """, accountId);
         boolean current = "DEVICE_CODE".equals(live.get("auth_type"))
                 && "HTTP_BEARER".equals(live.get("site_adapter_type"))
                 && "VALID".equals(live.get("session_health"))
@@ -567,13 +568,11 @@ public class CheckinJobHandler implements JobHandler {
      * CONFIRMED_SUCCESS/CONFIRMED_FAILURE record (design 11.6 state contract).
      */
     private void updateOperation(String operationId, String state, String evidenceJson) {
-        jdbc.update(
-                "UPDATE checkin_operation SET state=?, evidence_json=?, confirmed_at=? "
-                        + "WHERE operation_id=? AND state IN ('PREPARED','SENT','UNKNOWN')",
-                state,
-                evidenceJson,
-                dbNow(),
-                operationId);
+        jdbc.update("""
+                UPDATE checkin_operation
+                SET state=?, evidence_json=?, confirmed_at=?
+                WHERE operation_id=? AND state IN ('PREPARED','SENT','UNKNOWN')
+                """, state, evidenceJson, dbNow(), operationId);
     }
 
     private static Long proxyGroup(Map<String, Object> snapshot) {

@@ -28,7 +28,6 @@ import tools.jackson.databind.json.JsonMapper;
 /** Shared host entry for definitions owned by registered namespaces. Entity IDs always use host fill. */
 @Service
 public final class JobDefinitionService {
-    private static final String DB_NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
@@ -154,11 +153,11 @@ public final class JobDefinitionService {
         if (!triggers.isEmpty()) {
             jdbc.queryForList(
                     "SELECT id FROM job_trigger WHERE definition_id=? ORDER BY id FOR UPDATE", Long.class, id);
-            jdbc.queryForList(
-                    "SELECT id FROM job_dependency_subscription WHERE trigger_id IN "
-                            + "(SELECT id FROM job_trigger WHERE definition_id=?) ORDER BY id FOR UPDATE",
-                    Long.class,
-                    id);
+            jdbc.queryForList("""
+                    SELECT id FROM job_dependency_subscription
+                    WHERE trigger_id IN (SELECT id FROM job_trigger WHERE definition_id=?)
+                    ORDER BY id FOR UPDATE
+                    """, Long.class, id);
         }
         return definition;
     }
@@ -181,11 +180,10 @@ public final class JobDefinitionService {
                 return definition;
             }
             if ("ARCHIVED".equals(target)) {
-                Integer live = jdbc.queryForObject(
-                        "SELECT COUNT(*) FROM job_execution WHERE definition_id=? AND state IN "
-                                + "('SCHEDULED','READY','RUNNING','RETRY_WAIT','WAITING_AUTH','BLOCKED','UNKNOWN')",
-                        Integer.class,
-                        id);
+                Integer live = jdbc.queryForObject("""
+                        SELECT COUNT(*) FROM job_execution WHERE definition_id=?
+                        AND state IN ('SCHEDULED','READY','RUNNING','RETRY_WAIT','WAITING_AUTH','BLOCKED','UNKNOWN')
+                        """, Integer.class, id);
                 if ("ACTIVE".equals(definition.getStatus()) || live != null && live > 0) {
                     throw new BusinessException("JOB_ARCHIVE_REQUIRES_DRAIN");
                 }
@@ -195,7 +193,7 @@ public final class JobDefinitionService {
                 if (owner != null && !owner.isAvailable()) throw new BusinessException("JOB_OWNER_UNAVAILABLE");
                 validate(definition);
             }
-            LocalDateTime now = jdbc.queryForObject("SELECT " + DB_NOW, LocalDateTime.class);
+            LocalDateTime now = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class);
             jdbc.update("""
                     UPDATE job_definition SET status = ?, archived_at = ?, version = version + 1,
                     update_by = ?, update_time = ? WHERE id = ? AND version = ?
@@ -206,12 +204,12 @@ public final class JobDefinitionService {
                         version = version + 1, schedule_version = schedule_version + 1, update_time = ?
                         WHERE definition_id = ? AND status <> 'ARCHIVED'
                         """, now, actorId, now, id);
-                jdbc.update(
-                        "UPDATE job_dependency_subscription SET effective_to=?,closed_reason='DEFINITION_ARCHIVED',version=version+1,update_time=? "
-                                + "WHERE trigger_id IN (SELECT id FROM job_trigger WHERE definition_id=?) AND effective_to IS NULL",
-                        now,
-                        now,
-                        id);
+                jdbc.update("""
+                        UPDATE job_dependency_subscription
+                        SET effective_to=?,closed_reason='DEFINITION_ARCHIVED',version=version+1,update_time=?
+                        WHERE trigger_id IN (SELECT id FROM job_trigger WHERE definition_id=?)
+                          AND effective_to IS NULL
+                        """, now, now, id);
             }
             audit.append(
                     actorId,
@@ -240,28 +238,40 @@ public final class JobDefinitionService {
 
     public Page page(int pageNum, int pageSize, String namespace, String status, String handlerType) {
         if (pageNum < 1 || pageSize < 1 || pageSize > 100) throw new IllegalArgumentException("Invalid page bounds");
-        StringBuilder where = new StringBuilder(" WHERE 1=1");
-        var args = new java.util.ArrayList<Object>();
-        if (namespace != null && !namespace.isBlank()) {
-            where.append(" AND owner_namespace=?");
-            args.add(namespace);
-        }
-        if (status != null && !status.isBlank()) {
-            where.append(" AND status=?");
-            args.add(status);
-        }
-        if (handlerType != null && !handlerType.isBlank()) {
-            where.append(" AND handler_type=?");
-            args.add(handlerType);
-        }
-        Long total = jdbc.queryForObject("SELECT COUNT(*) FROM job_definition" + where, Long.class, args.toArray());
-        var pageArgs = new java.util.ArrayList<>(args);
-        pageArgs.add(pageSize);
-        pageArgs.add((long) (pageNum - 1) * pageSize);
+        String namespaceFilter = blankToNull(namespace);
+        String statusFilter = blankToNull(status);
+        String handlerFilter = blankToNull(handlerType);
+        Long total = jdbc.queryForObject(
+                """
+                SELECT COUNT(*) FROM job_definition
+                WHERE (CAST(? AS text) IS NULL OR owner_namespace=?)
+                  AND (CAST(? AS text) IS NULL OR status=?)
+                  AND (CAST(? AS text) IS NULL OR handler_type=?)
+                """,
+                Long.class,
+                namespaceFilter,
+                namespaceFilter,
+                statusFilter,
+                statusFilter,
+                handlerFilter,
+                handlerFilter);
         List<JobDefinition> rows = jdbc.query(
-                "SELECT * FROM job_definition" + where + " ORDER BY id DESC LIMIT ? OFFSET ?",
+                """
+                SELECT * FROM job_definition
+                WHERE (CAST(? AS text) IS NULL OR owner_namespace=?)
+                  AND (CAST(? AS text) IS NULL OR status=?)
+                  AND (CAST(? AS text) IS NULL OR handler_type=?)
+                ORDER BY id DESC LIMIT ? OFFSET ?
+                """,
                 BeanPropertyRowMapper.newInstance(JobDefinition.class),
-                pageArgs.toArray());
+                namespaceFilter,
+                namespaceFilter,
+                statusFilter,
+                statusFilter,
+                handlerFilter,
+                handlerFilter,
+                pageSize,
+                (long) (pageNum - 1) * pageSize);
         for (JobDefinition row : rows) {
             JobOwnerPolicy owner = requireOwner(row.getOwnerNamespace());
             if (owner != null) owner.authorize("VIEW", row.getId());
@@ -394,17 +404,25 @@ public final class JobDefinitionService {
                 changes.put("description", row.getDescription());
             }
             validate(row);
-            String assignments =
-                    changes.keySet().stream().map(key -> key + "=?").collect(java.util.stream.Collectors.joining(","));
-            var args = new java.util.ArrayList<>(changes.values());
-            args.add(actorId);
-            args.add(id);
-            args.add(expected);
             if (!changes.isEmpty())
                 jdbc.update(
-                        "UPDATE job_definition SET " + assignments + ",update_by=?,update_time=" + DB_NOW
-                                + ",version=version+1 WHERE id=? AND version=?",
-                        args.toArray());
+                        """
+                        UPDATE job_definition
+                        SET name=?,priority=?,max_parallel=?,concurrency_policy=?,params_json=?,policy_json=?,
+                            description=?,update_by=?,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                            version=version+1
+                        WHERE id=? AND version=?
+                        """,
+                        row.getName(),
+                        row.getPriority(),
+                        row.getMaxParallel(),
+                        row.getConcurrencyPolicy(),
+                        row.getParamsJson(),
+                        row.getPolicyJson(),
+                        row.getDescription(),
+                        actorId,
+                        id,
+                        expected);
             audit.append(
                     actorId,
                     row.getOwnerNamespace(),
@@ -443,6 +461,10 @@ public final class JobDefinitionService {
         if (!(input instanceof String text) || text.isBlank())
             throw new IllegalArgumentException(field + " is required");
         return text;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
     }
 
     private static void requireFields(Map<String, Object> input, java.util.Set<String> allowed) {

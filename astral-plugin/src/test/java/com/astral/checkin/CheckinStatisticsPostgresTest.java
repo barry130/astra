@@ -947,19 +947,24 @@ class CheckinStatisticsPostgresTest {
 
         /** E3 归档（删除）触发器回归。 */
         void archiveTrigger(long definitionId) {
-            jdbc.update(
-                    "UPDATE job_trigger SET status='ARCHIVED', archived_at="
-                            + "CURRENT_TIMESTAMP AT TIME ZONE 'UTC', next_fire_at=NULL, delay_pending=FALSE"
-                            + " WHERE definition_id=?",
-                    definitionId);
+            jdbc.update("""
+                    UPDATE job_trigger
+                    SET status='ARCHIVED',
+                        archived_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                        next_fire_at=NULL,
+                        delay_pending=FALSE
+                    WHERE definition_id=?
+                    """, definitionId);
         }
 
         /** E1 站点级解绑回归。 */
         void archiveSite(long siteId) {
-            jdbc.update(
-                    "UPDATE checkin_site SET enabled=FALSE, archived_at="
-                            + "CURRENT_TIMESTAMP AT TIME ZONE 'UTC' WHERE id=?",
-                    siteId);
+            jdbc.update("""
+                    UPDATE checkin_site
+                    SET enabled=FALSE,
+                        archived_at=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE id=?
+                    """, siteId);
         }
 
         /** E4 改版回归：触发器 schedule_version 前进。 */

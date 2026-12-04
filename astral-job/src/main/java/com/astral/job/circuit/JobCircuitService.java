@@ -31,7 +31,6 @@ import tools.jackson.databind.json.JsonMapper;
 /** PostgreSQL circuit parent state. Callers acquire Definition/domain and sorted Resource parents before lock(). */
 @Service
 public final class JobCircuitService {
-    private static final String NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
     private final JdbcTemplate jdbc;
     private final JobCircuitMapper circuits;
@@ -200,16 +199,16 @@ public final class JobCircuitService {
         State state = state(rows.getFirst());
         if (!state.owner().equals(binding.scope())) throw new BusinessException("JOB_OWNER_MISMATCH");
         if (!state.policy().equals(binding.policy())) {
-            jdbc.update(
-                    "UPDATE job_circuit SET policy_snapshot_json=?,policy_version=policy_version+1,version=version+1,update_time="
-                            + NOW + " WHERE id=?",
-                    encode(binding.policy(), binding.scope()),
-                    binding.id());
-            jdbc.update(
-                    "UPDATE job_resource SET max_concurrent=?,version=version+1,update_time=" + NOW
-                            + " WHERE resource_key=?",
-                    binding.policy().halfOpenPermits(),
-                    binding.probeResourceKey());
+            jdbc.update("""
+                    UPDATE job_circuit SET policy_snapshot_json=?,policy_version=policy_version+1,
+                           version=version+1,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE id=?
+                    """, encode(binding.policy(), binding.scope()), binding.id());
+            jdbc.update("""
+                    UPDATE job_resource SET max_concurrent=?,version=version+1,
+                           update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE resource_key=?
+                    """, binding.policy().halfOpenPermits(), binding.probeResourceKey());
             state = read(binding.id());
         }
         if (!binding.policy().enabled() && !"CLOSED".equals(state.state())) {
@@ -280,17 +279,16 @@ public final class JobCircuitService {
             if ("HALF_OPEN".equals(current.state()) && Boolean.TRUE.equals(observed.get("probe"))) {
                 int count = current.successes() + 1;
                 if (count >= current.policy().recoverySuccesses()) close(current, "PROBE_RECOVERED");
-                else
-                    jdbc.update(
-                            "UPDATE job_circuit SET success_count=?,version=version+1,update_time=" + NOW
-                                    + " WHERE id=?",
-                            count,
-                            current.id());
-            } else if ("CLOSED".equals(current.state()))
-                jdbc.update(
-                        "UPDATE job_circuit SET consecutive_failures=0,window_started_at=NULL,version=version+1,update_time="
-                                + NOW + " WHERE id=?",
-                        current.id());
+                else jdbc.update("""
+                            UPDATE job_circuit SET success_count=?,version=version+1,
+                                   update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            WHERE id=?
+                            """, count, current.id());
+            } else if ("CLOSED".equals(current.state())) jdbc.update("""
+                        UPDATE job_circuit SET consecutive_failures=0,window_started_at=NULL,version=version+1,
+                               update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE id=?
+                        """, current.id());
             return;
         }
         String category = timedOut ? "TIMEOUT" : result.errorCategory();
@@ -457,7 +455,8 @@ public final class JobCircuitService {
     }
 
     private LocalDateTime now() {
-        return Objects.requireNonNull(jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class));
+        return Objects.requireNonNull(
+                jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class));
     }
 
     private static void requireTransaction() {

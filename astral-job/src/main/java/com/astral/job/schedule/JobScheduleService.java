@@ -45,7 +45,6 @@ import tools.jackson.databind.json.JsonMapper;
 /** Persistent configuration and planning; graph/calendar coordination always precedes Definition locks. */
 @Service
 public final class JobScheduleService {
-    private static final String NOW = "CURRENT_TIMESTAMP AT TIME ZONE 'UTC'";
     private static final TypeReference<List<Integer>> DAYS = new TypeReference<>() {};
     private static final Set<String> TRIGGER_FIELDS = Set.of(
             "expectedVersion",
@@ -112,16 +111,18 @@ public final class JobScheduleService {
     public void graphLock(String namespace, boolean exclusive) {
         requireTransaction();
         jdbc.queryForList(
-                "SELECT " + (exclusive ? "pg_advisory_xact_lock" : "pg_advisory_xact_lock_shared")
-                        + "(hashtextextended(?,0))",
+                exclusive
+                        ? "SELECT pg_advisory_xact_lock(hashtextextended(?,0))"
+                        : "SELECT pg_advisory_xact_lock_shared(hashtextextended(?,0))",
                 "astral:job:graph:" + namespace);
     }
 
     public void calendarLock(long id, boolean exclusive) {
         requireTransaction();
         jdbc.queryForList(
-                "SELECT " + (exclusive ? "pg_advisory_xact_lock" : "pg_advisory_xact_lock_shared")
-                        + "(hashtextextended(?,0))",
+                exclusive
+                        ? "SELECT pg_advisory_xact_lock(hashtextextended(?,0))"
+                        : "SELECT pg_advisory_xact_lock_shared(hashtextextended(?,0))",
                 "astral:job:calendar:" + id);
     }
 
@@ -609,8 +610,12 @@ public final class JobScheduleService {
                 calendars.insert(row);
             } else
                 jdbc.update(
-                        "UPDATE job_calendar SET name=?,timezone=?,excluded_weekdays=?,enabled=?,description=?,version=version+1,update_by=?,update_time="
-                                + NOW + " WHERE id=?",
+                        """
+                        UPDATE job_calendar
+                        SET name=?,timezone=?,excluded_weekdays=?,enabled=?,description=?,
+                            version=version+1,update_by=?,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                        WHERE id=?
+                        """,
                         row.getName(),
                         row.getTimezone(),
                         row.getExcludedWeekdays(),
@@ -685,18 +690,18 @@ public final class JobScheduleService {
                     row.setCreateBy(actorId);
                     row.setUpdateBy(actorId);
                     dates.insert(row);
-                } else
-                    jdbc.update(
-                            "UPDATE job_calendar_date SET action=?,version=version+1,update_by=?,update_time=" + NOW
-                                    + " WHERE id=?",
-                            action,
-                            actorId,
-                            existing.get(date).id());
+                } else jdbc.update("""
+                            UPDATE job_calendar_date
+                            SET action=?,version=version+1,update_by=?,
+                                update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                            WHERE id=?
+                            """, action, actorId, existing.get(date).id());
             }
-            jdbc.update(
-                    "UPDATE job_calendar SET version=version+1,update_by=?,update_time=" + NOW + " WHERE id=?",
-                    actorId,
-                    id);
+            jdbc.update("""
+                    UPDATE job_calendar
+                    SET version=version+1,update_by=?,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE id=?
+                    """, actorId, id);
             calendar.setVersion(expectedVersion + 1);
             replanCalendar(references, calendar, actorId);
             audit.append(
@@ -858,9 +863,11 @@ public final class JobScheduleService {
                 || !Boolean.TRUE.equals(trigger.getDelayPending())
                 || !execution.getId().toString().equals(trigger.getLastExecutionRef())) return;
         if ("ARCHIVED".equals(trigger.getStatus())) {
-            jdbc.update(
-                    "UPDATE job_trigger SET delay_pending=FALSE,next_fire_at=NULL,update_time=" + NOW + " WHERE id=?",
-                    trigger.getId());
+            jdbc.update("""
+                    UPDATE job_trigger
+                    SET delay_pending=FALSE,next_fire_at=NULL,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE id=?
+                    """, trigger.getId());
             return;
         }
         if (trigger.getCalendarId() != null
@@ -873,13 +880,13 @@ public final class JobScheduleService {
         LocalDateTime candidate = finished.getFirst().plusSeconds(trigger.getIntervalSeconds());
         candidate = legalNext(trigger, candidate);
         jdbc.update(
-                "UPDATE job_trigger SET next_fire_at=?,delay_pending=FALSE,status=CASE WHEN ?::timestamp IS NULL THEN 'COMPLETED' ELSE status END,"
-                        + "version=version+1,update_time=" + NOW
-                        + " WHERE id=? AND delay_pending=TRUE AND last_execution_ref=?",
-                candidate,
-                candidate,
-                trigger.getId(),
-                execution.getId().toString());
+                """
+                UPDATE job_trigger
+                SET next_fire_at=?,delay_pending=FALSE,
+                    status=CASE WHEN ?::timestamp IS NULL THEN 'COMPLETED' ELSE status END,
+                    version=version+1,update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                WHERE id=? AND delay_pending=TRUE AND last_execution_ref=?
+                """, candidate, candidate, trigger.getId(), execution.getId().toString());
     }
 
     private void checkCycle(long definitionId, long upstream, Long excluding) {
@@ -994,7 +1001,8 @@ public final class JobScheduleService {
     }
 
     public LocalDateTime now() {
-        return Objects.requireNonNull(jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class));
+        return Objects.requireNonNull(
+                jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class));
     }
 
     public static Instant instant(LocalDateTime value) {

@@ -261,14 +261,29 @@ class JobSchemaPersistenceTest {
             var initial = catalog.inspect(connection, schema);
             assertTrue(initial.conformant(), initial::toString);
             String[][] changes = {
-                {"SECURITY DEFINER", "SECURITY INVOKER"},
-                {"SET search_path TO pg_catalog", "RESET search_path"},
-                {"IMMUTABLE", "VOLATILE"},
-                {"RETURNS NULL ON NULL INPUT", "CALLED ON NULL INPUT"},
-                {"PARALLEL SAFE", "PARALLEL UNSAFE"}
+                {
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) SECURITY DEFINER",
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) SECURITY INVOKER"
+                },
+                {
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) SET search_path TO pg_catalog",
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) RESET search_path"
+                },
+                {
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) IMMUTABLE",
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) VOLATILE"
+                },
+                {
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) RETURNS NULL ON NULL INPUT",
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) CALLED ON NULL INPUT"
+                },
+                {
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) PARALLEL SAFE",
+                    "ALTER FUNCTION checkin_assert_definition_binding(bigint) PARALLEL UNSAFE"
+                }
             };
             for (String[] change : changes) {
-                fixture.jdbc.execute("ALTER FUNCTION checkin_assert_definition_binding(bigint) " + change[0]);
+                fixture.jdbc.execute(change[0]);
                 var report = catalog.inspect(connection, schema);
                 assertEquals(
                         Status.MISMATCH,
@@ -278,7 +293,7 @@ class JobSchemaPersistenceTest {
                                 .orElseThrow()
                                 .status(),
                         change[0]);
-                fixture.jdbc.execute("ALTER FUNCTION checkin_assert_definition_binding(bigint) " + change[1]);
+                fixture.jdbc.execute(change[1]);
                 assertTrue(catalog.inspect(connection, schema).conformant(), change[1]);
             }
         }
@@ -293,19 +308,29 @@ class JobSchemaPersistenceTest {
             var catalog = new PostgresSchemaCatalog();
             var initial = catalog.inspect(connection, schema);
             assertTrue(initial.conformant(), initial::toString);
-            for (String signature : new String[] {
-                "checkin_coverage_proj_account(checkin_account)",
-                "checkin_coverage_capture_append(text,text,bigint,bigint,text,text)",
-                "checkin_coverage_source_guard()"
-            }) {
-                fixture.jdbc.execute("ALTER FUNCTION " + signature + " SECURITY DEFINER");
+            String[][] changes = {
+                {
+                    "ALTER FUNCTION checkin_coverage_proj_account(checkin_account) SECURITY DEFINER",
+                    "ALTER FUNCTION checkin_coverage_proj_account(checkin_account) SECURITY INVOKER"
+                },
+                {
+                    "ALTER FUNCTION checkin_coverage_capture_append(text,text,bigint,bigint,text,text) SECURITY DEFINER",
+                    "ALTER FUNCTION checkin_coverage_capture_append(text,text,bigint,bigint,text,text) SECURITY INVOKER"
+                },
+                {
+                    "ALTER FUNCTION checkin_coverage_source_guard() SECURITY DEFINER",
+                    "ALTER FUNCTION checkin_coverage_source_guard() SECURITY INVOKER"
+                }
+            };
+            for (String[] change : changes) {
+                fixture.jdbc.execute(change[0]);
                 var changed = catalog.inspect(connection, schema);
-                assertFalse(changed.conformant(), signature);
+                assertFalse(changed.conformant(), change[0]);
                 assertTrue(changed.constraints().stream()
                         .anyMatch(finding -> finding.name().startsWith("trg_cov_checkin_account_")
                                 && finding.status() == Status.MISMATCH));
-                fixture.jdbc.execute("ALTER FUNCTION " + signature + " SECURITY INVOKER");
-                assertTrue(catalog.inspect(connection, schema).conformant(), signature);
+                fixture.jdbc.execute(change[1]);
+                assertTrue(catalog.inspect(connection, schema).conformant(), change[1]);
             }
             fixture.jdbc.execute("ALTER TABLE checkin_account DISABLE TRIGGER trg_cov_checkin_account_upd");
             assertFalse(catalog.inspect(connection, schema).conformant());

@@ -104,9 +104,12 @@ class CheckinDeviceExecutionPostgresTest {
             assertEquals(4, fixture.authorizationHeaders.size());
             assertTrue(fixture.authorizationHeaders.stream().allMatch("Bearer TOKEN"::equals));
             assertEquals(1, fixture.actionCalls.get());
-            Map<String, Object> operation = fixture.jdbc.queryForMap(
-                    "SELECT operation_id,state,step_id,effect_type,request_hash,sent_at,confirmed_at,evidence_json,"
-                            + "proxy_lease_id FROM checkin_operation WHERE site_id=1 AND account_id=2");
+            Map<String, Object> operation = fixture.jdbc.queryForMap("""
+                    SELECT operation_id,state,step_id,effect_type,request_hash,sent_at,confirmed_at,evidence_json,
+                        proxy_lease_id
+                    FROM checkin_operation
+                    WHERE site_id=1 AND account_id=2
+                    """);
             assertEquals("submit", operation.get("step_id"));
             assertEquals("NON_IDEMPOTENT_WRITE", operation.get("effect_type"));
             assertEquals("CONFIRMED_SUCCESS", operation.get("state"));
@@ -118,10 +121,11 @@ class CheckinDeviceExecutionPostgresTest {
                     "{\"httpStatus\":200,\"requestHash\":\"" + operation.get("request_hash") + "\"}",
                     operation.get("evidence_json"));
             fixture.handler.persistResult(context, result);
-            Map<String, Object> daily = fixture.jdbc.queryForMap(
-                    "SELECT status,operation_id,remote_subject,verified_at FROM checkin_daily_result "
-                            + "WHERE site_id=1 AND account_id=2 AND business_date=?",
-                    fixture.date);
+            Map<String, Object> daily = fixture.jdbc.queryForMap("""
+                    SELECT status,operation_id,remote_subject,verified_at
+                    FROM checkin_daily_result
+                    WHERE site_id=1 AND account_id=2 AND business_date=?
+                    """, fixture.date);
             assertEquals("VERIFIED_SUCCESS", daily.get("status"));
             assertEquals(operation.get("operation_id"), daily.get("operation_id"));
             assertEquals("subject-1", daily.get("remote_subject"));
@@ -267,16 +271,14 @@ class CheckinDeviceExecutionPostgresTest {
                         fixture.handler.persistResult(fixture.context(), result);
                         // Subsequent journal SQL in the same transaction must stay committable even
                         // when this worker lost the same-day race (no statement may be left aborted).
-                        fixture.jdbc.update(
-                                "INSERT INTO checkin_operation(id,operation_id,execution_id,execution_ref,attempt_no,"
-                                        + "site_id,account_id,credential_version,business_date,step_id,effect_type,state,"
-                                        + "request_hash,create_time) "
-                                        + "VALUES(?,?,4,'4',1,1,2,1,?,'post-persist','IDEMPOTENT_WRITE','CONFIRMED_SUCCESS',"
-                                        + "'concurrency-marker',?)",
-                                1000 + marker,
-                                "fx-concurrent-" + marker,
-                                fixture.date,
-                                fixture.utc());
+                        fixture.jdbc.update("""
+                                INSERT INTO checkin_operation(
+                                    id,operation_id,execution_id,execution_ref,attempt_no,site_id,account_id,
+                                    credential_version,business_date,step_id,effect_type,state,request_hash,create_time)
+                                VALUES(
+                                    ?,?,4,'4',1,1,2,1,?,'post-persist','IDEMPOTENT_WRITE','CONFIRMED_SUCCESS',
+                                    'concurrency-marker',?)
+                                """, 1000 + marker, "fx-concurrent-" + marker, fixture.date, fixture.utc());
                         return null;
                     })));
                 }
@@ -890,39 +892,33 @@ class CheckinDeviceExecutionPostgresTest {
 
         void stageOperation(
                 String operationId, String state, String evidence, LocalDateTime sentAt, LocalDateTime confirmedAt) {
-            jdbc.update(
-                    "INSERT INTO checkin_operation(id,operation_id,execution_id,execution_ref,attempt_no,site_id,"
-                            + "account_id,credential_version,business_date,step_id,effect_type,state,request_hash,"
-                            + "sent_at,confirmed_at,evidence_json,create_time) "
-                            + "VALUES(50,?,4,'4',1,1,2,1,?,'submit','NON_IDEMPOTENT_WRITE',?,'seed-hash',?,?,?,?)",
-                    operationId,
-                    date,
-                    state,
-                    sentAt,
-                    confirmedAt,
-                    evidence,
-                    utc());
+            jdbc.update("""
+                    INSERT INTO checkin_operation(
+                        id,operation_id,execution_id,execution_ref,attempt_no,site_id,account_id,
+                        credential_version,business_date,step_id,effect_type,state,request_hash,
+                        sent_at,confirmed_at,evidence_json,create_time)
+                    VALUES(50,?,4,'4',1,1,2,1,?,'submit','NON_IDEMPOTENT_WRITE',?,'seed-hash',?,?,?,?)
+                    """, operationId, date, state, sentAt, confirmedAt, evidence, utc());
         }
 
         void seedProxyPool() throws Exception {
             gateway = new ConnectGateway(targetResponses);
             transaction.execute(status -> {
                 LocalDateTime now = utc();
-                jdbc.update(
-                        "INSERT INTO checkin_proxy_group(id,name,strategy,sticky_scope,enabled,health_check_url,"
-                                + "health_policy_json,selection_cursor,version,create_time,update_time) "
-                                + "VALUES(77,'pool','ROUND_ROBIN','EXECUTION',TRUE,'https://probe.example.com/',"
-                                + "'{\"intervalSeconds\":60,\"failureThreshold\":2,\"recoveryThreshold\":1,"
-                                + "\"minStatus\":200,\"maxStatus\":299}',0,1,?,?)",
-                        now,
-                        now);
-                jdbc.update(
-                        "INSERT INTO checkin_proxy_node(id,group_id,scheme,host,port,weight,enabled,health_state,"
-                                + "version,create_time,update_time) "
-                                + "VALUES(70,77,'HTTP','127.0.0.1',?,1,TRUE,'HEALTHY',1,?,?)",
-                        gateway.port(),
-                        now,
-                        now);
+                jdbc.update("""
+                        INSERT INTO checkin_proxy_group(
+                            id,name,strategy,sticky_scope,enabled,health_check_url,health_policy_json,
+                            selection_cursor,version,create_time,update_time)
+                        VALUES(
+                            77,'pool','ROUND_ROBIN','EXECUTION',TRUE,'https://probe.example.com/',
+                            '{"intervalSeconds":60,"failureThreshold":2,"recoveryThreshold":1,
+                            "minStatus":200,"maxStatus":299}',0,1,?,?)
+                        """, now, now);
+                jdbc.update("""
+                        INSERT INTO checkin_proxy_node(
+                            id,group_id,scheme,host,port,weight,enabled,health_state,version,create_time,update_time)
+                        VALUES(70,77,'HTTP','127.0.0.1',?,1,TRUE,'HEALTHY',1,?,?)
+                        """, gateway.port(), now, now);
                 return null;
             });
         }

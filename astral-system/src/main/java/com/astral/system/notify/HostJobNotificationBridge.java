@@ -419,15 +419,7 @@ public class HostJobNotificationBridge implements JobNotificationBridge {
             String value = recipient.getRecipientValue();
             if ("ROLE".equals(type)) {
                 if (value == null || value.isBlank()) continue;
-                String expression = recipientExpression(channel.getChannel());
-                List<String> expanded = jdbc.queryForList(
-                        "SELECT DISTINCT " + expression + " AS recipient "
-                                + "FROM sys_user u JOIN sys_user_role ur ON ur.user_id=u.id JOIN sys_role r ON r.id=ur.role_id "
-                                + "WHERE r.role_code=? AND u.status=1 AND u.deleted=0 AND " + expression
-                                + " IS NOT NULL AND " + expression + "<>'' ORDER BY recipient LIMIT ?",
-                        String.class,
-                        value.trim(),
-                        MAX_TARGETS + 1);
+                List<String> expanded = roleRecipients(channel.getChannel(), value.trim());
                 for (String expandedValue : expanded)
                     values.add(normalizeRecipient(channel.getChannel(), expandedValue));
             } else {
@@ -447,15 +439,7 @@ public class HostJobNotificationBridge implements JobNotificationBridge {
             String value = recipient.getRecipientValue();
             if ("ROLE".equals(type)) {
                 if (value == null || value.isBlank()) continue;
-                String expression = recipientExpression(channel.getChannel());
-                if (!jdbc.queryForList(
-                                "SELECT 1 FROM sys_user u JOIN sys_user_role ur ON ur.user_id=u.id "
-                                        + "JOIN sys_role r ON r.id=ur.role_id WHERE r.role_code=? AND u.status=1 AND u.deleted=0 AND "
-                                        + expression + "=? LIMIT 1",
-                                Integer.class,
-                                value.trim(),
-                                snapshot.recipient())
-                        .isEmpty()) return true;
+                if (roleRecipientMatches(channel.getChannel(), value.trim(), snapshot.recipient())) return true;
             } else {
                 if ("PAYLOAD_FIELD".equals(type))
                     value = value == null ? null : snapshot.variables().get(value);
@@ -467,19 +451,74 @@ public class HostJobNotificationBridge implements JobNotificationBridge {
         return false;
     }
 
-    private static String recipientExpression(String channel) {
+    private List<String> roleRecipients(String channel, String roleCode) {
         return switch (channel) {
-            case NotifyChannel.EMAIL -> "TRIM(u.email)";
-            case NotifyChannel.SMS -> "TRIM(u.phone)";
-            case NotifyChannel.INAPP -> "CAST(u.id AS VARCHAR)";
+            case NotifyChannel.EMAIL -> jdbc.queryForList("""
+                    SELECT DISTINCT TRIM(u.email) AS recipient
+                    FROM sys_user u
+                    JOIN sys_user_role ur ON ur.user_id=u.id
+                    JOIN sys_role r ON r.id=ur.role_id
+                    WHERE r.role_code=? AND u.status=1 AND u.deleted=0
+                      AND TRIM(u.email) IS NOT NULL AND TRIM(u.email)<>''
+                    ORDER BY recipient LIMIT ?
+                    """, String.class, roleCode, MAX_TARGETS + 1);
+            case NotifyChannel.SMS -> jdbc.queryForList("""
+                    SELECT DISTINCT TRIM(u.phone) AS recipient
+                    FROM sys_user u
+                    JOIN sys_user_role ur ON ur.user_id=u.id
+                    JOIN sys_role r ON r.id=ur.role_id
+                    WHERE r.role_code=? AND u.status=1 AND u.deleted=0
+                      AND TRIM(u.phone) IS NOT NULL AND TRIM(u.phone)<>''
+                    ORDER BY recipient LIMIT ?
+                    """, String.class, roleCode, MAX_TARGETS + 1);
+            case NotifyChannel.INAPP -> jdbc.queryForList("""
+                    SELECT DISTINCT CAST(u.id AS VARCHAR) AS recipient
+                    FROM sys_user u
+                    JOIN sys_user_role ur ON ur.user_id=u.id
+                    JOIN sys_role r ON r.id=ur.role_id
+                    WHERE r.role_code=? AND u.status=1 AND u.deleted=0
+                      AND CAST(u.id AS VARCHAR) IS NOT NULL AND CAST(u.id AS VARCHAR)<>''
+                    ORDER BY recipient LIMIT ?
+                    """, String.class, roleCode, MAX_TARGETS + 1);
             default -> throw new IllegalArgumentException("Unknown notification channel");
         };
     }
 
-    private boolean enabled(String table, Long id) {
-        return id != null
-                && jdbc.queryForObject("SELECT count(*) FROM " + table + " WHERE id=? AND enabled=1", Integer.class, id)
-                        == 1;
+    private boolean roleRecipientMatches(String channel, String roleCode, String recipient) {
+        String sql = switch (channel) {
+            case NotifyChannel.EMAIL -> """
+                    SELECT 1 FROM sys_user u
+                    JOIN sys_user_role ur ON ur.user_id=u.id
+                    JOIN sys_role r ON r.id=ur.role_id
+                    WHERE r.role_code=? AND u.status=1 AND u.deleted=0 AND TRIM(u.email)=?
+                    LIMIT 1
+                    """;
+            case NotifyChannel.SMS -> """
+                    SELECT 1 FROM sys_user u
+                    JOIN sys_user_role ur ON ur.user_id=u.id
+                    JOIN sys_role r ON r.id=ur.role_id
+                    WHERE r.role_code=? AND u.status=1 AND u.deleted=0 AND TRIM(u.phone)=?
+                    LIMIT 1
+                    """;
+            case NotifyChannel.INAPP -> """
+                    SELECT 1 FROM sys_user u
+                    JOIN sys_user_role ur ON ur.user_id=u.id
+                    JOIN sys_role r ON r.id=ur.role_id
+                    WHERE r.role_code=? AND u.status=1 AND u.deleted=0 AND CAST(u.id AS VARCHAR)=?
+                    LIMIT 1
+                    """;
+            default -> throw new IllegalArgumentException("Unknown notification channel");
+        };
+        return !jdbc.queryForList(sql, Integer.class, roleCode, recipient).isEmpty();
+    }
+
+    private boolean enabled(String entity, Long id) {
+        String sql = switch (entity) {
+            case "sys_sms_provider" -> "SELECT count(*) FROM sys_sms_provider WHERE id=? AND enabled=1";
+            case "sys_mail_account" -> "SELECT count(*) FROM sys_mail_account WHERE id=? AND enabled=1";
+            default -> throw new IllegalArgumentException("Unknown notification provider");
+        };
+        return id != null && jdbc.queryForObject(sql, Integer.class, id) == 1;
     }
 
     private <T> List<T> rows(Class<T> type, String sql, Object... arguments) {

@@ -417,11 +417,7 @@ class CheckinDailySummaryPostgresTest {
                         "job_trigger",
                         "job_calendar",
                         "job_calendar_date")) {
-                    String suffix = table.startsWith("checkin_") ? table.substring(8) : table.substring(4);
-                    String after = jdbc.queryForObject(
-                            "SELECT COALESCE(jsonb_agg(checkin_coverage_proj_" + suffix
-                                    + "(r)::jsonb ORDER BY r.id),'[]'::jsonb)::text FROM " + table + " r",
-                            String.class);
+                    String after = jdbc.queryForObject(baselineProjectionSql(table), String.class);
                     String hash = jdbc.queryForObject(
                             "SELECT encode(sha256(convert_to(? || '|' || ? || '|B|0|||' || ? || '|' || to_char(?::timestamp,'YYYY-MM-DD HH24:MI:SS.US'),'UTF8')),'hex')",
                             String.class,
@@ -480,6 +476,42 @@ class CheckinDailySummaryPostgresTest {
             JobContext.Control control = mock(JobContext.Control.class);
             return new JobContext(
                     12, 13, 1, Instant.now().plusSeconds(30), Map.of("siteId", "1"), snapshot, false, control);
+        }
+
+        private String baselineProjectionSql(String table) {
+            return switch (table) {
+                case "checkin_site" -> """
+                        SELECT COALESCE(jsonb_agg(checkin_coverage_proj_site(r)::jsonb ORDER BY r.id),
+                                        '[]'::jsonb)::text
+                        FROM checkin_site r
+                        """;
+                case "checkin_account" -> """
+                        SELECT COALESCE(jsonb_agg(checkin_coverage_proj_account(r)::jsonb ORDER BY r.id),
+                                        '[]'::jsonb)::text
+                        FROM checkin_account r
+                        """;
+                case "job_definition" -> """
+                        SELECT COALESCE(jsonb_agg(checkin_coverage_proj_definition(r)::jsonb ORDER BY r.id),
+                                        '[]'::jsonb)::text
+                        FROM job_definition r
+                        """;
+                case "job_trigger" -> """
+                        SELECT COALESCE(jsonb_agg(checkin_coverage_proj_trigger(r)::jsonb ORDER BY r.id),
+                                        '[]'::jsonb)::text
+                        FROM job_trigger r
+                        """;
+                case "job_calendar" -> """
+                        SELECT COALESCE(jsonb_agg(checkin_coverage_proj_calendar(r)::jsonb ORDER BY r.id),
+                                        '[]'::jsonb)::text
+                        FROM job_calendar r
+                        """;
+                case "job_calendar_date" -> """
+                        SELECT COALESCE(jsonb_agg(checkin_coverage_proj_calendar_date(r)::jsonb ORDER BY r.id),
+                                        '[]'::jsonb)::text
+                        FROM job_calendar_date r
+                        """;
+                default -> throw new IllegalArgumentException("Unknown coverage table");
+            };
         }
 
         int count(String table) {

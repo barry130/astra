@@ -194,10 +194,11 @@ class JobAcceptanceMatrixPostgresTest {
             long b = f.execution(definition, "unknown-b");
 
             // The worker loses its lease before attesting a stop.
-            f.jdbc.update(
-                    "UPDATE job_execution SET lease_until=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'"
-                            + " WHERE id=?",
-                    a);
+            f.jdbc.update("""
+                    UPDATE job_execution
+                    SET lease_until=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'
+                    WHERE id=?
+                    """, a);
             f.kernel.maintain(10);
             assertEquals("UNKNOWN", f.state(a));
             assertEquals("STOP_UNCONFIRMED", f.reason(a));
@@ -205,10 +206,11 @@ class JobAcceptanceMatrixPostgresTest {
 
             // The reconciler may query but never attests the earlier worker's physical stop:
             // without a stop acknowledgment the execution must stay UNKNOWN.
-            f.jdbc.update(
-                    "UPDATE job_execution SET next_reconcile_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL"
-                            + " '1 second' WHERE id=?",
-                    a);
+            f.jdbc.update("""
+                    UPDATE job_execution
+                    SET next_reconcile_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'
+                    WHERE id=?
+                    """, a);
             assertEquals(1, f.kernel.reconcileDue("matrix-reconciler", 10));
             assertEquals("UNKNOWN", f.state(a));
             assertNull(f.time("SELECT stopped_at FROM job_execution WHERE id=?", a));
@@ -228,11 +230,12 @@ class JobAcceptanceMatrixPostgresTest {
             assertEquals(1, f.number("SELECT COUNT(*) FROM job_execution WHERE id=? AND aging_eligible", tail));
 
             // First aging round: two tiers promote the low-priority tail above the other queue.
-            f.jdbc.update(
-                    "UPDATE job_execution SET ready_since=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '130"
-                            + " seconds', next_age_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'"
-                            + " WHERE id=?",
-                    tail);
+            f.jdbc.update("""
+                    UPDATE job_execution
+                    SET ready_since=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '130 seconds',
+                        next_age_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'
+                    WHERE id=?
+                    """, tail);
             f.kernel.maintain(10);
             assertEquals(2, f.number("SELECT effective_priority FROM job_execution WHERE id=?", tail));
             assertEquals(1, f.number("SELECT COUNT(*) FROM job_execution WHERE id=? AND aging_eligible", tail));
@@ -245,11 +248,12 @@ class JobAcceptanceMatrixPostgresTest {
             assertEquals(other, firstClaim.executionId());
 
             // Second aging round: the promotion caps at nine and closes the aging flags.
-            f.jdbc.update(
-                    "UPDATE job_execution SET ready_since=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1000"
-                            + " seconds', next_age_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'"
-                            + " WHERE id=?",
-                    tail);
+            f.jdbc.update("""
+                    UPDATE job_execution
+                    SET ready_since=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1000 seconds',
+                        next_age_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'
+                    WHERE id=?
+                    """, tail);
             f.kernel.maintain(10);
             assertEquals(9, f.number("SELECT effective_priority FROM job_execution WHERE id=?", tail));
             assertEquals(0, f.number("SELECT COUNT(*) FROM job_execution WHERE id=? AND aging_eligible", tail));
@@ -273,18 +277,14 @@ class JobAcceptanceMatrixPostgresTest {
             long trigger = f.dependencyTrigger("edge-one", downstream, upstream);
             long pausedTrigger = f.dependencyTrigger("edge-two", pausedTarget, upstream);
             f.schedules.transitionTrigger(pausedTrigger, 1, "PAUSE", 1001L);
-            assertEquals(
-                    1,
-                    f.number(
-                            "SELECT COUNT(*) FROM job_dependency_subscription WHERE trigger_id=? AND effective_to IS"
-                                    + " NULL",
-                            trigger));
-            assertEquals(
-                    0,
-                    f.number(
-                            "SELECT COUNT(*) FROM job_dependency_subscription WHERE trigger_id=? AND effective_to IS"
-                                    + " NULL",
-                            pausedTrigger));
+            assertEquals(1, f.number("""
+                            SELECT COUNT(*) FROM job_dependency_subscription
+                            WHERE trigger_id=? AND effective_to IS NULL
+                            """, trigger));
+            assertEquals(0, f.number("""
+                            SELECT COUNT(*) FROM job_dependency_subscription
+                            WHERE trigger_id=? AND effective_to IS NULL
+                            """, pausedTrigger));
 
             // The upstream's success commit freezes the recipient snapshot: only the open,
             // active subscription is captured with its exact version.
@@ -369,12 +369,25 @@ class JobAcceptanceMatrixPostgresTest {
                         config_name VARCHAR(128) NOT NULL,config_value TEXT,config_type INTEGER,description VARCHAR(256),
                         create_time TIMESTAMP,update_time TIMESTAMP)
                         """);
-                jdbc.execute("CREATE TABLE sys_dict_type(id BIGINT PRIMARY KEY,dict_code VARCHAR(64));CREATE TABLE"
-                        + " sys_dict_data(id BIGINT PRIMARY KEY,dict_type_id BIGINT,dict_value"
-                        + " VARCHAR(64),dict_label VARCHAR(128),dict_sort INT,status INT);CREATE TABLE"
-                        + " sequence_segment(id BIGSERIAL,biz_key VARCHAR(128) UNIQUE,min_value"
-                        + " BIGINT,max_value BIGINT,current_max_value BIGINT,step INT,version INT,update_time"
-                        + " TIMESTAMP)");
+                jdbc.execute("""
+                        CREATE TABLE sys_dict_type(id BIGINT PRIMARY KEY,dict_code VARCHAR(64));
+                        CREATE TABLE sys_dict_data(
+                            id BIGINT PRIMARY KEY,
+                            dict_type_id BIGINT,
+                            dict_value VARCHAR(64),
+                            dict_label VARCHAR(128),
+                            dict_sort INT,
+                            status INT);
+                        CREATE TABLE sequence_segment(
+                            id BIGSERIAL,
+                            biz_key VARCHAR(128) UNIQUE,
+                            min_value BIGINT,
+                            max_value BIGINT,
+                            current_max_value BIGINT,
+                            step INT,
+                            version INT,
+                            update_time TIMESTAMP)
+                        """);
                 try {
                     jdbc.execute(java.nio.file.Files.readString(Path.of(
                             System.getProperty("basedir"),
@@ -565,10 +578,11 @@ class JobAcceptanceMatrixPostgresTest {
         }
 
         void makeDue(long execution) {
-            jdbc.update(
-                    "UPDATE job_execution SET next_check_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'"
-                            + " WHERE id=?",
-                    execution);
+            jdbc.update("""
+                    UPDATE job_execution
+                    SET next_check_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'
+                    WHERE id=?
+                    """, execution);
         }
 
         String text(String sql, Object... args) {

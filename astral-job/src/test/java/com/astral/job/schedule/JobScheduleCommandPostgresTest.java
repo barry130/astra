@@ -259,12 +259,25 @@ class JobScheduleCommandPostgresTest {
                         config_name VARCHAR(128) NOT NULL,config_value TEXT,config_type INTEGER,description VARCHAR(256),
                         create_time TIMESTAMP,update_time TIMESTAMP)
                         """);
-                jdbc.execute("CREATE TABLE sys_dict_type(id BIGINT PRIMARY KEY,dict_code VARCHAR(64));CREATE TABLE"
-                        + " sys_dict_data(id BIGINT PRIMARY KEY,dict_type_id BIGINT,dict_value"
-                        + " VARCHAR(64),dict_label VARCHAR(128),dict_sort INT,status INT);CREATE TABLE"
-                        + " sequence_segment(id BIGSERIAL,biz_key VARCHAR(128) UNIQUE,min_value"
-                        + " BIGINT,max_value BIGINT,current_max_value BIGINT,step INT,version INT,update_time"
-                        + " TIMESTAMP)");
+                jdbc.execute("""
+                        CREATE TABLE sys_dict_type(id BIGINT PRIMARY KEY,dict_code VARCHAR(64));
+                        CREATE TABLE sys_dict_data(
+                            id BIGINT PRIMARY KEY,
+                            dict_type_id BIGINT,
+                            dict_value VARCHAR(64),
+                            dict_label VARCHAR(128),
+                            dict_sort INT,
+                            status INT);
+                        CREATE TABLE sequence_segment(
+                            id BIGSERIAL,
+                            biz_key VARCHAR(128) UNIQUE,
+                            min_value BIGINT,
+                            max_value BIGINT,
+                            current_max_value BIGINT,
+                            step INT,
+                            version INT,
+                            update_time TIMESTAMP)
+                        """);
                 try {
                     jdbc.execute(java.nio.file.Files.readString(Path.of(
                             System.getProperty("basedir"),

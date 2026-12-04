@@ -406,10 +406,11 @@ public class CheckinCoverageLedgerService {
 
     /** 当日已验证成果账号集（业务结果表，非配置账本；结算时冻结为 covered_count）。 */
     private Set<Long> verifiedAccounts(long siteId, LocalDate businessDate) {
-        return new java.util.LinkedHashSet<>(jdbc.queryForList(
-                "SELECT DISTINCT account_id FROM checkin_daily_result"
-                        + " WHERE site_id = ? AND business_date = ? AND status LIKE 'VERIFIED_%'",
-                Long.class, siteId, java.sql.Date.valueOf(businessDate)));
+        return new java.util.LinkedHashSet<>(
+                jdbc.queryForList("""
+                SELECT DISTINCT account_id FROM checkin_daily_result
+                WHERE site_id = ? AND business_date = ? AND status LIKE 'VERIFIED_%'
+                """, Long.class, siteId, java.sql.Date.valueOf(businessDate)));
     }
 
     private static String sha256(String value) {

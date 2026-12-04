@@ -30,9 +30,37 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public final class JobRetentionLedgerService {
     private static final Logger LOG = LoggerFactory.getLogger(JobRetentionLedgerService.class);
-    private static final String NOW = "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')";
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {};
     private static final Set<String> TERMINAL = Set.of("SUCCEEDED", "FAILED", "TIMED_OUT", "CANCELLED", "SKIPPED");
+    private static final Map<String, String> ROW_SQL = Map.ofEntries(
+            Map.entry("job_run_log", "SELECT * FROM job_run_log WHERE id=?"),
+            Map.entry("job_permit", "SELECT * FROM job_permit WHERE id=?"),
+            Map.entry("job_dedup", "SELECT * FROM job_dedup WHERE id=?"),
+            Map.entry("job_command_receipt", "SELECT * FROM job_command_receipt WHERE id=?"),
+            Map.entry("job_event_delivery", "SELECT * FROM job_event_delivery WHERE id=?"),
+            Map.entry("job_outbox", "SELECT * FROM job_outbox WHERE id=?"),
+            Map.entry("job_dependency_subscription", "SELECT * FROM job_dependency_subscription WHERE id=?"),
+            Map.entry("job_audit_event", "SELECT * FROM job_audit_event WHERE id=?"),
+            Map.entry("job_circuit", "SELECT * FROM job_circuit WHERE id=?"));
+    private static final Map<String, String> ROW_LOCK_SQL = Map.ofEntries(
+            Map.entry("job_run_log", "SELECT * FROM job_run_log WHERE id=? FOR UPDATE"),
+            Map.entry("job_permit", "SELECT * FROM job_permit WHERE id=? FOR UPDATE"),
+            Map.entry("job_dedup", "SELECT * FROM job_dedup WHERE id=? FOR UPDATE"),
+            Map.entry("job_command_receipt", "SELECT * FROM job_command_receipt WHERE id=? FOR UPDATE"),
+            Map.entry("job_event_delivery", "SELECT * FROM job_event_delivery WHERE id=? FOR UPDATE"),
+            Map.entry("job_outbox", "SELECT * FROM job_outbox WHERE id=? FOR UPDATE"),
+            Map.entry("job_dependency_subscription", "SELECT * FROM job_dependency_subscription WHERE id=? FOR UPDATE"),
+            Map.entry("job_audit_event", "SELECT * FROM job_audit_event WHERE id=? FOR UPDATE"),
+            Map.entry("job_circuit", "SELECT * FROM job_circuit WHERE id=? FOR UPDATE"));
+    private static final Map<String, String> ERASE_SQL = Map.ofEntries(
+            Map.entry("job_run_log", "DELETE FROM job_run_log WHERE id=?"),
+            Map.entry("job_permit", "DELETE FROM job_permit WHERE id=?"),
+            Map.entry("job_dedup", "DELETE FROM job_dedup WHERE id=?"),
+            Map.entry("job_command_receipt", "DELETE FROM job_command_receipt WHERE id=?"),
+            Map.entry("job_event_delivery", "DELETE FROM job_event_delivery WHERE id=?"),
+            Map.entry("job_outbox", "DELETE FROM job_outbox WHERE id=?"),
+            Map.entry("job_dependency_subscription", "DELETE FROM job_dependency_subscription WHERE id=?"),
+            Map.entry("job_audit_event", "DELETE FROM job_audit_event WHERE id=?"));
 
     public enum Ledger {
         LOGS,
@@ -163,38 +191,167 @@ public final class JobRetentionLedgerService {
     }
 
     private List<Candidate> candidates(Ledger ledger, Cursor after, int limit, LocalDateTime cutoff) {
-        String selection = selection(ledger);
         List<Object> args = new ArrayList<>();
         args.add(cutoff);
-        String cursor = "";
-        if (after != null) {
-            cursor = " AND (expires_at,id)>(?,?)";
-            args.add(after.expiresAt());
-            args.add(after.id());
-        }
+        args.add(after == null ? null : after.expiresAt());
+        args.add(after == null ? null : after.expiresAt());
+        args.add(after == null ? null : after.id());
         args.add(limit + 1);
         return jdbc.query(
-                "SELECT id,expires_at FROM (" + selection + ") retained WHERE expires_at IS NOT NULL AND expires_at<=?"
-                        + cursor + " ORDER BY expires_at,id LIMIT ?",
+                candidateSql(ledger),
                 (rs, n) -> new Candidate(
                         rs.getLong("id"), rs.getTimestamp("expires_at").toLocalDateTime()),
                 args.toArray());
     }
 
-    private String selection(Ledger ledger) {
+    private static String candidateSql(Ledger ledger) {
         return switch (ledger) {
-            case LOGS -> "SELECT id,expires_at FROM job_run_log";
-            case RELEASED_PERMITS ->
-                "SELECT p.id,CASE WHEN (e.retention_snapshot_json::jsonb->>'logDays') ~ '^[0-9]{1,4}$' AND (e.retention_snapshot_json::jsonb->>'logDays')::int BETWEEN 1 AND 3650 THEN e.finished_at+(e.retention_snapshot_json::jsonb->>'logDays')::int*INTERVAL '1 day' END AS expires_at FROM job_permit p JOIN job_execution e ON e.id=p.execution_id WHERE p.state='RELEASED'";
-            case MANUAL_DEDUP -> "SELECT id,window_expires_at AS expires_at FROM job_dedup WHERE kind='MANUAL'";
-            case COMMAND_RECEIPTS -> "SELECT id,expires_at FROM job_command_receipt WHERE state<>'PENDING'";
-            case DEPENDENCY_RECEIPTS ->
-                "SELECT d.id,d.create_time AS expires_at FROM job_dedup d WHERE d.kind='DEPENDENCY' AND NOT EXISTS(SELECT 1 FROM job_outbox o WHERE o.event_id=split_part(d.execution_key,':',4))";
-            case DELIVERIES -> "SELECT id,expires_at FROM job_event_delivery";
-            case OUTBOX -> "SELECT id,expires_at FROM job_outbox";
-            case CLOSED_SUBSCRIPTIONS ->
-                "SELECT id,effective_to AS expires_at FROM job_dependency_subscription WHERE effective_to IS NOT NULL";
-            case AUDIT -> "SELECT id,expires_at FROM job_audit_event";
+            case LOGS -> """
+                    SELECT id,expires_at FROM (SELECT id,expires_at FROM job_run_log) retained
+                    WHERE expires_at IS NOT NULL AND expires_at<=?
+                      AND (CAST(? AS timestamp) IS NULL
+                           OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                    ORDER BY expires_at,id LIMIT ?
+                    """;
+            case RELEASED_PERMITS -> """
+                SELECT id,expires_at FROM (
+                    SELECT p.id,
+                           CASE WHEN (e.retention_snapshot_json::jsonb->>'logDays') ~ '^[0-9]{1,4}$'
+                                  AND (e.retention_snapshot_json::jsonb->>'logDays')::int BETWEEN 1 AND 3650
+                                THEN e.finished_at
+                                     +(e.retention_snapshot_json::jsonb->>'logDays')::int*INTERVAL '1 day'
+                           END AS expires_at
+                    FROM job_permit p JOIN job_execution e ON e.id=p.execution_id
+                    WHERE p.state='RELEASED'
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=?
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """;
+            case MANUAL_DEDUP -> """
+                SELECT id,expires_at FROM (
+                    SELECT id,window_expires_at AS expires_at FROM job_dedup WHERE kind='MANUAL'
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=?
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """;
+            case COMMAND_RECEIPTS -> """
+                SELECT id,expires_at FROM (
+                    SELECT id,expires_at FROM job_command_receipt WHERE state<>'PENDING'
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=?
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """;
+            case DEPENDENCY_RECEIPTS -> """
+                SELECT id,expires_at FROM (
+                    SELECT d.id,d.create_time AS expires_at FROM job_dedup d
+                    WHERE d.kind='DEPENDENCY'
+                      AND NOT EXISTS(SELECT 1 FROM job_outbox o
+                                     WHERE o.event_id=split_part(d.execution_key,':',4))
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=?
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """;
+            case DELIVERIES -> """
+                SELECT id,expires_at FROM (SELECT id,expires_at FROM job_event_delivery) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=?
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """;
+            case OUTBOX -> """
+                SELECT id,expires_at FROM (SELECT id,expires_at FROM job_outbox) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=?
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """;
+            case CLOSED_SUBSCRIPTIONS -> """
+                SELECT id,expires_at FROM (
+                    SELECT id,effective_to AS expires_at FROM job_dependency_subscription
+                    WHERE effective_to IS NOT NULL
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=?
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """;
+            case AUDIT -> """
+                SELECT id,expires_at FROM (SELECT id,expires_at FROM job_audit_event) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=?
+                  AND (CAST(? AS timestamp) IS NULL
+                       OR (expires_at,id)>(CAST(? AS timestamp),CAST(? AS bigint)))
+                ORDER BY expires_at,id LIMIT ?
+                """;
+        };
+    }
+
+    private static String remainingSql(Ledger ledger) {
+        return switch (ledger) {
+            case LOGS -> """
+                SELECT COUNT(*) FROM (SELECT id,expires_at FROM job_run_log) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """;
+            case RELEASED_PERMITS -> """
+                SELECT COUNT(*) FROM (
+                    SELECT p.id,
+                           CASE WHEN (e.retention_snapshot_json::jsonb->>'logDays') ~ '^[0-9]{1,4}$'
+                                  AND (e.retention_snapshot_json::jsonb->>'logDays')::int BETWEEN 1 AND 3650
+                                THEN e.finished_at
+                                     +(e.retention_snapshot_json::jsonb->>'logDays')::int*INTERVAL '1 day'
+                           END AS expires_at
+                    FROM job_permit p JOIN job_execution e ON e.id=p.execution_id
+                    WHERE p.state='RELEASED'
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """;
+            case MANUAL_DEDUP -> """
+                SELECT COUNT(*) FROM (
+                    SELECT id,window_expires_at AS expires_at FROM job_dedup WHERE kind='MANUAL'
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """;
+            case COMMAND_RECEIPTS -> """
+                SELECT COUNT(*) FROM (
+                    SELECT id,expires_at FROM job_command_receipt WHERE state<>'PENDING'
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """;
+            case DEPENDENCY_RECEIPTS -> """
+                SELECT COUNT(*) FROM (
+                    SELECT d.id,d.create_time AS expires_at FROM job_dedup d
+                    WHERE d.kind='DEPENDENCY'
+                      AND NOT EXISTS(SELECT 1 FROM job_outbox o
+                                     WHERE o.event_id=split_part(d.execution_key,':',4))
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """;
+            case DELIVERIES -> """
+                SELECT COUNT(*) FROM (SELECT id,expires_at FROM job_event_delivery) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """;
+            case OUTBOX -> """
+                SELECT COUNT(*) FROM (SELECT id,expires_at FROM job_outbox) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """;
+            case CLOSED_SUBSCRIPTIONS -> """
+                SELECT COUNT(*) FROM (
+                    SELECT id,effective_to AS expires_at FROM job_dependency_subscription
+                    WHERE effective_to IS NOT NULL
+                ) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """;
+            case AUDIT -> """
+                SELECT COUNT(*) FROM (SELECT id,expires_at FROM job_audit_event) retained
+                WHERE expires_at IS NOT NULL AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                """;
         };
     }
 
@@ -205,16 +362,15 @@ public final class JobRetentionLedgerService {
             if (participant == null) throw new IllegalArgumentException("Unknown retention participant");
             return participant.remainingDue(parts[2]);
         }
-        if ("ARTIFACTS".equals(phase))
-            return bounded(() -> jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM job_artifact WHERE state<>'DELETED' AND ((expires_at IS NOT NULL AND expires_at<="
-                            + NOW + ") OR (state IN ('UPLOADING','DELETING') AND create_time<" + NOW
-                            + " - INTERVAL '1 hour'))",
-                    Long.class));
-        return bounded(() -> jdbc.queryForObject(
-                "SELECT COUNT(*) FROM (" + selection(Ledger.valueOf(phase))
-                        + ") retained WHERE expires_at IS NOT NULL AND expires_at<=" + NOW,
-                Long.class));
+        if ("ARTIFACTS".equals(phase)) return bounded(() -> jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM job_artifact
+                    WHERE state<>'DELETED'
+                      AND ((expires_at IS NOT NULL
+                            AND expires_at<=CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                           OR (state IN ('UPLOADING','DELETING')
+                               AND create_time<CURRENT_TIMESTAMP AT TIME ZONE 'UTC' - INTERVAL '1 hour'))
+                    """, Long.class));
+        return bounded(() -> jdbc.queryForObject(remainingSql(Ledger.valueOf(phase)), Long.class));
     }
 
     private Outcome remove(Ledger ledger, long id, LocalDateTime cutoff, boolean preview) {
@@ -456,7 +612,9 @@ public final class JobRetentionLedgerService {
 
     private Outcome erase(String table, long id, boolean preview) {
         if (preview) return Outcome.DELETED;
-        int changed = jdbc.update("DELETE FROM " + table + " WHERE id=?", id);
+        String sql = ERASE_SQL.get(table);
+        if (sql == null) throw new IllegalArgumentException("Unknown retention table");
+        int changed = jdbc.update(sql, id);
         if (changed != 1) throw new IllegalStateException("Retention lost its locked ledger row");
         return Outcome.DELETED;
     }
@@ -481,27 +639,30 @@ public final class JobRetentionLedgerService {
     }
 
     private Map<String, Object> row(String table, long id, boolean lock) {
-        List<Map<String, Object>> rows =
-                jdbc.queryForList("SELECT * FROM " + table + " WHERE id=?" + (lock ? " FOR UPDATE" : ""), id);
+        String sql = (lock ? ROW_LOCK_SQL : ROW_SQL).get(table);
+        if (sql == null) throw new IllegalArgumentException("Unknown retention table");
+        List<Map<String, Object>> rows = jdbc.queryForList(sql, id);
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
     private Map<String, Object> event(String eventId, boolean lock) {
-        List<Map<String, Object>> rows =
-                jdbc.queryForList("SELECT * FROM job_outbox WHERE event_id=?" + (lock ? " FOR UPDATE" : ""), eventId);
+        String sql = lock
+                ? "SELECT * FROM job_outbox WHERE event_id=? FOR UPDATE"
+                : "SELECT * FROM job_outbox WHERE event_id=?";
+        List<Map<String, Object>> rows = jdbc.queryForList(sql, eventId);
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
     private JobExecution execution(long id, boolean lock) {
+        String sql =
+                lock ? "SELECT * FROM job_execution WHERE id=? FOR UPDATE" : "SELECT * FROM job_execution WHERE id=?";
         List<JobExecution> rows = jdbc.query(
-                "SELECT * FROM job_execution WHERE id=?" + (lock ? " FOR UPDATE" : ""),
-                org.springframework.jdbc.core.BeanPropertyRowMapper.newInstance(JobExecution.class),
-                id);
+                sql, org.springframework.jdbc.core.BeanPropertyRowMapper.newInstance(JobExecution.class), id);
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
     private boolean exists(String sql, Object... args) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(" + sql + ")", Boolean.class, args));
+        return !jdbc.queryForList(sql, args).isEmpty();
     }
 
     private static boolean due(Object value, LocalDateTime cutoff) {
@@ -536,6 +697,7 @@ public final class JobRetentionLedgerService {
     }
 
     private LocalDateTime now() {
-        return Objects.requireNonNull(jdbc.queryForObject("SELECT " + NOW, LocalDateTime.class));
+        return Objects.requireNonNull(
+                jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class));
     }
 }

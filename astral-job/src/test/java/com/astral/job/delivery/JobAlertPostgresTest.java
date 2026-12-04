@@ -119,8 +119,10 @@ class JobAlertPostgresTest {
             f.failure();
             f.failure();
             f.expire();
-            f.jdbc.execute("ALTER TABLE job_outbox ADD CONSTRAINT fixture_summary_failure CHECK (aggregate_type <>"
-                    + " 'JOB_ALERT_BUCKET')");
+            f.jdbc.execute("""
+                    ALTER TABLE job_outbox ADD CONSTRAINT fixture_summary_failure
+                    CHECK (aggregate_type <> 'JOB_ALERT_BUCKET')
+                    """);
             assertEquals(0, f.restart().closeDue(100));
             assertEquals(1, f.scalar("SELECT COUNT(*) FROM job_alert_bucket WHERE state='OPEN'"));
             assertEquals(0, f.summaryCount());
@@ -222,10 +224,10 @@ class JobAlertPostgresTest {
                             "migration",
                             "V20261119001__job_checkin_tables.sql")))
                     .execute(source);
-            jdbc.update(
-                    "INSERT INTO job_definition(id,job_code,name,owner_namespace,handler_type,create_time,update_time)"
-                            + " VALUES(100,'alert-test','Alert"
-                            + " test','system','TEST',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
+            jdbc.update("""
+                    INSERT INTO job_definition(id,job_code,name,owner_namespace,handler_type,create_time,update_time)
+                    VALUES(100,'alert-test','Alert test','system','TEST',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+                    """);
             var config = new MybatisConfiguration();
             config.setEnvironment(new Environment("alerts", new SpringManagedTransactionFactory(), source));
             config.setMapUnderscoreToCamelCase(true);
@@ -322,8 +324,11 @@ class JobAlertPostgresTest {
         }
 
         void expire() {
-            jdbc.update("UPDATE job_alert_bucket SET emit_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'"
-                    + " WHERE state='OPEN'");
+            jdbc.update("""
+                    UPDATE job_alert_bucket
+                    SET emit_at=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-INTERVAL '1 second'
+                    WHERE state='OPEN'
+                    """);
         }
 
         LocalDateTime now() {

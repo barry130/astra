@@ -199,11 +199,15 @@ class AiUsagePersistenceTest {
 
     @Test
     void summariesDoNotAddCurrenciesAndBoundaryBelongsOnlyToFollowingDay() {
-        jdbc.update(
-                "INSERT INTO ai_usage(id,request_id,user_id,agent_id,currency,input_tokens,output_tokens,settled_amount,status,create_time) VALUES "
-                        + "(1,1,41,1,'CNY',10,1,1.2,'SETTLED','2026-11-01 12:00:00'),"
-                        + "(2,1,41,1,'USD',20,2,2.3,'SETTLED','2026-11-02 00:00:00'),"
-                        + "(3,2,41,1,'CNY',30,3,3.4,'SETTLED','2026-11-02 12:00:00')");
+        jdbc.update("""
+                INSERT INTO ai_usage(
+                    id,request_id,user_id,agent_id,currency,input_tokens,output_tokens,settled_amount,
+                    status,create_time)
+                VALUES
+                    (1,1,41,1,'CNY',10,1,1.2,'SETTLED','2026-11-01 12:00:00'),
+                    (2,1,41,1,'USD',20,2,2.3,'SETTLED','2026-11-02 00:00:00'),
+                    (3,2,41,1,'CNY',30,3,3.4,'SETTLED','2026-11-02 12:00:00')
+                """);
         var from = LocalDateTime.of(2026, 11, 1, 0, 0);
         var all = usage.summarize(from, from.plusDays(2), 1L, 41L);
         assertEquals(2, all.requestCount());

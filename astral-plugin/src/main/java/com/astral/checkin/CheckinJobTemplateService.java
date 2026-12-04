@@ -393,14 +393,12 @@ public class CheckinJobTemplateService {
             stored.put("policy", policy);
             stored.put("triggers", triggers);
             String payload = json.writeValueAsString(stored);
-            int changed = jdbc.update(
-                    "UPDATE checkin_site SET default_job_template_json=?, version=version+1, update_by=?,"
-                            + " update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC' WHERE id=? AND version=?"
-                            + " AND archived_at IS NULL",
-                    payload,
-                    actorId,
-                    siteId,
-                    expectedSiteVersion);
+            int changed = jdbc.update("""
+                    UPDATE checkin_site
+                    SET default_job_template_json=?, version=version+1, update_by=?,
+                        update_time=CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                    WHERE id=? AND version=? AND archived_at IS NULL
+                    """, payload, actorId, siteId, expectedSiteVersion);
             if (changed != 1) throw BusinessException.of("Check-in version conflict");
             site.setDefaultJobTemplateJson(payload);
             site.setVersion(site.getVersion() + 1);
@@ -440,10 +438,10 @@ public class CheckinJobTemplateService {
             if (account.getJobDefinitionId() == null)
                 throw new IllegalArgumentException("Account has no job definition: " + accountId);
             long definitionId = account.getJobDefinitionId();
-            List<Map<String, Object>> rows = jdbc.queryForList(
-                    "SELECT owner_namespace,priority,max_parallel,concurrency_policy,policy_json,version"
-                            + " FROM job_definition WHERE id=?",
-                    definitionId);
+            List<Map<String, Object>> rows = jdbc.queryForList("""
+                    SELECT owner_namespace,priority,max_parallel,concurrency_policy,policy_json,version
+                    FROM job_definition WHERE id=?
+                    """, definitionId);
             if (rows.isEmpty() || !CheckinPlugin.ID.equals(rows.getFirst().get("owner_namespace")))
                 throw new IllegalArgumentException("Account task is not owned by check-in: " + accountId);
             Map<String, Object> row = rows.getFirst();
@@ -518,8 +516,11 @@ public class CheckinJobTemplateService {
             for (long accountId : targetAccountIds(targets))
                 jdbc.queryForList("SELECT id FROM checkin_account WHERE id=? FOR UPDATE", Long.class, accountId);
             List<JobCommandReceipt> prior = jdbc.query(
-                    "SELECT * FROM job_command_receipt WHERE namespace=? AND command_kind=? AND target_ref=?"
-                            + " AND request_id=? FOR UPDATE",
+                    """
+                    SELECT * FROM job_command_receipt
+                    WHERE namespace=? AND command_kind=? AND target_ref=? AND request_id=?
+                    FOR UPDATE
+                    """,
                     BeanPropertyRowMapper.newInstance(JobCommandReceipt.class),
                     CheckinPlugin.ID,
                     COMMAND_KIND,
@@ -581,10 +582,10 @@ public class CheckinJobTemplateService {
                                     : Long.toString(account.getJobDefinitionId())));
                     continue;
                 }
-                List<Map<String, Object>> rows = jdbc.queryForList(
-                        "SELECT owner_namespace,priority,max_parallel,concurrency_policy,policy_json,version,status"
-                                + " FROM job_definition WHERE id=?",
-                        definitionId);
+                List<Map<String, Object>> rows = jdbc.queryForList("""
+                        SELECT owner_namespace,priority,max_parallel,concurrency_policy,policy_json,version,status
+                        FROM job_definition WHERE id=?
+                        """, definitionId);
                 if (rows.isEmpty() || !CheckinPlugin.ID.equals(rows.getFirst().get("owner_namespace"))) {
                     conflicts.add(Map.of(
                             "accountId",
