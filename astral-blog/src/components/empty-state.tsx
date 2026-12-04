@@ -12,7 +12,7 @@ export function EmptyState({
   retry?: boolean;
 }) {
   return (
-    <div className="rounded-card border-line-strong/80 bg-surface/50 border border-dashed px-6 py-14 text-center">
+    <div className="border-line-strong/80 bg-surface/70 rounded-xl border border-dashed px-6 py-14 text-center">
       <span className="border-line bg-surface text-ink-faint mx-auto flex h-10 w-10 items-center justify-center rounded-full border">
         <IconSpark className="h-3.5 w-3.5" />
       </span>

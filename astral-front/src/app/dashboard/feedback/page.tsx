@@ -29,8 +29,11 @@ import {
   SendOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
+  BarChartOutlined,
 } from '@/components/antd-compat/icons';
 import dynamic from 'next/dynamic';
+import { CHART_COLORS } from '@/lib/chart-colors';
+import { ActionIcon } from '@/components/action-icon';
 // echarts 体积大且非首屏（在 Tabs 内的反馈面板），改为客户端动态加载，避免打进主 bundle
 const ReactECharts = dynamic(() => import('echarts-for-react'), {
   ssr: false,
@@ -88,6 +91,7 @@ function FeedbackPanel() {
   // 详情 Drawer
   const [detail, setDetail] = useState<Feedback | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [trendOpen, setTrendOpen] = useState(false);
   const [replies, setReplies] = useState<FeedbackReply[]>([]);
   const [replyText, setReplyText] = useState('');
   const [replying, setReplying] = useState(false);
@@ -255,7 +259,7 @@ function FeedbackPanel() {
           name: '新增反馈',
           type: 'bar',
           data: days.map((d) => d.count),
-          itemStyle: { color: '#0b8f62', borderRadius: [6, 6, 0, 0] },
+          itemStyle: { color: CHART_COLORS.brand, borderRadius: [4, 4, 0, 0] },
           barMaxWidth: 36,
         },
       ],
@@ -322,12 +326,14 @@ function FeedbackPanel() {
               />
               {onWall && (
                 <Tooltip title="已展示在公开墙">
-                  <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 13 }} />
+                  <CheckCircleOutlined style={{ color: 'var(--color-success)', fontSize: 13 }} />
                 </Tooltip>
               )}
               {!!v && !onWall && (
                 <Tooltip title="已设公开，但状态需流转到「已发布」才会展示在公开墙">
-                  <ExclamationCircleOutlined style={{ color: '#faad14', fontSize: 13 }} />
+                  <ExclamationCircleOutlined
+                    style={{ color: 'var(--color-warning)', fontSize: 13 }}
+                  />
                 </Tooltip>
               )}
             </Space>
@@ -373,28 +379,23 @@ function FeedbackPanel() {
       {
         title: '操作',
         key: 'action',
-        width: 160,
+        width: 96,
         fixed: 'right' as const,
         render: (_: unknown, record: Feedback) => (
-          <Space>
-            <Button
-              type="link"
-              size="small"
+          <div className="flex items-center justify-end gap-0.5 whitespace-nowrap">
+            <ActionIcon
+              label="详情"
               icon={<MessageOutlined />}
               onClick={() => openDetail(record)}
-            >
-              详情
-            </Button>
+            />
             <Popconfirm
               title="确认删除该反馈?"
               disabled={!canEdit}
               onConfirm={() => handleDelete(record.id!)}
             >
-              <Button type="link" danger size="small" disabled={!canEdit} icon={<DeleteOutlined />}>
-                删除
-              </Button>
+              <ActionIcon label="删除" icon={<DeleteOutlined />} destructive disabled={!canEdit} />
             </Popconfirm>
-          </Space>
+          </div>
         ),
       },
     ],
@@ -402,13 +403,24 @@ function FeedbackPanel() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="反馈管理"
         description="收集并处理用户提交的问题、建议与需求，支持回复与状态流转"
+        actions={
+          <Space size={8} wrap>
+            <Button icon={<BarChartOutlined />} onClick={() => setTrendOpen(true)}>
+              近7天趋势
+            </Button>
+            <Button icon={<ReloadOutlined />} onClick={refresh}>
+              刷新
+            </Button>
+          </Space>
+        }
       />
       {/* 统计卡片 */}
-      <Row gutter={[16, 16]} style={{ marginBottom: 12 }}>
+      <Row gutter={[12, 12]} className="shrink-0">
         <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
           <StatCard size="compact" label="全部" value={stat?.total ?? '-'} />
         </Col>
@@ -429,14 +441,11 @@ function FeedbackPanel() {
         </Col>
       </Row>
 
-      <Card>
-        <FilterBar
-          actions={
-            <Button icon={<ReloadOutlined />} onClick={refresh}>
-              刷新
-            </Button>
-          }
-        >
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
+        <FilterBar className="shrink-0">
           <Space wrap>
             <Input.Search
               placeholder="搜索标题/内容"
@@ -466,27 +475,6 @@ function FeedbackPanel() {
           </Space>
         </FilterBar>
 
-        {/* 近7天柱状图（嵌在卡片内，用浅底分区而不是再套一层卡片边框） */}
-        <div
-          style={{
-            marginBottom: 16,
-            borderRadius: 14,
-            background: 'var(--color-bg-tint)',
-            padding: '12px 14px 8px',
-          }}
-        >
-          <Text strong style={{ fontSize: 13.5 }}>
-            近7天新增反馈
-          </Text>
-          {stat && !(stat.last7Days ?? []).some((day) => day.count > 0) ? (
-            <p className="text-muted-foreground py-4 text-sm">近 7 天暂无新增反馈</p>
-          ) : (
-            <div className="chart-box" style={{ height: 200 }}>
-              <ReactECharts option={chartOption} notMerge autoResize style={{ height: '100%' }} />
-            </div>
-          )}
-        </div>
-
         <ResizableTable
           rowKey="id"
           columns={columns}
@@ -509,6 +497,24 @@ function FeedbackPanel() {
           }}
         />
       </Card>
+
+      {/* 近7天趋势弹窗 */}
+      <Drawer
+        title="近7天新增反馈趋势"
+        width={520}
+        open={trendOpen}
+        onClose={() => setTrendOpen(false)}
+      >
+        <div className="rounded-[var(--radius-md)] bg-[var(--color-bg-tint)] p-4">
+          {stat && !(stat.last7Days ?? []).some((day) => day.count > 0) ? (
+            <p className="text-muted-foreground py-6 text-center text-sm">近 7 天暂无新增反馈</p>
+          ) : (
+            <div className="chart-box" style={{ height: 260 }}>
+              <ReactECharts option={chartOption} notMerge autoResize style={{ height: '100%' }} />
+            </div>
+          )}
+        </div>
+      </Drawer>
 
       {/* 详情 Drawer */}
       <Drawer

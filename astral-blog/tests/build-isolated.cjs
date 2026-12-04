@@ -28,15 +28,14 @@ for (const name of ['src', 'public']) {
     });
   else fs.mkdirSync(destination);
 }
-const dependencyMode = process.platform === 'win32' ? 'copy' : 'symlink';
-if (dependencyMode === 'copy') {
-  fs.cpSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), {
-    recursive: true,
-    dereference: true,
-  });
-} else {
-  fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
-}
+// pnpm 的 .pnpm 目录依赖相对路径解析，复制并解引用会打断包之间的链接。
+// Windows 下使用 junction（不需要管理员权限），其他平台使用普通目录链接。
+const dependencyMode = process.platform === 'win32' ? 'junction' : 'symlink';
+fs.symlinkSync(
+  path.join(root, 'node_modules'),
+  path.join(fixture, 'node_modules'),
+  process.platform === 'win32' ? 'junction' : 'dir',
+);
 const temp = path.join(fixture, 'temp');
 fs.mkdirSync(temp);
 const env = {

@@ -42,7 +42,7 @@ export function ResourceMeter({
         </span>
         <span
           className={cn(
-            'text-[22px] leading-none font-semibold tracking-[-0.025em] tabular-nums',
+            'text-[28px] leading-none font-semibold tracking-[-0.02em] tabular-nums',
             inverted ? 'text-[color:var(--color-nav-text)]' : STAT_TONE_TEXT[tone],
           )}
         >

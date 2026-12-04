@@ -2,7 +2,24 @@
 
 import Link from 'next/link';
 import { useCallback, useRef, useState } from 'react';
-import { Clock3, Globe2, Plus, RefreshCw } from 'lucide-react';
+import {
+  Archive,
+  Clock3,
+  Eye,
+  FileDown,
+  Globe2,
+  History,
+  KeyRound,
+  Pencil,
+  Plus,
+  Power,
+  PowerOff,
+  Radar,
+  RefreshCw,
+  Server,
+  Settings2,
+  Trash2,
+} from 'lucide-react';
 import {
   checkinApi,
   requireCheckinPage,
@@ -35,6 +52,7 @@ import {
 import { Executions } from '@/components/job/JobCenter';
 import { JobEnum, JobReadAction, JobReadTable, useJobRead } from '@/components/job/JobReadTable';
 import { JobConfirmAction } from '@/components/job/JobConfirmAction';
+import { ActionIcon } from '@/components/action-icon';
 import { useJobCommand } from '@/components/job/useJobCommand';
 import { SetupSteps } from '@/components/job/SetupSteps';
 import { TaskMoreActions } from '@/components/job/TaskMoreActions';
@@ -73,35 +91,32 @@ const DICTIONARIES = [
 export default function CheckinManagement() {
   const [tab, setTab] = useState('sites');
   return (
-    <div className="space-y-4">
-      <Tabs value={tab} onValueChange={setTab} className="gap-5">
-        <div className="overflow-x-auto">
-          <TabsList
-            aria-label="网站配置分区"
-            className="h-10 gap-5 rounded-none bg-transparent p-0"
-          >
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
+      <Tabs value={tab} onValueChange={setTab} className="gap-3 md:min-h-0 md:flex-1">
+        <div className="shrink-0 overflow-x-auto">
+          <TabsList variant="segmented" aria-label="网站配置分区">
             {[
               { value: 'sites', label: '站点列表' },
               { value: 'providers', label: '授权服务' },
               { value: 'proxies', label: '代理池' },
               { value: 'statistics', label: '成果统计' },
             ].map((section) => (
-              <TabsTrigger
-                key={section.value}
-                value={section.value}
-                className="data-[state=active]:border-primary data-[state=active]:text-primary flex-none rounded-none border-0 border-b-2 border-transparent px-0 py-2 font-normal data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-              >
+              <TabsTrigger key={section.value} value={section.value}>
                 {section.label}
               </TabsTrigger>
             ))}
           </TabsList>
         </div>
-        <TabsContent value="sites">{tab === 'sites' ? <Sites /> : null}</TabsContent>
-        <TabsContent value="providers">
+        <TabsContent value="sites" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
+          {tab === 'sites' ? <Sites /> : null}
+        </TabsContent>
+        <TabsContent value="providers" className="md:min-h-0 md:flex-1 md:overflow-y-auto">
           {tab === 'providers' ? <CheckinProviderManagement /> : null}
         </TabsContent>
-        <TabsContent value="proxies">{tab === 'proxies' ? <ProxyPools /> : null}</TabsContent>
-        <TabsContent value="statistics">
+        <TabsContent value="proxies" className="md:min-h-0 md:flex-1 md:overflow-y-auto">
+          {tab === 'proxies' ? <ProxyPools /> : null}
+        </TabsContent>
+        <TabsContent value="statistics" className="md:min-h-0 md:flex-1 md:overflow-y-auto">
           {tab === 'statistics' ? (
             <CheckinStatisticsPanel onConfigure={() => setTab('sites')} />
           ) : null}
@@ -130,7 +145,7 @@ function Sites() {
   const showEmptyState =
     rows.data?.total === 0 && rows.data.records.length === 0 && !rows.loading && !rows.error;
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       <AdminLoadNotice error={dicts.error} hasData={Boolean(dicts.data)} onRetry={dicts.reload} />
       {showEmptyState ? (
         <SectionCard className="py-0 shadow-none">
@@ -222,9 +237,14 @@ function Sites() {
               },
               {
                 title: '操作',
+                width: 124,
                 render: (_, row) => (
-                  <div className="flex flex-wrap gap-1">
-                    <JobReadAction onClick={() => setSelected(row.id)}>配置</JobReadAction>
+                  <div className="flex flex-wrap items-center gap-0.5">
+                    <ActionIcon
+                      label="配置"
+                      icon={<Settings2 className="size-4" />}
+                      onClick={() => setSelected(row.id)}
+                    />
                     <TaskMoreActions label={row.name}>
                       <JobReadAction onClick={() => setEditing(row)}>编辑</JobReadAction>
                       <JobConfirmAction
@@ -252,6 +272,7 @@ function Sites() {
                     </TaskMoreActions>
                     <JobConfirmAction
                       label="归档"
+                      icon={<Archive className="size-4" />}
                       title="归档站点"
                       description="归档后站点不可再执行任务；关联账号需先另行处理。"
                       confirmLabel="归档"
@@ -359,7 +380,7 @@ function SiteDetail({ id, onChanged }: { id: JobId; onChanged: () => void }) {
           </div>
           <Tabs value={tab} onValueChange={setTab}>
             <div className="overflow-x-auto">
-              <TabsList aria-label="站点详情分区">
+              <TabsList variant="segmented" aria-label="站点详情分区">
                 <TabsTrigger value="basic">基本信息</TabsTrigger>
                 <TabsTrigger value="accounts">账号</TabsTrigger>
                 <TabsTrigger value="workflows">操作流程</TabsTrigger>
@@ -490,24 +511,40 @@ function Accounts({ siteId, executionMode = false }: { siteId: JobId; executionM
           },
           {
             title: '操作',
+            width: 210,
             render: (_, row) => (
-              <div className="flex flex-wrap gap-1">
-                <JobReadAction onClick={() => setSelected(row.id)}>详情</JobReadAction>
+              <div className="flex flex-wrap items-center gap-0.5">
+                <ActionIcon
+                  label="详情"
+                  icon={<Eye className="size-4" />}
+                  onClick={() => setSelected(row.id)}
+                />
                 {!executionMode ? (
                   <>
-                    <JobReadAction onClick={() => setEditing(row)}>编辑</JobReadAction>
+                    <ActionIcon
+                      label="编辑"
+                      icon={<Pencil className="size-4" />}
+                      onClick={() => setEditing(row)}
+                    />
                     {row.authType === 'COOKIE_IMPORT' ? (
-                      <JobReadAction onClick={() => setCookieAccount(row)}>
-                        Cookie 导入
-                      </JobReadAction>
+                      <ActionIcon
+                        label="Cookie 导入"
+                        icon={<FileDown className="size-4" />}
+                        onClick={() => setCookieAccount(row)}
+                      />
                     ) : null}
                     {row.authType === 'DEVICE_CODE' ? (
-                      <JobReadAction onClick={() => setDeviceAccount(row)}>
-                        设备码授权
-                      </JobReadAction>
+                      <ActionIcon
+                        label="设备码授权"
+                        icon={<KeyRound className="size-4" />}
+                        onClick={() => setDeviceAccount(row)}
+                      />
                     ) : null}
                     <JobConfirmAction
                       label={row.enabled ? '停用' : '启用'}
+                      icon={
+                        row.enabled ? <PowerOff className="size-4" /> : <Power className="size-4" />
+                      }
                       title={row.enabled ? '停用账号' : '启用账号'}
                       description={
                         '将账号切换为 ' + (row.enabled ? '停用' : '启用') + '；停用后不再参与调度。'
@@ -528,6 +565,7 @@ function Accounts({ siteId, executionMode = false }: { siteId: JobId; executionM
                     />
                     <JobConfirmAction
                       label="归档"
+                      icon={<Archive className="size-4" />}
                       title="归档账号"
                       description="归档后账号不再执行；已产生的成果账本保留。"
                       confirmLabel="归档"
@@ -545,12 +583,12 @@ function Accounts({ siteId, executionMode = false }: { siteId: JobId; executionM
                     />
                   </>
                 ) : null}
-                <JobReadAction
+                <ActionIcon
+                  label="运行记录"
+                  icon={<History className="size-4" />}
                   disabled={row.jobDefinitionId == null}
                   onClick={() => setDefinitionId(row.jobDefinitionId ?? null)}
-                >
-                  运行记录
-                </JobReadAction>
+                />
               </div>
             ),
           },
@@ -882,6 +920,7 @@ function Workflows({
           },
           {
             title: '操作',
+            width: 80,
             render: (_, row) => (
               <WorkflowActions
                 workflow={row}
@@ -1050,23 +1089,27 @@ function ProxyPools() {
           },
           {
             title: '操作',
+            width: 124,
             render: (_, row) => (
-              <div className="flex flex-wrap gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
+              <div className="flex flex-wrap items-center gap-0.5">
+                <ActionIcon
+                  label="查看节点"
+                  icon={<Server className="size-4" />}
                   onClick={(event) => {
                     nodeTrigger.current = event.currentTarget;
                     setSelectedGroup(row);
                   }}
-                >
-                  查看节点
-                </Button>
+                />
                 {!row.archivedAt ? (
                   <>
-                    <JobReadAction onClick={() => setEditingGroup(row)}>编辑</JobReadAction>
+                    <ActionIcon
+                      label="编辑"
+                      icon={<Pencil className="size-4" />}
+                      onClick={() => setEditingGroup(row)}
+                    />
                     <JobConfirmAction
                       label="归档"
+                      icon={<Archive className="size-4" />}
                       title="归档代理分组"
                       description={
                         '请先停用分组 ' +
@@ -1088,9 +1131,14 @@ function ProxyPools() {
                   </>
                 ) : (
                   <>
-                    <JobReadAction onClick={() => setEditingGroup(row)}>重新启用</JobReadAction>
+                    <ActionIcon
+                      label="重新启用"
+                      icon={<RefreshCw className="size-4" />}
+                      onClick={() => setEditingGroup(row)}
+                    />
                     <JobConfirmAction
                       label="删除"
+                      icon={<Trash2 className="size-4" />}
                       title="删除已归档分组"
                       description="删除后分组及其已归档节点将从列表移除，无法重新启用。历史执行记录仍保留。"
                       confirmLabel="删除"
@@ -1349,23 +1397,23 @@ function ProxyNodes({
             { title: '延迟（毫秒）', dataIndex: 'lastLatencyMs', align: 'right' },
             {
               title: '操作',
+              width: 96,
               render: (_, row) =>
                 row.archivedAt ? (
                   <div className="flex flex-wrap gap-1">
                     {!groupArchived ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
+                      <ActionIcon
+                        label="重新启用"
+                        icon={<RefreshCw className="size-4" />}
                         onClick={(event) => {
                           editorTrigger.current = event.currentTarget;
                           setEditingNode(row);
                         }}
-                      >
-                        重新启用
-                      </Button>
+                      />
                     ) : null}
                     <JobConfirmAction
                       label="删除"
+                      icon={<Trash2 className="size-4" />}
                       title="删除已归档节点"
                       description="删除后节点将从列表移除，无法重新启用。历史执行记录仍保留。"
                       confirmLabel="删除"
@@ -1382,19 +1430,18 @@ function ProxyNodes({
                 ) : groupArchived ? (
                   '—'
                 ) : (
-                  <div className="flex flex-wrap gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
+                  <div className="flex flex-wrap items-center gap-0.5">
+                    <ActionIcon
+                      label="编辑"
+                      icon={<Pencil className="size-4" />}
                       onClick={(event) => {
                         editorTrigger.current = event.currentTarget;
                         setEditingNode(row);
                       }}
-                    >
-                      编辑
-                    </Button>
+                    />
                     <JobConfirmAction
                       label="探测"
+                      icon={<Radar className="size-4" />}
                       disabled={!groupEnabled || !row.enabled}
                       title="发起健康探测"
                       description="探测是异步受理：提交后由服务端检测，稍后刷新查看健康状态。"
@@ -1410,6 +1457,7 @@ function ProxyNodes({
                     />
                     <JobConfirmAction
                       label="归档"
+                      icon={<Archive className="size-4" />}
                       title="归档代理节点"
                       description={
                         '请先停用节点 ' +

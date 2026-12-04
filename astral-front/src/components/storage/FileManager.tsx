@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
-  ChevronLeft,
   ChevronRight,
   Copy,
   Download,
@@ -51,6 +50,7 @@ import { storageApi, FileBatchRequest, MyStorageFolder, StorageFile } from '@/ap
 import { DictOption, fetchDictOptions } from '@/api/dict';
 import { uploadStorageFile } from '@/lib/storage-upload';
 import { cn } from '@/lib/utils';
+import { TablePagination } from '@/components/data-table/TablePagination';
 
 export function hasFolderPermission(folder: MyStorageFolder | undefined, permission: string) {
   // 免授权目录只授予上传能力；视图侧不上合成 UPLOAD 到 myPermissions，也不授予 READ/UPDATE/DELETE。
@@ -668,9 +668,9 @@ export default function FileManager({
     );
 
   return (
-    <div className="border-border bg-card text-card-foreground overflow-hidden rounded-xl border">
-      <div className="flex min-h-[640px] flex-col md:flex-row">
-        <aside className="border-border bg-muted/20 shrink-0 border-b p-3 md:w-56 md:border-r md:border-b-0">
+    <div className="border-border bg-card text-card-foreground flex flex-col overflow-hidden rounded-xl border md:min-h-0 md:flex-1">
+      <div className="flex min-h-[540px] flex-col md:min-h-0 md:flex-1 md:flex-row">
+        <aside className="border-border bg-muted/20 flex shrink-0 flex-col border-b p-3 md:min-h-0 md:w-56 md:border-r md:border-b-0">
           <div className="mb-3 flex items-center gap-2 px-2 py-1 text-sm font-semibold">
             <HardDrive className="text-primary size-4" />
             文件空间
@@ -692,7 +692,7 @@ export default function FileManager({
           />
           <nav
             aria-label="文件夹"
-            className="flex max-h-48 flex-col gap-1 overflow-y-auto md:max-h-[560px]"
+            className="flex max-h-48 flex-col gap-1 overflow-y-auto md:max-h-none md:min-h-0 md:flex-1"
           >
             {foldersLoading ? (
               <Loader2 className="m-3 size-4 animate-spin" />
@@ -723,7 +723,7 @@ export default function FileManager({
         </aside>
 
         <section
-          className="min-w-0 flex-1 p-4 sm:p-5"
+          className="flex min-w-0 flex-1 flex-col p-4 sm:p-5 md:min-h-0"
           onDragOver={(event) => {
             if (event.dataTransfer.types.includes('Files')) {
               event.preventDefault();
@@ -1013,242 +1013,223 @@ export default function FileManager({
               ))}
             </div>
           )}
-          {loading ? (
-            <div className="text-muted-foreground flex min-h-60 items-center justify-center gap-2 text-sm">
-              <Loader2 className="size-5 animate-spin" />
-              加载文件…
-            </div>
-          ) : loadError ? (
-            <div role="alert" className="py-16 text-center text-sm">
-              <p className="text-destructive mb-3">{loadError}</p>
-              <Button variant="outline" onClick={reload}>
-                重新加载
-              </Button>
-            </div>
-          ) : !files.length ? (
-            <div className="text-muted-foreground flex min-h-60 flex-col items-center justify-center gap-3 text-center">
-              <FolderOpen className="size-10 opacity-40" />
-              <p className="text-sm">
-                {!canRead
-                  ? '当前文件夹未授予读取权限'
-                  : keyword || category || visibility
-                    ? '没有符合筛选条件的文件'
-                    : '这里还没有文件'}
-              </p>
-              {keyword || category || visibility ? (
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setSearchInput('');
-                    setKeyword('');
-                    setCategory('');
-                    setVisibility('');
-                    setPage(1);
-                  }}
-                >
-                  清除筛选
+          <div className="min-w-0 md:min-h-0 md:flex-1 md:overflow-y-auto">
+            {loading ? (
+              <div className="text-muted-foreground flex min-h-60 items-center justify-center gap-2 text-sm">
+                <Loader2 className="size-5 animate-spin" />
+                加载文件…
+              </div>
+            ) : loadError ? (
+              <div role="alert" className="py-16 text-center text-sm">
+                <p className="text-destructive mb-3">{loadError}</p>
+                <Button variant="outline" onClick={reload}>
+                  重新加载
                 </Button>
-              ) : canUpload ? (
-                <Button variant="outline" onClick={() => inputRef.current?.click()}>
-                  上传第一个文件
-                </Button>
-              ) : (
-                folders.length === 0 && (
-                  <p className="max-w-xs text-xs">
-                    先创建文件夹；若尚未配置存储，请在后台文件存储中设置默认存储。
-                  </p>
-                )
-              )}
-            </div>
-          ) : (
-            <>
-              <label className="text-muted-foreground mb-3 flex w-fit items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
-                  aria-label="选择本页可操作文件"
-                  disabled={!selectable.length}
-                  checked={
-                    selectable.length > 0 && selectable.every((f) => selected.has(f.publicId!))
-                  }
-                  onChange={(e) =>
-                    setSelected(
-                      e.target.checked ? new Set(selectable.map((f) => f.publicId!)) : new Set(),
-                    )
-                  }
-                  className="accent-primary size-4"
-                />
-                选择本页
-              </label>
-              {view === 'list' ? (
-                <div className="border-border overflow-x-auto rounded-lg border">
-                  <table className="w-full min-w-[480px] text-left text-sm">
-                    <thead className="border-border bg-muted/30 text-muted-foreground border-b text-xs">
-                      <tr>
-                        <th className="w-10 px-3 py-3">
-                          <span className="sr-only">选择</span>
-                        </th>
-                        <th className="min-w-48 py-3 font-medium">文件名</th>
-                        <th className="hidden px-3 font-medium lg:table-cell">位置</th>
-                        <th className="px-3 font-medium whitespace-nowrap">大小</th>
-                        <th className="px-3 font-medium whitespace-nowrap">可见性</th>
-                        <th className="hidden px-3 font-medium whitespace-nowrap xl:table-cell">
-                          上传时间
-                        </th>
-                        <th className="w-12">
-                          <span className="sr-only">操作</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-border divide-y">
-                      {files.map((file) => (
-                        <tr
-                          key={file.publicId}
-                          className={cn(
-                            'hover:bg-muted/30',
-                            selected.has(file.publicId!) && 'bg-primary/5',
-                          )}
-                        >
-                          <td className="px-3">
-                            <input
-                              type="checkbox"
-                              aria-label={`选择 ${file.originalName}`}
-                              checked={selected.has(file.publicId!)}
-                              disabled={!selectable.includes(file) || busy}
-                              onChange={() => toggle(file.publicId!)}
-                              className="accent-primary size-4"
-                            />
-                          </td>
-                          <td className="max-w-80 py-3">
-                            <button
-                              className="flex w-full min-w-0 items-center gap-3 text-left disabled:cursor-default"
-                              disabled={file.status !== 'AVAILABLE'}
-                              onClick={() => void openPreview(file)}
-                            >
-                              <FileIcon
-                                type={file.contentType}
-                                className="text-muted-foreground size-7 shrink-0"
-                              />
-                              <span className="min-w-0">
-                                <span
-                                  className="block truncate font-medium"
-                                  title={file.originalName}
-                                >
-                                  {file.originalName}
-                                </span>
-                                <span className="text-muted-foreground mt-0.5 block truncate text-xs">
-                                  {file.status !== 'AVAILABLE'
-                                    ? label('storage_file_status', file.status)
-                                    : file.contentType}
-                                </span>
-                              </span>
-                            </button>
-                          </td>
-                          <td
-                            className="text-muted-foreground hidden max-w-40 truncate px-3 text-xs lg:table-cell"
-                            title={folderMap.get(file.folderId!)?.folderPath}
-                          >
-                            {folderMap.get(file.folderId!)?.folderPath || '—'}
-                          </td>
-                          <td className="text-muted-foreground px-3 text-xs whitespace-nowrap">
-                            {fileSize(file.sizeBytes)}
-                          </td>
-                          <td className="px-3 text-xs whitespace-nowrap">
-                            {label('storage_visibility', file.visibility)}
-                          </td>
-                          <td className="text-muted-foreground hidden px-3 text-xs whitespace-nowrap xl:table-cell">
-                            {fileDate(file.createTime)}
-                          </td>
-                          <td className="px-1">{fileActions(file)}</td>
+              </div>
+            ) : !files.length ? (
+              <div className="text-muted-foreground flex min-h-60 flex-col items-center justify-center gap-3 text-center">
+                <FolderOpen className="size-10 opacity-40" />
+                <p className="text-sm">
+                  {!canRead
+                    ? '当前文件夹未授予读取权限'
+                    : keyword || category || visibility
+                      ? '没有符合筛选条件的文件'
+                      : '这里还没有文件'}
+                </p>
+                {keyword || category || visibility ? (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setSearchInput('');
+                      setKeyword('');
+                      setCategory('');
+                      setVisibility('');
+                      setPage(1);
+                    }}
+                  >
+                    清除筛选
+                  </Button>
+                ) : canUpload ? (
+                  <Button variant="outline" onClick={() => inputRef.current?.click()}>
+                    上传第一个文件
+                  </Button>
+                ) : (
+                  folders.length === 0 && (
+                    <p className="max-w-xs text-xs">
+                      先创建文件夹；若尚未配置存储，请在后台文件存储中设置默认存储。
+                    </p>
+                  )
+                )}
+              </div>
+            ) : (
+              <>
+                <label className="text-muted-foreground mb-3 flex w-fit items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    aria-label="选择本页可操作文件"
+                    disabled={!selectable.length}
+                    checked={
+                      selectable.length > 0 && selectable.every((f) => selected.has(f.publicId!))
+                    }
+                    onChange={(e) =>
+                      setSelected(
+                        e.target.checked ? new Set(selectable.map((f) => f.publicId!)) : new Set(),
+                      )
+                    }
+                    className="accent-primary size-4"
+                  />
+                  选择本页
+                </label>
+                {view === 'list' ? (
+                  <div className="border-border overflow-x-auto rounded-lg border">
+                    <table className="w-full min-w-[480px] text-left text-sm">
+                      <thead className="border-border bg-muted/30 text-muted-foreground border-b text-xs">
+                        <tr>
+                          <th className="w-10 px-3 py-3">
+                            <span className="sr-only">选择</span>
+                          </th>
+                          <th className="min-w-48 py-3 font-medium">文件名</th>
+                          <th className="hidden px-3 font-medium lg:table-cell">位置</th>
+                          <th className="px-3 font-medium whitespace-nowrap">大小</th>
+                          <th className="px-3 font-medium whitespace-nowrap">可见性</th>
+                          <th className="hidden px-3 font-medium whitespace-nowrap xl:table-cell">
+                            上传时间
+                          </th>
+                          <th className="w-12">
+                            <span className="sr-only">操作</span>
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                  {files.map((file) => (
-                    <div
-                      key={file.publicId}
-                      className={cn(
-                        'border-border overflow-hidden rounded-lg border',
-                        selected.has(file.publicId!) && 'border-primary/50 bg-primary/5',
-                      )}
-                    >
-                      <div className="flex items-center justify-between px-3 pt-2">
-                        <input
-                          type="checkbox"
-                          aria-label={`选择 ${file.originalName}`}
-                          checked={selected.has(file.publicId!)}
-                          disabled={!selectable.includes(file) || busy}
-                          onChange={() => toggle(file.publicId!)}
-                          className="accent-primary size-4"
-                        />
-                        {fileActions(file)}
-                      </div>
-                      <button
-                        className="bg-muted/20 flex h-28 w-full items-center justify-center"
-                        disabled={file.status !== 'AVAILABLE'}
-                        aria-label={`预览 ${file.originalName}`}
-                        onClick={() => void openPreview(file)}
+                      </thead>
+                      <tbody className="divide-border divide-y">
+                        {files.map((file) => (
+                          <tr
+                            key={file.publicId}
+                            className={cn(
+                              'hover:bg-muted/30',
+                              selected.has(file.publicId!) && 'bg-primary/5',
+                            )}
+                          >
+                            <td className="px-3">
+                              <input
+                                type="checkbox"
+                                aria-label={`选择 ${file.originalName}`}
+                                checked={selected.has(file.publicId!)}
+                                disabled={!selectable.includes(file) || busy}
+                                onChange={() => toggle(file.publicId!)}
+                                className="accent-primary size-4"
+                              />
+                            </td>
+                            <td className="max-w-80 py-3">
+                              <button
+                                className="flex w-full min-w-0 items-center gap-3 text-left disabled:cursor-default"
+                                disabled={file.status !== 'AVAILABLE'}
+                                onClick={() => void openPreview(file)}
+                              >
+                                <FileIcon
+                                  type={file.contentType}
+                                  className="text-muted-foreground size-7 shrink-0"
+                                />
+                                <span className="min-w-0">
+                                  <span
+                                    className="block truncate font-medium"
+                                    title={file.originalName}
+                                  >
+                                    {file.originalName}
+                                  </span>
+                                  <span className="text-muted-foreground mt-0.5 block truncate text-xs">
+                                    {file.status !== 'AVAILABLE'
+                                      ? label('storage_file_status', file.status)
+                                      : file.contentType}
+                                  </span>
+                                </span>
+                              </button>
+                            </td>
+                            <td
+                              className="text-muted-foreground hidden max-w-40 truncate px-3 text-xs lg:table-cell"
+                              title={folderMap.get(file.folderId!)?.folderPath}
+                            >
+                              {folderMap.get(file.folderId!)?.folderPath || '—'}
+                            </td>
+                            <td className="text-muted-foreground px-3 text-xs whitespace-nowrap">
+                              {fileSize(file.sizeBytes)}
+                            </td>
+                            <td className="px-3 text-xs whitespace-nowrap">
+                              {label('storage_visibility', file.visibility)}
+                            </td>
+                            <td className="text-muted-foreground hidden px-3 text-xs whitespace-nowrap xl:table-cell">
+                              {fileDate(file.createTime)}
+                            </td>
+                            <td className="px-1">{fileActions(file)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                    {files.map((file) => (
+                      <div
+                        key={file.publicId}
+                        className={cn(
+                          'border-border overflow-hidden rounded-lg border',
+                          selected.has(file.publicId!) && 'border-primary/50 bg-primary/5',
+                        )}
                       >
-                        <FileIcon
-                          type={file.contentType}
-                          className="text-muted-foreground/60 size-12"
-                        />
-                      </button>
-                      <div className="p-3">
-                        <p className="truncate text-sm font-medium" title={file.originalName}>
-                          {file.originalName}
-                        </p>
-                        <div className="text-muted-foreground mt-2 flex justify-between gap-2 text-xs">
-                          <span>{fileSize(file.sizeBytes)}</span>
-                          <span>{label('storage_visibility', file.visibility)}</span>
+                        <div className="flex items-center justify-between px-3 pt-2">
+                          <input
+                            type="checkbox"
+                            aria-label={`选择 ${file.originalName}`}
+                            checked={selected.has(file.publicId!)}
+                            disabled={!selectable.includes(file) || busy}
+                            onChange={() => toggle(file.publicId!)}
+                            className="accent-primary size-4"
+                          />
+                          {fileActions(file)}
                         </div>
-                        <p className="text-muted-foreground mt-2 truncate text-xs">
-                          {file.status !== 'AVAILABLE'
-                            ? label('storage_file_status', file.status)
-                            : folderMap.get(file.folderId!)?.folderPath}
-                        </p>
+                        <button
+                          className="bg-muted/20 flex h-28 w-full items-center justify-center"
+                          disabled={file.status !== 'AVAILABLE'}
+                          aria-label={`预览 ${file.originalName}`}
+                          onClick={() => void openPreview(file)}
+                        >
+                          <FileIcon
+                            type={file.contentType}
+                            className="text-muted-foreground/60 size-12"
+                          />
+                        </button>
+                        <div className="p-3">
+                          <p className="truncate text-sm font-medium" title={file.originalName}>
+                            {file.originalName}
+                          </p>
+                          <div className="text-muted-foreground mt-2 flex justify-between gap-2 text-xs">
+                            <span>{fileSize(file.sizeBytes)}</span>
+                            <span>{label('storage_visibility', file.visibility)}</span>
+                          </div>
+                          <p className="text-muted-foreground mt-2 truncate text-xs">
+                            {file.status !== 'AVAILABLE'
+                              ? label('storage_file_status', file.status)
+                              : folderMap.get(file.folderId!)?.folderPath}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
           {total > 0 && (
-            <div className="text-muted-foreground mt-5 flex items-center justify-between text-xs">
-              <span>
-                共 {total} 项 · 每页 {PAGE_SIZE} 项
-              </span>
-              {total > PAGE_SIZE || page > 1 ? (
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="size-8"
-                    aria-label="上一页"
-                    disabled={page <= 1 || loading}
-                    onClick={() => setPage((p) => p - 1)}
-                  >
-                    <ChevronLeft className="size-4" />
-                  </Button>
-                  <span>
-                    {page} / {Math.max(1, Math.ceil(total / PAGE_SIZE))}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="size-8"
-                    aria-label="下一页"
-                    disabled={page * PAGE_SIZE >= total || loading}
-                    onClick={() => setPage((p) => p + 1)}
-                  >
-                    <ChevronRight className="size-4" />
-                  </Button>
-                </div>
-              ) : null}
-            </div>
+            <TablePagination
+              className="mt-3 shrink-0"
+              total={total}
+              pagination={{
+                current: page,
+                pageSize: PAGE_SIZE,
+                total,
+                showTotal: (count) => `共 ${count} 项`,
+                onChange: (next) => setPage(next),
+              }}
+            />
           )}
         </section>
       </div>

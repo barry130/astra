@@ -1054,7 +1054,7 @@ const TABLE_SNIPPET = [
   '| 内容 | 内容 | 内容 |',
 ].join('\n');
 
-const EMPTY_PREVIEW = '<p style="color:#8a8a92">还没有内容。</p>';
+const EMPTY_PREVIEW = '<p style="color:var(--color-text-tertiary)">还没有内容。</p>';
 
 const EMOJIS = [
   '😀',

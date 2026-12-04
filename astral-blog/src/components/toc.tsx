@@ -75,7 +75,7 @@ export function Toc({ items }: TocProps) {
                 href={`#${entry.id}`}
                 onClick={(event) => handleJump(event, entry.id)}
                 style={{ paddingLeft: 12 + level * 12 }}
-                className={`-ml-px block border-l py-3 pr-2 text-[clamp(13.5px,0.28vw+9.5px,15.5px)] leading-[1.65] transition-colors sm:py-[5px] ${
+                className={`-ml-px flex min-h-11 items-center border-l py-2 pr-2 text-[13px] leading-[1.7] transition-colors ${
                   active
                     ? 'border-brand text-brand font-medium'
                     : 'text-ink-soft hover:border-line-strong hover:text-ink border-transparent'

@@ -7,6 +7,7 @@ import { Check, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { cmsApi, cmsDictLabel, cmsDictOptions, loadCmsDicts, CmsComment } from '@/api/cms';
 import { usePerm } from '@/lib/perm';
 import { Button } from '@/components/ui/button';
+import { ActionIcon } from '@/components/action-icon';
 import { Input } from '@/components/ui/input';
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
@@ -117,8 +118,9 @@ export default function CmsCommentPage() {
   const firstLoading = loading && comments.length === 0;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="评论"
         description="审核与管理全站评论；默认只看待审核队列，通过后才在前台可见"
       />
@@ -287,36 +289,26 @@ export default function CmsCommentPage() {
                       {canEdit && (
                         <>
                           {comment.status === 'pending' && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-muted-foreground hover:text-foreground h-8 gap-1 px-2"
+                            <ActionIcon
+                              label="通过"
+                              icon={<Check className="size-4" />}
                               onClick={() => audit(comment, 'approved')}
-                            >
-                              <Check className="size-3.5" />
-                              通过
-                            </Button>
+                            />
                           )}
                           {comment.status === 'pending' && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-muted-foreground hover:text-destructive h-8 gap-1 px-2"
+                            <ActionIcon
+                              label="拒绝"
+                              icon={<X className="size-4" />}
+                              destructive
                               onClick={() => audit(comment, 'rejected')}
-                            >
-                              <X className="size-3.5" />
-                              拒绝
-                            </Button>
+                            />
                           )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-muted-foreground hover:text-destructive size-8"
-                            aria-label="删除评论"
+                          <ActionIcon
+                            label="删除"
+                            icon={<Trash2 className="size-4" />}
+                            destructive
                             onClick={() => remove(comment)}
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
+                          />
                         </>
                       )}
                     </div>

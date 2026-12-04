@@ -4,8 +4,14 @@ import { loadSiteSettings, SITE_DESCRIPTION_SHORT } from '@/lib/site';
 import { CategoryTreeList } from '@/components/category-tree';
 import { TagChip } from '@/components/tag-chip';
 
-/** 右侧栏目：站点说明、分类索引与标签，数据源仍各自独立容错。 */
-export async function BlogSidebar({ postTotal = null }: { postTotal?: number | null }) {
+/** 站点说明、分类索引与标签，可作为侧栏或首页底部索引带。 */
+export async function BlogSidebar({
+  postTotal = null,
+  layout = 'sidebar',
+}: {
+  postTotal?: number | null;
+  layout?: 'sidebar' | 'band';
+}) {
   const [categoriesRes, tagsRes, settings] = await Promise.all([
     getCategoryTree(),
     getTagList(),
@@ -14,21 +20,14 @@ export async function BlogSidebar({ postTotal = null }: { postTotal?: number | n
   const categories = categoriesRes.ok ? categoriesRes.data : null;
   const tags = tagsRes.ok ? tagsRes.data : null;
   const description = settings.siteDescription.trim() || SITE_DESCRIPTION_SHORT;
-  const initial = Array.from(settings.siteTitle.trim())[0]?.toUpperCase() || 'A';
 
   return (
-    <aside className="order-2 space-y-9 lg:sticky lg:top-24 lg:order-2 lg:self-start">
-      <section className="border-ink border-t-2 pt-5">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden
-            className="bg-brand font-display text-primary-foreground flex size-11 items-center justify-center text-[23px]"
-          >
-            {initial}
-          </span>
-          <h2 className="font-display text-ink text-[22px] font-semibold">关于本站</h2>
-        </div>
-        <p className="text-ink-soft mt-4 text-[13px] leading-7">{description}</p>
+    <aside
+      className={layout === 'band' ? 'index-band' : 'order-2 space-y-9 lg:sticky lg:top-24 lg:order-2 lg:self-start'}
+    >
+      <section className="border-line border-t pt-5">
+        <h2 className="font-display text-ink text-[22px] font-semibold">关于本站</h2>
+        <p className="text-ink-soft mt-4 text-[14px] leading-7">{description}</p>
         <dl className="border-line mt-5 flex gap-8 border-y py-3">
           <div className="flex flex-row-reverse items-baseline gap-2">
             <dt className="text-ink-faint text-[11px]">篇文章</dt>

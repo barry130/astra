@@ -23,23 +23,25 @@ export default async function WikiIndexPage() {
   return (
     <div className="page-shell py-8 sm:py-12">
       <PageHeader
-        eyebrow="持续修订的知识档案"
         title="Wiki"
         description="从主题入口逐级查阅；页面保留原有层级，适合按路径深入阅读。"
       />
       {res.ok ? (
         res.data.length > 0 ? (
-          <div className="border-ink border-t">
-            {res.data.map((node) => {
+          <div className="wiki-index min-w-0">
+            {res.data.map((node, index) => {
               const children = node.children ?? [];
               return (
                 <section
                   key={node.id}
                   aria-label={node.title}
-                  className="border-line grid gap-4 border-b py-6 sm:grid-cols-[minmax(180px,0.38fr)_minmax(0,1fr)] sm:gap-10 sm:py-7"
+                  className="wiki-row"
                 >
+                  <span aria-hidden className="font-mono text-ink-faint pt-2 text-[13px] tabular-nums">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   <div>
-                    <h2 className="font-display text-ink text-[25px] leading-snug font-semibold">
+                    <h2 className="font-display text-ink text-[30px] leading-snug font-semibold sm:text-[44px]">
                       <Link href={wikiHref(node)} className="hover:text-brand">
                         {node.title}
                       </Link>
@@ -48,17 +50,19 @@ export default async function WikiIndexPage() {
                       {countNodes(node)} 个页面
                     </p>
                   </div>
-                  {children.length > 0 ? (
-                    <WikiTree nodes={children} />
-                  ) : (
-                    <Link
-                      href={wikiHref(node)}
-                      className="group text-ink-soft hover:text-brand inline-flex min-h-11 items-center justify-between gap-3 text-[13px] sm:min-h-0 sm:justify-end"
-                    >
-                      打开页面
-                      <IconChevronRight className="text-ink-faint group-hover:text-brand h-4 w-4" />
-                    </Link>
-                  )}
+                  <div className="wiki-children min-w-0">
+                    {children.length > 0 ? (
+                      <WikiTree nodes={children} />
+                    ) : (
+                      <Link
+                        href={wikiHref(node)}
+                        className="group text-ink-soft hover:text-brand inline-flex min-h-11 items-center justify-between gap-3 text-[13px] sm:min-h-0 sm:justify-end"
+                      >
+                        打开页面
+                        <IconChevronRight className="text-ink-faint group-hover:text-brand h-4 w-4" />
+                      </Link>
+                    )}
+                  </div>
                 </section>
               );
             })}

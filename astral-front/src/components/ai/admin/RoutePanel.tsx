@@ -40,7 +40,7 @@ import {
 } from '@/api/ai';
 import { usePerm } from '@/lib/perm';
 
-import { Hint, JsonBlock, ReadOnlyNote, formatNumber, jsonObjectRule } from './shared';
+import { NameCell, Hint, JsonBlock, ListPanel, formatNumber, jsonObjectRule } from './shared';
 
 export default function RoutePanel() {
   const hasPerm = usePerm();
@@ -114,13 +114,12 @@ export default function RoutePanel() {
   };
 
   const columns = [
-    { key: 'name', title: '名称', dataIndex: 'name', width: 160 },
     {
-      key: 'routeCode',
-      title: '编码',
-      dataIndex: 'routeCode',
-      width: 160,
-      render: (value: string) => <code style={{ fontSize: 12, opacity: 0.75 }}>{value}</code>,
+      key: 'name',
+      title: '名称',
+      dataIndex: 'name',
+      width: 200,
+      render: (_: unknown, row: AiRoute) => <NameCell name={row.name} code={row.routeCode} />,
     },
     {
       key: 'model',
@@ -181,7 +180,7 @@ export default function RoutePanel() {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 100,
+      width: 80,
       render: (_: unknown, row: AiRoute) => (
         <Space size={2}>
           <Button
@@ -222,48 +221,41 @@ export default function RoutePanel() {
         这些已显式设置的同名键。
       </Hint>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-        }}
+      <ListPanel
+        title="路由"
+        count={routes.length}
+        readOnly={!canEdit}
+        actions={
+          <>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={() => void load()}
+              loading={loading}
+            >
+              刷新
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              icon={<PlusOutlined />}
+              disabled={!canEdit}
+              onClick={() => openModal()}
+            >
+              新建路由
+            </Button>
+          </>
+        }
       >
-        <Space size={8}>
-          <span style={{ fontSize: 13, fontWeight: 500 }}>路由</span>
-          <Tag color="default">{routes.length}</Tag>
-          <ReadOnlyNote show={!canEdit} />
-        </Space>
-        <Space size={8}>
-          <Button
-            size="small"
-            icon={<ReloadOutlined />}
-            onClick={() => void load()}
-            loading={loading}
-          >
-            刷新
-          </Button>
-          <Button
-            size="small"
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={!canEdit}
-            onClick={() => openModal()}
-          >
-            新建路由
-          </Button>
-        </Space>
-      </div>
-
-      <ResizableTable
-        resizeKey="ai-route"
-        rowKey="id"
-        columns={columns}
-        dataSource={routes}
-        loading={loading}
-        pagination={false}
-      />
+        <ResizableTable
+          resizeKey="ai-route"
+          rowKey="id"
+          columns={columns}
+          dataSource={routes}
+          loading={loading}
+          pagination={false}
+        />
+      </ListPanel>
 
       <Modal
         title={modal.row ? '编辑路由' : '新建路由'}

@@ -16,6 +16,7 @@ import {
   Switch,
 } from '@/components/antd-compat';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import { smsApi, smsProviderPayload, type SmsProvider, type SmsProviderWrite } from '@/api/sms';
 import { AdminLoadNotice, AdminOptionNotice } from '@/components/admin/AdminLoadNotice';
 import { useAdminLoader, useAdminMutation, useAdminQuery } from '@/components/admin/use-admin-task';
@@ -192,24 +193,20 @@ export default function SmsProviderPage() {
     {
       title: '操作',
       key: 'action',
-      width: 150,
+      width: 96,
       render: (_: unknown, r: SmsProvider) => (
-        <Space>
+        <Space size={2}>
           {canEdit && (
-            <Button
-              type="link"
+            <ActionIcon
+              label="编辑"
               icon={<EditOutlined />}
               onClick={() => handleEdit(r)}
               disabled={saving}
-            >
-              编辑
-            </Button>
+            />
           )}
           {canEdit && (
             <Popconfirm title="确认删除?" disabled={saving} onConfirm={() => handleDelete(r.id)}>
-              <Button type="link" danger icon={<DeleteOutlined />} disabled={saving}>
-                删除
-              </Button>
+              <ActionIcon label="删除" icon={<DeleteOutlined />} destructive disabled={saving} />
             </Popconfirm>
           )}
           {!canEdit && <span className="text-muted-foreground">无操作权限</span>}
@@ -219,9 +216,13 @@ export default function SmsProviderPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <Card>
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
         <FilterBar
+          className="shrink-0"
           actions={
             canEdit ? (
               <Button

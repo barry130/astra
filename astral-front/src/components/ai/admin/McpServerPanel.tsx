@@ -41,7 +41,7 @@ import { ResizableTable } from '@/components/ResizableTable';
 import { aiMcpApi, type AiMcpServer, type McpServerSaveReq } from '@/api/ai';
 import { usePerm } from '@/lib/perm';
 
-import { Hint, ReadOnlyNote, StatusTag, formatTime, truncate, useAiDict } from './shared';
+import { Hint, ListPanel, StatusTag, formatTime, truncate, useAiDict } from './shared';
 
 interface McpFormValues {
   serverCode?: string;
@@ -216,7 +216,7 @@ export default function McpServerPanel() {
           <span style={{ fontSize: 12, opacity: 0.75 }}>{formatTime(value)}</span>
         ) : row.lastError ? (
           <Tooltip title={row.lastError}>
-            <span style={{ fontSize: 12, color: 'var(--destructive, #d4380d)' }}>
+            <span style={{ fontSize: 12, color: 'var(--destructive)' }}>
               失败：{truncate(row.lastError, 24)}
             </span>
           </Tooltip>
@@ -228,7 +228,7 @@ export default function McpServerPanel() {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 130,
+      width: 100,
       render: (_: unknown, row: AiMcpServer) => (
         <Space size={0}>
           <Tooltip title="刷新远端工具清单">
@@ -273,60 +273,56 @@ export default function McpServerPanel() {
         私网地址（含 <code>127.0.0.1</code>、<code>169.254.169.254</code>）一律拒绝。
       </Hint>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-          gap: 8,
-          flexWrap: 'wrap',
-        }}
+      <ListPanel
+        title="MCP 服务器"
+        count={servers.length}
+        readOnly={!canEdit}
+        meta={
+          <>
+            <Tag color="default">
+              启用 {servers.filter((item) => item.status === 'ENABLED').length}
+            </Tag>
+          </>
+        }
+        actions={
+          <>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              loading={loading}
+              onClick={() => void load()}
+            >
+              刷新
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              icon={<PlusOutlined />}
+              disabled={!canEdit}
+              onClick={() => openModal()}
+            >
+              新建 MCP 服务器
+            </Button>
+          </>
+        }
       >
-        <Space size={8} wrap>
-          <Tag color="default">共 {servers.length} 台</Tag>
-          <Tag color="default">
-            启用 {servers.filter((item) => item.status === 'ENABLED').length}
-          </Tag>
-          <ReadOnlyNote show={!canEdit} />
-        </Space>
-        <Space size={8} wrap>
-          <Button
-            size="small"
-            icon={<ReloadOutlined />}
+        {loading && servers.length === 0 ? (
+          <div style={{ padding: 40, textAlign: 'center' }}>
+            <Spin />
+          </div>
+        ) : servers.length === 0 ? (
+          <Empty description="还没有配置 MCP 服务器" />
+        ) : (
+          <ResizableTable
+            resizeKey="ai-mcp-server"
+            rowKey="id"
+            columns={columns}
+            dataSource={servers}
             loading={loading}
-            onClick={() => void load()}
-          >
-            刷新
-          </Button>
-          <Button
-            size="small"
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={!canEdit}
-            onClick={() => openModal()}
-          >
-            新建 MCP 服务器
-          </Button>
-        </Space>
-      </div>
-
-      {loading && servers.length === 0 ? (
-        <div style={{ padding: 40, textAlign: 'center' }}>
-          <Spin />
-        </div>
-      ) : servers.length === 0 ? (
-        <Empty description="还没有配置 MCP 服务器" />
-      ) : (
-        <ResizableTable
-          resizeKey="ai-mcp-server"
-          rowKey="id"
-          columns={columns}
-          dataSource={servers}
-          loading={loading}
-          pagination={false}
-        />
-      )}
+            pagination={false}
+          />
+        )}
+      </ListPanel>
 
       <Modal
         title={modal.row ? `编辑 MCP 服务器 · ${modal.row.name}` : '新建 MCP 服务器'}

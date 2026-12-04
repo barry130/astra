@@ -7,19 +7,12 @@ import { SiteNav } from '@/components/site-nav';
 export async function SiteHeader({ siteTitle }: { siteTitle: string }) {
   const pagesRes = await getWikiTree();
   const pages = pagesRes.ok ? pagesRes.data : [];
-  const initial = Array.from(siteTitle.trim())[0] ?? 'A';
 
   return (
-    <header className="safe-top border-line-strong/80 bg-canvas/95 sticky top-0 z-40 border-b backdrop-blur-md">
-      <div className="page-shell flex h-[4.25rem] items-center justify-between gap-3 sm:gap-6">
+    <header className="safe-top border-line bg-canvas sticky top-0 z-40 border-b">
+      <div className="page-shell flex h-[4.25rem] items-center justify-between gap-3 sm:h-20 sm:gap-6">
         <Link href="/" className="group flex min-h-11 min-w-0 items-center gap-3">
-          <span
-            aria-hidden
-            className="border-ink bg-ink font-display text-canvas group-hover:bg-brand group-hover:border-brand flex size-8 shrink-0 items-center justify-center border text-[19px] leading-none transition-colors"
-          >
-            {initial}
-          </span>
-          <span className="font-display text-ink truncate text-[19px] font-semibold tracking-[0.01em]">
+          <span className="font-display text-ink group-hover:text-brand truncate text-[24px] font-semibold tracking-[-0.03em] transition-colors sm:text-[32px]">
             {siteTitle}
           </span>
         </Link>

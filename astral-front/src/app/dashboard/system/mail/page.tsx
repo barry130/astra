@@ -35,35 +35,35 @@ function MailCenter() {
     );
 
   return (
-    <div className="bg-background min-h-full">
-      <div className="mb-4">
+    <div className="bg-background flex flex-col gap-3 md:min-h-0 md:flex-1">
+      <div className="shrink-0">
         <PageHeader
           title="消息中心"
           description="邮箱、短信与站内信的发送通道、模板与订阅规则配置"
         />
       </div>
-      <div className="overflow-x-auto">
+      <div className="shrink-0 overflow-x-auto">
         <Tabs value={activeTab} onValueChange={changeTab}>
-          <TabsList className="[&>button[data-state=active]]:border-primary h-auto min-w-max justify-start rounded-none border-b bg-transparent p-0 [&>button]:rounded-none [&>button]:border-b-2 [&>button]:border-transparent [&>button]:py-2.5 [&>button[data-state=active]]:bg-transparent [&>button[data-state=active]]:shadow-none">
-            <TabsTrigger value="account" className="px-3 text-xs">
+          <TabsList aria-label="消息中心分区">
+            <TabsTrigger value="account">
               <MailOutlined /> 邮箱帐户
             </TabsTrigger>
-            <TabsTrigger value="messageTemplate" className="px-3 text-xs">
+            <TabsTrigger value="messageTemplate">
               <FileTextOutlined /> 消息模板
             </TabsTrigger>
-            <TabsTrigger value="smsProvider" className="px-3 text-xs">
+            <TabsTrigger value="smsProvider">
               <MobileOutlined /> 短信供应商
             </TabsTrigger>
-            <TabsTrigger value="notice" className="px-3 text-xs">
+            <TabsTrigger value="notice">
               <NotificationOutlined /> 通知管理
             </TabsTrigger>
-            <TabsTrigger value="rule" className="px-3 text-xs">
+            <TabsTrigger value="rule">
               <ApiOutlined /> 订阅规则
             </TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
-      <div className="pt-4">
+      <div className="flex flex-col md:min-h-0 md:flex-1">
         {activeTab === 'account' && <MailAccountPage />}
         {activeTab === 'messageTemplate' && <MessageTemplatePage />}
         {activeTab === 'smsProvider' && <SmsProviderPage />}

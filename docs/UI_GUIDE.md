@@ -1,10 +1,10 @@
-# UI 组件指南（astral-front）
+# UI 组件指南（astral-front + astral-blog）
 
 > **写任何界面前先读这一页。** 本仓库的 UI 已经收敛成「一套基元 + 一套业务组件」，
 > 新增页面时**优先复用这里的组件**，不要在每个页面里临时手写等价实现。
 
-适用范围：`astral-front/src/**`（Next.js 16 + Tailwind v4 + shadcn/ui）。
-后端无关，改动不涉及 Java 侧。
+适用范围：`astral-front/src/**`（Next.js 16 + Tailwind v4 + shadcn/ui）与
+`astral-blog/src/**`（公开阅读站）。后端无关，改动不涉及 Java 侧。
 
 ---
 
@@ -25,37 +25,47 @@
 
 ## 2. 设计令牌速查（`globals.css`）
 
-### 2.1 品牌与语义色
+### 2.1 主题与语义色
 
-| 变量                                     | 浅色                  | 用途                                                    |
-| ---------------------------------------- | --------------------- | ------------------------------------------------------- |
-| `--color-brand`                          | `#0f7288`             | 主色（按钮、选中态、图表主色）                          |
-| `--color-brand-hover`                    | `#0b5f72`             | 主色 hover                                              |
-| `--color-brand-soft`                     | `#e4f2f5`             | 主色浅底（图标芯片、选中底色）                          |
-| `--color-brand-text`                     | `#0b6478`             | 需要品牌色的**文字**（不要用 `--color-brand` 直接染字） |
-| `--color-success`                        | `#0c8064`             | 成功                                                    |
-| `--color-bg-base`                        | `#f4f7fb`             | 云白工作区底色                                          |
-| `--color-bg-tint`                        | `#f7f9fc`             | 卡内浅底分区                                            |
-| `--color-border`                         | `#d9e2eb`             | 常规描边                                                |
-| `--color-border-light`                   | `#e7edf3`             | 分隔线（表头、卡片内部分区）                            |
-| `--color-text`                           | `#172637`             | 主文字                                                  |
-| `--color-text-secondary`                 | `#465b6e`             | 次要文字                                                |
-| `--color-text-tertiary`                  | `#607285`             | 说明文字、表头                                          |
-| `--color-nav-bg`                         | `#0d1b2a`             | 深墨蓝导航、登录品牌区与公开首页主场景                  |
-| `--color-nav-surface`                    | `#14283a`             | 深色导航中的输入与悬停表面                              |
-| `--color-nav-text` / `--color-nav-muted` | `#e8f0f6` / `#8ea4b5` | 深色区域的主/次文字                                     |
-| `--color-nav-border`                     | `#24384a`             | 深色区域分隔线                                          |
-| `--color-nav-active`                     | `#123c4b`             | 当前导航背景                                            |
-| `--color-nav-accent`                     | `#4db1c6`             | 深色区域的图标、当前项与走势高亮                        |
+**当前强制方向：浅色纯白、深色纯黑、主体黑白灰。**
+不再使用绿色或青色作为品牌强调色；主操作、当前项、链接和图表主系列统一使用墨色。
 
-shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` / `--border` / `--ring` …）与之同步，
-所以 `bg-card`、`text-muted-foreground`、`border-border` 这些类可以直接用。
+| 变量 | 浅色 | 深色 | 用途 |
+| ---- | ---- | ---- | ---- |
+| `--background` / `--color-bg-base` | `#ffffff` | `#000000` | 页面与内容工作面；两侧不再套黑色外框 |
+| `--card` / `--color-bg-white` | `#ffffff` | `#000000` | 卡片、表格、弹窗内容表面 |
+| `--foreground` / `--color-text` | `#101828` | `#f4f4f6` | 主文字 |
+| `--primary` / `--color-brand` | `#101828` | `#f0f0f2` | 唯一主强调色（主按钮、当前页签、焦点环、图表主系列） |
+| `--color-brand-hover` | `#000000` | `#ffffff` | 主操作 hover |
+| `--color-brand-text` | `#101828` | `#f0f0f2` | 需要强调色的文字 |
+| `--color-brand-soft` | `#f2f3f5` | `#18181d` | 选中态、浅色强调底 |
+| `--secondary` / `--muted` | `#f6f7f9` | `#141418` | 次级表面、输入底、表内分区 |
+| `--accent` | `#f4f5f7` | `#18181d` | hover / 当前菜单底 |
+| `--border` / `--color-border` | `#e4e7ec` | `#202026` | 常规描边 |
+| `--color-border-light` | `#eef0f3` | 深色描边 | 表格行、卡片内部分隔线 |
+| `--color-text-secondary` | `#344054` | 深色次级文字 | 表头、次要正文 |
+| `--muted-foreground` / `--color-text-tertiary` | `#667085` | `#8e94a0` | 说明文字、时间、占位 |
+| `--color-nav-bg` | `#ffffff` | `#000000` | 浅色纯白侧栏 / 深色纯黑侧栏 |
+| `--color-nav-surface` | `#f4f5f7` | `#141418` | 导航输入与 hover 表面 |
+| `--color-nav-text` / `--color-nav-muted` | `#101828` / `#667085` | 近白 / 灰 | 导航主/次文字 |
+| `--color-nav-border` | `#eaecf0` | `#202026` | 导航分隔线 |
+| `--color-nav-active` | `#f2f3f5` | `#18181d` | 当前导航背景 |
+| `--color-nav-accent` | `#101828` | `#f0f0f2` | 当前导航图标与焦点框 |
+| `--color-success` | `#101828` | `#f0f0f2` | 成功/正常状态按黑白语义显示，不再使用绿色 |
+| `--color-warning` / `--color-warning-text` | `#b4690e` / `#8f5108` | 保留语义 | 告警、待处理 |
+| `--color-error` / `--destructive` | `#c4372f` | `#e5706a` | 失败、删除、危险操作 |
+| `--color-violet` | `#475467` | 保留语义 | 第二分类色，只区分类别，不表达状态 |
+
+shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` / `--border` / `--ring` …）
+与上表同步，所以 `bg-card`、`text-muted-foreground`、`border-border` 这些类可以直接用。
+**禁止**再新增绿色、青色或薄荷色品牌变量；状态色只表达状态，不能拿来当主题色。
 
 ### 2.2 圆角与阴影
 
-- 圆角：`--radius-sm 8px` / `--radius-md 10px` / `--radius-lg 14px` / `--radius-xl 18px`；控件多用 8–10px，工作区表面用 14px，避免把每个分组都做成大圆角浮卡。
-- 阴影使用 `--shadow-sm` / `--shadow-md` / `--shadow-lg`，全部为低对比蓝黑色；层级优先用 1px 分隔线和留白，不叠加装饰性阴影。
-- **不要新增色值**：需要新色先改进令牌，再改进组件；导航、登录与首页深墨蓝区域的高亮统一使用 `--color-nav-accent`，不要写死 `#4db1c6` / `#62bed0`。
+- 圆角：`--radius-sm 4px` / `--radius-md 6px` / `--radius-lg 8px` / `--radius-xl 12px`。控件用 8px，标签用 6px，卡片与弹窗用 12px。
+- 阴影：卡片只用 1px 描边加 `--shadow-xs`；`--shadow-sm` 及以上只给浮层（下拉、弹窗）。层级优先用 1px 分隔线和留白，不叠加装饰性阴影。
+- **不要新增色值**：需要新色先加令牌，再改组件；当前项和焦点统一使用 `--color-nav-accent` / `--ring`，不要写死色值。
+- **不要在 `globals.css` 新增与 Tailwind 同名的类**（如 `.mt-8`、`.p-4`）：这里的规则不在任何 `@layer` 中，会压过 Tailwind 的 utilities。2026-12-01 曾因旧的 `.mt-8 { margin-top: 8px }` 把 Tailwind 的 `mt-8`（2rem）改成 8px，这组旧间距类已删除。
 
 ### 2.3 深色模式
 
@@ -64,12 +74,18 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 
 ### 2.4 页面结构与信息层级
 
-- **控制台骨架**：248px 深墨蓝侧栏（折叠后 76px）+ 64px 云白顶栏 + 44px 下划线页签；折叠入口位于侧栏底部，移动端使用独立 56px 标题栏与导航抽屉。
-- **仪表盘**：主健康面板和接口质量组成第一工作区，今日业务为完整数据带，JVM/环境使用非等宽次级栅格，数据库与 Redis 合并在一个依赖工作区。不要把所有指标重新排成等权卡片阵。
+- **控制台骨架**：浅色为纯白侧栏 + 纯白工作面，深色为纯黑侧栏 + 纯黑工作面，不再绘制黑色外框或额外的四周描边。桌面侧栏 248px（折叠后 76px），顶栏 64px，页签条约 44px；`.dashboard-main` 固定为 `100dvh`，**只有中间内容区滚动**，顶栏、页签条、页面标题、筛选区和表格头/分页不随内容滚动。
+- **列表页固定骨架**：页面根节点使用 `flex min-h-0 flex-1 flex-col`，`PageHeader` 与筛选/工具栏加 `shrink-0`；卡片与 `ResizableTable` / `DataTable` 必须能收缩到剩余高度。`DataTable` 的 `thead` 固定在表格滚动容器顶部，`TablePagination` 固定在卡片底部；不允许整页滚动时把表头和分页带走。
+- **页头密度**：桌面端主标题与副标题同一行，标题 18–20px、行高紧凑；副标题只在 `sm` 以上显示。移动端只保留主标题，不为说明文字额外占一行。右侧操作与标题同行，放不下时才换行。
+- **一行优先**：能从数据结构上放进行内展示的字段、筛选、状态和操作，不得拆成两行或多行；表格单元格默认单行省略，完整内容通过 Tooltip / 详情弹窗查看。只有宽度确实不足时才允许换行或切换为卡片布局。
+- **弹窗优先**：创建、编辑、详情、确认、更多操作优先使用 `Dialog` / `Drawer` / `Popover`；禁止点击按钮后在页面最底部展开一块内联表单。弹窗内容超长时在弹窗内部滚动，页头与底部操作保持固定。
+- **移动端**：≤768px 使用 56px 标题栏与导航抽屉；390×844 宽度不得横向溢出，触控目标不小于 44px。数据表在窄屏自动切换为卡片列表，操作仍使用图标和可访问文案。
+- **页签溢出**：页签条自身横向滚动，不撑宽页面；当前页签变化后必须自动滚入可视区，不能出现“切到后面的页面后页签消失”的情况。
+- **仪表盘**：通栏白色健康面板（健康结论 + CPU / 内存 / 磁盘读数）在最上；下一行接口质量（1/3）与今日业务（2/3，3 × 2 数据格）并排；JVM / 环境使用非等宽次级栅格；数据库与 Redis 合并在一个依赖工作区，明细逐项成行，不用「·」拼接。不要把所有指标重新排成等权卡片阵。
 - **健康状态**：只能由真实资源阈值、接口质量与依赖状态推导；`data === null` 时显示“等待监控数据”，不能显示虚构的健康分数或正常结论。未配置依赖不等于连接故障。
-- **登录**：桌面为深墨蓝品牌场景 + 云白表单的双栏布局；移动端改为紧凑品牌头部与独立表单区，不能只把桌面两栏等比缩小。
-- **公开首页**：墨蓝品牌场景之后进入云白应用目录；同类入口放在一个带分隔线的表面中，能力项用分隔网格，避免连续漂浮卡片。
-- **移动端**：导航、资源指标、业务数据带与依赖区按内容重新排列；不能用横向缩放或缩小字体替代移动布局。
+- **登录**：纯白底，左侧品牌叙述与细线特性说明，右侧表单区不套深色外框；移动端改为紧凑品牌头部 + 单列表单，不能只把桌面两栏等比缩小。
+- **公开首页**：浅色半透明吸顶顶栏；首屏是一块内嵌圆角墨色舞台，是全页唯一的重色块，底部为三栏工作流索引；应用入口为三列细线大格（`gap-px` 网格，不用阴影卡片）；平台能力为左侧吸顶标题 + 右侧两列细线条目；技术基础为三列纵向清单；页脚为浅色细线。移动端可点击目标用 px（根字号在 ≤768px 时为 14px，`h-11` 只有 38.5px）。
+- **移动端信息重排**：导航、资源指标、业务数据带与依赖区按内容重新排列；不能用横向缩放或缩小字体替代移动布局。
 - **定时任务的网站配置**：首次空列表用 `SectionCard` + `EmptyState` 提供一个“添加站点”入口，不显示空表头、分页或重复步骤说明；已有站点才显示列表工具栏。加载与失败独立呈现，失败提供重试，不当作首次空列表。网站分区使用轻量文字页签，与主导航区分层级。
 - **代理节点详情**：点击“查看节点”立即打开带分组名称的弹窗，列表在弹窗内滚动；关闭新建或订阅弹窗后返回原节点列表和触发按钮，关闭节点弹窗后回到对应分组。桌面侧栏层级为 30，移动导航为 40，均低于弹窗与遮罩的 50，不能遮住宽弹窗。
 
@@ -81,11 +97,12 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 
 | 组件                        | 文件                             | 说明                                                                                                                                                                                                                                                                                                                                                   |
 | --------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PageHeader`                | `page-header.tsx`                | 页面标题栏。`title` 必填，`description`/`actions`/`eyebrow`/`children` 可选。`actions` 放右上按钮组                                                                                                                                                                                                                                                    |
-| `BrandMark` / `BrandLockup` | `brand.tsx`                      | 首页、登录与控制台共用品牌标记/文字组合。`inverted` 用于深墨蓝区域，`subtitle={null}` 可隐藏副标题；不要再手写 Orbit 标志                                                                                                                                                                                                                              |
+| `PageHeader`                | `page-header.tsx`                | 页面标题栏。桌面端标题与 `description` 同一行，移动端隐藏 `description`；`actions` 放右侧按钮组。固定骨架页面必须传 `className="shrink-0"` |
+| `BrandMark` / `BrandLockup` | `brand.tsx`                      | 首页、登录与控制台共用品牌标记/文字组合。`inverted` 只用于确实需要反色的深色块，`subtitle={null}` 可隐藏副标题；不要再手写 Orbit 标志 |
 | `FilterBar`                 | `filter-bar.tsx`                 | 列表页筛选条。`children` = 筛选项；`actions` = 右侧按钮；`split` 用于「左右两组内容」                                                                                                                                                                                                                                                                  |
 | `PageToolbar`               | `filter-bar.tsx`                 | 右对齐动作行（单独一行放按钮时用）                                                                                                                                                                                                                                                                                                                     |
-| `MoreActions`               | `more-actions.tsx`               | 行内次要操作收纳。`label` 标识当前记录，`children` 放操作按钮；主要操作直接可见，其余放入“更多”。定时任务的 `TaskMoreActions` 是同一组件的兼容别名。 |
+| `MoreActions`               | `more-actions.tsx`               | 行内次要操作收纳。触发器固定为 `MoreHorizontal` 图标，文字只进 Tooltip；`label` 标识当前记录，`children` 放操作按钮。定时任务的 `TaskMoreActions` 是同一组件的兼容别名。 |
+| `ActionIcon`                | `action-icon.tsx`                | 表格行操作统一入口：纯图标按钮 + `aria-label` + Tooltip，支持 `href` / `onClick` / `destructive` / `disabled`；不要让文字按钮把操作列撑宽。 |
 | `SectionCard`               | `section-card.tsx`               | **带标题的区块卡片唯一实现**（标题 + 描述 + 右上 `actions` + `contentClassName`）。页面里不要再手写 `<Card><CardHeader><CardTitle>…`；只有「标题行内还要塞统计数字/切换等自定义内容」时才退回 `Card`。标题带图标时写成 `title={<span className="flex items-center gap-2"><Icon className="size-4" />标题</span>}`（直接写 Fragment 会让 svg 独占一行） |
 | `DataTable`                 | `data-table/DataTable.tsx`       | 标准数据表（列定义 + 分页 + 移动端自动切卡片列表）                                                                                                                                                                                                                                                                                                     |
 | `TablePagination`           | `data-table/TablePagination.tsx` | 标准分页器（每页条数 + 跳页），不经过 `DataTable` 时直接引入                                                                                                                                                                                                                                                                                           |
@@ -151,7 +168,13 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 - `ratioTone(value, good, warn)`：成功率类，越高越好。
 - `STAT_TONE_TEXT` / `STAT_TONE_BAR`：需要自己拼 className 时取色用。
 
-**数值颜色只表达状态**，不要拿 `tone` 当主题色用。
+标签、状态点等小色块统一走 `astral-front/src/lib/tone.ts`：
+- `Tone`（`'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'violet'`）、`TONE_CLASS` 与 `PRESET_TONE`（兼容层 `Tag` 自动映射，不再在业务页手写 Tailwind 调色板类）。
+
+图表统一走 `astral-front/src/lib/chart-colors.ts` 的 `CHART_COLORS`（`brand` / `neutral` / `success` / `warning` / `danger` / `violet` / `muted`），与 `globals.css` 令牌一一对应。
+
+**数值颜色只表达状态**，不要拿 `tone` 当主题色用。当前 `success` 与 `brand` 都是黑白墨色：
+正常、成功、进行中只靠文案与图标区分；只有 `warning` / `danger` 保留橙红语义色。
 
 ---
 
@@ -192,22 +215,23 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 3. **禁止行内样式改版式**：不写 `style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between' }}`，
    用 `className`（`space-y-4`、`mb-4`、`flex`…）或组件 props。
 4. **禁止在页面内定义 `StatCard` / `TrendBadge` / `InfoRow` / `FilterBar` 之类的同名组件**——名字撞车说明你该复用它。
-5. **禁止写死色值**（`#52c41a`、`text-emerald-600` 之类）：走令牌或 `tone`。
-   图表色用 `var(--color-brand)` 对应的十六进制（echarts 无法读 CSS 变量，统一写 `#0b8f62` / `#10a06a`）。
+5. **禁止写死色值**（`#52c41a`、`text-emerald-600` 之类）：小色块走 `tone.ts`（`TONE_CLASS`）或 `globals.css` 令牌；ECharts 画布直接引入 `@/lib/chart-colors` 的 `CHART_COLORS`，不在业务页散落字面色值。
 6. **页面级编排留在页面里**：`GridCell`、`OverviewItem` 这种只服务一个页面的小组件可以留在该页，
    但一旦第二个页面要用，立刻上提。
 7. **新组件必须自带类型**：导出 `XxxProps` 接口，props 全可选时给默认值，不接收 `any`。
 
 ### 5.1 列表、输入与导航
 
+- 列表页先搭固定骨架：页头、筛选、表格头与分页固定，中间记录区滚动。不能为了多放一行说明或筛选而拆成多行，滚动空间优先留给内容。
 - 空列表先说明当前状态，必要时提供一个明确的下一步；不堆叠空表头、零统计和多份新增按钮。筛选后无结果与尚未创建数据使用不同文案。
 - 单页分页只展示总数及可选的每页条数；当前页越界时仍提供返回首页的入口。`DataTable` / `ResizableTable` 只负责展示，内存数据由调用方先按页切片，服务端分页不得再次切片。
-- 行内保留一至两个高频操作，其余复用 `MoreActions`。避免操作按钮撑高整行；危险操作仍保留确认与权限校验。
+- 行内操作**只用图标**：统一用 `ActionIcon`（Tooltip + `aria-label`），不显示“编辑 / 删除 / 发送测试邮件”等常驻文字；“更多”统一用 `MoreActions` 的 `···` 图标。避免操作按钮撑高整行；危险操作仍保留确认与权限校验。
+- 创建、编辑、详情与确认优先弹窗/抽屉；不要点击按钮后在页面底部展开内联表单，也不要把表格高度让给常驻编辑区。
 - 搜索框的宽度作用于完整控件，允许在窄屏收缩。中文输入法组词期间的 Enter 不触发搜索；加载和显式取消的 Enter 不重复提交。
 - 可清空输入框在空值与非空值之间保持同一个输入节点，避免首次输入丢失焦点。只读/禁用输入不提供可用的清空按钮。
 - 清空按钮与自动补全选项操作结束后将焦点交回输入框；自动补全浮层使用输入锚点，展开和筛选不得抢走输入焦点。
 - 对话区仅在有消息时跟随消息滚动，空白对话保持顶部说明可见；窄屏下输入区不收缩，对话列表按需展开。
-- 标签页使用统一下划线选中态；方向键、Home、End 跳过禁用标签，已访问面板保留必要草稿。长标签组在容器内横向滚动，不撑宽页面。
+- 标签页使用统一下划线选中态；方向键、Home、End 跳过禁用标签，已访问面板保留必要草稿。长标签组在容器内横向滚动，不撑宽页面；当前页签必须在变化后自动进入可视区。
 - 当前菜单按最长合法父路径匹配，编辑子页保持所属模块高亮；不得用无边界的字符串前缀匹配误选同名页面。
 - 默认提示使用低对比边框和底色，长错误允许换行。数据读取失败提供重试，过期响应不能覆盖当前筛选结果。
 
@@ -218,43 +242,55 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 ```tsx
 "use client";
 
+import { useState } from "react";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
-import { StatCard } from "@/components/stat-card";
-import { Button, Card, Input } from "@/components/antd-compat";
+import { Button, Card, Input, Modal } from "@/components/antd-compat";
 import { PlusOutlined, ReloadOutlined } from "@/components/antd-compat/icons";
+import { ResizableTable } from "@/components/ResizableTable";
 
 export default function DemoPage() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <div className="space-y-4">
-      <PageHeader title="示例列表" description="一句话说明这个页面干什么" />
+    <div className="flex min-h-0 flex-col gap-4 md:flex-1">
+      {/* 桌面标题与副标题同一行；移动端自动只显示标题 */}
+      <PageHeader
+        className="shrink-0"
+        title="示例列表"
+        description="一句话说明这个页面干什么"
+        actions={
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>
+            新建
+          </Button>
+        }
+      />
 
-      {/* 指标条（可选） */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard size="compact" label="总数" value="128" />
-        <StatCard size="compact" label="今日新增" value="7" tone="success" />
-      </div>
-
-      <Card>
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
         <FilterBar
-          actions={
-            <>
-              <Button icon={<ReloadOutlined />}>刷新</Button>
-              <Button type="primary" icon={<PlusOutlined />}>
-                新建
-              </Button>
-            </>
-          }
+          className="shrink-0"
+          actions={<Button icon={<ReloadOutlined />}>刷新</Button>}
         >
-          <Input.Search
-            placeholder="搜索名称"
-            allowClear
-            style={{ width: 260 }}
-          />
+          <Input.Search placeholder="搜索名称" allowClear className="w-[260px] max-w-full" />
         </FilterBar>
 
-        {/* 表格：ResizableTable / DataTable 二选一 */}
+        {/* 表格头与分页由表格组件固定在各自容器边界，仅记录区滚动 */}
+        <ResizableTable
+          resizeKey="demo"
+          columns={[]}
+          dataSource={[]}
+          rowKey="id"
+          pagination={{ current: 1, pageSize: 20, total: 0, onChange: () => {} }}
+        />
       </Card>
+
+      {/* 创建 / 编辑 / 详情一律走弹窗或抽屉，不占用列表底部空间 */}
+      <Modal open={open} onCancel={() => setOpen(false)} onOk={() => setOpen(false)}>
+        表单内容
+      </Modal>
     </div>
   );
 }
@@ -270,23 +306,35 @@ export default function DemoPage() {
 - [ ] `cd astral-front && npm run lint` 0 error
 - [ ] `cd astral-front && npm run build` 通过
 - [ ] 明色 + 深色各看一眼（截图脚本见下）
-- [ ] 窄屏（420px）不横向溢出
+- [ ] 390×844 窄屏不横向溢出，触控目标 ≥44px
+- [ ] 桌面 1440×900 下页头/页签/筛选固定，表格头与分页固定，仅内容区滚动
+- [ ] 行内操作只有图标，Tooltip/可访问文案齐全，“更多”为 `···` 图标
+- [ ] 创建/编辑/详情走弹窗，没有页面底部内联表单
+- [ ] 子标题与主标题同行；移动端不显示副标题
+- [ ] 长页签组中当前页签自动进入可视区
 - [ ] 本次新增的复用组件已补进本文档第 3 节
 - [ ] 条件字段卸载后不再阻止保存，草稿保留，重挂载/StrictMode 恢复规则，旧验证结果不回写
 - [ ] payload 只校验/解析选中渠道的字段；完整表单清空与局部更新省略语义分别验证
 - [ ] 切换记录/关闭弹窗后旧请求不会覆盖当前状态；失败保留草稿，忙碌状态正常结束
 - [ ] 列表开关、单字段保存及失败反馈通过实际请求行为回归
 
-### 截图脚本
+### 截图要求
 
-`F:\qtMusic\local\pw\shots.mjs`（playwright-core + Edge headless，本机开发环境用）：
-
-```bash
-PAGES='dashboard,dashboard/system/user' node shots.mjs          # 明色
-PAGES='dashboard' THEME=dark node shots.mjs                     # 深色
-PAGES='dashboard/system/user' MOBILE=1 node shots.mjs           # 420×900
-```
-
+- README 截图统一 1440×900、JPEG quality 80，单张尽量控制在 120KB 以内；优先使用纯色大面积与较低噪点，避免 PNG 原图。
+- 浅色默认纯白主题，深色只截工作台；每张截图新开一个页面，保证页签条只有一个当前页签。
 - 必须走 `http://localhost:3000`（`127.0.0.1` 会被 Next 的 `allowedDevOrigins` 拦成白屏）。
-- `PAGES` 要写完整路由（`dashboard/system/user`），不写 `dashboard/` 前缀会 404。
-- 输出在 `F:/qtMusic/local/shots/<name>.png`。
+- 截图前先登录，等待数据与图表稳定；不得截到加载骨架、遮罩弹窗或滚动到一半的表格。
+- 截图脚本属于本机工具，不提交到仓库；仓库只提交最终 `docs/images/*.jpg`。
+
+---
+
+## 8. 博客前台（`astral-blog`）视觉对齐说明
+
+`astral-blog/src/app/globals.css` 与后台共用黑白主题：`#ffffff` 纯白画布与表面、
+`#101828` 主字与墨色强调、`#f4f5f7` 次级表面、`#e4e7ec` 细线描边。
+博客不提供深色模式，状态栏 `themeColor` 与画布一样为 `#ffffff`。
+
+面向长文阅读与 Wiki 浏览保持衬线标题与极简细线布局；组件层通过 `ui/*`、
+`PageHeader`、`EmptyState`、`TagChip`、`Toc` 对齐同一视觉语言。
+公开阅读区不套后台式卡片，编辑工作台使用纯白表面与黑色主按钮；
+移动端触控目标不小于 44px，正文不得产生横向溢出。

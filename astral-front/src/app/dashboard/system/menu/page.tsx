@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import {
   Card,
   Button,
@@ -29,6 +30,7 @@ import {
   type MenuWrite,
 } from '@/api/menu';
 import { AdminLoadNotice, AdminOptionNotice } from '@/components/admin/AdminLoadNotice';
+import { ActionIcon } from '@/components/action-icon';
 import { useAdminLoader, useAdminMutation } from '@/components/admin/use-admin-task';
 import { numericSwitchBinding, requireAdminSuccess } from '@/components/admin/admin-task';
 import {
@@ -321,52 +323,51 @@ export default function MenuPage() {
     {
       title: '操作',
       key: 'action',
-      width: 300,
+      width: 160,
       render: (_: unknown, record: DisplayMenu) =>
         record.pluginDeclared ? (
           <span className="text-muted-foreground text-xs">插件代码声明，只读</span>
         ) : (
-          <Space>
-            <Button
-              type="link"
-              size="small"
+          <Space size={2}>
+            <ActionIcon
+              label="编辑"
               icon={<EditOutlined />}
               onClick={() => handleEdit(record)}
               disabled={!canEdit || saving}
-            >
-              编辑
-            </Button>
+            />
             <Popconfirm
               title="确认删除？"
               disabled={!canEdit || saving}
               onConfirm={() => handleDelete(record.id)}
             >
-              <Button
-                type="link"
-                size="small"
-                danger
+              <ActionIcon
+                label="删除"
                 icon={<DeleteOutlined />}
+                destructive
                 disabled={!canEdit || saving}
-              >
-                删除
-              </Button>
+              />
             </Popconfirm>
             {(['up', 'down'] as const).map((direction) => {
               const targets = moveTargets.get(record.id);
               const target = direction === 'up' ? targets?.previousId : targets?.nextId;
+              const label = direction === 'up' ? '上移' : '下移';
               return (
-                <Button
+                <ActionIcon
                   key={direction}
-                  size="small"
+                  label={label}
+                  icon={
+                    direction === 'up' ? (
+                      <ArrowUp className="size-4" />
+                    ) : (
+                      <ArrowDown className="size-4" />
+                    )
+                  }
                   disabled={!canEdit || saving || !target}
-                  aria-label={`${direction === 'up' ? '上移' : '下移'}菜单：${record.name}`}
                   onClick={() => {
                     if (target)
                       void handleMove(record.id, target, direction === 'up' ? 'before' : 'after');
                   }}
-                >
-                  {direction === 'up' ? '上移' : '下移'}
-                </Button>
+                />
               );
             })}
           </Space>
@@ -375,8 +376,9 @@ export default function MenuPage() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="菜单管理"
         description="维护导航层级与访问权限，拖动或使用上下移调整顺序"
         actions={
@@ -392,7 +394,10 @@ export default function MenuPage() {
           )
         }
       />
-      <Card>
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
         <AdminLoadNotice
           error={loadError}
           hasData={data.length > 0}

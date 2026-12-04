@@ -50,7 +50,16 @@ import {
 } from '@/api/ai';
 import { usePerm } from '@/lib/perm';
 
-import { BoolTag, Hint, ReadOnlyNote, StatusTag, formatTime, truncate, useAiDict } from './shared';
+import {
+  BoolTag,
+  Hint,
+  ListPanel,
+  NameCell,
+  StatusTag,
+  formatTime,
+  truncate,
+  useAiDict,
+} from './shared';
 
 const RISK_ORDER: Record<string, number> = { HIGH: 3, DRAFT: 2, READ: 1 };
 
@@ -367,19 +376,14 @@ export default function ToolPanel() {
       key: 'name',
       title: '工具',
       dataIndex: 'name',
-      width: 230,
-      render: (_: unknown, row: AiTool) => (
-        <Space size={2} direction="vertical">
-          <span style={{ fontWeight: 500 }}>{row.name}</span>
-          <code style={{ fontSize: 11.5, opacity: 0.55 }}>{row.toolCode}</code>
-        </Space>
-      ),
+      width: 190,
+      render: (_: unknown, row: AiTool) => <NameCell name={row.name} code={row.toolCode} />,
     },
     {
       key: 'executor',
       title: '执行方式',
       dataIndex: 'executorType',
-      width: 110,
+      width: 100,
       render: (value: string) => (
         <StatusTag dict={dict} code="ai_tool_executor_type" value={value || 'CODE'} />
       ),
@@ -392,7 +396,7 @@ export default function ToolPanel() {
       render: (value: string, row: AiTool) =>
         row.handlerAvailable === false ? (
           <Tooltip title="当前后端没有登记这个 handlerKey（或声明式配置无法解析），工具无法执行。请检查代码部署或执行配置。">
-            <span style={{ fontSize: 12, color: 'var(--destructive, #d4380d)' }}>
+            <span style={{ fontSize: 12, color: 'var(--destructive)' }}>
               <CloseCircleOutlined style={{ marginRight: 4 }} />
               {value}
             </span>
@@ -408,7 +412,7 @@ export default function ToolPanel() {
       key: 'risk',
       title: '风险',
       dataIndex: 'riskLevel',
-      width: 90,
+      width: 88,
       render: (value: string) => <StatusTag dict={dict} code="ai_tool_risk_level" value={value} />,
     },
     {
@@ -424,7 +428,7 @@ export default function ToolPanel() {
       key: 'clients',
       title: '可用客户端',
       dataIndex: 'clientTypes',
-      width: 160,
+      width: 120,
       render: (value: string[]) =>
         value && value.length > 0 ? (
           <Space size={4} wrap>
@@ -442,13 +446,14 @@ export default function ToolPanel() {
       key: 'status',
       title: '启用',
       dataIndex: 'status',
-      width: 80,
+      width: 64,
       render: (value: string) => <BoolTag value={value === 'ENABLED'} />,
     },
     {
       key: 'desc',
       title: '说明',
       dataIndex: 'description',
+      width: 110,
       ellipsis: true,
       render: (value: string) => (
         <span style={{ fontSize: 12, opacity: 0.7 }}>{truncate(value, 60)}</span>
@@ -458,7 +463,7 @@ export default function ToolPanel() {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 110,
+      width: 80,
       render: (_: unknown, row: AiTool) => {
         const type = row.executorType ?? 'CODE';
         const declarative = type === 'HTTP' || type === 'SQL';
@@ -499,128 +504,128 @@ export default function ToolPanel() {
         <code>MCP</code> 工具由「MCP 服务器」页签刷新发现，这里只读。
       </Hint>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-          gap: 8,
-          flexWrap: 'wrap',
-        }}
-      >
-        <Space size={8} wrap>
-          <Tag color="default">共 {stats.total}</Tag>
-          <Tag color="default">声明式 {stats.declarative}</Tag>
-          <Tag color={stats.high > 0 ? 'error' : 'default'}>高危 {stats.high}</Tag>
-          <Tag color={stats.approve > 0 ? 'warning' : 'default'}>需审批 {stats.approve}</Tag>
-          {stats.missing > 0 && (
-            <Tag color="error" style={{ cursor: 'pointer' }}>
-              <span onClick={() => setOnlyMissing(true)}>缺实现 {stats.missing}</span>
-            </Tag>
-          )}
-          <ReadOnlyNote show={!canEdit} />
-        </Space>
-        <Space size={8} wrap>
-          <Input
-            size="small"
-            allowClear
-            placeholder="搜索工具名 / 编码 / 处理器"
-            style={{ width: 200 }}
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-          />
-          <Select
-            size="small"
-            allowClear
-            placeholder="执行方式"
-            style={{ width: 120 }}
-            value={executorFilter}
-            onChange={(value) => setExecutorFilter(value)}
-            options={dict.options('ai_tool_executor_type')}
-          />
-          <Select
-            size="small"
-            allowClear
-            placeholder="风险"
-            style={{ width: 90 }}
-            value={riskFilter}
-            onChange={(value) => setRiskFilter(value)}
-            options={dict.options('ai_tool_risk_level')}
-          />
-          <Select
-            size="small"
-            allowClear
-            placeholder="审批"
-            style={{ width: 110 }}
-            value={approvalFilter}
-            onChange={(value) => setApprovalFilter(value)}
-            options={dict.options('ai_tool_approval_policy')}
-          />
-          <Button
-            size="small"
-            icon={<ReloadOutlined />}
-            onClick={() => void load()}
-            loading={loading}
-          >
-            刷新
-          </Button>
-          <Button
-            size="small"
-            icon={<DatabaseOutlined />}
-            loading={syncing}
-            disabled={!canEdit}
-            onClick={() => void doSync()}
-          >
-            从代码同步
-          </Button>
-          <Button
-            size="small"
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={!canEdit}
-            onClick={() => openDeclarative('HTTP')}
-          >
-            新建声明式工具
-          </Button>
-        </Space>
-      </div>
-
-      {onlyMissing && (
-        <Alert
-          type="warning"
-          showIcon
-          style={{ marginBottom: 10 }}
-          message="只看缺实现的工具"
-          description="这些工具的 handlerKey 在当前后端里找不到对应实现（或声明式配置无法解析），绑到智能体上会在校验时报错。"
-          action={
-            <Button size="small" type="text" onClick={() => setOnlyMissing(false)}>
-              取消筛选
+      <ListPanel
+        title="工具"
+        count={stats.total}
+        readOnly={!canEdit}
+        meta={
+          <>
+            <Tag color="default">声明式 {stats.declarative}</Tag>
+            <Tag color={stats.high > 0 ? 'error' : 'default'}>高危 {stats.high}</Tag>
+            <Tag color={stats.approve > 0 ? 'warning' : 'default'}>需审批 {stats.approve}</Tag>
+            {stats.missing > 0 && (
+              <Tag color="error" style={{ cursor: 'pointer' }}>
+                <span onClick={() => setOnlyMissing(true)}>缺实现 {stats.missing}</span>
+              </Tag>
+            )}
+          </>
+        }
+        actions={
+          <>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={() => void load()}
+              loading={loading}
+            >
+              刷新
             </Button>
-          }
-        />
-      )}
+            <Button
+              size="small"
+              icon={<DatabaseOutlined />}
+              loading={syncing}
+              disabled={!canEdit}
+              onClick={() => void doSync()}
+            >
+              从代码同步
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              icon={<PlusOutlined />}
+              disabled={!canEdit}
+              onClick={() => openDeclarative('HTTP')}
+            >
+              新建声明式工具
+            </Button>
+          </>
+        }
+        toolbar={
+          <>
+            <Input
+              size="small"
+              allowClear
+              placeholder="搜索工具名 / 编码 / 处理器"
+              style={{ width: 200 }}
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+            />
+            <Select
+              size="small"
+              allowClear
+              placeholder="执行方式"
+              style={{ width: 120 }}
+              value={executorFilter}
+              onChange={(value) => setExecutorFilter(value)}
+              options={dict.options('ai_tool_executor_type')}
+            />
+            <Select
+              size="small"
+              allowClear
+              placeholder="风险"
+              style={{ width: 90 }}
+              value={riskFilter}
+              onChange={(value) => setRiskFilter(value)}
+              options={dict.options('ai_tool_risk_level')}
+            />
+            <Select
+              size="small"
+              allowClear
+              placeholder="审批"
+              style={{ width: 110 }}
+              value={approvalFilter}
+              onChange={(value) => setApprovalFilter(value)}
+              options={dict.options('ai_tool_approval_policy')}
+            />
+          </>
+        }
+      >
+        {onlyMissing && (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: 10 }}
+            message="只看缺实现的工具"
+            description="这些工具的 handlerKey 在当前后端里找不到对应实现（或声明式配置无法解析），绑到智能体上会在校验时报错。"
+            action={
+              <Button size="small" type="text" onClick={() => setOnlyMissing(false)}>
+                取消筛选
+              </Button>
+            }
+          />
+        )}
 
-      {loading && tools.length === 0 ? (
-        <div style={{ padding: 40, textAlign: 'center' }}>
-          <Spin />
-        </div>
-      ) : filtered.length === 0 ? (
-        <Empty
-          description={
-            tools.length === 0 ? '还没有登记任何工具，点「从代码同步」拉取' : '没有匹配的工具'
-          }
-        />
-      ) : (
-        <ResizableTable
-          resizeKey="ai-tool"
-          rowKey="id"
-          columns={columns}
-          dataSource={filtered}
-          loading={loading}
-          pagination={false}
-        />
-      )}
+        {loading && tools.length === 0 ? (
+          <div style={{ padding: 40, textAlign: 'center' }}>
+            <Spin />
+          </div>
+        ) : filtered.length === 0 ? (
+          <Empty
+            description={
+              tools.length === 0 ? '还没有登记任何工具，点「从代码同步」拉取' : '没有匹配的工具'
+            }
+          />
+        ) : (
+          <ResizableTable
+            resizeKey="ai-tool"
+            rowKey="id"
+            columns={columns}
+            dataSource={filtered}
+            loading={loading}
+            pagination={false}
+          />
+        )}
+      </ListPanel>
 
       {/* 代码工具：只能改元数据 */}
       <Modal
@@ -976,7 +981,7 @@ export default function ToolPanel() {
                 maxHeight: 240,
                 overflow: 'auto',
                 fontSize: 12,
-                background: 'var(--muted, #f6f7f9)',
+                background: 'var(--muted)',
                 borderRadius: 8,
               }}
             >

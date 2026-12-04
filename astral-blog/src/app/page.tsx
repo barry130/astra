@@ -39,17 +39,16 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <div className="page-shell py-7 sm:py-10">
-      <section className="border-ink grid border-y py-7 sm:py-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12">
+      <section className="edition-intro border-line grid gap-6 border-b pb-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
         <div>
-          <p className="eyebrow text-brand">公开写作与知识档案</p>
-          <h1 className="font-display text-ink mt-4 text-[40px] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[54px]">
+          <h1 className="font-display text-ink text-[30px] leading-[1.2] font-semibold tracking-[-0.02em] sm:text-[36px]">
             最近刊出
           </h1>
-          <p className="text-ink-soft mt-4 max-w-xl text-[14px] leading-7 sm:text-[15px]">
+          <p className="text-ink-soft mt-3 max-w-xl text-[14px] leading-7">
             技术笔记、产品记录与持续修订的知识页面，按时间依次归档。
           </p>
         </div>
-        <div className="border-line mt-6 flex items-center justify-between gap-5 border-t pt-4 lg:mt-0 lg:min-w-36 lg:flex-col lg:items-end lg:border-0 lg:pt-0">
+        <div className="flex items-center justify-between gap-8 md:min-w-36 md:flex-col md:items-end md:gap-3">
           {res.ok ? (
             <p className="text-ink-soft text-[12px] tabular-nums">
               第 {pageNum} 页 <span className="text-line-strong mx-1">/</span> 共 {res.data.total}{' '}
@@ -67,8 +66,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       </section>
 
-      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_270px] xl:gap-16">
-        <div className="order-1 min-w-0">
+      <div className="mt-9 sm:mt-12">
+        <div className="min-w-0">
           {res.ok ? (
             <>
               {privateCount > 0 ? (
@@ -94,7 +93,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             />
           )}
         </div>
-        <BlogSidebar postTotal={res.ok ? res.data.total : null} />
+        <BlogSidebar layout="band" postTotal={res.ok ? res.data.total : null} />
       </div>
     </div>
   );

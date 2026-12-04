@@ -10,13 +10,13 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { Button, Empty, Input, Select, Space, Spin, Tag, message } from '@/components/antd-compat';
+import { Button, Empty, Input, Select, Space, Spin, message } from '@/components/antd-compat';
 import { ReloadOutlined, SearchOutlined } from '@/components/antd-compat/icons';
 import { ResizableTable } from '@/components/ResizableTable';
 
 import { aiAuditApi, type AiAudit } from '@/api/ai';
 
-import { Hint, formatNumber, formatTime, truncate } from './shared';
+import { Hint, ListPanel, formatTime, truncate } from './shared';
 
 const PAGE_SIZE = 20;
 
@@ -161,70 +161,68 @@ export default function AuditPanel() {
         用户对话内容不在其中——那属于会话审计，需要单独权限。
       </Hint>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-          gap: 8,
-          flexWrap: 'wrap',
-        }}
+      <ListPanel
+        title="配置变更"
+        count={filtered.length}
+        actions={
+          <>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={() => void load(1)}
+              loading={loading}
+            >
+              刷新
+            </Button>
+          </>
+        }
+        toolbar={
+          <>
+            <Select
+              size="small"
+              allowClear
+              showSearch
+              placeholder="操作类型"
+              style={{ width: 230 }}
+              value={actionFilter}
+              onChange={(value) => setActionFilter(value)}
+              options={actionOptions}
+            />
+            <Input
+              size="small"
+              allowClear
+              prefix={<SearchOutlined style={{ opacity: 0.5 }} />}
+              placeholder="操作人 / 对象 / 详情"
+              style={{ width: 210 }}
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+            />
+          </>
+        }
       >
-        <Space size={8} wrap>
-          <Tag color="default">{formatNumber(filtered.length)} 条</Tag>
-          <Select
-            size="small"
-            allowClear
-            showSearch
-            placeholder="操作类型"
-            style={{ width: 230 }}
-            value={actionFilter}
-            onChange={(value) => setActionFilter(value)}
-            options={actionOptions}
+        {loading && rows.length === 0 ? (
+          <div style={{ padding: 40, textAlign: 'center' }}>
+            <Spin />
+          </div>
+        ) : filtered.length === 0 ? (
+          <Empty description={rows.length === 0 ? '还没有配置变更记录' : '没有匹配的记录'} />
+        ) : (
+          <ResizableTable
+            resizeKey="ai-audit"
+            rowKey="id"
+            columns={columns}
+            dataSource={filtered}
+            loading={loading}
+            pagination={{
+              current: pageNum,
+              pageSize: PAGE_SIZE,
+              total: filtered.length,
+              onChange: (page) => setPageNum(page),
+              showSizeChanger: false,
+            }}
           />
-          <Input
-            size="small"
-            allowClear
-            prefix={<SearchOutlined style={{ opacity: 0.5 }} />}
-            placeholder="操作人 / 对象 / 详情"
-            style={{ width: 210 }}
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-          />
-        </Space>
-        <Button
-          size="small"
-          icon={<ReloadOutlined />}
-          onClick={() => void load(1)}
-          loading={loading}
-        >
-          刷新
-        </Button>
-      </div>
-
-      {loading && rows.length === 0 ? (
-        <div style={{ padding: 40, textAlign: 'center' }}>
-          <Spin />
-        </div>
-      ) : filtered.length === 0 ? (
-        <Empty description={rows.length === 0 ? '还没有配置变更记录' : '没有匹配的记录'} />
-      ) : (
-        <ResizableTable
-          resizeKey="ai-audit"
-          rowKey="id"
-          columns={columns}
-          dataSource={filtered}
-          loading={loading}
-          pagination={{
-            current: pageNum,
-            pageSize: PAGE_SIZE,
-            total: filtered.length,
-            onChange: (page) => setPageNum(page),
-            showSizeChanger: false,
-          }}
-        />
-      )}
+        )}
+      </ListPanel>
     </div>
   );
 }

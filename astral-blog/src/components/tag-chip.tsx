@@ -17,7 +17,7 @@ export function TagChip({ tag, count, size = 'sm' }: TagChipProps) {
   return (
     <Link
       href={tagHref(tag)}
-      className={`border-line text-ink-soft hover:border-brand-line hover:bg-brand-wash hover:text-brand inline-flex items-center gap-1.5 border bg-transparent transition-colors ${sizeClass}`}
+      className={`text-ink-soft hover:text-brand hover:bg-surface-muted inline-flex items-center gap-1.5 rounded-sm bg-surface-muted/70 transition-colors ${sizeClass}`}
     >
       <span>
         <span aria-hidden className="text-ink-faint mr-0.5">

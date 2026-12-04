@@ -1,35 +1,34 @@
 'use client';
 
-import { Result, Button } from '@/components/antd-compat';
 import { useRouter } from 'next/navigation';
-import { HomeOutlined, BackwardOutlined } from '@/components/antd-compat/icons';
+import { ArrowLeft, LayoutDashboard } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
+
+/** 无权限页：大号状态码 + 一句说明 + 两个去向，与控制台同一套令牌与按钮。 */
 export default function ForbiddenPage() {
   const router = useRouter();
 
   return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--color-bg-base)',
-      }}
-    >
-      <Result
-        status="403"
-        title="403"
-        subTitle="抱歉，您没有权限访问此页面"
-        extra={[
-          <Button type="primary" icon={<HomeOutlined />} onClick={() => router.push('/dashboard')}>
+    <main className="bg-background flex min-h-dvh items-center justify-center px-6 py-16">
+      <div className="w-full max-w-md text-center">
+        <h1 className="text-foreground text-[96px] leading-none font-semibold tracking-[-0.02em] tabular-nums">
+          403
+        </h1>
+        <p className="text-muted-foreground mt-6 text-[15px] leading-7">
+          抱歉，您没有权限访问此页面
+        </p>
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <Button className="h-11 px-5" onClick={() => router.push('/dashboard')}>
+            <LayoutDashboard />
             返回首页
-          </Button>,
-          <Button icon={<BackwardOutlined />} onClick={() => router.back()}>
+          </Button>
+          <Button variant="outline" className="h-11 px-5" onClick={() => router.back()}>
+            <ArrowLeft />
             返回上一页
-          </Button>,
-        ]}
-      />
-    </div>
+          </Button>
+        </div>
+      </div>
+    </main>
   );
 }

@@ -102,7 +102,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             />
           )}
         </div>
-        <aside className="border-ink border-t pt-5 lg:sticky lg:top-24 lg:self-start">
+        <aside className="border-line border-t pt-5 lg:sticky lg:top-24 lg:self-start">
           <h2 className="font-display text-ink text-[21px] font-semibold">分类目录</h2>
           <div className="-mx-2 mt-3">
             {treeRes.ok ? (

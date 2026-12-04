@@ -2,6 +2,7 @@
 'use client';
 
 import { useCallback, useState, type RefObject } from 'react';
+import { Send, ShieldCheck } from 'lucide-react';
 import { fetchDictOptions } from '@/api/dict';
 import {
   checkinApi,
@@ -16,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { AdminLoadNotice, AdminLoadingNotice } from '@/components/admin/AdminLoadNotice';
+import { ActionIcon } from '@/components/action-icon';
 import { useJobRead } from '../job/JobReadTable';
 import { useJobCommand } from '../job/useJobCommand';
 import { JobConfirmAction } from '../job/JobConfirmAction';
@@ -27,7 +29,7 @@ const selectClass =
 function ValidateReportView({ report }: { report: CheckinWorkflowValidateReport }) {
   return (
     <div className="rounded-lg border p-3 text-sm">
-      <p className={report.valid ? 'text-green-600' : 'text-destructive'}>
+      <p className={report.valid ? 'text-[color:var(--color-success)]' : 'text-destructive'}>
         {report.valid ? '静态校验通过' : '静态校验未通过'}
       </p>
       {(report.errors ?? []).length > 0 ? (
@@ -162,16 +164,15 @@ export function WorkflowActions({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
+        <ActionIcon
+          label="静态校验"
+          icon={<ShieldCheck className="size-4" />}
           onClick={() => validate.submit()}
           disabled={validate.pending}
-        >
-          {validate.pending ? '校验中…' : '静态校验'}
-        </Button>
+        />
         <JobConfirmAction
           label="发布"
+          icon={<Send className="size-4" />}
           title={'发布工作流版本 ' + workflow.versionNo}
           description="发布后站点账号按该版本执行；回滚需发布更早版本，没有一键撤销。"
           confirmLabel="发布"

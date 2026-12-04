@@ -10,29 +10,14 @@ import { Children, isValidElement, type CSSProperties, type ReactNode } from 're
 import { DataTable } from '@/components/data-table/DataTable';
 import type { DataTableColumn, DataTablePagination } from '@/components/data-table/types';
 import { cn } from '@/lib/utils';
+import { PRESET_TONE, TONE_CLASS } from '@/lib/tone';
 
 /* ================================================================ Tag */
 
-/** antd 预设色板 → Tailwind 类（浅底 + 深字，兼顾暗色） */
-const TAG_COLORS: Record<string, string> = {
-  blue: 'border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  geekblue: 'border-indigo-500/25 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
-  cyan: 'border-cyan-500/25 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
-  green: 'border-green-500/25 bg-green-500/10 text-green-600 dark:text-green-400',
-  success: 'border-green-500/25 bg-green-500/10 text-green-600 dark:text-green-400',
-  lime: 'border-lime-500/25 bg-lime-500/10 text-lime-600 dark:text-lime-400',
-  gold: 'border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  orange: 'border-orange-500/25 bg-orange-500/10 text-orange-600 dark:text-orange-400',
-  volcano: 'border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-400',
-  red: 'border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-400',
-  error: 'border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-400',
-  magenta: 'border-pink-500/25 bg-pink-500/10 text-pink-600 dark:text-pink-400',
-  pink: 'border-pink-500/25 bg-pink-500/10 text-pink-600 dark:text-pink-400',
-  purple: 'border-purple-500/25 bg-purple-500/10 text-purple-600 dark:text-purple-400',
-  default: 'border-border bg-muted text-muted-foreground',
-  warning: 'border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  processing: 'border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400',
-};
+/** antd 预设色名 → 语义色调类（见 lib/tone.ts，全部取自主题令牌，明暗主题自动适配） */
+const TAG_COLORS: Record<string, string> = Object.fromEntries(
+  Object.entries(PRESET_TONE).map(([name, tone]) => [name, TONE_CLASS[tone]]),
+);
 
 export interface TagProps {
   color?: string;
@@ -62,9 +47,9 @@ export function Tag({
   return (
     <span
       className={cn(
-        'inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs leading-5',
+        'inline-flex max-w-full items-center gap-1 rounded-md border px-2 py-0.5 align-middle text-[12px] leading-4 font-medium [&_svg]:size-3 [&_svg]:shrink-0',
+        preset ?? (color ? 'border-transparent' : TONE_CLASS.neutral),
         !bordered && 'border-transparent',
-        preset ?? (color ? 'border-transparent' : 'border-border bg-muted text-muted-foreground'),
         className,
       )}
       style={
@@ -180,10 +165,10 @@ export function Timeline({ items, children, className, style }: TimelineProps) {
               style={{
                 backgroundColor:
                   item.color === 'red'
-                    ? '#ef4444'
+                    ? 'var(--color-error)'
                     : item.color === 'green'
-                      ? '#22c55e'
-                      : 'var(--color-text-tertiary, #a1a1aa)',
+                      ? 'var(--color-success)'
+                      : 'var(--color-text-tertiary)',
               }}
             />
             {i < list.length - 1 ? (
@@ -235,10 +220,10 @@ export function Badge({
   const display = count !== undefined && count > overflowCount ? `${overflowCount}+` : count;
 
   const statusColor: Record<string, string> = {
-    success: 'bg-green-500',
-    processing: 'bg-blue-500',
-    error: 'bg-red-500',
-    warning: 'bg-amber-500',
+    success: 'bg-[var(--color-success)]',
+    processing: 'bg-primary',
+    error: 'bg-destructive',
+    warning: 'bg-[var(--color-warning)]',
     default: 'bg-muted-foreground',
   };
 

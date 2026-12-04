@@ -22,6 +22,7 @@ export interface CardProps {
   className?: string;
   style?: CSSProperties;
   bodyStyle?: CSSProperties;
+  bodyClassName?: string;
   headStyle?: CSSProperties;
   children?: ReactNode;
   onClick?: () => void;
@@ -36,6 +37,7 @@ export function Card({
   className,
   style,
   bodyStyle,
+  bodyClassName,
   children,
   onClick,
 }: CardProps) {
@@ -54,7 +56,7 @@ export function Card({
       {(title || extra) && (
         <CardHeader
           className={cn(
-            'flex flex-row items-center justify-between gap-3 border-b border-[color:var(--color-border-light)] px-5',
+            'flex shrink-0 flex-row items-center justify-between gap-3 border-b border-[color:var(--color-border-light)] px-5',
             size === 'small' ? 'py-3' : 'py-4',
           )}
         >
@@ -69,7 +71,10 @@ export function Card({
           {extra ? <div className="flex shrink-0 items-center gap-2">{extra}</div> : null}
         </CardHeader>
       )}
-      <CardContent className={cn('px-5', size === 'small' ? 'py-3.5' : 'py-5')} style={bodyStyle}>
+      <CardContent
+        className={cn('px-5', size === 'small' ? 'py-3.5' : 'py-5', bodyClassName)}
+        style={bodyStyle}
+      >
         {children}
       </CardContent>
     </ShadcnCard>
@@ -106,6 +111,10 @@ export function SpaceBase({
       className={cn(
         'flex',
         direction === 'vertical' ? 'flex-col' : 'flex-row',
+        // antd 纵向 Space 的子项包在块级 item 里：块拉伸，文字/标签/按钮保持自身宽度靠左
+        direction === 'vertical' &&
+          align === undefined &&
+          '[&>:is(span,code,a,button,label,small,strong,img,svg)]:self-start',
         wrap && 'flex-wrap',
         className,
       )}
@@ -120,7 +129,10 @@ export function SpaceBase({
                 ? 'baseline'
                 : align === 'start'
                   ? 'flex-start'
-                  : 'center',
+                  : // antd：横向默认垂直居中；纵向不设对齐（按块拉伸）
+                    direction === 'vertical'
+                    ? undefined
+                    : 'center',
         ...style,
       }}
     >
@@ -331,8 +343,8 @@ function Text({
 }: TypographyTextProps) {
   const cls = cn(
     type === 'secondary' && 'text-muted-foreground',
-    type === 'success' && 'text-emerald-600 dark:text-emerald-400',
-    type === 'warning' && 'text-amber-600 dark:text-amber-400',
+    type === 'success' && 'text-[color:var(--color-success)]',
+    type === 'warning' && 'text-[color:var(--color-warning-text)]',
     type === 'danger' && 'text-destructive',
     strong && 'font-semibold',
     italic && 'italic',

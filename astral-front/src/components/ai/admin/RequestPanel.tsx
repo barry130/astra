@@ -44,6 +44,7 @@ import { usePerm } from '@/lib/perm';
 
 import {
   Hint,
+  ListPanel,
   JsonBlock,
   StatusTag,
   formatNumber,
@@ -64,6 +65,7 @@ export default function RequestPanel() {
         排查历史问题时请以快照为准，否则会被后来改过的配置误导。
       </Hint>
       <Tabs
+        type="card"
         items={[
           { key: 'requests', label: '请求', children: <RequestList dict={dict} /> },
           { key: 'conversations', label: '会话', children: <ConversationList dict={dict} /> },
@@ -211,10 +213,7 @@ function RequestList({ dict }: { dict: ReturnType<typeof useAiDict> }) {
       width: 160,
       render: (value: string, row: AiRequest) =>
         value ? (
-          <span
-            style={{ fontSize: 12, color: 'var(--destructive, #d4380d)' }}
-            title={row.errorSummary}
-          >
+          <span style={{ fontSize: 12, color: 'var(--destructive)' }} title={row.errorSummary}>
             {value}
           </span>
         ) : (
@@ -234,7 +233,7 @@ function RequestList({ dict }: { dict: ReturnType<typeof useAiDict> }) {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 70,
+      width: 56,
       render: (_: unknown, row: AiRequest) => (
         <Button
           size="small"
@@ -256,73 +255,69 @@ function RequestList({ dict }: { dict: ReturnType<typeof useAiDict> }) {
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-          gap: 8,
-          flexWrap: 'wrap',
-        }}
+      <ListPanel
+        title="请求"
+        count={total}
+        actions={
+          <>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={() => void load()}
+              loading={loading}
+            >
+              刷新
+            </Button>
+          </>
+        }
+        toolbar={
+          <>
+            <Select
+              size="small"
+              allowClear
+              placeholder="状态"
+              style={{ width: 140 }}
+              value={status}
+              onChange={(value) => setStatus(value)}
+              options={dict.options('ai_request_status')}
+            />
+            <Input
+              size="small"
+              allowClear
+              prefix={<SearchOutlined style={{ opacity: 0.5 }} />}
+              placeholder="请求 ID / 用户 ID"
+              style={{ width: 170 }}
+              value={addon}
+              onChange={(event) => setAddon(event.target.value)}
+              onPressEnter={() => void load(1)}
+            />
+          </>
+        }
       >
-        <Space size={8} wrap>
-          <Tag color="default">{formatNumber(total)} 条</Tag>
-          <Select
-            size="small"
-            allowClear
-            placeholder="状态"
-            style={{ width: 140 }}
-            value={status}
-            onChange={(value) => setStatus(value)}
-            options={dict.options('ai_request_status')}
-          />
-          <Input
-            size="small"
-            allowClear
-            prefix={<SearchOutlined style={{ opacity: 0.5 }} />}
-            placeholder="请求 ID / 用户 ID"
-            style={{ width: 170 }}
-            value={addon}
-            onChange={(event) => setAddon(event.target.value)}
-            onPressEnter={() => void load(1)}
-          />
-        </Space>
-        <Space size={8}>
-          <Button
-            size="small"
-            icon={<ReloadOutlined />}
-            onClick={() => void load()}
+        {loading && rows.length === 0 ? (
+          <div style={{ padding: 40, textAlign: 'center' }}>
+            <Spin />
+          </div>
+        ) : filtered.length === 0 ? (
+          <Empty description="没有匹配的请求" />
+        ) : (
+          <ResizableTable
+            resizeKey="ai-request"
+            rowKey="id"
+            columns={columns}
+            dataSource={filtered}
             loading={loading}
-          >
-            刷新
-          </Button>
-        </Space>
-      </div>
-
-      {loading && rows.length === 0 ? (
-        <div style={{ padding: 40, textAlign: 'center' }}>
-          <Spin />
-        </div>
-      ) : filtered.length === 0 ? (
-        <Empty description="没有匹配的请求" />
-      ) : (
-        <ResizableTable
-          resizeKey="ai-request"
-          rowKey="id"
-          columns={columns}
-          dataSource={filtered}
-          loading={loading}
-          pagination={{
-            current: pageNum,
-            pageSize: PAGE_SIZE,
-            total,
-            onChange: (page) => void load(page),
-            showSizeChanger: false,
-          }}
-          onRow={(row: AiRequest) => ({ onDoubleClick: () => void openDetail(row.id) })}
-        />
-      )}
+            pagination={{
+              current: pageNum,
+              pageSize: PAGE_SIZE,
+              total,
+              onChange: (page) => void load(page),
+              showSizeChanger: false,
+            }}
+            onRow={(row: AiRequest) => ({ onDoubleClick: () => void openDetail(row.id) })}
+          />
+        )}
+      </ListPanel>
 
       <Modal
         title={focus ? `请求 #${focus.request?.id}` : '请求详情'}
@@ -496,6 +491,7 @@ function RequestDetailBody({
       ) : (
         <div style={{ marginTop: 14 }}>
           <Tabs
+            type="card"
             size="small"
             items={[
               {
@@ -800,7 +796,7 @@ function ConversationList({ dict }: { dict: ReturnType<typeof useAiDict> }) {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 90,
+      width: 56,
       render: (_: unknown, row: AiConversationAudit) => (
         <Button
           size="small"
@@ -825,47 +821,45 @@ function ConversationList({ dict }: { dict: ReturnType<typeof useAiDict> }) {
           description="查看正文需要 admin:ai:conversation:content:view 权限，后端会记录每次查阅。"
         />
       )}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-        }}
+      <ListPanel
+        title="会话"
+        count={total}
+        actions={
+          <>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={() => void load()}
+              loading={loading}
+            >
+              刷新
+            </Button>
+          </>
+        }
       >
-        <Tag color="default">{formatNumber(total)} 个会话</Tag>
-        <Button
-          size="small"
-          icon={<ReloadOutlined />}
-          onClick={() => void load()}
-          loading={loading}
-        >
-          刷新
-        </Button>
-      </div>
-
-      {loading && rows.length === 0 ? (
-        <div style={{ padding: 40, textAlign: 'center' }}>
-          <Spin />
-        </div>
-      ) : rows.length === 0 ? (
-        <Empty description="还没有会话" />
-      ) : (
-        <ResizableTable
-          resizeKey="ai-conversation-audit"
-          rowKey="id"
-          columns={columns}
-          dataSource={rows}
-          loading={loading}
-          pagination={{
-            current: pageNum,
-            pageSize: PAGE_SIZE,
-            total,
-            onChange: (page) => void load(page),
-            showSizeChanger: false,
-          }}
-        />
-      )}
+        {loading && rows.length === 0 ? (
+          <div style={{ padding: 40, textAlign: 'center' }}>
+            <Spin />
+          </div>
+        ) : rows.length === 0 ? (
+          <Empty description="还没有会话" />
+        ) : (
+          <ResizableTable
+            resizeKey="ai-conversation-audit"
+            rowKey="id"
+            columns={columns}
+            dataSource={rows}
+            loading={loading}
+            pagination={{
+              current: pageNum,
+              pageSize: PAGE_SIZE,
+              total,
+              onChange: (page) => void load(page),
+              showSizeChanger: false,
+            }}
+          />
+        )}
+      </ListPanel>
 
       <Modal
         title={detail ? `会话 #${detail.row.id} · ${detail.row.title ?? ''}` : '会话正文'}

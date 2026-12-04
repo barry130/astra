@@ -73,10 +73,19 @@ export function ListCard({
   className?: string;
 }) {
   return (
-    <Card className={cn('gap-0 overflow-hidden py-0', className)}>
-      {toolbar && <div className="flex flex-wrap items-center gap-2 px-4 py-3">{toolbar}</div>}
-      <div className={cn(toolbar && 'border-border/60 border-t')}>{children}</div>
-      {footer && <div className="border-border/60 border-t px-4 py-3">{footer}</div>}
+    <Card
+      className={cn(
+        'gap-0 overflow-hidden py-0 md:flex md:min-h-0 md:flex-1 md:flex-col',
+        className,
+      )}
+    >
+      {toolbar && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 py-3">{toolbar}</div>
+      )}
+      <div className={cn('min-h-0 flex-1 overflow-auto', toolbar && 'border-border/60 border-t')}>
+        {children}
+      </div>
+      {footer && <div className="border-border/60 shrink-0 border-t px-4 py-3">{footer}</div>}
     </Card>
   );
 }
@@ -121,7 +130,7 @@ export function CmsTable({ className, ...props }: React.ComponentProps<typeof Ta
   return (
     <Table
       className={cn(
-        '[&_th]:bg-muted/40 [&_td]:py-3 [&:has([data-table-state=empty])_thead]:hidden',
+        '[&_thead]:bg-card [&_th]:bg-muted/40 [&_td]:py-3 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-[1] [&:has([data-table-state=empty])_thead]:hidden',
         className,
       )}
       {...props}

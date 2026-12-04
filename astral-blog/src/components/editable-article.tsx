@@ -335,7 +335,14 @@ function ArticleWorkbench({ kind, id, children }: Props) {
             onEscapeKeyDown={(event) => {
               // Radix owns a document-level Escape listener before textarea bubbling.
               // Body mode must exit first, never close/discard the article behind it.
-              if (savingLock.current || bodyFullscreen) event.preventDefault();
+              // Inside the markdown textarea, Escape releases Tab for keyboard navigation.
+              const target = event.target as HTMLElement | null;
+              const inMarkdownTextarea =
+                target?.tagName === 'TEXTAREA' &&
+                (target as HTMLTextAreaElement).name === 'markdown';
+              if (savingLock.current || bodyFullscreen || inMarkdownTextarea) {
+                event.preventDefault();
+              }
             }}
             onInteractOutside={(event) => event.preventDefault()}
             onCloseAutoFocus={(event) => {

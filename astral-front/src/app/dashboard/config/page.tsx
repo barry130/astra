@@ -23,6 +23,7 @@ import {
   ReloadOutlined,
   SettingOutlined,
 } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import { sequenceConfigApi, SequenceConfig } from '@/api/sequenceConfig';
 import { sequenceApi, SequenceType } from '@/api/sequence';
 import { ResizableTable } from '@/components/ResizableTable';
@@ -163,16 +164,12 @@ export default function ConfigPage() {
     {
       title: '操作',
       key: 'action',
-      width: 120,
+      width: 96,
       render: (_: unknown, r: SequenceConfig) => (
-        <Space>
-          <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(r)}>
-            编辑
-          </Button>
+        <Space size={2}>
+          <ActionIcon label="编辑" icon={<EditOutlined />} onClick={() => handleEdit(r)} />
           <Popconfirm title="确认删除此配置?" onConfirm={() => handleDelete(r.id!)}>
-            <Button type="link" danger icon={<DeleteOutlined />}>
-              删除
-            </Button>
+            <ActionIcon label="删除" icon={<DeleteOutlined />} destructive />
           </Popconfirm>
         </Space>
       ),
@@ -180,11 +177,14 @@ export default function ConfigPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="配置管理" description="管理序列生成器的配置信息" />
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <PageHeader className="shrink-0" title="配置管理" description="管理序列生成器的配置信息" />
 
-      <Card className="fade-in-up">
-        <FilterBar split>
+      <Card
+        className="fade-in-up md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
+        <FilterBar split className="shrink-0">
           <div>
             <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd} size="large">
               新建配置
@@ -210,7 +210,7 @@ export default function ConfigPage() {
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <SettingOutlined style={{ color: '#52525b' }} />
+            <SettingOutlined style={{ color: 'var(--color-text-secondary)' }} />
             <span>{editingId ? '编辑配置' : '新建配置'}</span>
           </div>
         }

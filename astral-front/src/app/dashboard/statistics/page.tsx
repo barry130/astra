@@ -10,12 +10,12 @@ import {
   Spin,
   Tabs,
   Tag,
-  Button,
   Drawer,
   Space,
   Typography,
 } from '@/components/antd-compat';
 import dynamic from 'next/dynamic';
+import { CHART_COLORS } from '@/lib/chart-colors';
 // echarts 体积大且本页非首屏，改为客户端动态加载（ssr: false 只允许在客户端组件中使用，本文件有 'use client'）
 const ReactECharts = dynamic(() => import('echarts-for-react'), {
   ssr: false,
@@ -38,6 +38,8 @@ import { fetchDictOptions, dictLabel, dictColor, DictOption } from '@/api/dict';
 import { StatFilterBar, useVersionOptions, UT_ALL, type Option } from './StatFilterBar';
 import { PageHeader } from '@/components/page-header';
 import { StatCard, ratioTone } from '@/components/stat-card';
+import { ActionIcon } from '@/components/action-icon';
+import { ListTree } from 'lucide-react';
 
 const { Text } = Typography;
 
@@ -93,22 +95,25 @@ export default function StatisticsPage() {
   }, []);
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="数据统计" description="设备、接口与错误维度的访问趋势与明细统计" />
-      <Card>
-        <Tabs
-          defaultActiveKey="device"
-          items={[
-            { key: 'device', label: '设备统计', children: <DeviceTab utOptions={utOptions} /> },
-            { key: 'api', label: '接口统计', children: <ApiTab utOptions={utOptions} /> },
-            {
-              key: 'error',
-              label: '错误统计',
-              children: <ErrorTab utOptions={utOptions} sourceOptions={sourceOptions} />,
-            },
-          ]}
-        />
-      </Card>
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
+      <PageHeader
+        className="shrink-0"
+        title="数据统计"
+        description="设备、接口与错误维度的访问趋势与明细统计"
+      />
+      <Tabs
+        fillHeight
+        defaultActiveKey="device"
+        items={[
+          { key: 'device', label: '设备统计', children: <DeviceTab utOptions={utOptions} /> },
+          { key: 'api', label: '接口统计', children: <ApiTab utOptions={utOptions} /> },
+          {
+            key: 'error',
+            label: '错误统计',
+            children: <ErrorTab utOptions={utOptions} sourceOptions={sourceOptions} />,
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -206,7 +211,7 @@ function DeviceTab({ utOptions }: { utOptions: Option[] }) {
         type: 'line',
         smooth: true,
         data: trend?.today ?? [],
-        itemStyle: { color: '#0b8f62' },
+        itemStyle: { color: CHART_COLORS.brand },
         areaStyle: { opacity: 0.08 },
       },
       {
@@ -214,65 +219,69 @@ function DeviceTab({ utOptions }: { utOptions: Option[] }) {
         type: 'line',
         smooth: true,
         data: trend?.yesterday ?? [],
-        itemStyle: { color: '#91cc75' },
+        itemStyle: { color: CHART_COLORS.neutral },
       },
     ],
   };
 
   return (
     <Spin spinning={loading}>
-      <StatFilterBar
-        date={date}
-        onDateChange={setDate}
-        ut={ut}
-        onUtChange={handleUtChange}
-        version={version}
-        onVersionChange={setVersion}
-        utOptions={utOptions}
-        versionOptions={versionOptions}
-        versionLoading={versionLoading}
-        onRefresh={() => {
-          void fetchData();
-        }}
-      />
+      <div className="shrink-0">
+        <StatFilterBar
+          date={date}
+          onDateChange={setDate}
+          ut={ut}
+          onUtChange={handleUtChange}
+          version={version}
+          onVersionChange={setVersion}
+          utOptions={utOptions}
+          versionOptions={versionOptions}
+          versionLoading={versionLoading}
+          onRefresh={() => {
+            void fetchData();
+          }}
+        />
+      </div>
 
-      <Row gutter={[12, 12]}>
-        {rows.map((r) => (
-          <Col key={r.key} xs={12} sm={12} md={8} xl={6}>
-            <StatCard
-              size="compact"
-              label={r.label}
-              value={
-                r.fmtFn ? r.fmtFn(today?.[r.field] as number) : fmt(today?.[r.field] as number)
-              }
-              sub={
-                <>
-                  昨日{' '}
-                  {r.fmtFn
-                    ? r.fmtFn(yesterday?.[r.field] as number)
-                    : fmt(yesterday?.[r.field] as number)}{' '}
-                  {diffText(today?.[r.field] as number, yesterday?.[r.field] as number)}
-                </>
-              }
+      <div className="md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-1">
+        <Row gutter={[12, 12]}>
+          {rows.map((r) => (
+            <Col key={r.key} xs={12} sm={12} md={8} xl={6}>
+              <StatCard
+                size="compact"
+                label={r.label}
+                value={
+                  r.fmtFn ? r.fmtFn(today?.[r.field] as number) : fmt(today?.[r.field] as number)
+                }
+                sub={
+                  <>
+                    昨日{' '}
+                    {r.fmtFn
+                      ? r.fmtFn(yesterday?.[r.field] as number)
+                      : fmt(yesterday?.[r.field] as number)}{' '}
+                    {diffText(today?.[r.field] as number, yesterday?.[r.field] as number)}
+                  </>
+                }
+              />
+            </Col>
+          ))}
+        </Row>
+
+        <Card size="small" style={{ marginTop: 16 }} title={null}>
+          <Space style={{ marginBottom: 8 }}>
+            <Text>趋势指标</Text>
+            <Select
+              value={metric}
+              onChange={setMetric}
+              style={{ width: 150 }}
+              options={METRIC_OPTIONS}
             />
-          </Col>
-        ))}
-      </Row>
-
-      <Card size="small" style={{ marginTop: 16 }} title={null}>
-        <Space style={{ marginBottom: 8 }}>
-          <Text>趋势指标</Text>
-          <Select
-            value={metric}
-            onChange={setMetric}
-            style={{ width: 150 }}
-            options={METRIC_OPTIONS}
-          />
-        </Space>
-        <div className="chart-box" style={{ height: 340 }}>
-          <ReactECharts option={trendOption} notMerge autoResize style={{ height: '100%' }} />
-        </div>
-      </Card>
+          </Space>
+          <div className="chart-box" style={{ height: 340 }}>
+            <ReactECharts option={trendOption} notMerge autoResize style={{ height: '100%' }} />
+          </div>
+        </Card>
+      </div>
     </Spin>
   );
 }
@@ -380,7 +389,7 @@ function ApiTab({ utOptions }: { utOptions: Option[] }) {
       {
         data: topData.slice(0, 10).map((i) => i.callCount || 0),
         type: 'bar',
-        itemStyle: { color: '#0b8f62', borderRadius: [6, 6, 0, 0] },
+        itemStyle: { color: CHART_COLORS.brand, borderRadius: [4, 4, 0, 0] },
       },
     ],
   };
@@ -393,8 +402,8 @@ function ApiTab({ utOptions }: { utOptions: Option[] }) {
         type: 'pie',
         radius: ['40%', '70%'],
         data: [
-          { value: totalSuccess, name: '成功', itemStyle: { color: '#10a06a' } },
-          { value: totalFailure, name: '失败', itemStyle: { color: '#ff4d4f' } },
+          { value: totalSuccess, name: '成功', itemStyle: { color: CHART_COLORS.success } },
+          { value: totalFailure, name: '失败', itemStyle: { color: CHART_COLORS.danger } },
         ],
       },
     ],
@@ -402,72 +411,80 @@ function ApiTab({ utOptions }: { utOptions: Option[] }) {
 
   return (
     <Spin spinning={loading}>
-      <StatFilterBar
-        date={date}
-        onDateChange={setDate}
-        ut={ut}
-        onUtChange={handleUtChange}
-        version={version}
-        onVersionChange={setVersion}
-        utOptions={utOptions}
-        versionOptions={versionOptions}
-        versionLoading={versionLoading}
-        onRefresh={() => {
-          void fetchData();
-        }}
-        extra={
-          <Select
-            value={limit}
-            onChange={setLimit}
-            style={{ width: 120 }}
-            options={[10, 20, 50].map((n) => ({ value: n, label: `Top ${n}` }))}
-          />
-        }
-      />
-
-      <Row gutter={12} style={{ marginBottom: 16 }}>
-        <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
-          <StatCard size="compact" label="总调用次数" value={fmt(totalCalls)} />
-        </Col>
-        <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
-          <StatCard size="compact" label="成功次数" value={fmt(totalSuccess)} tone="success" />
-        </Col>
-        <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
-          <StatCard
-            size="compact"
-            label="成功率"
-            value={`${successRate}%`}
-            tone={ratioTone(Number(successRate) || 0, 99, 95)}
-          />
-        </Col>
-      </Row>
-
-      <div style={{ marginBottom: 16 }}>
-        <ResizableTable<ApiTopItem>
-          rowKey={(r) => `${r.apiMethod}-${r.apiPath}`}
-          columns={columns}
-          dataSource={topData}
-          pagination={false}
-          size="small"
-          scroll={{ x: 'max-content' }}
+      <div className="shrink-0">
+        <StatFilterBar
+          date={date}
+          onDateChange={setDate}
+          ut={ut}
+          onUtChange={handleUtChange}
+          version={version}
+          onVersionChange={setVersion}
+          utOptions={utOptions}
+          versionOptions={versionOptions}
+          versionLoading={versionLoading}
+          onRefresh={() => {
+            void fetchData();
+          }}
+          extra={
+            <Select
+              value={limit}
+              onChange={setLimit}
+              style={{ width: 120 }}
+              options={[10, 20, 50].map((n) => ({ value: n, label: `Top ${n}` }))}
+            />
+          }
         />
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          Top {limit} 接口（数据量由「条数」下拉控制），当日全部接口共 {fmt(totalCalls)} 次调用
-        </Text>
       </div>
 
-      <Row gutter={12}>
-        <Col xs={{ span: 24 }} lg={{ span: 14 }}>
-          <div className="chart-box" style={{ height: 320 }}>
-            <ReactECharts option={barOption} notMerge autoResize style={{ height: '100%' }} />
-          </div>
-        </Col>
-        <Col xs={{ span: 24 }} lg={{ span: 10 }}>
-          <div className="chart-box" style={{ height: 320 }}>
-            <ReactECharts option={pieOption} notMerge autoResize style={{ height: '100%' }} />
-          </div>
-        </Col>
-      </Row>
+      <div className="md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-1">
+        <Row gutter={12} style={{ marginBottom: 16 }}>
+          <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
+            <StatCard size="compact" label="总调用次数" value={fmt(totalCalls)} />
+          </Col>
+          <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
+            <StatCard size="compact" label="成功次数" value={fmt(totalSuccess)} tone="success" />
+          </Col>
+          <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
+            <StatCard
+              size="compact"
+              label="成功率"
+              value={`${successRate}%`}
+              tone={ratioTone(Number(successRate) || 0, 99, 95)}
+            />
+          </Col>
+        </Row>
+
+        <Card className="mb-4">
+          <ResizableTable<ApiTopItem>
+            rowKey={(r) => `${r.apiMethod}-${r.apiPath}`}
+            columns={columns}
+            dataSource={topData}
+            pagination={false}
+            size="small"
+            scroll={{ x: 'max-content' }}
+          />
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            Top {limit} 接口（数据量由「条数」下拉控制），当日全部接口共 {fmt(totalCalls)} 次调用
+          </Text>
+        </Card>
+
+        <Row gutter={[12, 12]}>
+          <Col xs={{ span: 24 }} lg={{ span: 14 }}>
+            <Card>
+              <div className="chart-box" style={{ height: 320 }}>
+                <ReactECharts option={barOption} notMerge autoResize style={{ height: '100%' }} />
+              </div>
+            </Card>
+          </Col>
+          <Col xs={{ span: 24 }} lg={{ span: 10 }}>
+            <Card>
+              <div className="chart-box" style={{ height: 320 }}>
+                <ReactECharts option={pieOption} notMerge autoResize style={{ height: '100%' }} />
+              </div>
+            </Card>
+          </Col>
+        </Row>
+      </div>
     </Spin>
   );
 }
@@ -567,11 +584,13 @@ function ErrorTab({
       },
       {
         title: '操作',
-        width: 90,
+        width: 64,
         render: (_: unknown, r: ErrorSummaryItem) => (
-          <Button type="link" size="small" onClick={() => openDetail(r.fingerprint)}>
-            明细
-          </Button>
+          <ActionIcon
+            label="查看明细"
+            icon={<ListTree className="size-4" />}
+            onClick={() => openDetail(r.fingerprint)}
+          />
         ),
       },
     ],
@@ -580,52 +599,59 @@ function ErrorTab({
 
   return (
     <Spin spinning={loading}>
-      <StatFilterBar
-        date={date}
-        onDateChange={setDate}
-        ut={ut}
-        onUtChange={handleUtChange}
-        version={version}
-        onVersionChange={setVersion}
-        utOptions={utOptions}
-        versionOptions={versionOptions}
-        versionLoading={versionLoading}
-        onRefresh={() => {
-          void fetchSummary(summaryPage, summaryPageSize);
-        }}
-        extra={
-          <Select
-            value={source}
-            onChange={(v) => setSource(v ? String(v) : '')}
-            style={{ width: 140 }}
-            allowClear
-            placeholder="全部来源"
-            options={sourceOptions.map((o) => ({ value: o.value, label: o.label }))}
-          />
-        }
-      />
+      <div className="shrink-0">
+        <StatFilterBar
+          date={date}
+          onDateChange={setDate}
+          ut={ut}
+          onUtChange={handleUtChange}
+          version={version}
+          onVersionChange={setVersion}
+          utOptions={utOptions}
+          versionOptions={versionOptions}
+          versionLoading={versionLoading}
+          onRefresh={() => {
+            void fetchSummary(summaryPage, summaryPageSize);
+          }}
+          extra={
+            <Select
+              value={source}
+              onChange={(v) => setSource(v ? String(v) : '')}
+              style={{ width: 140 }}
+              allowClear
+              placeholder="全部来源"
+              options={sourceOptions.map((o) => ({ value: o.value, label: o.label }))}
+            />
+          }
+        />
+      </div>
 
-      <ResizableTable<ErrorSummaryItem>
-        rowKey="fingerprint"
-        columns={columns}
-        dataSource={summary}
-        pagination={{
-          current: summaryPage,
-          pageSize: summaryPageSize,
-          total: summaryTotal,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          pageSizeOptions: ['5', '10', '20', '50', '100'],
-          showTotal: (t) => `共 ${t} 组`,
-          onChange: (p, ps) => {
-            setSummaryPage(p);
-            setSummaryPageSize(ps);
-            void fetchSummary(p, ps);
-          },
-        }}
-        size="small"
-        scroll={{ x: 'max-content' }}
-      />
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
+        <ResizableTable<ErrorSummaryItem>
+          rowKey="fingerprint"
+          columns={columns}
+          dataSource={summary}
+          pagination={{
+            current: summaryPage,
+            pageSize: summaryPageSize,
+            total: summaryTotal,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            pageSizeOptions: ['5', '10', '20', '50', '100'],
+            showTotal: (t) => `共 ${t} 组`,
+            onChange: (p, ps) => {
+              setSummaryPage(p);
+              setSummaryPageSize(ps);
+              void fetchSummary(p, ps);
+            },
+          }}
+          size="small"
+          scroll={{ x: 'max-content' }}
+        />
+      </Card>
 
       <ErrorDetailDrawer
         open={drawerOpen}

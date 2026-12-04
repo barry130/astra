@@ -57,7 +57,7 @@ export function TrendBadge({
     <span
       className={cn(
         'inline-flex items-center gap-1 text-xs tabular-nums',
-        positive ? 'text-emerald-600' : 'text-destructive',
+        positive ? 'text-[color:var(--color-success)]' : 'text-destructive',
         className,
       )}
     >

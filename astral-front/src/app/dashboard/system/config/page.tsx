@@ -17,6 +17,7 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@/components/antd-compat/icons';
 import { configApi, configPayload, type ConfigWrite, type SysConfig } from '@/api/system-admin';
 import { AdminLoadNotice } from '@/components/admin/AdminLoadNotice';
+import { ActionIcon } from '@/components/action-icon';
 import { useAdminLoader, useAdminMutation, useAdminQuery } from '@/components/admin/use-admin-task';
 import { requireAdminSuccess } from '@/components/admin/admin-task';
 import {
@@ -184,27 +185,23 @@ export default function ConfigPage() {
     {
       title: '操作',
       key: 'action',
-      width: 140,
+      width: 96,
       render: (_: unknown, r: SysConfig) => (
-        <Space>
+        <Space size={2}>
           {/* 内置配置不允许编辑和删除 */}
-          <Button
-            type="link"
+          <ActionIcon
+            label="编辑"
             icon={<EditOutlined />}
             onClick={() => handleEdit(r)}
             disabled={!canEdit || r.configType === 1}
-          >
-            编辑
-          </Button>
+          />
           <Popconfirm title="确认删除?" disabled={!canEdit} onConfirm={() => handleDelete(r.id)}>
-            <Button
-              type="link"
-              danger
+            <ActionIcon
+              label="删除"
               icon={<DeleteOutlined />}
+              destructive
               disabled={!canEdit || r.configType === 1}
-            >
-              删除
-            </Button>
+            />
           </Popconfirm>
         </Space>
       ),
@@ -212,10 +209,13 @@ export default function ConfigPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="系统配置" description="系统级参数项与取值的维护" />
-      <Card>
-        <FilterBar split>
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <PageHeader className="shrink-0" title="系统配置" description="系统级参数项与取值的维护" />
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
+        <FilterBar split className="shrink-0">
           <Input.Search
             placeholder="搜索配置名称"
             allowClear

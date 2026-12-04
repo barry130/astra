@@ -8,6 +8,7 @@ import { MoreHorizontal, Download, Pencil, Plus, SquarePen } from 'lucide-react'
 import { cmsApi, cmsDictOptions, downloadCmsExport, loadCmsDicts, CmsWikiPage } from '@/api/cms';
 import { usePerm } from '@/lib/perm';
 import { Button } from '@/components/ui/button';
+import { ActionIcon } from '@/components/action-icon';
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   DropdownMenu,
@@ -92,8 +93,9 @@ export default function CmsWikiListPage() {
   const tree = flattenTree(pages);
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="Wiki 页面"
         description="树形组织的知识库页面，支持父子层级与发布状态；正文使用 Markdown"
         actions={
@@ -174,12 +176,11 @@ export default function CmsWikiListPage() {
                   <TableCell>
                     {canEdit && (
                       <div className="flex items-center justify-end gap-0.5">
-                        <Button asChild variant="ghost" size="sm" className="h-8 gap-1 px-2">
-                          <Link href={`/dashboard/cms/page/${node.id}`}>
-                            <Pencil className="size-3.5" />
-                            编辑
-                          </Link>
-                        </Button>
+                        <ActionIcon
+                          label="编辑"
+                          href={`/dashboard/cms/page/${node.id}`}
+                          icon={<Pencil className="size-4" />}
+                        />
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button

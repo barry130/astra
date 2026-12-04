@@ -311,7 +311,6 @@ export default function DashboardPage() {
   return (
     <div className="dashboard-overview space-y-5">
       <PageHeader
-        eyebrow="工作台 / 系统概览"
         title="运行概览"
         description="优先关注主机与依赖健康，再查看业务流量和运行时明细。"
         actions={
@@ -328,47 +327,46 @@ export default function DashboardPage() {
         }
       />
 
-      {/* 主工作区：健康结论 + 三项主机资源 + 接口质量，不再使用等权 KPI 卡阵。 */}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(340px,0.75fr)]">
+      {/* 主工作区：通栏健康结论与三项主机资源；下一行接口质量与今日业务并排。 */}
+      <div className="grid gap-5 xl:grid-cols-3">
         <section
           aria-labelledby="system-health-title"
-          className="rounded-[14px] border border-[color:var(--color-nav-border)] bg-[var(--color-nav-bg)] p-5 text-[color:var(--color-nav-text)] shadow-[var(--shadow-md)] sm:p-7"
+          className="bg-card rounded-xl border border-[color:var(--color-border)] p-6 shadow-[var(--shadow-xs)] sm:p-8 xl:col-span-3"
         >
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-xl">
-              <div className="flex items-center gap-2 text-xs text-[color:var(--color-nav-muted)]">
+              <div className="text-muted-foreground flex items-center gap-2 text-xs">
                 <span
                   className={cn(
                     'size-2 rounded-full',
-                    health.tone === 'muted' && 'bg-[var(--color-nav-muted)]',
-                    health.tone === 'normal' && 'bg-[#62c5a5]',
-                    health.tone === 'warning' && 'bg-[#e2ad55]',
-                    health.tone === 'danger' && 'bg-[#df6b6b]',
+                    health.tone === 'muted' && 'bg-[var(--color-text-tertiary)]',
+                    health.tone === 'normal' && 'bg-[var(--color-success)]',
+                    health.tone === 'warning' && 'bg-[var(--color-warning)]',
+                    health.tone === 'danger' && 'bg-[var(--color-error)]',
                   )}
                 />
                 系统健康
               </div>
               <h2
                 id="system-health-title"
-                className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.035em] sm:text-[32px]"
+                className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.01em] sm:text-[36px]"
               >
                 {health.label}
               </h2>
-              <p className="mt-3 text-[13px] leading-6 text-[color:var(--color-nav-muted)]">
+              <p className="text-muted-foreground mt-3 text-[13.5px] leading-6">
                 {health.description}
               </p>
             </div>
-            <div className="shrink-0 border-l-2 border-[color:var(--color-nav-border)] pl-4 sm:text-right">
-              <p className="text-[11px] text-[color:var(--color-nav-muted)]">系统运行时间</p>
-              <p className="mt-1.5 text-sm font-medium tabular-nums">
+            <div className="shrink-0 border-l border-[color:var(--color-border)] pl-5 sm:text-right">
+              <p className="text-muted-foreground text-[11px]">系统运行时间</p>
+              <p className="mt-1.5 text-base font-semibold tabular-nums">
                 {data ? formatUptime(system?.uptime ?? 0) : '—'}
               </p>
             </div>
           </div>
 
-          <div className="mt-7 grid gap-6 border-t border-[color:var(--color-nav-border)] pt-6 sm:grid-cols-3 sm:gap-0">
+          <div className="mt-8 grid gap-6 border-t border-[color:var(--color-border-light)] pt-7 sm:grid-cols-3 sm:gap-0">
             <ResourceMeter
-              inverted
               label="CPU 使用率"
               value={cpuUsage == null ? '—' : `${cpuUsage.toFixed(1)}%`}
               percent={cpuUsage ?? undefined}
@@ -378,7 +376,6 @@ export default function DashboardPage() {
               className="sm:pr-6"
             />
             <ResourceMeter
-              inverted
               label="主机内存使用率"
               value={memoryUsage == null ? '—' : `${memoryUsage.toFixed(1)}%`}
               percent={memoryUsage ?? undefined}
@@ -389,17 +386,16 @@ export default function DashboardPage() {
               }
               series={series.mem}
               tone={memoryTone}
-              className="border-t border-[color:var(--color-nav-border)] pt-6 sm:border-t-0 sm:border-l sm:px-6 sm:pt-0"
+              className="border-t border-[color:var(--color-border-light)] pt-6 sm:border-t-0 sm:border-l sm:px-6 sm:pt-0"
             />
             <ResourceMeter
-              inverted
               label="磁盘使用率"
               value={diskUsage == null ? '—' : `${diskUsage.toFixed(1)}%`}
               percent={diskUsage ?? undefined}
               detail={diskUsage == null ? '磁盘采样不可用' : '告警阈值 75% / 90%'}
               series={series.disk}
               tone={diskTone}
-              className="border-t border-[color:var(--color-nav-border)] pt-6 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
+              className="border-t border-[color:var(--color-border-light)] pt-6 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
             />
           </div>
         </section>
@@ -421,7 +417,7 @@ export default function DashboardPage() {
                 <p className="text-muted-foreground text-xs">调用成功率</p>
                 <p
                   className={cn(
-                    'mt-2 text-[40px] leading-none font-semibold tracking-[-0.045em] tabular-nums',
+                    'mt-2 text-[40px] leading-none font-semibold tracking-[-0.03em] tabular-nums',
                     STAT_TONE_TEXT[rateTone],
                   )}
                 >
@@ -472,58 +468,59 @@ export default function DashboardPage() {
             <Sparkline values={series.req} width={104} height={34} className="text-primary" />
           </div>
         </SectionCard>
-      </div>
 
-      {/* 今日业务：一条完整数据带，环比与指标保持同一阅读路径。 */}
-      <SectionCard
-        title="今日业务"
-        description="与昨日同口径数据对比；错误次数按下降为正向变化。"
-        actions={
-          <span className="text-muted-foreground text-xs">
-            {today?.date || new Date().toLocaleDateString('zh-CN')}
-          </span>
-        }
-        contentClassName="px-0"
-      >
-        <div className="grid grid-cols-2 gap-px border-t border-[color:var(--color-border-light)] bg-[var(--color-border-light)] md:grid-cols-3 xl:grid-cols-6">
-          <OverviewItem
-            label="页面访问（PV）"
-            value={number(today?.pv)}
-            current={today?.pv}
-            previous={yesterday?.pv}
-          />
-          <OverviewItem
-            label="访问次数"
-            value={number(today?.visits)}
-            current={today?.visits}
-            previous={yesterday?.visits}
-          />
-          <OverviewItem
-            label="活跃设备"
-            value={number(today?.activeDevices)}
-            current={today?.activeDevices}
-            previous={yesterday?.activeDevices}
-          />
-          <OverviewItem
-            label="新增设备"
-            value={number(today?.newDevices)}
-            current={today?.newDevices}
-            previous={yesterday?.newDevices}
-          />
-          <OverviewItem
-            label="错误次数"
-            value={number(today?.errorCount)}
-            current={today?.errorCount}
-            previous={yesterday?.errorCount}
-            invert
-          />
-          <OverviewItem
-            label="序列配置"
-            value={number(business?.configCount)}
-            footnote={data ? `累计设备 ${formatNumber(today?.totalDevices)}` : '等待采样'}
-          />
-        </div>
-      </SectionCard>
+        {/* 今日业务：与接口质量并排，六项指标排成 3 × 2 的数据格。 */}
+        <SectionCard
+          title="今日业务"
+          description="与昨日同口径数据对比；错误次数按下降为正向变化。"
+          actions={
+            <span className="text-muted-foreground text-xs">
+              {today?.date || new Date().toLocaleDateString('zh-CN')}
+            </span>
+          }
+          className="min-w-0 xl:col-span-2"
+          contentClassName="flex-1 px-0"
+        >
+          <div className="grid h-full auto-rows-fr grid-cols-2 gap-px border-t border-[color:var(--color-border-light)] bg-[var(--color-border-light)] md:grid-cols-3">
+            <OverviewItem
+              label="页面访问（PV）"
+              value={number(today?.pv)}
+              current={today?.pv}
+              previous={yesterday?.pv}
+            />
+            <OverviewItem
+              label="访问次数"
+              value={number(today?.visits)}
+              current={today?.visits}
+              previous={yesterday?.visits}
+            />
+            <OverviewItem
+              label="活跃设备"
+              value={number(today?.activeDevices)}
+              current={today?.activeDevices}
+              previous={yesterday?.activeDevices}
+            />
+            <OverviewItem
+              label="新增设备"
+              value={number(today?.newDevices)}
+              current={today?.newDevices}
+              previous={yesterday?.newDevices}
+            />
+            <OverviewItem
+              label="错误次数"
+              value={number(today?.errorCount)}
+              current={today?.errorCount}
+              previous={yesterday?.errorCount}
+              invert
+            />
+            <OverviewItem
+              label="序列配置"
+              value={number(business?.configCount)}
+              footnote={data ? `累计设备 ${formatNumber(today?.totalDevices)}` : '等待采样'}
+            />
+          </div>
+        </SectionCard>
+      </div>
 
       {/* 次级监控：JVM 为主，环境信息为辅，宽度不再等分。 */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(300px,0.75fr)]">
@@ -642,10 +639,18 @@ export default function DashboardPage() {
               </h3>
               <StatusBadge available={redis?.available} pending={!data} />
             </div>
-            <p className="text-muted-foreground mt-2 truncate text-xs">
-              {data
-                ? `${redis?.version ? `v${redis.version}` : '—'}${redis?.mode ? ` · ${redis.mode}` : ''}${redis?.databaseIndex !== null && redis?.databaseIndex !== undefined ? ` · DB ${redis.databaseIndex}` : ''}`
-                : '等待依赖探测'}
+            <p className="text-muted-foreground mt-2 flex gap-x-3 overflow-hidden text-xs whitespace-nowrap">
+              {data ? (
+                <>
+                  <span>{redis?.version ? `v${redis.version}` : '—'}</span>
+                  {redis?.mode && <span>{redis.mode}</span>}
+                  {redis?.databaseIndex !== null && redis?.databaseIndex !== undefined && (
+                    <span>DB {redis.databaseIndex}</span>
+                  )}
+                </>
+              ) : (
+                '等待依赖探测'
+              )}
             </p>
 
             <div className="mt-6 rounded-lg bg-[var(--color-bg-tint)] p-4">
@@ -678,10 +683,9 @@ export default function DashboardPage() {
               <InfoRow label="Key / 客户端">
                 {number(redis?.totalKeys)} / {number(redis?.connectedClients)}
               </InfoRow>
-              <InfoRow label="命令 / 碎片率 / 探测">
-                {number(redis?.instantaneousOpsPerSec)} 每秒 · {redis?.memFragmentationRatio ?? '—'}{' '}
-                · {formatMs(redis?.pingMs)}
-              </InfoRow>
+              <InfoRow label="每秒命令">{number(redis?.instantaneousOpsPerSec)}</InfoRow>
+              <InfoRow label="内存碎片率">{redis?.memFragmentationRatio ?? '—'}</InfoRow>
+              <InfoRow label="探测耗时">{formatMs(redis?.pingMs)}</InfoRow>
             </InfoList>
           </section>
         </div>

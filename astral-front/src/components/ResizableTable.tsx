@@ -41,6 +41,8 @@ const MOBILE_QUERY = '(max-width: 768px)';
 const CARD_MIN_COLS = 5;
 /** 拖拽列宽下限：再窄内容会截到无法辨认 */
 const MIN_COL_WIDTH = 72;
+/** 操作列下限：右侧列设置浮层占 44px，低于该宽度表头「操作」会被裁掉 */
+const ACTION_MIN_WIDTH = 96;
 /** 自动估算列宽上限：避免单列吞掉整行 */
 const MAX_AUTO_WIDTH = 340;
 /** 可见列数达到该值时才显示「列设置」按钮，避免窄表多出一个无关入口 */
@@ -93,7 +95,7 @@ interface ResizableTableProps<T> {
 /** 表头文案 → 默认列宽（命中关键词给固定宽度，否则按字宽估算） */
 const HEADER_WIDTH_RULES: Array<[RegExp, number]> = [
   [/(时间|日期|datetime)/, 176],
-  [/(操作|action)/i, 184],
+  [/(操作|action)/i, 124],
   [/(md5|sha|hash|校验)/i, 140],
   [/(编号|id|端口|port|大小|数量|版本|序号|天数)/i, 104],
   [/(状态|类型|标签|角色|权限|渠道|分类|级别|平台|模式|方式|来源)/, 112],
@@ -112,9 +114,9 @@ const estimateWidth = (title: unknown): number => {
   return Math.max(96, Math.min(Math.round(w), MAX_AUTO_WIDTH));
 };
 
-/** 操作列识别：固定 key 为 action，或表头文案含「操作」 */
+/** 操作列识别：固定 key 为 action，或表头文案恰为「操作」 */
 const isActionCol = <T,>(col: DataTableColumn<T>): boolean =>
-  col.key === 'action' || /操作|action/i.test(columnTitleText(col));
+  col.key === 'action' || columnTitleText(col).trim() === '操作';
 
 /**
  * 为实例派生独一无二的存储后缀：`base#<列数>:<列签名哈希>`。
@@ -278,8 +280,9 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
   const effectiveWidths = useMemo(() => {
     const result: Record<ColumnKey, number> = {};
     colsWithKey.forEach(({ col, key }) => {
-      result[key] =
+      const width =
         widths[key] ?? (typeof col.width === 'number' ? col.width : estimateWidth(col.title));
+      result[key] = isActionCol(col) ? Math.max(width, ACTION_MIN_WIDTH) : width;
     });
     return result;
   }, [colsWithKey, widths]);
@@ -339,6 +342,7 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
   const resolvedColumns = useMemo<Array<DataTableColumn<T>>>(() => {
     return visibleCols.map(({ col, key }) => {
       const title = col.title as React.ReactNode;
+      const action = isActionCol(col);
       const titleNode: React.ReactNode = resizable ? (
         <span className="rt-th-title">
           {title}
@@ -367,7 +371,7 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
           const cell = col.onCell?.(record, index);
           return {
             ...cell,
-            className: `${cell?.className ?? ''}${isActionCol(col) ? ' rt-actions' : ''}`,
+            className: `${cell?.className ?? ''}${action ? ' rt-actions' : ''}`,
           };
         },
       };
@@ -445,7 +449,18 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
     </div>
   );
 
-  const wrapperClass = `rt-table rt-table--${mode}${className ? ` ${className}` : ''}`;
+  // 桌面表格的「列设置」收进表头行最右端（rt-table--cols，见 globals.css），不再单独占一行
+  const hasColsSetting = visibleCols.length >= COLS_SETTING_MIN;
+  const wrapperClass = [
+    'rt-table',
+    `rt-table--${mode}`,
+    hasColsSetting && mode !== 'card' ? 'rt-table--cols' : '',
+    size === 'small' ? 'rt-table--sm' : '',
+    'flex min-h-0 flex-1 flex-col',
+    className ?? '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   if (!isLoading && !dataSource?.length) {
     return (
@@ -469,7 +484,11 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
           <div className="rt-toolbar">
             <Popover>
               <PopoverTrigger asChild>
-                <Button size="sm" variant="ghost" className="rounded-full text-[12.5px]">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="rounded-md text-[12.5px] text-[color:var(--color-text-tertiary)]"
+                >
                   <SlidersHorizontal className="size-3.5" />
                   列设置
                 </Button>
@@ -496,12 +515,13 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
           <Popover>
             <PopoverTrigger asChild>
               <Button
-                size="sm"
+                size="icon"
                 variant="ghost"
-                className="rounded-full text-[12.5px] text-[color:var(--color-text-tertiary)]"
+                className="size-7 rounded-md text-[color:var(--color-text-tertiary)]"
+                aria-label="列设置"
+                title="列设置"
               >
                 <SlidersHorizontal className="size-3.5" />
-                列设置
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end">{colSettingsPanel}</PopoverContent>

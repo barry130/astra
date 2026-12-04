@@ -452,7 +452,7 @@ export default function ServerSideUpload({ canUpload = true }: { canUpload?: boo
           <div className="mt-3" aria-live="polite">
             {stage === 'done' && (
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <CheckCircle2 className="size-4 text-emerald-600" />
+                <CheckCircle2 className="size-4 text-[color:var(--color-success)]" />
                 <span>上传完成（state={opStatus?.state || 'COMMITTED'}）</span>
                 {opStatus?.publicId && (
                   <>
@@ -480,7 +480,7 @@ export default function ServerSideUpload({ canUpload = true }: { canUpload?: boo
             {stage === 'unknown' && (
               <div role="alert" className="space-y-1 text-sm">
                 <p className="flex items-start gap-2 font-medium">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[color:var(--color-warning)]" />
                   结果未知，请查询原操作
                 </p>
                 <p className="text-muted-foreground text-xs">

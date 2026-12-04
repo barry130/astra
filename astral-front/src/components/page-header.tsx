@@ -33,27 +33,23 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        'flex flex-wrap items-start justify-between gap-x-6 gap-y-3',
-        children && 'pb-1',
-        className,
-      )}
-    >
-      <div className="min-w-0 space-y-1.5">
+    <div className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-2', className)}>
+      <div className="min-w-0 space-y-1">
         {eyebrow ? (
           <div className="text-xs font-medium text-[color:var(--color-text-tertiary)]">
             {eyebrow}
           </div>
         ) : null}
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.035em] text-[color:var(--color-text)]">
-          {title}
-        </h1>
-        {description ? (
-          <p className="max-w-3xl text-[13.5px] leading-relaxed text-[color:var(--color-text-tertiary)]">
-            {description}
-          </p>
-        ) : null}
+        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <h1 className="text-[18px] leading-snug font-semibold tracking-[0.005em] text-[color:var(--color-text)] sm:text-[20px]">
+            {title}
+          </h1>
+          {description ? (
+            <p className="hidden max-w-3xl text-[12.5px] leading-snug text-[color:var(--color-text-tertiary)] sm:block">
+              {description}
+            </p>
+          ) : null}
+        </div>
         {children}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}

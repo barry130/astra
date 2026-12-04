@@ -38,6 +38,7 @@ import { ResizableTable } from '@/components/ResizableTable';
 import { PageHeader } from '@/components/page-header';
 import { FilterBar } from '@/components/filter-bar';
 import { AdminLoadNotice } from '@/components/admin/AdminLoadNotice';
+import { ActionIcon } from '@/components/action-icon';
 import { useAdminLoader } from '@/components/admin/use-admin-task';
 import { requireAdminSuccess } from '@/components/admin/admin-task';
 
@@ -417,28 +418,29 @@ export default function SequencePage() {
       {
         title: '操作',
         key: 'action',
-        width: 180,
+        width: 128,
         render: (_: unknown, r: SequenceConfig) =>
           r.bizKey.endsWith('_id') ? (
             <span className="text-muted-foreground text-xs">系统内置 · 只读</span>
           ) : (
-            <Space>
-              <Button
-                type="link"
+            <Space size={2}>
+              <ActionIcon
+                label="编辑"
                 icon={<EditOutlined />}
                 disabled={!canEditConfig}
                 onClick={() => handleConfigEdit(r)}
-              >
-                编辑
-              </Button>
+              />
               <Popconfirm
                 title="确认删除?"
                 disabled={!canEditConfig}
                 onConfirm={() => handleConfigDelete(r.id!)}
               >
-                <Button type="link" danger icon={<DeleteOutlined />} disabled={!canEditConfig}>
-                  删除
-                </Button>
+                <ActionIcon
+                  label="删除"
+                  icon={<DeleteOutlined />}
+                  destructive
+                  disabled={!canEditConfig}
+                />
               </Popconfirm>
             </Space>
           ),
@@ -448,9 +450,9 @@ export default function SequencePage() {
   );
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="序列管理" description="序列号规则配置与号段生成" />
-      <div>
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
+      <PageHeader className="shrink-0" title="序列管理" description="序列号规则配置与号段生成" />
+      <div className="shrink-0">
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -475,10 +477,10 @@ export default function SequencePage() {
         />
       </div>
 
-      <div>
-        <Spin spinning={loading}>
+      <div className="flex flex-col md:min-h-0 md:flex-1">
+        <Spin spinning={loading} className="md:flex md:min-h-0 md:flex-1 md:flex-col">
           {activeTab === 'generate' ? (
-            <Row gutter={[16, 16]}>
+            <Row gutter={[16, 16]} className="md:min-h-0 md:flex-1 md:overflow-y-auto">
               <Col xs={24} lg={12}>
                 <Card title="生成序列号">
                   <Form form={form} layout="vertical" onFinish={handleNext}>
@@ -525,7 +527,13 @@ export default function SequencePage() {
                     </Form.Item>
                   </Form>
 
-                  <div style={{ margin: '20px 0', textAlign: 'center', color: '#999' }}>
+                  <div
+                    style={{
+                      margin: '20px 0',
+                      textAlign: 'center',
+                      color: 'var(--color-text-tertiary)',
+                    }}
+                  >
                     批量生成
                   </div>
 
@@ -644,8 +652,12 @@ export default function SequencePage() {
               </Col>
             </Row>
           ) : (
-            <Card>
+            <Card
+              className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+            >
               <FilterBar
+                className="shrink-0"
                 actions={
                   canEditConfig ? (
                     <Button type="primary" icon={<PlusOutlined />} onClick={handleConfigAdd}>

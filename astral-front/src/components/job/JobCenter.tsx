@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import { Eye, Settings2 } from 'lucide-react';
 import { usePerm } from '@/lib/perm';
 import { fetchDictOptions } from '@/api/dict';
 import {
@@ -14,6 +15,7 @@ import {
   type JobId,
 } from '@/api/job';
 import { PageHeader } from '@/components/page-header';
+import { ActionIcon } from '@/components/action-icon';
 import { InfoList, InfoRow } from '@/components/info-list';
 import { AdminLoadNotice, AdminLoadingNotice } from '@/components/admin/AdminLoadNotice';
 import { Button } from '@/components/ui/button';
@@ -91,8 +93,9 @@ export default function JobCenter() {
     settings.reload();
   };
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="定时任务"
         description="统一管理网站任务与系统任务的执行计划。"
         actions={
@@ -103,32 +106,35 @@ export default function JobCenter() {
       />
       {canReadSettings ? (
         <>
-          <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg px-3 py-2">
-            <div className="flex min-w-0 items-start gap-2.5">
+          <div className="bg-muted/40 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg px-3 py-1.5">
+            <div className="flex min-w-0 items-center gap-2">
               <span
-                className={`mt-2 size-1.5 shrink-0 rounded-full ${settings.error ? 'bg-destructive' : dispatcherEnabled === true ? 'bg-primary' : 'bg-muted-foreground'}`}
+                className={`size-1.5 shrink-0 rounded-full ${settings.error ? 'bg-destructive' : dispatcherEnabled === true ? 'bg-primary' : 'bg-muted-foreground'}`}
                 aria-hidden
               />
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <p className="text-sm">
-                  {dispatcherEnabled === true
-                    ? '自动调度已开启'
-                    : dispatcherEnabled === false
-                      ? '自动调度未开启'
-                      : settings.error
-                        ? '调度状态读取失败'
-                        : '正在读取调度状态'}
-                </p>
-                <p className="text-muted-foreground text-xs leading-relaxed">
-                  {dispatcherEnabled === true
-                    ? '已启用的任务会按执行计划运行。'
-                    : dispatcherEnabled === false
-                      ? '任务会排队等待，配置完成后可开启。'
-                      : null}
-                </p>
-              </div>
+              <span className="text-xs font-medium">
+                {dispatcherEnabled === true
+                  ? '自动调度已开启'
+                  : dispatcherEnabled === false
+                    ? '自动调度未开启'
+                    : settings.error
+                      ? '调度状态读取失败'
+                      : '正在读取调度状态'}
+              </span>
+              {dispatcherEnabled !== undefined ? (
+                <span className="text-muted-foreground hidden text-xs sm:inline">
+                  {dispatcherEnabled
+                    ? '· 已启用任务将按计划运行'
+                    : '· 任务排队中，配置完成后可开启'}
+                </span>
+              ) : null}
             </div>
-            <Button variant="ghost" size="sm" onClick={() => selectTab('settings')}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs"
+              onClick={() => selectTab('settings')}
+            >
               调度设置
             </Button>
           </div>
@@ -139,24 +145,15 @@ export default function JobCenter() {
           />
         </>
       ) : null}
-      <Tabs value={tab} onValueChange={selectTab} className="gap-5">
-        <div className="border-border overflow-x-auto border-b">
-          <TabsList
-            aria-label="定时任务分区"
-            className="h-11 gap-5 rounded-none bg-transparent p-0"
-          >
-            {sections.map((section) => (
-              <TabsTrigger
-                key={section.value}
-                value={section.value}
-                className="data-[state=active]:border-primary data-[state=active]:text-primary flex-none rounded-none border-0 border-b-2 border-transparent px-1 py-2 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-              >
-                {section.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        <TabsContent value="definitions">
+      <Tabs value={tab} onValueChange={selectTab} className="gap-3 md:min-h-0 md:flex-1">
+        <TabsList aria-label="定时任务分区" className="shrink-0">
+          {sections.map((section) => (
+            <TabsTrigger key={section.value} value={section.value}>
+              {section.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="definitions" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
           {tab === 'definitions' ? (
             <Definitions
               key={definitionsRevision}
@@ -164,13 +161,19 @@ export default function JobCenter() {
             />
           ) : null}
         </TabsContent>
-        <TabsContent value="sites">{tab === 'sites' ? <CheckinManagement /> : null}</TabsContent>
-        <TabsContent value="executions">{tab === 'executions' ? <Executions /> : null}</TabsContent>
-        <TabsContent value="calendars">{tab === 'calendars' ? <Calendars /> : null}</TabsContent>
-        <TabsContent value="monitor">
+        <TabsContent value="sites" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
+          {tab === 'sites' ? <CheckinManagement /> : null}
+        </TabsContent>
+        <TabsContent value="executions" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
+          {tab === 'executions' ? <Executions /> : null}
+        </TabsContent>
+        <TabsContent value="calendars" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
+          {tab === 'calendars' ? <Calendars /> : null}
+        </TabsContent>
+        <TabsContent value="monitor" className="md:min-h-0 md:flex-1 md:overflow-y-auto">
           {tab === 'monitor' ? <JobMonitorPanel nodes={<Nodes />} /> : null}
         </TabsContent>
-        <TabsContent value="settings">
+        <TabsContent value="settings" className="md:min-h-0 md:flex-1 md:overflow-y-auto">
           {tab === 'settings' ? <JobSettingsPanel onSaved={settings.reload} /> : null}
         </TabsContent>
       </Tabs>
@@ -261,7 +264,7 @@ function Definitions({ onCreate }: { onCreate?: () => void }) {
     ),
   );
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       <JobToolbar
         actions={
           <div className="flex gap-2">
@@ -279,45 +282,39 @@ function Definitions({ onCreate }: { onCreate?: () => void }) {
             setFilters({ ...draft });
           }}
         >
-          <label className="flex min-w-0 flex-col gap-1.5 text-sm sm:w-40">
-            所属模块
-            <Input
-              value={draft.ownerNamespace}
-              placeholder="留空查看全部"
-              onChange={(event) => setDraft({ ...draft, ownerNamespace: event.target.value })}
-            />
-          </label>
-          <label className="flex min-w-0 flex-col gap-1.5 text-sm sm:w-32">
-            状态
-            <select
-              aria-label="任务状态"
-              className={selectClass}
-              value={draft.status}
-              onChange={(event) => setDraft({ ...draft, status: event.target.value })}
-            >
-              <option value="">全部状态</option>
-              {dicts.data?.job_definition_status?.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex min-w-0 flex-col gap-1.5 text-sm sm:w-52">
-            任务类型
-            <select
-              className={selectClass}
-              value={draft.handlerType}
-              onChange={(event) => setDraft({ ...draft, handlerType: event.target.value })}
-            >
-              <option value="">全部类型</option>
-              {handlers.data?.map((handler) => (
-                <option key={handler.handlerType} value={handler.handlerType}>
-                  {handlerName(handler.handlerType, handler.displayName)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Input
+            aria-label="所属模块"
+            className="sm:w-40"
+            value={draft.ownerNamespace}
+            placeholder="所属模块（全部）"
+            onChange={(event) => setDraft({ ...draft, ownerNamespace: event.target.value })}
+          />
+          <select
+            aria-label="任务状态"
+            className={`${selectClass} sm:w-32`}
+            value={draft.status}
+            onChange={(event) => setDraft({ ...draft, status: event.target.value })}
+          >
+            <option value="">全部状态</option>
+            {dicts.data?.job_definition_status?.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="任务类型"
+            className={`${selectClass} sm:w-48`}
+            value={draft.handlerType}
+            onChange={(event) => setDraft({ ...draft, handlerType: event.target.value })}
+          >
+            <option value="">全部类型</option>
+            {handlers.data?.map((handler) => (
+              <option key={handler.handlerType} value={handler.handlerType}>
+                {handlerName(handler.handlerType, handler.displayName)}
+              </option>
+            ))}
+          </select>
           <Button type="submit" variant="outline" className="justify-self-start">
             查询
           </Button>
@@ -378,12 +375,12 @@ function Definitions({ onCreate }: { onCreate?: () => void }) {
             title: '操作',
             render: (_, row) => (
               <div className="flex items-center justify-end gap-1 whitespace-nowrap">
-                <JobReadAction
+                <ActionIcon
+                  label="配置"
+                  icon={<Settings2 className="size-4" />}
                   onClick={() => setEditing(row.id)}
                   disabled={row.status === 'ARCHIVED'}
-                >
-                  配置
-                </JobReadAction>
+                />
                 <TaskMoreActions label={taskName(row)}>
                   <JobReadAction onClick={() => setSelected(row.id)}>查看计划与结果</JobReadAction>
                   {row.status === 'ACTIVE' ? (
@@ -604,7 +601,7 @@ export function Executions({ definitionId }: { definitionId?: JobId }) {
     ),
   );
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       <JobToolbar
         actions={
           <Button variant="ghost" onClick={rows.reload} disabled={rows.loading}>
@@ -612,24 +609,22 @@ export function Executions({ definitionId }: { definitionId?: JobId }) {
           </Button>
         }
       >
-        <label className="flex w-48 max-w-full flex-col gap-1.5 text-sm">
-          执行状态
-          <select
-            className={selectClass}
-            value={state}
-            onChange={(event) => {
-              setState(event.target.value);
-              setPage((value) => ({ ...value, pageNum: 1 }));
-            }}
-          >
-            <option value="">全部状态</option>
-            {dicts.data?.job_execution_state?.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <select
+          aria-label="执行状态"
+          className={`${selectClass} w-44 max-w-full`}
+          value={state}
+          onChange={(event) => {
+            setState(event.target.value);
+            setPage((value) => ({ ...value, pageNum: 1 }));
+          }}
+        >
+          <option value="">全部执行状态</option>
+          {dicts.data?.job_execution_state?.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
       </JobToolbar>
       <AdminLoadNotice error={dicts.error} hasData={Boolean(dicts.data)} onRetry={dicts.reload} />
       <JobReadTable<JobExecution>
@@ -665,7 +660,11 @@ export function Executions({ definitionId }: { definitionId?: JobId }) {
           {
             title: '操作',
             render: (_, row) => (
-              <JobReadAction onClick={() => setSelected(row.id)}>执行详情</JobReadAction>
+              <ActionIcon
+                label="执行详情"
+                icon={<Eye className="size-4" />}
+                onClick={() => setSelected(row.id)}
+              />
             ),
           },
         ]}
@@ -711,8 +710,8 @@ function Nodes() {
   );
   const dicts = useJobRead(useCallback(() => fetchDictOptions(['job_node_state']), []));
   return (
-    <div className="space-y-3">
-      <div className="flex justify-end">
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
+      <div className="flex shrink-0 justify-end">
         <Button variant="outline" onClick={rows.reload}>
           刷新
         </Button>

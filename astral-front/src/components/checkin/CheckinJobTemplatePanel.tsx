@@ -35,6 +35,7 @@ import { SectionCard } from '@/components/section-card';
 import { useJobRead } from '@/components/job/JobReadTable';
 import { useJobCommand } from '@/components/job/useJobCommand';
 import { TRIGGER_NAMES } from '@/components/job/job-presentation';
+import { TablePagination } from '@/components/data-table/TablePagination';
 
 const selectClass =
   'border-input bg-background h-9 max-w-full rounded-md border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -246,8 +247,6 @@ export function JobTemplatePanel({ siteId }: { siteId: string | number }) {
     for (const account of accounts.data?.records ?? []) map.set(account.id, account.label);
     return (accountId: string) => map.get(accountId) ?? accountId;
   }, [accounts.data]);
-
-  const totalPages = Math.max(1, Math.ceil((accounts.data?.total ?? 0) / PAGE_SIZE));
 
   const toggle = (accountId: string) => {
     setSelected((prev) => {
@@ -588,30 +587,9 @@ export function JobTemplatePanel({ siteId }: { siteId: string | number }) {
           <p className="text-muted-foreground text-sm">账号读取中…</p>
         ) : (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setAccountsPage((page) => Math.max(1, page - 1))}
-                disabled={accountsPage <= 1}
-              >
-                上一页
-              </Button>
-              <span className="text-muted-foreground text-xs">
-                第 {accountsPage} / {totalPages} 页（每页 {PAGE_SIZE}）
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setAccountsPage((page) => Math.min(totalPages, page + 1))}
-                disabled={accountsPage >= totalPages}
-              >
-                下一页
-              </Button>
-              <span className="text-muted-foreground text-xs">
-                已选 {selected.size}（单批上限 {PAGE_SIZE}）
-              </span>
-            </div>
+            <p className="text-muted-foreground text-xs">
+              已选 {selected.size}（单批上限 {PAGE_SIZE}）
+            </p>
             <div className="max-h-60 space-y-1 overflow-y-auto rounded-lg border p-2">
               {accounts.data.records.map((account) => (
                 <label key={account.id} className="flex items-center gap-2 text-sm">
@@ -628,6 +606,15 @@ export function JobTemplatePanel({ siteId }: { siteId: string | number }) {
                 <p className="text-muted-foreground text-sm">该站点暂无账号。</p>
               ) : null}
             </div>
+            <TablePagination
+              total={accounts.data.total ?? 0}
+              pagination={{
+                current: accountsPage,
+                pageSize: PAGE_SIZE,
+                total: accounts.data.total ?? 0,
+                onChange: (next) => setAccountsPage(next),
+              }}
+            />
             <div className="flex items-center gap-3">
               <Button
                 variant="outline"

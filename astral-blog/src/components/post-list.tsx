@@ -36,7 +36,7 @@ export function PostList({
       <>
         <LeadPost post={first} />
         {rest.length > 0 ? (
-          <section aria-labelledby="more-posts" className="mt-9">
+          <section aria-labelledby="more-posts" className="mt-12 sm:mt-16">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="more-posts" className="font-display text-ink text-[23px] font-semibold">
                 继续阅读
@@ -55,7 +55,7 @@ export function PostList({
 
 function PostDirectory({ posts, nested = false }: { posts: PostSummary[]; nested?: boolean }) {
   return (
-    <ul className="border-ink mt-4 border-t">
+    <ul className={`border-line mt-5 border-t ${nested ? 'post-grid' : ''}`}>
       {posts.map((post) => (
         <DirectoryPost key={post.id} post={post} heading={nested ? 'h3' : 'h2'} />
       ))}
@@ -69,7 +69,7 @@ function LeadPost({ post }: { post: PostSummary }) {
   const publishedAt = post.publishedAt ?? post.createTime;
 
   return (
-    <article className="group border-ink relative border-b pb-8 sm:pb-10">
+    <article className="lead-post group border-line relative border-b pb-10 sm:pb-14">
       <div
         className={
           post.cover
@@ -83,14 +83,14 @@ function LeadPost({ post }: { post: PostSummary }) {
             {post.isTop ? <TopBadge /> : null}
             {post.status === 'private' ? <PrivateBadge /> : null}
           </div>
-          <h2 className="font-display text-ink group-hover:text-brand mt-4 text-[32px] leading-[1.32] font-semibold tracking-[-0.015em] transition-colors sm:text-[clamp(36px,3vw,46px)]">
+          <h2 className="lead-title font-display text-ink group-hover:text-brand mt-5 text-[36px] leading-[1.25] font-semibold tracking-[-0.025em] transition-colors sm:text-[50px] lg:text-[60px] xl:text-[64px]">
             <Link href={postHref(post)}>
               <span aria-hidden className="absolute inset-0" />
               {post.title}
             </Link>
           </h2>
           {post.summary ? (
-            <p className="text-ink-soft mt-4 line-clamp-4 max-w-[40rem] text-[15px] leading-[1.95] sm:text-[16px]">
+            <p className="text-ink-soft mt-6 line-clamp-4 max-w-[44rem] text-[16px] leading-[1.8] sm:text-[17px]">
               {post.summary}
             </p>
           ) : null}
@@ -145,7 +145,7 @@ function DirectoryPost({ post, heading: Heading }: { post: PostSummary; heading:
             </Link>
           </Heading>
           {post.summary ? (
-            <p className="text-ink-soft mt-2 line-clamp-2 text-[13.5px] leading-7 sm:text-[14px]">
+            <p className="text-ink-soft mt-3 line-clamp-2 max-w-[40rem] text-[15px] leading-7">
               {post.summary}
             </p>
           ) : null}
@@ -160,7 +160,7 @@ function DirectoryPost({ post, heading: Heading }: { post: PostSummary; heading:
         </div>
 
         {post.cover ? (
-          <div className="border-line bg-surface-muted pointer-events-none relative hidden h-[116px] w-[164px] shrink-0 self-center overflow-hidden border sm:block">
+          <div className="post-thumbnail border-line bg-surface-muted pointer-events-none relative hidden h-[116px] w-[164px] shrink-0 self-center overflow-hidden border sm:block">
             {/* CMS cover URLs are sanitized before rendering; native images keep the no-referrer policy. */}
             <img
               src={post.cover}

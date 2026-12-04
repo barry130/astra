@@ -193,9 +193,9 @@ export default function OverviewPanel() {
               >
                 <Space size={8}>
                   {item.healthStatus === 'HEALTHY' ? (
-                    <CheckCircleOutlined style={{ color: 'var(--chart-2, #16a34a)' }} />
+                    <CheckCircleOutlined style={{ color: 'var(--color-success)' }} />
                   ) : item.healthStatus === 'UNHEALTHY' ? (
-                    <CloseCircleOutlined style={{ color: 'var(--destructive, #dc2626)' }} />
+                    <CloseCircleOutlined style={{ color: 'var(--destructive)' }} />
                   ) : (
                     <ExclamationCircleOutlined style={{ opacity: 0.5 }} />
                   )}

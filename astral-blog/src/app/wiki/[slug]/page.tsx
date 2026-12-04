@@ -58,7 +58,7 @@ export default async function WikiPage({ params, searchParams }: WikiPageProps) 
   const hasToc = toc.length > 0;
 
   return (
-    <div className="page-shell py-7 sm:py-10">
+    <div className="page-shell reading-shell py-7 sm:py-10">
       {breadcrumb.length === 0 ? (
         <Link
           href="/wiki"
@@ -98,12 +98,12 @@ export default async function WikiPage({ params, searchParams }: WikiPageProps) 
       <article className="mt-4">
         <EditableArticle kind="page" id={page.id}>
           <div className="relative">
-            <header className="border-ink border-y py-8 sm:py-10">
+            <header className="border-line border-b pt-7 pb-10 sm:pt-10 sm:pb-14">
               <div className="flex flex-wrap items-center gap-3 pr-28 sm:pr-24">
                 <p className="eyebrow text-brand">知识库 / Wiki</p>
                 {page.status === 'private' ? <PrivateBadge /> : null}
               </div>
-              <h1 className="font-display text-ink mt-5 max-w-[62rem] text-[36px] leading-[1.28] font-semibold tracking-[-0.018em] sm:text-[clamp(42px,4vw,54px)]">
+              <h1 className="font-display text-ink mt-6 text-[36px] leading-[1.25] font-semibold tracking-[-0.025em] sm:text-[52px] lg:text-[60px]">
                 {page.title}
               </h1>
               <div className="text-ink-soft mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px]">
@@ -120,7 +120,7 @@ export default async function WikiPage({ params, searchParams }: WikiPageProps) 
             </header>
 
             <div
-              className={`mt-9 sm:mt-11 ${hasToc ? 'grid gap-12 lg:grid-cols-[minmax(0,46rem)_minmax(180px,220px)] lg:justify-between' : ''}`}
+              className={`mt-10 sm:mt-14 ${hasToc ? 'grid gap-12 lg:grid-cols-[minmax(0,42.5rem)_208px] lg:gap-20' : ''}`}
             >
               <div className="min-w-0">
                 <div className="markdown" dangerouslySetInnerHTML={{ __html: html }} />
@@ -150,7 +150,7 @@ export default async function WikiPage({ params, searchParams }: WikiPageProps) 
               </div>
               {hasToc ? (
                 <aside className="hidden lg:block">
-                  <div className="border-ink sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto border-t pt-4 pr-1">
+                  <div className="border-line sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto border-t pt-4 pr-1">
                     <p className="font-display text-ink mb-4 text-[18px] font-semibold">本页目录</p>
                     <Toc items={toc} />
                   </div>

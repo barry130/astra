@@ -337,7 +337,7 @@ export default function MessageTemplatePage() {
       // 文案改由 Tooltip 承担，列宽从 200 降到 120 后不再横向溢出。
       title: '操作',
       key: 'action',
-      width: 120,
+      width: 128,
       render: (_: unknown, r: MessageTemplate) => (
         <Space size={2}>
           {(r.channels || []).some((c) => c === 'EMAIL' || c === 'INAPP') && (
@@ -384,9 +384,13 @@ export default function MessageTemplatePage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <Card>
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
         <FilterBar
+          className="shrink-0"
           actions={
             canEdit ? (
               <Button

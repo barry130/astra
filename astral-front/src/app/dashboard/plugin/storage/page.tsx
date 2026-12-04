@@ -21,11 +21,14 @@ import { ResizableTable } from '@/components/ResizableTable';
 import type { DataTableColumn } from '@/components/data-table/types';
 import {
   DeleteOutlined,
+  EditOutlined,
   ExperimentOutlined,
   PlusOutlined,
   ReloadOutlined,
+  SafetyOutlined,
   StarOutlined,
 } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import { fetchDictOptions, DictOption } from '@/api/dict';
 import { usePerm } from '@/lib/perm';
 import FileManager from '@/components/storage/FileManager';
@@ -807,7 +810,7 @@ export default function StoragePage() {
     {
       title: '操作',
       key: 'action',
-      width: 280,
+      width: 160,
       render: (_: unknown, record: StorageConfig) => {
         // CUSTOM_HTTP 走 http-configs 接口：测试/编辑/删除全部换成专用实现（旧五入口后端拒绝 STORAGE039）
         if (record.providerType === 'CUSTOM_HTTP') {
@@ -838,12 +841,11 @@ export default function StoragePage() {
                   }
                 }}
               >
-                <Button size="small" icon={<ExperimentOutlined />} disabled={!canTestChannel}>
-                  测试
-                </Button>
+                <ActionIcon label="测试" icon={<ExperimentOutlined />} disabled={!canTestChannel} />
               </Popconfirm>
-              <Button
-                size="small"
+              <ActionIcon
+                label="编辑"
+                icon={<EditOutlined />}
                 disabled={!canEditChannel}
                 onClick={() => {
                   setConfigModal({ open: true, editing: record });
@@ -853,9 +855,7 @@ export default function StoragePage() {
                     status: record.status,
                   });
                 }}
-              >
-                编辑
-              </Button>
+              />
               <Popconfirm
                 title="确定删除该 HTTP 渠道？"
                 description="仍被文件夹绑定或授权绑定时后端会拒绝删除。"
@@ -870,23 +870,26 @@ export default function StoragePage() {
                   }
                 }}
               >
-                <Button size="small" danger disabled={!canEditChannel} icon={<DeleteOutlined />} />
+                <ActionIcon
+                  label="删除"
+                  icon={<DeleteOutlined />}
+                  destructive
+                  disabled={!canEditChannel}
+                />
               </Popconfirm>
             </Space>
           );
         }
         return (
           <Space>
-            <Button
-              size="small"
+            <ActionIcon
+              label="测试"
               icon={<ExperimentOutlined />}
               disabled={!canEdit}
               onClick={() => testConfig(record)}
-            >
-              测试
-            </Button>
-            <Button
-              size="small"
+            />
+            <ActionIcon
+              label="设为默认"
               icon={<StarOutlined />}
               disabled={!canEdit}
               onClick={async () => {
@@ -898,11 +901,10 @@ export default function StoragePage() {
                   message.error(errText(e, '设为默认失败'));
                 }
               }}
-            >
-              设默认
-            </Button>
-            <Button
-              size="small"
+            />
+            <ActionIcon
+              label="编辑"
+              icon={<EditOutlined />}
               disabled={!canEdit}
               onClick={() => {
                 const editing = { ...record } as StorageConfig;
@@ -926,9 +928,7 @@ export default function StoragePage() {
                   status: editing.status,
                 });
               }}
-            >
-              编辑
-            </Button>
+            />
             <Popconfirm
               title="确定删除该配置？"
               disabled={!canEdit}
@@ -942,7 +942,7 @@ export default function StoragePage() {
                 }
               }}
             >
-              <Button size="small" danger disabled={!canEdit} icon={<DeleteOutlined />} />
+              <ActionIcon label="删除" icon={<DeleteOutlined />} destructive disabled={!canEdit} />
             </Popconfirm>
           </Space>
         );
@@ -993,15 +993,21 @@ export default function StoragePage() {
     {
       title: '操作',
       key: 'action',
-      width: 260,
+      width: 128,
       render: (_: unknown, record: StorageFolder) => (
-        <Space>
-          <Button size="small" disabled={!canEdit} onClick={() => openPermissions(record)}>
-            授权
-          </Button>
-          <Button size="small" disabled={!canEdit} onClick={() => openFolderModal(record)}>
-            编辑
-          </Button>
+        <Space size={2}>
+          <ActionIcon
+            label="授权"
+            icon={<SafetyOutlined />}
+            disabled={!canEdit}
+            onClick={() => openPermissions(record)}
+          />
+          <ActionIcon
+            label="编辑"
+            icon={<EditOutlined />}
+            disabled={!canEdit}
+            onClick={() => openFolderModal(record)}
+          />
           <Popconfirm
             title="确定删除该文件夹？"
             disabled={!canEdit}
@@ -1015,7 +1021,7 @@ export default function StoragePage() {
               }
             }}
           >
-            <Button size="small" danger disabled={!canEdit} icon={<DeleteOutlined />} />
+            <ActionIcon label="删除" icon={<DeleteOutlined />} destructive disabled={!canEdit} />
           </Popconfirm>
         </Space>
       ),
@@ -1023,13 +1029,14 @@ export default function StoragePage() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="文件存储"
         description="配置存储渠道，为文件夹设置访问权限，再上传和管理文件。"
       />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard
           size="compact"
           label="存储配置"
@@ -1059,293 +1066,314 @@ export default function StoragePage() {
         />
       </div>
 
-      <Card>
-        <Tabs
-          items={[
-            {
-              key: 'configs',
-              label: '存储配置',
-              children: (
-                <div className="space-y-3">
-                  <FilterBar
-                    actions={
-                      <>
-                        <Button icon={<ReloadOutlined />} onClick={loadConfigs}>
-                          刷新
-                        </Button>
-                        {(canEdit || canEditChannel) && (
-                          <Button
-                            type="primary"
-                            icon={<PlusOutlined />}
-                            onClick={() => {
-                              setConfigModal({ open: true });
-                              configForm.resetFields();
-                            }}
-                          >
-                            新建配置
-                          </Button>
-                        )}
-                      </>
-                    }
-                  >
-                    <span className="text-sm text-[color:var(--color-text-tertiary)]">
-                      凭据只进入对应存储端；公开文件可生成永久直链，私有文件只发短时签名地址。
-                    </span>
-                  </FilterBar>
-                  <PagedTable files={configs} columns={configColumns} rowKey="id" />
-                </div>
-              ),
-            },
-            {
-              key: 'folders',
-              label: '文件夹与授权',
-              children: (
-                <div className="space-y-3">
-                  <FilterBar
-                    actions={
-                      <>
-                        <Button icon={<ReloadOutlined />} onClick={loadFolders}>
-                          刷新
-                        </Button>
-                        {canEdit && (
-                          <Button
-                            type="primary"
-                            icon={<PlusOutlined />}
-                            onClick={() => openFolderModal()}
-                          >
-                            新建文件夹
-                          </Button>
-                        )}
-                      </>
-                    }
-                  >
-                    <span className="text-sm text-[color:var(--color-text-tertiary)]">
-                      文件夹可绑定多个存储配置按优先级调度；未绑定任何配置时禁止上传。
-                    </span>
-                  </FilterBar>
-                  <PagedTable files={folders} columns={folderColumns} rowKey="id" />
-                </div>
-              ),
-            },
-            {
-              key: 'files',
-              label: '文件管理',
-              children: (
-                <div className="space-y-4">
-                  <FileManager admin canEdit={canEdit} />
-                </div>
-              ),
-            },
-            {
-              key: 'uploadTest',
-              label: '上传测试',
-              children: (
-                <div>
-                  <p style={{ color: '#909399' }}>{testDescription}</p>
-                  <Space style={{ marginBottom: 16 }} wrap>
-                    <Select
-                      placeholder="选择测试文件夹"
-                      style={{ width: 220 }}
-                      value={testFolderId}
-                      options={folders
-                        .filter((f) => f.status === 'ENABLED')
-                        .map((f) => {
-                          const cfg = f.resolvedConfigId
-                            ? configs.find((c) => c.id === f.resolvedConfigId)
-                            : undefined;
-                          const p = cfg?.providerType || f.resolvedProviderType || 'TELEGRAM';
-                          const label = `${f.folderPath || f.folderName}（${p === 'TELEGRAM' ? 'Telegram' : p === 'S3_COMPATIBLE' ? 'S3' : p === 'QINIU' ? '七牛' : p === 'COS' ? '腾讯COS' : p === 'OSS' ? '阿里OSS' : p === 'UPYUN' ? '又拍云' : p}）`;
-                          return {
-                            label,
-                            value: f.id!,
-                            // CUSTOM_HTTP 是服务端两步上传，本页四步直传链路不适用
-                            disabled: p === 'CUSTOM_HTTP',
-                          };
-                        })}
-                      onChange={setTestFolderId}
-                    />
-                    <Button
-                      type="primary"
-                      icon={<ExperimentOutlined />}
-                      loading={testRunning}
-                      disabled={!testFolderId || testProvider === 'CUSTOM_HTTP'}
-                      onClick={runUploadTest}
-                    >
-                      开始测试
-                    </Button>
-                    <Button disabled={testRunning} onClick={resetTest}>
-                      重置
-                    </Button>
-                    <span>
-                      本次测试通道：{providerTag(testProvider)}
-                      {activeTestConfig && (
-                        <span style={{ color: '#909399', marginLeft: 6 }}>
-                          ({activeTestConfig.name})
-                        </span>
-                      )}
-                    </span>
-                  </Space>
-                  <div>
-                    {testSteps.map((step, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: 12,
-                          marginBottom: 12,
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: 16,
-                            width: 24,
-                            textAlign: 'center',
-                            lineHeight: '22px',
+      <Tabs
+        fillHeight
+        items={[
+          {
+            key: 'configs',
+            label: '存储配置',
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <FilterBar
+                  className="shrink-0"
+                  actions={
+                    <>
+                      <Button icon={<ReloadOutlined />} onClick={loadConfigs}>
+                        刷新
+                      </Button>
+                      {(canEdit || canEditChannel) && (
+                        <Button
+                          type="primary"
+                          icon={<PlusOutlined />}
+                          onClick={() => {
+                            setConfigModal({ open: true });
+                            configForm.resetFields();
                           }}
                         >
-                          {step.state === 'ok'
-                            ? '✅'
-                            : step.state === 'fail'
-                              ? '❌'
-                              : step.state === 'run'
-                                ? '⏳'
-                                : `${idx + 1}.`}
-                        </span>
-                        <div>
+                          新建配置
+                        </Button>
+                      )}
+                    </>
+                  }
+                >
+                  <span className="text-sm text-[color:var(--color-text-tertiary)]">
+                    凭据只进入对应存储端；公开文件可生成永久直链，私有文件只发短时签名地址。
+                  </span>
+                </FilterBar>
+                <PagedTable files={configs} columns={configColumns} rowKey="id" />
+              </Card>
+            ),
+          },
+          {
+            key: 'folders',
+            label: '文件夹与授权',
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <FilterBar
+                  className="shrink-0"
+                  actions={
+                    <>
+                      <Button icon={<ReloadOutlined />} onClick={loadFolders}>
+                        刷新
+                      </Button>
+                      {canEdit && (
+                        <Button
+                          type="primary"
+                          icon={<PlusOutlined />}
+                          onClick={() => openFolderModal()}
+                        >
+                          新建文件夹
+                        </Button>
+                      )}
+                    </>
+                  }
+                >
+                  <span className="text-sm text-[color:var(--color-text-tertiary)]">
+                    文件夹可绑定多个存储配置按优先级调度；未绑定任何配置时禁止上传。
+                  </span>
+                </FilterBar>
+                <PagedTable files={folders} columns={folderColumns} rowKey="id" />
+              </Card>
+            ),
+          },
+          {
+            key: 'files',
+            label: '文件管理',
+            children: (
+              <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
+                <FileManager admin canEdit={canEdit} />
+              </div>
+            ),
+          },
+          {
+            key: 'uploadTest',
+            label: '上传测试',
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <p style={{ color: 'var(--color-text-tertiary)' }}>{testDescription}</p>
+                <Space style={{ marginBottom: 16 }} wrap>
+                  <Select
+                    placeholder="选择测试文件夹"
+                    style={{ width: 220 }}
+                    value={testFolderId}
+                    options={folders
+                      .filter((f) => f.status === 'ENABLED')
+                      .map((f) => {
+                        const cfg = f.resolvedConfigId
+                          ? configs.find((c) => c.id === f.resolvedConfigId)
+                          : undefined;
+                        const p = cfg?.providerType || f.resolvedProviderType || 'TELEGRAM';
+                        const label = `${f.folderPath || f.folderName}（${p === 'TELEGRAM' ? 'Telegram' : p === 'S3_COMPATIBLE' ? 'S3' : p === 'QINIU' ? '七牛' : p === 'COS' ? '腾讯COS' : p === 'OSS' ? '阿里OSS' : p === 'UPYUN' ? '又拍云' : p}）`;
+                        return {
+                          label,
+                          value: f.id!,
+                          // CUSTOM_HTTP 是服务端两步上传，本页四步直传链路不适用
+                          disabled: p === 'CUSTOM_HTTP',
+                        };
+                      })}
+                    onChange={setTestFolderId}
+                  />
+                  <Button
+                    type="primary"
+                    icon={<ExperimentOutlined />}
+                    loading={testRunning}
+                    disabled={!testFolderId || testProvider === 'CUSTOM_HTTP'}
+                    onClick={runUploadTest}
+                  >
+                    开始测试
+                  </Button>
+                  <Button disabled={testRunning} onClick={resetTest}>
+                    重置
+                  </Button>
+                  <span>
+                    本次测试通道：{providerTag(testProvider)}
+                    {activeTestConfig && (
+                      <span style={{ color: 'var(--color-text-tertiary)', marginLeft: 6 }}>
+                        ({activeTestConfig.name})
+                      </span>
+                    )}
+                  </span>
+                </Space>
+                <div>
+                  {testSteps.map((step, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 12,
+                        marginBottom: 12,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: 16,
+                          width: 24,
+                          textAlign: 'center',
+                          lineHeight: '22px',
+                        }}
+                      >
+                        {step.state === 'ok'
+                          ? '✅'
+                          : step.state === 'fail'
+                            ? '❌'
+                            : step.state === 'run'
+                              ? '⏳'
+                              : `${idx + 1}.`}
+                      </span>
+                      <div>
+                        <div
+                          style={{
+                            fontWeight: step.state === 'fail' ? 600 : 400,
+                            color: step.state === 'fail' ? 'var(--color-error)' : undefined,
+                          }}
+                        >
+                          {step.title}
+                        </div>
+                        {step.detail && (
                           <div
                             style={{
-                              fontWeight: step.state === 'fail' ? 600 : 400,
-                              color: step.state === 'fail' ? '#cf1322' : undefined,
+                              color:
+                                step.state === 'fail'
+                                  ? 'var(--color-error)'
+                                  : 'var(--color-text-secondary)',
+                              fontSize: 12,
+                              marginTop: 2,
+                              wordBreak: 'break-all',
                             }}
                           >
-                            {step.title}
+                            {step.detail}
                           </div>
-                          {step.detail && (
-                            <div
-                              style={{
-                                color: step.state === 'fail' ? '#cf1322' : '#595959',
-                                fontSize: 12,
-                                marginTop: 2,
-                                wordBreak: 'break-all',
-                              }}
-                            >
-                              {step.detail}
-                            </div>
-                          )}
-                        </div>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                  <Alert
-                    type="warning"
-                    showIcon
-                    style={{ marginTop: 8 }}
-                    message="前置条件"
-                    description={
-                      <ul style={{ margin: 0, paddingLeft: 18 }}>
-                        {testPrerequisites.map((item, i) => (
-                          <li key={i}>{item}</li>
-                        ))}
-                      </ul>
-                    }
-                  />
+                    </div>
+                  ))}
                 </div>
-              ),
-            },
-            {
-              key: 'tasks',
-              label: '任务',
-              children: (
-                <div className="space-y-3">
-                  <FilterBar
-                    actions={
-                      <Button icon={<ReloadOutlined />} onClick={() => loadTasks()}>
-                        刷新
-                      </Button>
-                    }
-                  />
-                  <PagedTable
-                    files={tasks}
-                    rowKey="id"
-                    onPage={(current, size) => loadTasks(current, size)}
-                    columns={[
-                      { title: 'ID', dataIndex: 'id', width: 100 },
-                      { title: '类型', dataIndex: 'taskType', width: 200 },
-                      {
-                        title: '状态',
-                        dataIndex: 'status',
-                        width: 100,
-                        render: (v: string) => taskStatusTag(v),
-                      },
-                      { title: '重试', dataIndex: 'retryCount', width: 80 },
-                      { title: '错误', dataIndex: 'errorMessage', ellipsis: true },
-                      {
-                        title: '时间',
-                        dataIndex: 'createTime',
-                        width: 160,
-                        render: (v: string) => (v || '').replace('T', ' ').slice(0, 19),
-                      },
-                    ]}
-                  />
-                </div>
-              ),
-            },
-            {
-              key: 'audit',
-              label: '审计',
-              children: (
-                <div className="space-y-3">
-                  <FilterBar
-                    actions={
-                      <Button icon={<ReloadOutlined />} onClick={() => loadAudits()}>
-                        刷新
-                      </Button>
-                    }
-                  />
-                  <PagedTable
-                    files={audits}
-                    rowKey="id"
-                    onPage={(current, size) => loadAudits(current, size)}
-                    columns={[
-                      { title: '动作', dataIndex: 'action', width: 160 },
-                      {
-                        title: '主体',
-                        width: 140,
-                        render: (_: unknown, r: StorageAudit) =>
-                          `${r.subjectType || ''}:${r.subjectId || ''}`,
-                      },
-                      {
-                        title: '目标',
-                        width: 120,
-                        render: (_: unknown, r: StorageAudit) =>
-                          `${r.targetType || ''} ${r.targetId || ''}`,
-                      },
-                      {
-                        title: '结果',
-                        dataIndex: 'result',
-                        width: 90,
-                        render: (v: string) => (
-                          <Tag color={v === 'OK' ? 'success' : v === 'ERROR' ? 'error' : 'warning'}>
-                            {v}
-                          </Tag>
-                        ),
-                      },
-                      { title: '详情', dataIndex: 'detail', ellipsis: true },
-                      {
-                        title: '时间',
-                        dataIndex: 'createTime',
-                        width: 160,
-                        render: (v: string) => (v || '').replace('T', ' ').slice(0, 19),
-                      },
-                    ]}
-                  />
-                </div>
-              ),
-            },
-          ]}
-        />
-      </Card>
+                <Alert
+                  type="warning"
+                  showIcon
+                  style={{ marginTop: 8 }}
+                  message="前置条件"
+                  description={
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {testPrerequisites.map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
+                    </ul>
+                  }
+                />
+              </Card>
+            ),
+          },
+          {
+            key: 'tasks',
+            label: '任务',
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <FilterBar
+                  className="shrink-0"
+                  actions={
+                    <Button icon={<ReloadOutlined />} onClick={() => loadTasks()}>
+                      刷新
+                    </Button>
+                  }
+                />
+                <PagedTable
+                  files={tasks}
+                  rowKey="id"
+                  onPage={(current, size) => loadTasks(current, size)}
+                  columns={[
+                    { title: 'ID', dataIndex: 'id', width: 100 },
+                    { title: '类型', dataIndex: 'taskType', width: 200 },
+                    {
+                      title: '状态',
+                      dataIndex: 'status',
+                      width: 100,
+                      render: (v: string) => taskStatusTag(v),
+                    },
+                    { title: '重试', dataIndex: 'retryCount', width: 80 },
+                    { title: '错误', dataIndex: 'errorMessage', ellipsis: true },
+                    {
+                      title: '时间',
+                      dataIndex: 'createTime',
+                      width: 160,
+                      render: (v: string) => (v || '').replace('T', ' ').slice(0, 19),
+                    },
+                  ]}
+                />
+              </Card>
+            ),
+          },
+          {
+            key: 'audit',
+            label: '审计',
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <FilterBar
+                  className="shrink-0"
+                  actions={
+                    <Button icon={<ReloadOutlined />} onClick={() => loadAudits()}>
+                      刷新
+                    </Button>
+                  }
+                />
+                <PagedTable
+                  files={audits}
+                  rowKey="id"
+                  onPage={(current, size) => loadAudits(current, size)}
+                  columns={[
+                    { title: '动作', dataIndex: 'action', width: 160 },
+                    {
+                      title: '主体',
+                      width: 140,
+                      render: (_: unknown, r: StorageAudit) =>
+                        `${r.subjectType || ''}:${r.subjectId || ''}`,
+                    },
+                    {
+                      title: '目标',
+                      width: 120,
+                      render: (_: unknown, r: StorageAudit) =>
+                        `${r.targetType || ''} ${r.targetId || ''}`,
+                    },
+                    {
+                      title: '结果',
+                      dataIndex: 'result',
+                      width: 90,
+                      render: (v: string) => (
+                        <Tag color={v === 'OK' ? 'success' : v === 'ERROR' ? 'error' : 'warning'}>
+                          {v}
+                        </Tag>
+                      ),
+                    },
+                    { title: '详情', dataIndex: 'detail', ellipsis: true },
+                    {
+                      title: '时间',
+                      dataIndex: 'createTime',
+                      width: 160,
+                      render: (v: string) => (v || '').replace('T', ' ').slice(0, 19),
+                    },
+                  ]}
+                />
+              </Card>
+            ),
+          },
+        ]}
+      />
 
       {/* 存储配置弹窗 */}
       <Modal
@@ -1679,7 +1707,9 @@ export default function StoragePage() {
           <Form.Item label="存储绑定（可多选；空 = 禁止上传，不再回落默认配置）">
             <Space direction="vertical" style={{ width: '100%' }} size={8}>
               {folderModal.bindings.length === 0 && (
-                <span style={{ color: '#f56c6c' }}>未绑定任何存储配置：该文件夹将禁止上传</span>
+                <span style={{ color: 'var(--color-error)' }}>
+                  未绑定任何存储配置：该文件夹将禁止上传
+                </span>
               )}
               {folderModal.bindings.map((b, idx) => (
                 <Space key={idx} wrap>
@@ -1744,7 +1774,7 @@ export default function StoragePage() {
               >
                 添加绑定
               </Button>
-              <span style={{ color: '#909399' }}>
+              <span style={{ color: 'var(--color-text-tertiary)' }}>
                 优先级 0–10000，数值小者优先；FAILOVER 按优先级故障转移，ROUND_ROBIN 同层轮询。
               </span>
             </Space>
@@ -1862,7 +1892,7 @@ export default function StoragePage() {
         okText="保存授权"
         okButtonProps={{ disabled: !canEdit }}
       >
-        <p style={{ color: '#909399' }}>
+        <p style={{ color: 'var(--color-text-tertiary)' }}>
           授权为全量替换；权限集合：READ / UPLOAD / UPDATE / DELETE /
           MANAGE。可选「限定配置」必须是该文件夹绑定的子集，留空 =
           跟随文件夹绑定；每个限定配置可单独设置优先级。 当前仅支持 USER（用户）主体。
@@ -1871,7 +1901,7 @@ export default function StoragePage() {
           <div
             key={row.key ?? `row-${idx}`}
             style={{
-              border: '1px solid #f0f0f0',
+              border: '1px solid var(--color-border-light)',
               borderRadius: 6,
               padding: 8,
               marginBottom: 8,
@@ -1997,7 +2027,7 @@ export default function StoragePage() {
               })}
             </Space>
             {!permModal.folder?.configs?.length && (
-              <p style={{ color: '#f56c6c', marginBottom: 0 }}>
+              <p style={{ color: 'var(--color-error)', marginBottom: 0 }}>
                 该文件夹未绑定存储配置，无法限定授权配置
               </p>
             )}

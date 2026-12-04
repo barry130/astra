@@ -19,8 +19,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  // 与 --color-canvas (#f6f1e7) 一致，手机状态栏与纸色底连成一片
-  themeColor: '#f6f1e7',
+  // 与 --color-canvas (#ffffff) 一致，手机状态栏与页面底色连成一片
+  themeColor: '#ffffff',
 };
 
 // 站点标题/描述来自后端公开设置接口（cmsGet 带 cache:'no-store'，路由按动态渲染处理）。

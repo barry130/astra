@@ -105,8 +105,9 @@ export default function CmsShareListPage() {
   const firstLoading = loading && shares.length === 0;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="分享"
         description="把私密内容以只读链接临时开放给他人，可设置过期时间并随时撤销"
       />

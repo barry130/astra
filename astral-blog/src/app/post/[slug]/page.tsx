@@ -69,7 +69,7 @@ export default async function PostPage({ params, searchParams }: PostPageProps) 
   const hasToc = toc.length > 0;
 
   return (
-    <div className="page-shell py-7 sm:py-10">
+    <div className="page-shell reading-shell py-7 sm:py-10">
       <Link
         href="/"
         className="text-ink-soft hover:text-brand inline-flex min-h-11 items-center gap-1.5 text-[12px] sm:min-h-0"
@@ -81,22 +81,22 @@ export default async function PostPage({ params, searchParams }: PostPageProps) 
       <article className="mt-4">
         <EditableArticle kind="post" id={post.id}>
           <div className="relative">
-            <header className="border-ink border-y py-8 sm:py-10">
+            <header className="border-line border-b pt-7 pb-10 sm:pt-10 sm:pb-14">
               <div className="flex flex-wrap items-center gap-2 pr-28 sm:pr-24">
                 <PostCategories post={post} variant="chip" />
                 {post.isTop ? (
-                  <span className="border-brand-line bg-brand-wash text-brand inline-flex items-center gap-1 border px-2 py-0.5 text-[11px] font-medium">
+                  <span className="border-brand-line bg-brand-wash text-brand inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium">
                     <IconPin className="h-3 w-3" />
                     置顶
                   </span>
                 ) : null}
                 {post.status === 'private' ? <PrivateBadge /> : null}
               </div>
-              <h1 className="font-display text-ink mt-5 max-w-[62rem] text-[36px] leading-[1.28] font-semibold tracking-[-0.018em] sm:text-[clamp(42px,4.2vw,58px)]">
+              <h1 className="font-display text-ink mt-6 text-[36px] leading-[1.25] font-semibold tracking-[-0.025em] sm:text-[52px] lg:text-[60px]">
                 {post.title}
               </h1>
               {post.summary ? (
-                <p className="font-display text-ink-soft mt-5 max-w-[48rem] text-[18px] leading-[1.85] sm:text-[20px]">
+                <p className="text-ink-soft mt-7 max-w-[42.5rem] text-[16px] leading-[1.8] sm:text-[17px]">
                   {post.summary}
                 </p>
               ) : null}
@@ -130,7 +130,7 @@ export default async function PostPage({ params, searchParams }: PostPageProps) 
             ) : null}
 
             <div
-              className={`mt-9 sm:mt-11 ${hasToc ? 'grid gap-12 lg:grid-cols-[minmax(0,46rem)_minmax(180px,220px)] lg:justify-between' : ''}`}
+              className={`mt-10 sm:mt-14 ${hasToc ? 'grid gap-12 lg:grid-cols-[minmax(0,42.5rem)_208px] lg:gap-20' : ''}`}
             >
               <div className="min-w-0">
                 <div className="markdown" dangerouslySetInnerHTML={{ __html: html }} />
@@ -147,7 +147,7 @@ export default async function PostPage({ params, searchParams }: PostPageProps) 
               </div>
               {hasToc ? (
                 <aside className="hidden lg:block">
-                  <div className="border-ink sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto border-t pt-4 pr-1">
+                  <div className="border-line sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto border-t pt-4 pr-1">
                     <p className="font-display text-ink mb-4 text-[18px] font-semibold">本文目录</p>
                     <Toc items={toc} />
                   </div>

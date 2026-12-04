@@ -16,6 +16,7 @@ import {
   Select,
 } from '@/components/antd-compat';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import {
   adminDictApi as dictApi,
   paginateDictTypes,
@@ -382,25 +383,26 @@ export default function DictPage() {
     {
       title: '操作',
       key: 'action',
-      width: 140,
+      width: 96,
       render: (_: unknown, r: DictType) => (
-        <Space>
-          <Button
-            type="link"
+        <Space size={2}>
+          <ActionIcon
+            label="编辑"
             icon={<EditOutlined />}
             onClick={() => handleEditType(r)}
             disabled={!canEdit || saving}
-          >
-            编辑
-          </Button>
+          />
           <Popconfirm
             title="确认删除?"
             disabled={!canEdit || saving}
             onConfirm={() => handleDeleteType(r.id)}
           >
-            <Button type="link" danger icon={<DeleteOutlined />} disabled={!canEdit || saving}>
-              删除
-            </Button>
+            <ActionIcon
+              label="删除"
+              icon={<DeleteOutlined />}
+              destructive
+              disabled={!canEdit || saving}
+            />
           </Popconfirm>
         </Space>
       ),
@@ -470,25 +472,26 @@ export default function DictPage() {
     {
       title: '操作',
       key: 'action',
-      width: 140,
+      width: 96,
       render: (_: unknown, r: DictData) => (
-        <Space>
-          <Button
-            type="link"
+        <Space size={2}>
+          <ActionIcon
+            label="编辑"
             icon={<EditOutlined />}
             onClick={() => handleEditData(r)}
             disabled={!canEdit || saving}
-          >
-            编辑
-          </Button>
+          />
           <Popconfirm
             title="确认删除?"
             disabled={!canEdit || saving}
             onConfirm={() => handleDeleteData(r.id)}
           >
-            <Button type="link" danger icon={<DeleteOutlined />} disabled={!canEdit || saving}>
-              删除
-            </Button>
+            <ActionIcon
+              label="删除"
+              icon={<DeleteOutlined />}
+              destructive
+              disabled={!canEdit || saving}
+            />
           </Popconfirm>
         </Space>
       ),
@@ -496,16 +499,24 @@ export default function DictPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="数据字典" description="枚举字典与字典数据的统一维护" />
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <PageHeader
+        className="shrink-0"
+        title="数据字典"
+        description="枚举字典与字典数据的统一维护"
+      />
       <Tabs
+        fillHeight
         items={[
           {
             key: 'type',
             label: '字典类型',
             children: (
-              <Card>
-                <FilterBar split>
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <FilterBar split className="shrink-0">
                   <Input.Search
                     aria-label="搜索字典编码或名称"
                     placeholder="搜索字典编码或名称"
@@ -565,8 +576,11 @@ export default function DictPage() {
             key: 'data',
             label: '字典数据',
             children: (
-              <Card>
-                <FilterBar split>
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <FilterBar split className="shrink-0">
                   <Select
                     placeholder="选择字典类型"
                     aria-label="选择字典类型"

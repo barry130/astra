@@ -7,6 +7,7 @@ import { FolderPlus, MoreHorizontal, Pencil, Plus } from 'lucide-react';
 import { cmsApi, CmsCategory } from '@/api/cms';
 import { usePerm } from '@/lib/perm';
 import { Button } from '@/components/ui/button';
+import { ActionIcon } from '@/components/action-icon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -157,8 +158,9 @@ export default function CmsCategoryPage() {
   const parentOptions = tree.filter((f) => !excluded || !excluded.has(f.node.id));
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="分类"
         description="文章分类支持多级嵌套，一篇文章可同时归属多个分类；删除前需先移走子分类与已发布文章"
         actions={
@@ -235,15 +237,11 @@ export default function CmsCategoryPage() {
                   <TableCell>
                     {canEdit && (
                       <div className="flex items-center justify-end gap-0.5">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 gap-1 px-2"
+                        <ActionIcon
+                          label="编辑"
+                          icon={<Pencil className="size-4" />}
                           onClick={() => openEdit(node)}
-                        >
-                          <Pencil className="size-3.5" />
-                          编辑
-                        </Button>
+                        />
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button

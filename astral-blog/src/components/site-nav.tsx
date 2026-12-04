@@ -121,7 +121,7 @@ export function SiteNav({ pages = [], failed = false }: SiteNavProps) {
           <button
             type="button"
             aria-label="打开导航菜单"
-            className="border-line text-ink-soft active:bg-surface-muted flex h-11 w-11 shrink-0 items-center justify-center border bg-transparent transition-colors sm:hidden"
+            className="border-line text-ink-soft hover:bg-surface-muted active:bg-surface-muted flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border bg-transparent transition-colors sm:hidden"
           >
             <Menu className="h-4 w-4" />
           </button>

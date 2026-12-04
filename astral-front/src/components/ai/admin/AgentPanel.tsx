@@ -9,6 +9,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Power, PowerOff } from 'lucide-react';
 
 import {
   Alert,
@@ -34,12 +35,14 @@ import {
   CheckCircleOutlined,
   DeleteOutlined,
   EditOutlined,
+  EyeOutlined,
   PlusOutlined,
   ReloadOutlined,
   RollbackOutlined,
   SaveOutlined,
   SendOutlined,
 } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import { ResizableTable } from '@/components/ResizableTable';
 
 import {
@@ -61,6 +64,8 @@ import { usePerm } from '@/lib/perm';
 
 import {
   Hint,
+  ListPanel,
+  NameCell,
   JsonBlock,
   ReadOnlyNote,
   StatusTag,
@@ -189,12 +194,7 @@ export default function AgentPanel() {
       title: '智能体',
       dataIndex: 'name',
       width: 200,
-      render: (_: unknown, row: AiAgent) => (
-        <Space size={6} direction="vertical">
-          <span style={{ fontWeight: 500 }}>{row.name}</span>
-          <code style={{ fontSize: 11.5, opacity: 0.55 }}>{row.agentCode}</code>
-        </Space>
-      ),
+      render: (_: unknown, row: AiAgent) => <NameCell name={row.name} code={row.agentCode} />,
     },
     {
       key: 'agentType',
@@ -245,20 +245,24 @@ export default function AgentPanel() {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 160,
+      width: 110,
       render: (_: unknown, row: AiAgent) => (
         <Space size={2} wrap>
-          <Button
-            size="small"
-            type="text"
+          <ActionIcon
+            label="编辑"
             icon={<EditOutlined />}
-            aria-label={`编辑${row.name}`}
             disabled={!canEdit}
             onClick={() => openAgentModal(row)}
           />
-          <Button
-            size="small"
-            type="text"
+          <ActionIcon
+            label={row.status === 'DISABLED' ? '启用' : '停用'}
+            icon={
+              row.status === 'DISABLED' ? (
+                <Power className="size-4" />
+              ) : (
+                <PowerOff className="size-4" />
+              )
+            }
             disabled={!canPublish}
             onClick={async () => {
               if (!row.id) return;
@@ -275,9 +279,7 @@ export default function AgentPanel() {
                 message.error(error instanceof Error ? error.message : '操作失败');
               }
             }}
-          >
-            {row.status === 'DISABLED' ? '启用' : '停用'}
-          </Button>
+          />
           <Popconfirm
             title="删除智能体？"
             description="会连同全部版本一起删除，客户端入口立即消失。"
@@ -294,14 +296,7 @@ export default function AgentPanel() {
               }
             }}
           >
-            <Button
-              size="small"
-              type="text"
-              danger
-              aria-label={`删除${row.name}`}
-              icon={<DeleteOutlined />}
-              disabled={!canEdit}
-            />
+            <ActionIcon label="删除" icon={<DeleteOutlined />} destructive disabled={!canEdit} />
           </Popconfirm>
         </Space>
       ),
@@ -316,66 +311,60 @@ export default function AgentPanel() {
         ，草稿随便改都不影响线上。想回到旧行为就用「回滚」，它会复制历史版本成新草稿再发布，历史不会被覆盖。
       </Hint>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-        }}
-      >
-        <Space size={8}>
-          <span style={{ fontSize: 13, fontWeight: 500 }}>智能体</span>
-          <Tag color="default">{agents.length}</Tag>
-          <ReadOnlyNote show={!canEdit} />
-        </Space>
-        <Space size={8}>
-          <Button
-            size="small"
-            icon={<ReloadOutlined />}
-            onClick={() => void load()}
+      <div className="flex min-w-0 flex-col gap-4">
+        <ListPanel
+          title="智能体"
+          count={agents.length}
+          readOnly={!canEdit}
+          actions={
+            <>
+              <Button
+                size="small"
+                icon={<ReloadOutlined />}
+                onClick={() => void load()}
+                loading={loading}
+              >
+                刷新
+              </Button>
+              <Button
+                size="small"
+                type="primary"
+                icon={<PlusOutlined />}
+                disabled={!canEdit}
+                onClick={() => openAgentModal()}
+              >
+                新建智能体
+              </Button>
+            </>
+          }
+        >
+          <ResizableTable
+            resizeKey="ai-agent"
+            rowKey="id"
+            columns={agentColumns}
+            dataSource={agents}
             loading={loading}
-          >
-            刷新
-          </Button>
-          <Button
-            size="small"
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={!canEdit}
-            onClick={() => openAgentModal()}
-          >
-            新建智能体
-          </Button>
-        </Space>
-      </div>
+            pagination={false}
+            onRow={(row: AiAgent) => ({
+              onClick: () => setSelectedId(row.id),
+              className: row.id === selectedId ? 'rt-row-selected' : undefined,
+            })}
+          />
+        </ListPanel>
 
-      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <ResizableTable
-          resizeKey="ai-agent"
-          rowKey="id"
-          columns={agentColumns}
-          dataSource={agents}
-          loading={loading}
-          pagination={false}
-          onRow={(row: AiAgent) => ({ onClick: () => setSelectedId(row.id) })}
-        />
-
-        <div style={{ position: 'sticky', top: 12 }}>
-          {selected ? (
-            <VersionBoard
-              agent={selected}
-              canEdit={canEdit}
-              canPublish={canPublish}
-              dict={dict}
-              onChanged={load}
-            />
-          ) : (
-            <Card>
-              <Empty description="选择一个智能体，查看版本与发布状态" />
-            </Card>
-          )}
-        </div>
+        {selected ? (
+          <VersionBoard
+            agent={selected}
+            canEdit={canEdit}
+            canPublish={canPublish}
+            dict={dict}
+            onChanged={load}
+          />
+        ) : (
+          <Card>
+            <Empty description="选择一个智能体，查看版本与发布状态" />
+          </Card>
+        )}
       </div>
 
       <Modal
@@ -629,12 +618,10 @@ function VersionBoard({
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 120,
+      width: 80,
       render: (_: unknown, row: AiAgentVersion) => (
         <Space size={2}>
-          <Button size="small" type="text" onClick={() => setActiveId(row.id)}>
-            查看
-          </Button>
+          <ActionIcon label="查看" icon={<EyeOutlined />} onClick={() => setActiveId(row.id)} />
           {row.status !== 'DRAFT' && row.status !== 'PUBLISHED' && (
             <Tooltip title="以该版本为蓝本生成新版本并发布">
               <Button
@@ -652,16 +639,11 @@ function VersionBoard({
   ];
 
   return (
-    <Card
-      size="small"
-      title={
-        <Space size={8}>
-          <span style={{ fontWeight: 600 }}>{agent.name}</span>
-          <StatusTag dict={dict} code="ai_agent_status" value={agent.status} />
-        </Space>
-      }
-      extra={
-        <Space size={6}>
+    <ListPanel
+      title={agent.name}
+      meta={<StatusTag dict={dict} code="ai_agent_status" value={agent.status} />}
+      actions={
+        <>
           <Button
             size="small"
             icon={<ReloadOutlined />}
@@ -682,9 +664,8 @@ function VersionBoard({
           >
             新建版本
           </Button>
-        </Space>
+        </>
       }
-      bodyStyle={{ padding: 12 }}
     >
       {loading && versions.length === 0 ? (
         <div style={{ padding: 24, textAlign: 'center' }}>
@@ -841,6 +822,7 @@ function VersionBoard({
           />
 
           <Tabs
+            type="card"
             size="small"
             style={{ marginTop: 10 }}
             items={[
@@ -876,7 +858,7 @@ function VersionBoard({
           await onChanged();
         }}
       />
-    </Card>
+    </ListPanel>
   );
 }
 

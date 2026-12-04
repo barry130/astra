@@ -21,7 +21,7 @@ export function PostCategories({ post, variant = 'meta', className = '' }: PostC
           <Link
             key={`${category.id}-${index}`}
             href={categoryHref(category)}
-            className="border-brand-line bg-brand-wash text-brand hover:border-brand/40 hover:text-brand-strong inline-flex items-center border px-2.5 py-1 text-[11.5px] font-medium max-sm:min-h-11 max-sm:px-3.5"
+            className="border-brand-line bg-brand-wash text-brand hover:border-brand/40 hover:text-brand-strong inline-flex items-center rounded-md border px-2.5 py-1 text-[11.5px] font-medium max-sm:min-h-11 max-sm:px-3.5"
           >
             {category.name}
           </Link>

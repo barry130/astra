@@ -9,8 +9,12 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { ChevronDown, Info } from 'lucide-react';
+
 import { Card, Tag, Tooltip } from '@/components/antd-compat';
 import { EmptyState } from '@/components/EmptyState';
+import { Card as SurfaceCard } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 import { fetchDictOptions, type DictOption } from '@/api/dict';
 
@@ -230,11 +234,18 @@ export function Panel({ title, extra, children, bodyStyle, style }: PanelProps) 
 /** 页面顶部说明条：一句话讲清楚这个页签在管什么 */
 export function Hint({ children }: { children: React.ReactNode }) {
   return (
-    <details className="border-border/60 text-muted-foreground mb-4 rounded-lg border px-3 py-2 text-[13px]">
-      <summary className="hover:text-foreground focus-visible:outline-ring cursor-pointer font-medium select-none">
+    <details className="group/hint mb-3 text-[13px]">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md py-1 font-medium text-[color:var(--color-text-tertiary)] transition-colors select-none hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-[color:var(--ring)] [&::-webkit-details-marker]:hidden">
+        <Info className="size-3.5" aria-hidden />
         配置说明
+        <ChevronDown
+          className="size-3.5 transition-transform group-open/hint:rotate-180"
+          aria-hidden
+        />
       </summary>
-      <div className="pt-2 leading-relaxed">{children}</div>
+      <div className="mt-2 max-w-4xl rounded-lg border border-[color:var(--color-border-light)] bg-[var(--color-bg-tint)] px-4 py-3 leading-relaxed text-[color:var(--color-text-secondary)]">
+        {children}
+      </div>
     </details>
   );
 }
@@ -250,6 +261,75 @@ export function ReadOnlyNote({ show }: { show: boolean }) {
 }
 
 /** 空表格的占位文案 */
+export interface ListPanelProps {
+  title: React.ReactNode;
+  /** 标题旁的数量（列表条数） */
+  count?: number;
+  /** 当前账号只读时在标题旁标出 */
+  readOnly?: boolean;
+  /** 标题旁的补充信息，如状态标签 */
+  meta?: React.ReactNode;
+  /** 标题行右侧的操作按钮 */
+  actions?: React.ReactNode;
+  /** 标题行下方的筛选条（搜索框、下拉筛选） */
+  toolbar?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * AI 管理面板的列表区：一张卡片，标题行（名称 · 数量 · 只读 | 操作）+ 内容。
+ * 与系统管理各页「卡片包住工具条和表格」的结构一致；主从布局把主表和详情各放一张，上下排列。
+ */
+export function ListPanel({
+  title,
+  count,
+  readOnly,
+  meta,
+  actions,
+  toolbar,
+  children,
+  className,
+}: ListPanelProps) {
+  return (
+    <SurfaceCard className={cn('gap-0 py-0', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 pt-4 pb-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[color:var(--color-text)]">
+            {title}
+          </h3>
+          {count !== undefined ? (
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-[var(--color-bg-tint)] px-1.5 text-[12px] font-medium text-[color:var(--color-text-tertiary)] tabular-nums">
+              {count}
+            </span>
+          ) : null}
+          {meta}
+          <ReadOnlyNote show={Boolean(readOnly)} />
+        </div>
+        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      </div>
+      {toolbar ? (
+        <div className="flex flex-wrap items-center gap-2 px-5 pb-3">{toolbar}</div>
+      ) : null}
+      <div className="min-w-0 px-5 pb-4">{children}</div>
+    </SurfaceCard>
+  );
+}
+
+/** 表格首列「名称 + 编码」两行单元格 */
+export function NameCell({ name, code }: { name?: React.ReactNode; code?: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 leading-tight">
+      <span className="truncate font-medium text-[color:var(--color-text)]">{name}</span>
+      {code ? (
+        <code className="truncate font-mono text-[11.5px] text-[color:var(--color-text-tertiary)]">
+          {code}
+        </code>
+      ) : null}
+    </div>
+  );
+}
+
 export function emptyText(text: string) {
   return <EmptyState description={text} />;
 }

@@ -7,6 +7,7 @@ import { Pencil, Plus, Tags, Trash2 } from 'lucide-react';
 import { cmsApi, CmsTag } from '@/api/cms';
 import { usePerm } from '@/lib/perm';
 import { Button } from '@/components/ui/button';
+import { ActionIcon } from '@/components/action-icon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -109,8 +110,9 @@ export default function CmsTagPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="标签"
         description="文章的轻量归类方式，一篇文章可打多个标签；删除标签不会影响文章本身"
         actions={
@@ -163,24 +165,17 @@ export default function CmsTagPage() {
                   <TableCell>
                     {canEdit && (
                       <div className="flex items-center justify-end gap-0.5">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 gap-1 px-2"
+                        <ActionIcon
+                          label="编辑"
+                          icon={<Pencil className="size-4" />}
                           onClick={() => openEdit(tag)}
-                        >
-                          <Pencil className="size-3.5" />
-                          编辑
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-muted-foreground hover:text-destructive size-8"
-                          aria-label={`删除标签 ${tag.name || tag.id}`}
+                        />
+                        <ActionIcon
+                          label="删除"
+                          icon={<Trash2 className="size-4" />}
+                          destructive
                           onClick={() => remove(tag)}
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
+                        />
                       </div>
                     )}
                   </TableCell>

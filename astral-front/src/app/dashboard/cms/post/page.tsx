@@ -15,6 +15,7 @@ import {
 } from '@/api/cms';
 import { usePerm } from '@/lib/perm';
 import { Button } from '@/components/ui/button';
+import { ActionIcon } from '@/components/action-icon';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -166,8 +167,9 @@ export default function CmsPostListPage() {
   const firstLoading = loading && posts.length === 0;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="文章"
         description="管理博客文章：一篇可归属多个分类，配合标签、Markdown 正文与发布状态组织内容"
         actions={
@@ -343,12 +345,11 @@ export default function CmsPostListPage() {
                   <TableCell>
                     <div className="flex items-center justify-end gap-0.5">
                       {canEdit && (
-                        <Button asChild variant="ghost" size="sm" className="h-8 gap-1 px-2">
-                          <Link href={`/dashboard/cms/post/${post.id}`}>
-                            <Pencil className="size-3.5" />
-                            编辑
-                          </Link>
-                        </Button>
+                        <ActionIcon
+                          label="编辑"
+                          href={`/dashboard/cms/post/${post.id}`}
+                          icon={<Pencil className="size-4" />}
+                        />
                       )}
                       {canEdit && (
                         <DropdownMenu>

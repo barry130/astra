@@ -22,6 +22,7 @@ import {
 import { usePerm } from '@/lib/perm';
 import { ResizableTable } from '@/components/ResizableTable';
 import { PageHeader } from '@/components/page-header';
+import { JobConfirmAction } from '@/components/job/JobConfirmAction';
 import { FilterBar } from '@/components/filter-bar';
 
 /**
@@ -212,31 +213,39 @@ export default function TokenPage() {
     {
       title: '操作',
       key: 'action',
-      width: 160,
+      width: 96,
       render: (_: unknown, r: Token) => (
-        <Space>
+        <Space size={2}>
           {/* 仅对有效状态的Token显示踢出和吊销操作 */}
           {r.status === 1 && (
-            <Popconfirm
-              title="确认踢出该用户所有会话?"
+            <JobConfirmAction
+              label="踢出"
+              icon={<LogoutOutlined />}
+              title="踢出该用户所有会话？"
+              description="该用户的全部在线会话会立即失效，需要重新登录。"
+              confirmLabel="踢出"
+              danger
               disabled={!canEdit || mutating}
-              onConfirm={() => handleKickOut(r.userId)}
-            >
-              <Button type="link" danger icon={<LogoutOutlined />} disabled={!canEdit || mutating}>
-                踢出
-              </Button>
-            </Popconfirm>
+              onConfirm={async () => {
+                await handleKickOut(r.userId);
+                return true;
+              }}
+            />
           )}
           {r.status === 1 && (
-            <Popconfirm
-              title="确认吊销此Token?"
+            <JobConfirmAction
+              label="吊销"
+              icon={<DeleteOutlined />}
+              title="吊销此 Token？"
+              description="该访问令牌会立即失效，当前客户端需要重新登录。"
+              confirmLabel="吊销"
+              danger
               disabled={!canEdit || mutating}
-              onConfirm={() => handleRevoke(r.id)}
-            >
-              <Button type="link" danger icon={<DeleteOutlined />} disabled={!canEdit || mutating}>
-                吊销
-              </Button>
-            </Popconfirm>
+              onConfirm={async () => {
+                await handleRevoke(r.id);
+                return true;
+              }}
+            />
           )}
         </Space>
       ),
@@ -244,10 +253,17 @@ export default function TokenPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="Token 管理" description="在线会话与访问令牌的查看与吊销" />
-      <Card>
-        <FilterBar split>
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <PageHeader
+        className="shrink-0"
+        title="Token 管理"
+        description="在线会话与访问令牌的查看与吊销"
+      />
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
+        <FilterBar split className="shrink-0">
           <Space>
             <Select
               placeholder="选择用户"

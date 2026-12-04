@@ -6,6 +6,7 @@ import { Bell, Webhook, History, Plus, Pencil, Trash2, Send } from 'lucide-react
 
 import { alertApi, AlertChannel, AlertRule, AlertRecord, ALERT_METRICS } from '@/api/alert';
 import { TablePagination } from '@/components/data-table/TablePagination';
+import { ActionIcon } from '@/components/action-icon';
 import { hasPermissionIn } from '@/lib/perm';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -260,15 +261,19 @@ export default function AlertPage() {
     ALERT_METRICS.find((m) => m.value === metric)?.value || metric;
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="告警管理" description="告警渠道、告警规则与触发记录的集中管理" />
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
+      <PageHeader
+        className="shrink-0"
+        title="告警管理"
+        description="告警渠道、告警规则与触发记录的集中管理"
+      />
       <AdminLoadNotice
         error={error}
         hasData={channels.length > 0 || rules.length > 0}
         onRetry={() => void loadAll()}
       />
-      <Tabs defaultValue="channels">
-        <TabsList>
+      <Tabs defaultValue="channels" className="gap-3 md:min-h-0 md:flex-1">
+        <TabsList className="shrink-0">
           <TabsTrigger value="channels" className="gap-1.5">
             <Webhook className="size-4" />
             通知渠道
@@ -284,8 +289,11 @@ export default function AlertPage() {
         </TabsList>
 
         {/* ---------------- 渠道 ---------------- */}
-        <TabsContent value="channels">
+        <TabsContent value="channels" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
           <SectionCard
+            className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+            headerClassName="shrink-0"
+            contentClassName="md:min-h-0 md:flex-1 md:overflow-y-auto"
             title="通知渠道"
             description="选择邮件、短信或 Webhook 接收告警，邮件和短信沿用消息中心的发送配置。"
             actions={
@@ -305,93 +313,87 @@ export default function AlertPage() {
                 />
               )
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>名称</TableHead>
-                    <TableHead>类型</TableHead>
-                    <TableHead>配置摘要</TableHead>
-                    <TableHead>状态</TableHead>
-                    <TableHead>备注</TableHead>
-                    <TableHead className="w-52">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {loading ? (
+              <div className="min-w-0 md:min-h-0 md:flex-1 md:overflow-y-auto">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={6} className="text-muted-foreground text-center">
-                        加载中…
-                      </TableCell>
+                      <TableHead>名称</TableHead>
+                      <TableHead>类型</TableHead>
+                      <TableHead>配置摘要</TableHead>
+                      <TableHead>状态</TableHead>
+                      <TableHead>备注</TableHead>
+                      <TableHead className="w-52">操作</TableHead>
                     </TableRow>
-                  ) : channels.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-muted-foreground text-center">
-                        尚未创建渠道
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    channels.map((c) => (
-                      <TableRow key={c.id}>
-                        <TableCell className="font-medium">{c.name}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{c.type}</Badge>
-                        </TableCell>
-                        <TableCell className="max-w-[280px] truncate font-mono text-xs">
-                          {configSummary(c)}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={c.enabled === 1 ? 'default' : 'secondary'}>
-                            {c.enabled === 1 ? '启用' : '停用'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">{c.remark || '-'}</TableCell>
-                        <TableCell>
-                          <div className="flex gap-1.5">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="gap-1"
-                              onClick={() => testChannel(c)}
-                            >
-                              <Send className="size-3.5" />
-                              测试
-                            </Button>
-                            {canEditChannel && (
-                              <>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="gap-1"
-                                  onClick={() => openChannelDialog(c)}
-                                >
-                                  <Pencil className="size-3.5" />
-                                  编辑
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="text-destructive gap-1"
-                                  onClick={() => deleteChannel(c)}
-                                >
-                                  <Trash2 className="size-3.5" />
-                                  删除
-                                </Button>
-                              </>
-                            )}
-                          </div>
+                  </TableHeader>
+                  <TableBody>
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={6} className="text-muted-foreground text-center">
+                          加载中…
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+                    ) : channels.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={6} className="text-muted-foreground text-center">
+                          尚未创建渠道
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      channels.map((c) => (
+                        <TableRow key={c.id}>
+                          <TableCell className="font-medium">{c.name}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{c.type}</Badge>
+                          </TableCell>
+                          <TableCell className="max-w-[280px] truncate font-mono text-xs">
+                            {configSummary(c)}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={c.enabled === 1 ? 'default' : 'secondary'}>
+                              {c.enabled === 1 ? '启用' : '停用'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">{c.remark || '-'}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center justify-end gap-0.5">
+                              <ActionIcon
+                                label="发送测试"
+                                icon={<Send className="size-4" />}
+                                onClick={() => testChannel(c)}
+                              />
+                              {canEditChannel && (
+                                <>
+                                  <ActionIcon
+                                    label="编辑"
+                                    icon={<Pencil className="size-4" />}
+                                    onClick={() => openChannelDialog(c)}
+                                  />
+                                  <ActionIcon
+                                    label="删除"
+                                    icon={<Trash2 className="size-4" />}
+                                    destructive
+                                    onClick={() => deleteChannel(c)}
+                                  />
+                                </>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             )}
           </SectionCard>
         </TabsContent>
 
         {/* ---------------- 规则 ---------------- */}
-        <TabsContent value="rules">
+        <TabsContent value="rules" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
           <SectionCard
+            className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+            headerClassName="shrink-0"
+            contentClassName="md:min-h-0 md:flex-1 md:overflow-y-auto"
             title="告警规则"
             description="每分钟评估一次：窗口内指标 ≥ 阈值即触发，冷却时间内不重复发送"
             actions={
@@ -411,88 +413,86 @@ export default function AlertPage() {
                 />
               )
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>名称</TableHead>
-                    <TableHead>指标</TableHead>
-                    <TableHead>阈值 / 窗口</TableHead>
-                    <TableHead>渠道</TableHead>
-                    <TableHead>冷却</TableHead>
-                    <TableHead>状态</TableHead>
-                    <TableHead>上次触发</TableHead>
-                    <TableHead className="w-32">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {loading ? (
+              <div className="min-w-0 md:min-h-0 md:flex-1 md:overflow-y-auto">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={8} className="text-muted-foreground text-center">
-                        加载中…
-                      </TableCell>
+                      <TableHead>名称</TableHead>
+                      <TableHead>指标</TableHead>
+                      <TableHead>阈值 / 窗口</TableHead>
+                      <TableHead>渠道</TableHead>
+                      <TableHead>冷却</TableHead>
+                      <TableHead>状态</TableHead>
+                      <TableHead>上次触发</TableHead>
+                      <TableHead className="w-32">操作</TableHead>
                     </TableRow>
-                  ) : rules.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={8} className="text-muted-foreground text-center">
-                        尚未创建规则
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    rules.map((r) => (
-                      <TableRow key={r.id}>
-                        <TableCell className="font-medium">{r.name}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{metricLabel(r.metric)}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          ≥{r.threshold} / {r.windowMinutes} 分钟
-                        </TableCell>
-                        <TableCell>{r.channelName || r.channelId}</TableCell>
-                        <TableCell>{r.cooldownMinutes} 分钟</TableCell>
-                        <TableCell>
-                          <Badge variant={r.enabled === 1 ? 'default' : 'secondary'}>
-                            {r.enabled === 1 ? '启用' : '停用'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {r.lastFiredAt || '从未'}
-                        </TableCell>
-                        <TableCell>
-                          {canEditRule && (
-                            <div className="flex gap-1.5">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="gap-1"
-                                onClick={() => openRuleDialog(r)}
-                              >
-                                <Pencil className="size-3.5" />
-                                编辑
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="text-destructive gap-1"
-                                onClick={() => deleteRule(r)}
-                              >
-                                <Trash2 className="size-3.5" />
-                                删除
-                              </Button>
-                            </div>
-                          )}
+                  </TableHeader>
+                  <TableBody>
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-muted-foreground text-center">
+                          加载中…
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+                    ) : rules.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-muted-foreground text-center">
+                          尚未创建规则
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      rules.map((r) => (
+                        <TableRow key={r.id}>
+                          <TableCell className="font-medium">{r.name}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{metricLabel(r.metric)}</Badge>
+                          </TableCell>
+                          <TableCell>
+                            ≥{r.threshold} / {r.windowMinutes} 分钟
+                          </TableCell>
+                          <TableCell>{r.channelName || r.channelId}</TableCell>
+                          <TableCell>{r.cooldownMinutes} 分钟</TableCell>
+                          <TableCell>
+                            <Badge variant={r.enabled === 1 ? 'default' : 'secondary'}>
+                              {r.enabled === 1 ? '启用' : '停用'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {r.lastFiredAt || '从未'}
+                          </TableCell>
+                          <TableCell>
+                            {canEditRule && (
+                              <div className="flex items-center justify-end gap-0.5">
+                                <ActionIcon
+                                  label="编辑"
+                                  icon={<Pencil className="size-4" />}
+                                  onClick={() => openRuleDialog(r)}
+                                />
+                                <ActionIcon
+                                  label="删除"
+                                  icon={<Trash2 className="size-4" />}
+                                  destructive
+                                  onClick={() => deleteRule(r)}
+                                />
+                              </div>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             )}
           </SectionCard>
         </TabsContent>
 
         {/* ---------------- 触发记录 ---------------- */}
-        <TabsContent value="records">
+        <TabsContent value="records" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
           <SectionCard
+            className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+            headerClassName="shrink-0"
+            contentClassName="flex flex-col md:min-h-0 md:flex-1"
             title="触发记录"
             description={`发送失败也会留档（含原因），共 ${recordsTotal} 条`}
           >
@@ -515,47 +515,50 @@ export default function AlertPage() {
                 )
               )
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>时间</TableHead>
-                    <TableHead>规则</TableHead>
-                    <TableHead>渠道</TableHead>
-                    <TableHead>指标值</TableHead>
-                    <TableHead>状态</TableHead>
-                    <TableHead>失败原因</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {records.length === 0 ? (
+              <div className="min-w-0 md:min-h-0 md:flex-1 md:overflow-y-auto">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={6} className="text-muted-foreground text-center">
-                        暂无触发记录
-                      </TableCell>
+                      <TableHead>时间</TableHead>
+                      <TableHead>规则</TableHead>
+                      <TableHead>渠道</TableHead>
+                      <TableHead>指标值</TableHead>
+                      <TableHead>状态</TableHead>
+                      <TableHead>失败原因</TableHead>
                     </TableRow>
-                  ) : (
-                    records.map((rec) => (
-                      <TableRow key={rec.id}>
-                        <TableCell>{rec.firedAt}</TableCell>
-                        <TableCell>{rec.ruleName}</TableCell>
-                        <TableCell>{rec.channelName || '-'}</TableCell>
-                        <TableCell>{rec.metricValue}</TableCell>
-                        <TableCell>
-                          <Badge variant={rec.status === 'SUCCESS' ? 'default' : 'destructive'}>
-                            {rec.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground max-w-[260px] truncate">
-                          {rec.errorMsg || '-'}
+                  </TableHeader>
+                  <TableBody>
+                    {records.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={6} className="text-muted-foreground text-center">
+                          暂无触发记录
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+                    ) : (
+                      records.map((rec) => (
+                        <TableRow key={rec.id}>
+                          <TableCell>{rec.firedAt}</TableCell>
+                          <TableCell>{rec.ruleName}</TableCell>
+                          <TableCell>{rec.channelName || '-'}</TableCell>
+                          <TableCell>{rec.metricValue}</TableCell>
+                          <TableCell>
+                            <Badge variant={rec.status === 'SUCCESS' ? 'default' : 'destructive'}>
+                              {rec.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground max-w-[260px] truncate">
+                            {rec.errorMsg || '-'}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             )}
             {recordsTotal > 0 || recordsPage > 1 ? (
               <TablePagination
+                className="mt-3 shrink-0"
                 pagination={{
                   current: recordsPage,
                   pageSize: recordsPageSize,

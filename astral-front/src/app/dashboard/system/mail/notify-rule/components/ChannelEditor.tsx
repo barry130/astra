@@ -13,6 +13,7 @@ import {
   type FormInstance,
 } from '@/components/antd-compat';
 import { DeleteOutlined, PlusOutlined } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import { dictLabel, DictOption } from '@/api/dict';
 import type { NotifyPayloadField, NotifyRecipientType } from '@/api/notify';
 
@@ -88,7 +89,9 @@ export default function ChannelEditor({
           <span>{channelName}</span>
           <Tag color={required ? 'red' : 'blue'}>{required ? '必达' : channel}</Tag>
           {required && (
-            <span style={{ fontSize: 12, color: '#999' }}>该事件安全相关渠道，不可移除</span>
+            <span style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>
+              该事件安全相关渠道，不可移除
+            </span>
           )}
         </Space>
       }
@@ -168,7 +171,7 @@ export default function ChannelEditor({
           {(fields, { add, remove }) => (
             <div>
               {fields.length === 0 && (
-                <div style={{ fontSize: 12, color: '#999', marginBottom: 8 }}>
+                <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginBottom: 8 }}>
                   还没有收件人，至少配置一条（固定值 / 事件字段 / 角色）
                 </div>
               )}
@@ -210,14 +213,12 @@ export default function ChannelEditor({
                         />
                       )}
                     </Form.Item>
-                    <Button
-                      type="link"
-                      danger
+                    <ActionIcon
+                      label="删除"
                       icon={<DeleteOutlined />}
+                      destructive
                       onClick={() => remove(field.name)}
-                    >
-                      删除
-                    </Button>
+                    />
                   </div>
                 );
               })}

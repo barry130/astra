@@ -37,7 +37,7 @@ import { ResizableTable } from '@/components/ResizableTable';
 import { aiQuotaApi, type AiQuotaPolicy } from '@/api/ai';
 import { usePerm } from '@/lib/perm';
 
-import { BoolTag, Hint, ReadOnlyNote, formatNumber, useAiDict } from './shared';
+import { BoolTag, Hint, ListPanel, formatNumber, useAiDict } from './shared';
 
 /** 数值型额度字段：表单里统一按「留空 = 不限制」处理 */
 const NUMBER_FIELDS: { name: keyof AiQuotaPolicy; label: string; hint?: string }[] = [
@@ -208,7 +208,7 @@ export default function QuotaPanel() {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 90,
+      width: 80,
       render: (_: unknown, row: AiQuotaPolicy) => (
         <Space size={2}>
           <Button
@@ -258,55 +258,49 @@ export default function QuotaPanel() {
         />
       )}
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-        }}
+      <ListPanel
+        title="额度策略"
+        count={policies.length}
+        readOnly={!canEdit}
+        actions={
+          <>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={() => void load()}
+              loading={loading}
+            >
+              刷新
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              icon={<PlusOutlined />}
+              disabled={!canEdit}
+              onClick={() => openModal()}
+            >
+              新建策略
+            </Button>
+          </>
+        }
       >
-        <Space size={8}>
-          <Tag color="default">{policies.length} 条策略</Tag>
-          <ReadOnlyNote show={!canEdit} />
-        </Space>
-        <Space size={8}>
-          <Button
-            size="small"
-            icon={<ReloadOutlined />}
-            onClick={() => void load()}
+        {loading && policies.length === 0 ? (
+          <div style={{ padding: 40, textAlign: 'center' }}>
+            <Spin />
+          </div>
+        ) : policies.length === 0 ? (
+          <Empty description="还没有额度策略。所有用户将共用代码侧硬上限。" />
+        ) : (
+          <ResizableTable
+            resizeKey="ai-quota"
+            rowKey="id"
+            columns={columns}
+            dataSource={policies}
             loading={loading}
-          >
-            刷新
-          </Button>
-          <Button
-            size="small"
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={!canEdit}
-            onClick={() => openModal()}
-          >
-            新建策略
-          </Button>
-        </Space>
-      </div>
-
-      {loading && policies.length === 0 ? (
-        <div style={{ padding: 40, textAlign: 'center' }}>
-          <Spin />
-        </div>
-      ) : policies.length === 0 ? (
-        <Empty description="还没有额度策略。所有用户将共用代码侧硬上限。" />
-      ) : (
-        <ResizableTable
-          resizeKey="ai-quota"
-          rowKey="id"
-          columns={columns}
-          dataSource={policies}
-          loading={loading}
-          pagination={false}
-        />
-      )}
+            pagination={false}
+          />
+        )}
+      </ListPanel>
 
       <Modal
         title={modal.row ? '编辑额度策略' : '新建额度策略'}

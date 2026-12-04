@@ -4,7 +4,7 @@
 /*
  * astral-blog 全局样式。
  *
- * 视觉基调：暖纸、墨色与朱橙批注。标题使用宋体，正文保留清晰的中文黑体；
+ * 视觉基调：纯白纸面与黑白灰层次。标题使用宋体，正文保留清晰的中文黑体；
  * 层次主要由刊线、栏宽与留白建立，阅读区不套卡片，也不提供深色模式。
  */
 
@@ -20,60 +20,63 @@
     ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Courier New',
     monospace;
 
-  /* 纸张由外向内分三层，正文与页面之间不再垫一层白色卡片。 */
-  --color-canvas: #f6f1e7;
-  --color-surface: #fffdf8;
-  --color-surface-muted: #f0e9dc;
-  --color-surface-sunken: #e7dcc9;
+  /* 与管理端统一：浅色纯白工作面、墨色文字与单色强调。 */
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f5f7;
+  --color-surface-sunken: #eceef1;
 
-  --color-ink: #29251f;
-  --color-ink-body: #494239;
-  --color-ink-soft: #70675c;
-  /* 元信息同时用于纸面与 muted 表面；#6f655a 在 muted(#f0e9dc) 上为 4.72:1。
-     原 #746a5e 在 muted 上仅 4.39:1，不能只核对 canvas。 */
-  --color-ink-faint: #6f655a;
+  --color-ink: #101828;
+  --color-ink-body: #344054;
+  --color-ink-soft: #5c6473;
+  /* WCAG sRGB 相对亮度核算：#626b7a 在 surface-muted (#f4f5f7) 上约 4.95:1，在 canvas (#ffffff) 上约 5.45:1。 */
+  --color-ink-faint: #626b7a;
 
-  --color-line: #dcd2c2;
-  --color-line-soft: #eae2d5;
-  --color-line-strong: #c4b7a3;
+  --color-line: #e4e7ec;
+  --color-line-soft: #eef0f3;
+  --color-line-strong: #d9dde4;
 
-  /* 深朱橙同时满足纸面上的链接对比度，hover 继续加深而非变亮。 */
-  --color-brand: #a8462e;
-  --color-brand-strong: #84321f;
-  --color-brand-wash: #f2dfd3;
-  --color-brand-line: #ddb5a2;
+  /* 黑白主题：链接与强调使用墨色，hover 加深到纯黑。 */
+  --color-brand: #101828;
+  --color-brand-strong: #000000;
+  --color-brand-wash: #f4f5f7;
+  --color-brand-line: #d0d5dd;
 
-  --radius-card: 3px;
-  --radius-panel: 5px;
-  --shadow-card: 0 1px 1px rgb(41 37 31 / 0.025);
-  --shadow-card-hover: 0 8px 24px -20px rgb(41 37 31 / 0.24);
-  --shadow-paper: 0 20px 48px -40px rgb(41 37 31 / 0.28);
+  --color-success: #101828;
+  --color-warning: #b4690e;
+  --color-warning-text: #8f5108;
 
-  /* shadcn/ui 语义令牌，与管理端组件 API 保持兼容；值完全属于博客主题。 */
-  --color-background: #f6f1e7;
-  --color-foreground: #29251f;
-  --color-card: #fffdf8;
-  --color-card-foreground: #29251f;
-  --color-popover: #fffdf8;
-  --color-popover-foreground: #29251f;
-  --color-primary: #a8462e;
-  --color-primary-foreground: #fffdf8;
-  --color-secondary: #f0e9dc;
-  --color-secondary-foreground: #494239;
-  --color-muted: #f0e9dc;
-  --color-muted-foreground: #70675c;
-  --color-accent: #f0e9dc;
-  --color-accent-foreground: #29251f;
-  --color-destructive: #b42318;
-  --color-destructive-foreground: #fffdf8;
-  --color-border: #dcd2c2;
-  --color-input: #c4b7a3;
-  --color-ring: #a8462e;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-card-hover: none;
+  --shadow-paper: 0 12px 32px -12px rgba(16, 24, 40, 0.16);
 
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
+  /* shadcn/ui 语义令牌与博客主题同步。 */
+  --color-background: #ffffff;
+  --color-foreground: #101828;
+  --color-card: #ffffff;
+  --color-card-foreground: #101828;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #101828;
+  --color-primary: #101828;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f4f5f7;
+  --color-secondary-foreground: #344054;
+  --color-muted: #f4f5f7;
+  --color-muted-foreground: #5c6473;
+  --color-accent: #f4f5f7;
+  --color-accent-foreground: #101828;
+  --color-destructive: #c4372f;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #e4e7ec;
+  --color-input: #d9dde4;
+  --color-ring: #101828;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 }
 
 @layer base {
@@ -90,6 +93,8 @@
     background-color: var(--color-canvas);
     color: var(--color-ink-body);
     font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.75;
     font-feature-settings: 'kern' 1;
     text-rendering: optimizeLegibility;
   }
@@ -129,8 +134,8 @@
   }
 
   ::selection {
-    background-color: #ecd0bd;
-    color: #6f281b;
+    background-color: var(--color-brand-line);
+    color: var(--color-brand-strong);
   }
 
   :focus-visible {
@@ -156,7 +161,7 @@
 @layer components {
   /* 刊物版心：宽屏容纳主栏与附注栏，正文自己在详情页进一步限宽。 */
   .page-shell {
-    width: min(80rem, calc(100% - 3rem));
+    width: min(76rem, calc(100% - 3rem));
     margin-inline: auto;
     min-width: 0;
   }
@@ -173,7 +178,11 @@
     }
   }
 
-  /* 栏目标签：朱橙短线是目录结构符号，而非装饰性 eyebrow。 */
+  .reading-shell {
+    max-width: 72rem;
+  }
+
+  /* 栏目标签以字距建立层次，不再添加装饰短线。 */
   .eyebrow {
     display: inline-flex;
     align-items: center;
@@ -183,14 +192,6 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     line-height: 1.5;
-  }
-
-  .eyebrow::before {
-    content: '';
-    width: 1.125rem;
-    height: 2px;
-    flex: none;
-    background-color: var(--color-brand);
   }
 
   /* 仅登录、编辑等工作表面保留纸张边界；公开阅读路径使用开放版面。 */
@@ -205,11 +206,11 @@
 
   .markdown {
     width: 100%;
-    max-width: 46rem;
+    max-width: 42.5rem;
     color: var(--color-ink-body);
-    font-size: clamp(1.0625rem, 0.18vw + 0.9375rem, 1.1875rem);
-    line-height: 1.95;
-    letter-spacing: 0.015em;
+    font-size: 1rem;
+    line-height: 1.8;
+    letter-spacing: 0;
     line-break: strict;
     overflow-wrap: break-word;
   }
@@ -245,21 +246,8 @@
   }
 
   .markdown h2 {
-    position: relative;
-    margin: 2.15em 0 0.85em;
-    padding-left: 0.72em;
-    font-size: 1.28em;
-  }
-
-  .markdown h2::before {
-    content: '';
-    position: absolute;
-    top: 0.3em;
-    bottom: 0.28em;
-    left: 0;
-    width: 2px;
-    background-color: var(--color-brand);
-    opacity: 0.7;
+    margin: 2.4em 0 0.85em;
+    font-size: 1.5em;
   }
 
   .markdown h3 {
@@ -366,15 +354,13 @@
     overflow-wrap: anywhere;
   }
 
-  /* 代码块用暖调深色：长代码不刺眼，与纸面形成清晰层次。
-     外层 .md-code 提供 mac 风格标题条（三个圆点 + 语言名 + 复制按钮），
-     着色由 highlight.js 的 .hljs-* 类完成（配色见下方「语法高亮主题」）。 */
+  /* 中性墨色代码面板，只保留语言与复制操作。 */
   .markdown .md-code {
     margin: 1.7em 0;
     overflow: hidden;
-    border: 1px solid #2b2824;
+    border: 1px solid #30363d;
     border-radius: var(--radius-panel);
-    background-color: #1c1b19;
+    background-color: #1b2026;
   }
 
   .markdown .md-code-bar {
@@ -382,36 +368,16 @@
     align-items: center;
     gap: 0.6em;
     padding: 0.55em 0.9em;
-    border-bottom: 1px solid #2b2824;
-    background-color: #232220;
+    border-bottom: 1px solid #30363d;
+    background-color: #22282f;
   }
 
   .markdown .md-code-dots {
-    display: inline-flex;
-    gap: 5px;
-  }
-
-  .markdown .md-code-dots i {
-    width: 9px;
-    height: 9px;
-    border-radius: 999px;
-    background-color: #4a463f;
-  }
-
-  .markdown .md-code-dots i:nth-child(1) {
-    background-color: #e06c60;
-  }
-
-  .markdown .md-code-dots i:nth-child(2) {
-    background-color: #d9a441;
-  }
-
-  .markdown .md-code-dots i:nth-child(3) {
-    background-color: #6aa84f;
+    display: none;
   }
 
   .markdown .md-code-lang {
-    color: #8d887e;
+    color: #abb3bf;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     letter-spacing: 0.04em;
@@ -420,12 +386,12 @@
 
   .markdown .md-code-copy {
     margin-left: auto;
-    padding: 0.15em 0.55em;
-    border: 1px solid #3a3730;
-    border-radius: 5px;
+    padding: 0.15em 0.65em;
+    border: 1px solid #505a65;
+    border-radius: var(--radius-card);
     background-color: transparent;
-    color: #a9a49a;
-    font-size: 0.72rem;
+    color: #c0c7d0;
+    font-size: 0.75rem;
     line-height: 1.6;
     cursor: pointer;
     transition:
@@ -434,13 +400,17 @@
   }
 
   .markdown .md-code-copy:hover {
-    border-color: #565147;
-    color: #e7e3db;
+    border-color: #8a97a5;
+    color: #edf0f4;
+  }
+
+  .markdown .md-code-copy:focus-visible {
+    outline-color: #d0d5dd;
   }
 
   .markdown .md-code-copy[data-copied='true'] {
-    border-color: #4d7a45;
-    color: #8fc07f;
+    border-color: #c0c7d0;
+    color: #edf0f4;
   }
 
   .markdown pre {
@@ -448,11 +418,11 @@
     padding: 1.1em 1.25em;
     overflow-x: auto;
     background-color: transparent;
-    color: #e7e3db;
+    color: #e2e7ed;
     font-size: 0.875rem;
     line-height: 1.7;
     scrollbar-width: thin;
-    scrollbar-color: #4a463f transparent;
+    scrollbar-color: #505a65 transparent;
   }
 
   .markdown pre code {
@@ -470,7 +440,7 @@
 
   .markdown pre::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background-color: #4a463f;
+    background-color: #505a65;
   }
 
   .markdown img {
@@ -481,7 +451,6 @@
     border: 1px solid var(--color-line);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface-muted);
-    box-shadow: 0 20px 40px -32px rgb(24 24 27 / 0.4);
   }
 
   /* 表格：外层 .md-table 负责横向滚动，表格自身撑满整行。
@@ -558,7 +527,7 @@
     height: 1px;
     margin: 2.8em auto;
     border: 0;
-    background: linear-gradient(90deg, transparent, var(--color-line-strong), transparent);
+    background-color: var(--color-line);
   }
 
   .markdown input[type='checkbox'] {
@@ -571,12 +540,11 @@
     color: var(--color-ink-faint);
   }
 
-  /* ---------- 语法高亮主题（暖调，与代码块底色同族） ---------- */
-  /* 只覆盖用到的 token，未列出的继承 pre 的 #e7e3db。 */
+  /* ---------- 语法高亮：冷灰、青与柔和蓝紫 ---------- */
 
   .markdown .hljs-comment,
   .markdown .hljs-quote {
-    color: #a29b8d;
+    color: #a2adba;
     font-style: italic;
   }
 
@@ -584,47 +552,47 @@
   .markdown .hljs-selector-tag,
   .markdown .hljs-literal,
   .markdown .hljs-doctag {
-    color: #d98e7a;
+    color: #a9b9ec;
   }
 
   .markdown .hljs-string,
   .markdown .hljs-regexp,
   .markdown .hljs-addition {
-    color: #a8c98a;
+    color: #9dcebc;
   }
 
   .markdown .hljs-number,
   .markdown .hljs-symbol,
   .markdown .hljs-bullet {
-    color: #dcae72;
+    color: #c1b3e6;
   }
 
   .markdown .hljs-title,
   .markdown .hljs-section,
   .markdown .hljs-title.function_ {
-    color: #e3c07c;
+    color: #a8c7e8;
   }
 
   .markdown .hljs-title.class_,
   .markdown .hljs-type,
   .markdown .hljs-built_in {
-    color: #86b8c4;
+    color: #8dc6cc;
   }
 
   .markdown .hljs-attr,
   .markdown .hljs-attribute,
   .markdown .hljs-variable,
   .markdown .hljs-template-variable {
-    color: #c9a8d4;
+    color: #c5cdd8;
   }
 
   .markdown .hljs-meta,
   .markdown .hljs-meta .hljs-keyword {
-    color: #9a9488;
+    color: #a2adba;
   }
 
   .markdown .hljs-deletion {
-    color: #d98e7a;
+    color: #e5a7ad;
   }
 
   .markdown .hljs-emphasis {
@@ -633,5 +601,180 @@
 
   .markdown .hljs-strong {
     font-weight: 600;
+  }
+}
+
+@layer utilities {
+  .post-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-grid article {
+    height: 100%;
+    flex-direction: column;
+    padding-block: 2rem;
+  }
+
+  .post-grid h3 {
+    font-size: 1.875rem;
+    line-height: 1.45;
+  }
+
+  .post-grid article > div:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .post-grid article > div:first-child > div:last-child {
+    margin-top: auto;
+    padding-top: 1.25rem;
+  }
+
+  .post-grid .post-thumbnail {
+    display: block;
+    order: -1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .index-band {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--color-line-strong);
+  }
+
+  .index-band > section {
+    min-width: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .index-band h2 {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--color-ink);
+  }
+
+  .index-band dl {
+    border: 0;
+    padding-block: 0;
+  }
+
+  .category-index > ul {
+    counter-reset: category-entry;
+  }
+
+  .category-index > ul > li {
+    counter-increment: category-entry;
+  }
+
+  .category-index > ul > li > a {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    min-height: 7rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--color-line);
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .category-index > ul > li > a::before {
+    content: counter(category-entry, decimal-leading-zero);
+    align-self: start;
+    margin-top: 0.25rem;
+    color: var(--color-ink-faint);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .category-index > ul > li > a > span:first-child {
+    gap: 0;
+  }
+
+  .category-index > ul > li > a > span:first-child > span:first-child {
+    display: none;
+  }
+
+  .category-index > ul > li > a > span:last-child {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+  }
+
+  .wiki-index .wiki-row {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0 1.25rem;
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .wiki-index .wiki-children {
+    grid-column: 2;
+    margin-top: 1.25rem;
+  }
+
+  .wiki-index .wiki-children a {
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 768px) {
+    .post-grid h3 {
+      font-size: 1.75rem;
+    }
+
+    .post-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 4rem;
+    }
+
+    .post-grid > li:nth-child(even) {
+      position: relative;
+    }
+
+    .post-grid > li:nth-child(even)::before {
+      position: absolute;
+      top: 2rem;
+      bottom: 2rem;
+      left: -2rem;
+      width: 1px;
+      background-color: var(--color-line);
+      content: '';
+    }
+
+    .index-band {
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 3rem;
+      margin-top: 5rem;
+      padding-top: 3rem;
+    }
+
+    .category-index > ul > li > a {
+      grid-template-columns: 4rem minmax(0, 1fr) auto;
+      min-height: 8.5rem;
+      padding-block: 2rem;
+      font-size: 2.75rem;
+    }
+
+    .wiki-index .wiki-row {
+      grid-template-columns: 4rem minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 2rem;
+      padding-block: 2.75rem;
+    }
+
+    .wiki-index .wiki-children {
+      grid-column: auto;
+      margin-top: 0;
+    }
   }
 }

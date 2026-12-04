@@ -36,13 +36,13 @@ import { cn } from '@/lib/utils';
 
 const SIZE_H: Record<string, string> = {
   small: 'h-8 text-[13px]',
-  middle: 'h-10 text-[13.5px]',
-  default: 'h-10 text-[13.5px]',
+  middle: 'h-9 text-[13.5px]',
+  default: 'h-9 text-[13.5px]',
   large: 'h-11 text-[14px]',
 };
 
 const FIELD_BASE =
-  'w-full min-w-0 rounded-xl border border-[color:var(--color-border)] bg-card px-3.5 py-1 text-[color:var(--color-text)] shadow-[0_1px_2px_rgba(16,32,26,0.03)] outline-none transition-[color,box-shadow,border-color] placeholder:text-[color:var(--color-text-tertiary)] hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)] disabled:cursor-not-allowed disabled:bg-[var(--color-bg-tint)] disabled:opacity-60';
+  'w-full min-w-0 rounded-lg border border-[color:var(--color-border)] bg-card px-3 py-1 text-[color:var(--color-text)] shadow-[var(--shadow-xs)] outline-none transition-[color,box-shadow,border-color] placeholder:text-[color:var(--color-text-tertiary)] hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)] disabled:cursor-not-allowed disabled:bg-[var(--color-bg-tint)] disabled:opacity-60';
 
 function inputClasses(className?: string) {
   const layout: string[] = [];
@@ -453,7 +453,7 @@ export function InputSearch({
         disabled={rest.disabled || loading}
         onClick={() => trigger(current)}
         className={cn(
-          'border-input bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground ml-[-1px] inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-r-[10px] border px-3 text-sm transition-colors disabled:opacity-50',
+          'border-input bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground ml-[-1px] inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-r-lg border px-3 text-sm transition-colors disabled:opacity-50',
           SIZE_H[rest.size ?? 'middle'],
         )}
       >
@@ -768,7 +768,7 @@ function SelectBase({
           aria-disabled={disabled}
           tabIndex={disabled ? -1 : 0}
           className={cn(
-            'bg-card flex w-full cursor-pointer items-center gap-1 rounded-xl border border-[color:var(--color-border)] px-3 py-1 shadow-[0_1px_2px_rgba(16,32,26,0.03)] transition-[color,box-shadow,border-color] outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]',
+            'bg-card flex w-full cursor-pointer items-center gap-1 rounded-lg border border-[color:var(--color-border)] px-3 py-1 shadow-[var(--shadow-xs)] transition-[color,box-shadow,border-color] outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]',
             SIZE_H[size] ?? SIZE_H.middle,
             disabled && 'cursor-not-allowed opacity-50',
             status === 'error' && 'border-destructive',
@@ -1668,7 +1668,7 @@ export function TreeSelect({
           aria-expanded={open}
           tabIndex={disabled ? -1 : 0}
           className={cn(
-            'bg-card flex w-full cursor-pointer items-center gap-1 rounded-xl border border-[color:var(--color-border)] px-3 py-1 shadow-[0_1px_2px_rgba(16,32,26,0.03)] transition-[color,box-shadow,border-color] outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]',
+            'bg-card flex w-full cursor-pointer items-center gap-1 rounded-lg border border-[color:var(--color-border)] px-3 py-1 shadow-[var(--shadow-xs)] transition-[color,box-shadow,border-color] outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]',
             // 多选：不能沿用固定高度——已选项一多会换行，固定 h-9 会溢出；
             // 改用「最小高度」+ 标签区自身上限/内部滚动（见下方 max-h-20）。
             // 单选保持原固定高度，不影响其它调用方。

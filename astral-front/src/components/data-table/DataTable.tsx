@@ -61,6 +61,8 @@ function cellClass<T>(col: DataTableColumn<T>, numeric = false, fixedLayout = fa
  */
 function resolveNumericColumn<T>(col: DataTableColumn<T>, rows: readonly T[]): boolean {
   if (col.align) return false;
+  // 操作列常以 id 作 dataIndex，原始值是数字，但内容是按钮组，不能当数值列右对齐
+  if (col.key === 'action' || columnTitleText(col) === '操作') return false;
   let seen = 0;
   for (let i = 0; i < rows.length && seen < 20; i += 1) {
     const value = resolveCellValue(rows[i], col.dataIndex);
@@ -273,30 +275,32 @@ export function DataTable<T extends object>({
 
   if (!isLoading && rows.length === 0) {
     return (
-      <div className={cn('min-w-0', className)}>
-        {typeof emptyText === 'string' || emptyText == null ? (
-          <EmptyState description={emptyText ?? '暂无数据'} padding={40} />
-        ) : (
-          emptyText
-        )}
+      <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col', className)}>
+        <div className="min-h-0 flex-1">
+          {typeof emptyText === 'string' || emptyText == null ? (
+            <EmptyState description={emptyText ?? '暂无数据'} padding={40} />
+          ) : (
+            emptyText
+          )}
+        </div>
         {pagination && (total > 0 || (pagination.current ?? 1) > 1) && (
-          <TablePagination pagination={pagination} total={total} />
+          <TablePagination className="shrink-0" pagination={pagination} total={total} />
         )}
       </div>
     );
   }
 
   return (
-    <div className={cn('relative', className)}>
+    <div className={cn('relative flex min-h-0 flex-1 flex-col', className)}>
       <div
         className={cn(
-          'relative overflow-hidden',
+          'relative flex min-h-0 flex-1 flex-col overflow-hidden',
           bordered &&
-            'bg-card rounded-2xl border border-[color:var(--color-border-light)] shadow-[0_1px_2px_rgba(16,32,26,0.03)] dark:shadow-none',
+            'bg-card rounded-xl border border-[color:var(--color-border)] shadow-[var(--shadow-xs)] dark:shadow-none',
         )}
       >
         <div
-          className="overflow-x-auto"
+          className="min-h-0 flex-1 overflow-auto"
           style={scrollY ? { maxHeight: scrollY, overflowY: 'auto' } : undefined}
         >
           <Table
@@ -327,7 +331,7 @@ export function DataTable<T extends object>({
             </colgroup>
 
             {/* 表头吸顶：底色必须实心，否则滚动时行内容会从表头下方透出 */}
-            <TableHeader className="sticky top-0 z-[1] bg-[var(--color-bg-tint)]">
+            <TableHeader className="bg-card sticky top-0 z-[1]">
               {/* hover:bg-transparent 用 important 后缀：表头行不该响应数据行的悬停底色，
                   两者同属 hover 变体的 background-color，不加 ! 会由 Tailwind 的输出顺序决定谁生效 */}
               <TableRow className="hover:bg-transparent!">
@@ -522,7 +526,7 @@ export function DataTable<T extends object>({
         )}
       </div>
 
-      {pagination && <TablePagination pagination={pagination} total={total} />}
+      {pagination && <TablePagination className="shrink-0" pagination={pagination} total={total} />}
     </div>
   );
 }

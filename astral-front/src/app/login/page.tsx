@@ -108,9 +108,6 @@ export default function LoginPage() {
         <BrandLockup inverted subtitle="应用与运维管理平台" />
 
         <div className="login-brand-copy">
-          <p className="text-sm font-medium text-[color:var(--color-nav-muted)]">
-            面向团队的管理入口
-          </p>
           <h1 id="login-brand-title" className="login-brand-title">
             <span className="block">每一次管理操作，</span>
             <span className="block">都有清晰边界。</span>
@@ -135,15 +132,12 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="login-brand-footer">Astral · 连接应用、数据与团队协作</p>
+        <p className="login-brand-footer">连接应用、数据与团队协作</p>
       </section>
 
       <main className="login-form-panel">
         <div className="login-box">
           <div className="mb-8">
-            <p className="mb-2 text-sm font-medium text-[color:var(--color-brand-text)]">
-              管理控制台
-            </p>
             <h2 className="login-title">欢迎回来</h2>
             <p className="login-subtitle">使用管理员账号登录，继续处理今日工作。</p>
           </div>
@@ -160,7 +154,7 @@ export default function LoginPage() {
                     id="login-username"
                     name="username"
                     spellCheck={false}
-                    className="h-12 pl-10 text-sm"
+                    className="h-11 pl-10 text-sm"
                     placeholder="请输入用户名"
                     autoComplete="username"
                     value={username}
@@ -187,7 +181,7 @@ export default function LoginPage() {
                     name="password"
                     spellCheck={false}
                     type="password"
-                    className="h-12 pl-10 text-sm"
+                    className="h-11 pl-10 text-sm"
                     placeholder="请输入密码"
                     autoComplete="current-password"
                     value={password}
@@ -214,7 +208,7 @@ export default function LoginPage() {
                       id="login-totp"
                       name="totpCode"
                       spellCheck={false}
-                      className="h-12 pl-10 text-sm tracking-[0.2em]"
+                      className="h-11 pl-10 text-sm tracking-[0.2em]"
                       placeholder="6 位动态验证码"
                       inputMode="numeric"
                       maxLength={6}
@@ -232,7 +226,7 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={loading || publicKeyLoading}
-                className="mt-2 h-12 w-full text-sm font-semibold"
+                className="mt-2 h-11 w-full text-sm"
               >
                 {(loading || publicKeyLoading) && <Loader2 className="animate-spin" />}
                 {publicKeyLoading ? '正在准备安全登录' : loading ? '正在登录' : '登录控制台'}

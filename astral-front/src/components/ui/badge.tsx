@@ -3,18 +3,21 @@ import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
+import { TONE_CLASS } from '@/lib/tone';
 
 const badgeVariants = cva(
-  'inline-flex items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 transition-colors',
+  'inline-flex items-center justify-center gap-1 rounded-md border px-2 py-0.5 text-[12px] leading-4 font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 transition-colors',
   {
     variants: {
       variant: {
         default: 'border-transparent bg-primary text-primary-foreground',
-        secondary: 'border-transparent bg-secondary text-secondary-foreground',
-        destructive: 'border-transparent bg-destructive/10 text-destructive',
-        outline: 'text-foreground border-border',
-        success: 'border-transparent bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-        warning: 'border-transparent bg-amber-500/10 text-amber-600 dark:text-amber-400',
+        secondary: TONE_CLASS.neutral,
+        destructive: TONE_CLASS.danger,
+        outline:
+          'border-[color:var(--color-border)] bg-transparent text-[color:var(--color-text-secondary)]',
+        success: TONE_CLASS.success,
+        warning: TONE_CLASS.warning,
+        info: TONE_CLASS.brand,
       },
     },
     defaultVariants: {

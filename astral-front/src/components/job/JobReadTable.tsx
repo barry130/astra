@@ -71,7 +71,7 @@ export function JobReadTable<T extends object>({
     pagination && ((pagination.total ?? 0) > 0 || (pagination.current ?? 1) > 1);
   const showEmpty = dataSource !== undefined && !hasRows && !busy && !error && !needsPagination;
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       <AdminLoadNotice error={error} hasData={hasRows} onRetry={onRetry} />
       {!hasRows && !error && (busy || dataSource === undefined) ? <AdminLoadingNotice /> : null}
       {showEmpty ? (

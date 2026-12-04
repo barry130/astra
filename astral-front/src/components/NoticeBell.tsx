@@ -174,10 +174,7 @@ export default function NoticeBell({
                     >
                       <div className="flex items-center gap-1.5">
                         {isUnread && (
-                          <span
-                            className="size-1.5 shrink-0 rounded-full bg-blue-500"
-                            aria-hidden
-                          />
+                          <span className="bg-primary size-1.5 shrink-0 rounded-full" aria-hidden />
                         )}
                         {n.isTop === 1 && <Badge variant="destructive">置顶</Badge>}
                         <span

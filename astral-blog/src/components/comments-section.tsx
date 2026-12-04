@@ -28,7 +28,7 @@ export function CommentsSection({
     <section
       id="comments"
       aria-label="评论"
-      className="border-ink mt-16 max-w-[46rem] border-t pt-6"
+      className="border-line mt-16 max-w-[42.5rem] border-t pt-6"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-display text-ink text-[27px] font-semibold">读者评论</h2>

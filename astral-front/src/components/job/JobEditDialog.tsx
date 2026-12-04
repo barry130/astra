@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { Pencil } from 'lucide-react';
 import { fetchDictOptions, type DictOption } from '@/api/dict';
 import {
   jobApi,
@@ -27,6 +28,7 @@ import {
 } from '@/api/job-policy';
 import { AdminLoadNotice } from '@/components/admin/AdminLoadNotice';
 import { Button } from '@/components/ui/button';
+import { ActionIcon } from '@/components/action-icon';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -608,13 +610,11 @@ function JobEditSession({ open, onClose, definitionId, onSaved }: JobEditDialogP
                                   : t.status}
                             </td>
                             <td className="px-3 py-2">
-                              <Button
-                                variant="ghost"
-                                size="sm"
+                              <ActionIcon
+                                label="编辑"
+                                icon={<Pencil className="size-4" />}
                                 onClick={() => setEditingTrigger(t)}
-                              >
-                                编辑
-                              </Button>
+                              />
                               <TriggerActions
                                 trigger={t}
                                 definitionVersion={definition.data?.version}

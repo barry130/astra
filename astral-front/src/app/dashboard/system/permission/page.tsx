@@ -18,6 +18,7 @@ import {
   DeleteOutlined,
   ReloadOutlined,
 } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import {
   permissionApi,
   permissionPayload,
@@ -233,34 +234,36 @@ export default function PermissionPage() {
     },
     {
       title: '操作',
-      width: 180,
+      width: 96,
       render: (_: unknown, record: PermissionRow) => (
-        <>
-          <Button
-            type="link"
+        <div className="flex items-center gap-0.5">
+          <ActionIcon
+            label="编辑"
             icon={<EditOutlined />}
             onClick={() => handleEdit(record)}
             disabled={!isSuper || saving}
-          >
-            编辑
-          </Button>
+          />
           <Popconfirm
             title="确定删除?"
             disabled={!isSuper || saving}
             onConfirm={() => handleDelete(record.id)}
           >
-            <Button type="link" danger icon={<DeleteOutlined />} disabled={!isSuper || saving}>
-              删除
-            </Button>
+            <ActionIcon
+              label="删除"
+              icon={<DeleteOutlined />}
+              destructive
+              disabled={!isSuper || saving}
+            />
           </Popconfirm>
-        </>
+        </div>
       ),
     },
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="权限管理"
         description="接口权限点与权限分组的维护"
         actions={
@@ -279,7 +282,7 @@ export default function PermissionPage() {
           </>
         }
       />
-      <FilterBar>
+      <FilterBar className="shrink-0">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Input
             placeholder="搜索权限编码/名称"

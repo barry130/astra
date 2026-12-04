@@ -44,7 +44,8 @@ import { usePerm } from '@/lib/perm';
 
 import {
   Hint,
-  ReadOnlyNote,
+  ListPanel,
+  NameCell,
   StatusTag,
   formatNumber,
   formatTime,
@@ -131,10 +132,7 @@ export default function KnowledgePanel() {
       dataIndex: 'name',
       width: 200,
       render: (_: unknown, row: AiKnowledgeSource) => (
-        <Space size={6} direction="vertical">
-          <span style={{ fontWeight: 500 }}>{row.name}</span>
-          <code style={{ fontSize: 11.5, opacity: 0.55 }}>{row.sourceCode}</code>
-        </Space>
+        <NameCell name={row.name} code={row.sourceCode} />
       ),
     },
     {
@@ -178,7 +176,7 @@ export default function KnowledgePanel() {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 110,
+      width: 80,
       render: (_: unknown, row: AiKnowledgeSource) => (
         <Space size={2}>
           <Button
@@ -205,67 +203,61 @@ export default function KnowledgePanel() {
         ，绑在「智能体 → 版本 → 知识源」里。
       </Hint>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-        }}
-      >
-        <Space size={8}>
-          <span style={{ fontSize: 13, fontWeight: 500 }}>知识源</span>
-          <Tag color="default">{sources.length}</Tag>
-          <ReadOnlyNote show={!canEdit} />
-        </Space>
-        <Space size={8}>
-          <Button
-            size="small"
-            icon={<ReloadOutlined />}
-            onClick={() => void load()}
+      <div className="flex min-w-0 flex-col gap-4">
+        <ListPanel
+          title="知识源"
+          count={sources.length}
+          readOnly={!canEdit}
+          actions={
+            <>
+              <Button
+                size="small"
+                icon={<ReloadOutlined />}
+                onClick={() => void load()}
+                loading={loading}
+              >
+                刷新
+              </Button>
+              <Button
+                size="small"
+                type="primary"
+                icon={<PlusOutlined />}
+                disabled={!canEdit}
+                onClick={() => openModal()}
+              >
+                新建知识源
+              </Button>
+            </>
+          }
+        >
+          <ResizableTable
+            resizeKey="ai-knowledge"
+            rowKey="id"
+            columns={columns}
+            dataSource={sources}
             loading={loading}
-          >
-            刷新
-          </Button>
-          <Button
-            size="small"
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={!canEdit}
-            onClick={() => openModal()}
-          >
-            新建知识源
-          </Button>
-        </Space>
-      </div>
+            pagination={false}
+            onRow={(row: AiKnowledgeSource) => ({
+              onClick: () => setSelectedId(row.id),
+              className: row.id === selectedId ? 'rt-row-selected' : undefined,
+            })}
+          />
+        </ListPanel>
 
-      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <ResizableTable
-          resizeKey="ai-knowledge"
-          rowKey="id"
-          columns={columns}
-          dataSource={sources}
-          loading={loading}
-          pagination={false}
-          onRow={(row: AiKnowledgeSource) => ({ onClick: () => setSelectedId(row.id) })}
-        />
-
-        <div style={{ position: 'sticky', top: 12 }}>
-          {selected ? (
-            <DocumentBoard
-              key={selected.id}
-              source={selected}
-              canEdit={canEdit}
-              canSync={canSync}
-              dict={dict}
-              onChanged={load}
-            />
-          ) : (
-            <Card>
-              <Empty description="选择一个知识源，管理文档与索引" />
-            </Card>
-          )}
-        </div>
+        {selected ? (
+          <DocumentBoard
+            key={selected.id}
+            source={selected}
+            canEdit={canEdit}
+            canSync={canSync}
+            dict={dict}
+            onChanged={load}
+          />
+        ) : (
+          <Card>
+            <Empty description="选择一个知识源，管理文档与索引" />
+          </Card>
+        )}
       </div>
 
       <Modal
@@ -568,7 +560,7 @@ function DocumentBoard({
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 90,
+      width: 80,
       render: (_: unknown, row: AiKnowledgeDocument) => (
         <Space size={2}>
           <Button
@@ -604,17 +596,16 @@ function DocumentBoard({
   ];
 
   return (
-    <Card
-      size="small"
+    <ListPanel
       title={
-        <Space size={8}>
+        <span className="inline-flex items-center gap-2">
           <FileTextOutlined style={{ opacity: 0.6 }} />
-          <span style={{ fontWeight: 600 }}>{source.name}</span>
-          <StatusTag dict={dict} code="ai_knowledge_status" value={source.status} />
-        </Space>
+          {source.name}
+        </span>
       }
-      extra={
-        <Space size={6}>
+      meta={<StatusTag dict={dict} code="ai_knowledge_status" value={source.status} />}
+      actions={
+        <>
           <Button
             size="small"
             icon={<ReloadOutlined />}
@@ -641,9 +632,8 @@ function DocumentBoard({
           >
             添加文档
           </Button>
-        </Space>
+        </>
       }
-      bodyStyle={{ padding: 12 }}
     >
       {jobError && (
         <Alert
@@ -776,6 +766,6 @@ function DocumentBoard({
           </Form.Item>
         </Form>
       </Modal>
-    </Card>
+    </ListPanel>
   );
 }

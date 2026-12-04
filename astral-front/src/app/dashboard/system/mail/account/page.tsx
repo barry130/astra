@@ -178,7 +178,7 @@ export default function MailAccountPage() {
     {
       title: 'SMTP',
       key: 'smtp',
-      width: 200,
+      width: 188,
       render: (_: unknown, r: MailAccount) => (
         <span title={`${r.smtpHost}:${r.smtpPort}`}>
           {r.smtpHost}:{r.smtpPort}
@@ -204,7 +204,7 @@ export default function MailAccountPage() {
       title: '状态',
       dataIndex: 'enabled',
       key: 'enabled',
-      width: 70,
+      width: 96,
       render: (v: number) => yesNo(v),
     },
     {
@@ -259,9 +259,13 @@ export default function MailAccountPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <Card>
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
         <FilterBar
+          className="shrink-0"
           actions={
             canEdit ? (
               <Button

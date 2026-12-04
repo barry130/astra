@@ -101,8 +101,8 @@ const MessageBubble = React.memo(function MessageBubble({
             padding: '9px 13px',
             borderRadius: 12,
             borderTopRightRadius: 4,
-            background: 'var(--primary, #0f766e)',
-            color: 'var(--primary-foreground, #fff)',
+            background: 'var(--primary)',
+            color: 'var(--primary-foreground)',
             fontSize: 14,
             lineHeight: 1.7,
             whiteSpace: 'pre-wrap',
@@ -129,7 +129,7 @@ const MessageBubble = React.memo(function MessageBubble({
           borderTopLeftRadius: 4,
           background: 'var(--muted, rgba(127,127,127,0.08))',
           border: failed
-            ? '1px solid var(--destructive, #dc2626)'
+            ? '1px solid var(--destructive)'
             : '1px solid var(--border, rgba(127,127,127,0.16))',
           fontSize: 14,
         }}
@@ -356,7 +356,7 @@ export default function ChatPanel({
   }
 
   return (
-    <div className="flex h-[calc(100dvh-272px)] min-h-[440px] flex-col items-stretch gap-3 md:flex-row md:gap-4">
+    <div className="flex h-[calc(100dvh-300px)] min-h-[440px] flex-col items-stretch gap-3 md:flex-row md:gap-4">
       {chat.capabilities?.conversationEnabled !== false && (
         <button
           type="button"

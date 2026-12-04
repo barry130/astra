@@ -627,6 +627,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // 记录上一次的 pathname，用于区分「路由真正跳转」与「openTabs 变化」，
   // 避免关闭页签后 setOpenTabs 触发 useEffect 把刚关闭的页签重新加回。
   const prevPathnameRef = useRef(pathname);
+  const tabScrollRef = useRef<HTMLDivElement>(null);
+  const activeTabRef = useRef<HTMLSpanElement>(null);
 
   // 必须 memo：下面 useMemo / effect 依赖 filteredMenuConfig，
   // 每次渲染新建数组会击穿下游 3 个 useMemo 和标签页初始化 effect。
@@ -809,6 +811,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       router.push('/');
     }
   }, [isLogin, loading, router]);
+
+  /** 页签过多时自动把当前页签滚动到可视区，避免新打开的页面被挤到视口外 */
+  useEffect(() => {
+    const scroller = tabScrollRef.current;
+    const tab = activeTabRef.current;
+    if (!scroller || !tab) return;
+
+    const scrollerRect = scroller.getBoundingClientRect();
+    const tabRect = tab.getBoundingClientRect();
+    const edgeGap = 8;
+
+    if (tabRect.left < scrollerRect.left + edgeGap) {
+      scroller.scrollLeft += tabRect.left - scrollerRect.left - edgeGap;
+    } else if (tabRect.right > scrollerRect.right - edgeGap) {
+      scroller.scrollLeft += tabRect.right - scrollerRect.right + edgeGap;
+    }
+  }, [activeTab, openTabs]);
 
   /** 路由变化时自动管理标签页：新增或切换 */
   useEffect(() => {
@@ -1004,7 +1023,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const showBreadcrumb = !isMobile && breadcrumbTrail.length > 1;
 
   return (
-    <div className="min-h-dvh">
+    <div className="dashboard-shell">
       {/* 跳转正文：键盘用户不必逐个 Tab 穿过整条侧边栏与顶部菜单 */}
       <a
         href="#main-content"
@@ -1032,8 +1051,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         aria-hidden={isMobile && !mobileNavOpen ? true : undefined}
         inert={isMobile && !mobileNavOpen}
         className={cn(
-          'dashboard-sider flex flex-col border-r bg-[var(--color-nav-bg)]',
-          isMobile ? 'drawer-open' : '',
+          'dashboard-sider flex flex-col bg-[var(--color-nav-bg)]',
+          // 阴影只在抽屉展开时出现；收起时 translateX(-100%) 的抽屉若仍带阴影，会在视口左缘漏出一条灰边
+          isMobile && mobileNavOpen ? 'drawer-open' : '',
         )}
         style={{
           width: siderCollapsed ? 76 : 248,
@@ -1049,7 +1069,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* 品牌区 */}
         <div
           className={cn(
-            'sider-logo flex h-[72px] shrink-0 items-center px-5',
+            'sider-logo flex h-16 shrink-0 items-center px-5',
             siderCollapsed && 'justify-center px-0',
             isMobile && 'justify-between',
           )}
@@ -1059,7 +1079,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <button
               type="button"
               onClick={() => setMobileNavOpen(false)}
-              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[color:var(--color-nav-muted)] hover:bg-[var(--color-nav-surface)] hover:text-[color:var(--color-nav-text)]"
+              className="flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg text-[color:var(--color-nav-muted)] hover:bg-[var(--color-nav-surface)] hover:text-[color:var(--color-nav-text)]"
               aria-label="关闭导航菜单"
             >
               <X className="size-4" />
@@ -1070,7 +1090,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* 搜索 + 菜单 */}
         <div className="sider-menu-wrap flex-1 overflow-x-hidden overflow-y-auto pb-4">
           {!siderCollapsed && (
-            <div className="relative mx-3 mb-1.5">
+            <div className="relative mx-3 mt-3 mb-1">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[color:var(--color-nav-muted)]" />
               <Input
                 className="sider-search h-9 border-[color:var(--color-nav-border)] bg-[var(--color-nav-surface)] pl-8 text-xs text-[color:var(--color-nav-text)] shadow-none placeholder:text-[color:var(--color-nav-muted)] hover:border-[color:var(--color-nav-muted)] focus-visible:border-[color:var(--color-nav-accent)]"
@@ -1081,18 +1101,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               />
             </div>
           )}
-          {!siderCollapsed && (
-            <p className="px-5 pt-4 pb-1 text-[11px] font-medium text-[color:var(--color-nav-muted)]">
-              工作区导航
-            </p>
-          )}
           {menuKeyword.trim() && displayedMenuItems.length === 0 && !siderCollapsed ? (
             <div className="sider-search-empty flex flex-col items-center gap-1.5 px-4 py-6 text-xs text-[color:var(--color-nav-muted)]">
               <Inbox className="size-5" strokeWidth={1.5} aria-hidden />
               <span>未找到匹配的菜单</span>
             </div>
           ) : (
-            <nav className="mt-2 space-y-0.5 px-3">
+            <nav className="mt-3 space-y-0.5 px-3">
               {displayedMenuItems.map((item) =>
                 (item.children && item.children.length > 0) ||
                 item.key.startsWith(GROUP_KEY_PREFIX) ? (
@@ -1148,9 +1163,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         )}
       </aside>
-
       {/* ==================== 主区 ==================== */}
       <div
+        className="dashboard-main"
         inert={isMobile && mobileNavOpen}
         style={{
           marginLeft: isMobile ? 0 : siderCollapsed ? 76 : 248,
@@ -1158,12 +1173,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         }}
       >
         {/* 头部 */}
-        <header className="dashboard-header safe-top border-border flex items-center gap-3 border-b bg-[var(--color-bg-white)] px-4">
+        <header className="dashboard-header safe-top flex items-center gap-3 px-4">
           {isMobile && (
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[color:var(--color-border)]"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[color:var(--color-border)]"
               aria-label="打开导航菜单"
               aria-expanded={mobileNavOpen}
               aria-controls="dashboard-navigation"
@@ -1172,16 +1187,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </button>
           )}
           {!showBreadcrumb && (
-            <div className="min-w-0 flex-1">
-              <p className="text-muted-foreground text-[11px]">Astral 控制台</p>
-              <div className="text-foreground truncate text-sm font-semibold">
-                {breadcrumbLast?.label || '工作台'}
-              </div>
+            <div className="text-foreground min-w-0 flex-1 truncate text-sm font-semibold">
+              {breadcrumbLast?.label || '工作台'}
             </div>
           )}
           {/* 面包屑：左侧（flex-1 占满剩余空间，把右侧操作区顶到最右） */}
           {showBreadcrumb && (
-            <Breadcrumb className="ml-1 min-w-0 flex-1">
+            <Breadcrumb className="min-w-0 flex-1">
               <BreadcrumbList>
                 <BreadcrumbItem>
                   <a
@@ -1228,7 +1240,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 }}
                 placeholder="搜索页面 / 功能"
                 aria-label="搜索页面"
-                className="focus-visible:bg-card h-9 border-[color:var(--color-border)] bg-[var(--color-bg-tint)] pl-9 text-[13px] shadow-none hover:border-[color:var(--color-border)] hover:bg-[var(--color-brand-soft)]"
+                className="bg-card hover:border-input h-9 border-[color:var(--color-border)] pl-9 text-[13px] shadow-none"
               />
               {quickQuery.trim() && (
                 <div className="bg-popover absolute top-11 left-0 z-30 w-full overflow-hidden rounded-xl border border-[color:var(--color-border)] p-1.5 shadow-[var(--shadow-lg)]">
@@ -1245,7 +1257,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                           router.push(item.key);
                           setQuickQuery('');
                         }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-[13px] transition-colors hover:bg-[var(--color-bg-tint)]"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left text-[13px] transition-colors hover:bg-[var(--color-bg-tint)]"
                       >
                         <span className="flex size-4 items-center text-[color:var(--color-text-tertiary)] [&_svg]:size-4">
                           {item.icon}
@@ -1276,15 +1288,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
+                  aria-label={isMobile ? '账号菜单' : undefined}
                   className="header-user focus-visible:ring-ring/50 flex cursor-pointer items-center gap-2 rounded-md outline-none focus-visible:ring-[3px]"
                 >
                   <span
-                    className={cn(
-                      'bg-primary text-primary-foreground flex items-center justify-center rounded-full font-semibold',
-                      isMobile ? 'size-8' : 'size-9',
-                    )}
+                    aria-hidden="true"
+                    className="bg-foreground text-background flex size-8 items-center justify-center rounded-full text-[13px] font-semibold"
                   >
-                    <User className="size-4" />
+                    {(user?.username || 'A').charAt(0).toUpperCase()}
                   </span>
                   <span className={cn('flex flex-col gap-0.5 leading-tight', isMobile && 'hidden')}>
                     <span className="username-text text-foreground text-xs font-medium">
@@ -1292,7 +1303,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </span>
                     {user && user.roles.length > 0 && (
                       <span className="text-muted-foreground text-[10px]">
-                        {user.roles.join(' · ')}
+                        {user.roles.join('、')}
                       </span>
                     )}
                   </span>
@@ -1314,8 +1325,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* 页签条 */}
         {openTabs.length > 0 && (
-          <div className="tabs-wrapper bg-card sticky top-16 z-10 flex items-center overflow-hidden border-b border-[color:var(--color-border)] px-3 backdrop-blur-sm sm:px-5">
-            <div className="flex min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden">
+          <div className="tabs-wrapper sticky z-10 flex items-center overflow-hidden border-b border-[color:var(--color-border)] px-3 sm:px-[26px]">
+            <div
+              ref={tabScrollRef}
+              className="flex min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden"
+            >
               <div className="flex whitespace-nowrap">
                 {openTabs.map((tab) => {
                   const active = tab.key === activeTab;
@@ -1323,6 +1337,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   return (
                     <span
                       key={tab.key}
+                      ref={active ? activeTabRef : undefined}
                       role="tab"
                       aria-selected={active}
                       tabIndex={0}
@@ -1418,7 +1433,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           id="main-content"
           tabIndex={-1}
           className="dashboard-content fade-in p-4 outline-none"
-          style={{ minHeight: 'calc(100dvh - 105px)' }}
         >
           {children}
         </main>

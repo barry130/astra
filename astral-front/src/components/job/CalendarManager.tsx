@@ -3,6 +3,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import { Ban, CalendarDays, Pencil } from 'lucide-react';
 import { fetchDictOptions } from '@/api/dict';
 import {
   jobApi,
@@ -14,6 +15,7 @@ import {
 import { AdminLoadNotice } from '@/components/admin/AdminLoadNotice';
 import { JobToolbar } from './JobToolbar';
 import { Button } from '@/components/ui/button';
+import { ActionIcon } from '@/components/action-icon';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -599,17 +601,24 @@ function CalendarRowActions({
   onOpen: (target: DialogTarget) => void;
 }) {
   return (
-    <>
-      <Button variant="outline" size="sm" onClick={() => onOpen({ kind: 'edit', calendar })}>
-        编辑
-      </Button>
-      <Button variant="outline" size="sm" onClick={() => onOpen({ kind: 'exceptions', calendar })}>
-        日期例外
-      </Button>
-      <Button variant="outline" size="sm" onClick={() => onOpen({ kind: 'cancel', calendar })}>
-        取消未来执行
-      </Button>
-    </>
+    <div className="flex items-center justify-end gap-0.5">
+      <ActionIcon
+        label="编辑"
+        icon={<Pencil className="size-4" />}
+        onClick={() => onOpen({ kind: 'edit', calendar })}
+      />
+      <ActionIcon
+        label="日期例外"
+        icon={<CalendarDays className="size-4" />}
+        onClick={() => onOpen({ kind: 'exceptions', calendar })}
+      />
+      <ActionIcon
+        label="取消未来执行"
+        icon={<Ban className="size-4" />}
+        destructive
+        onClick={() => onOpen({ kind: 'cancel', calendar })}
+      />
+    </div>
   );
 }
 

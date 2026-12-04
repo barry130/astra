@@ -33,6 +33,7 @@ import {
   PlusOutlined,
   ReloadOutlined,
 } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import { ResizableTable } from '@/components/ResizableTable';
 
 import {
@@ -44,7 +45,7 @@ import {
 } from '@/api/ai';
 import { usePerm } from '@/lib/perm';
 
-import { Hint, ReadOnlyNote, StatusTag, formatNumber, useAiDict } from './shared';
+import { NameCell, Hint, ListPanel, StatusTag, formatNumber, useAiDict } from './shared';
 
 export default function ProviderPanel() {
   const hasPerm = usePerm();
@@ -173,32 +174,21 @@ export default function ProviderPanel() {
       key: 'name',
       title: '名称',
       dataIndex: 'name',
-      width: 180,
-      render: (_: unknown, row: AiProvider) => (
-        <Space size={6}>
-          <ApiOutlined style={{ opacity: 0.6 }} />
-          <span style={{ fontWeight: 500 }}>{row.name}</span>
-        </Space>
-      ),
-    },
-    {
-      key: 'providerCode',
-      title: '编码',
-      dataIndex: 'providerCode',
-      width: 150,
-      render: (value: string) => <code style={{ fontSize: 12, opacity: 0.7 }}>{value}</code>,
+      width: 160,
+      render: (_: unknown, row: AiProvider) => <NameCell name={row.name} code={row.providerCode} />,
     },
     {
       key: 'providerType',
       title: '类型',
       dataIndex: 'providerType',
-      width: 150,
+      width: 104,
       render: (value: string) => <Tag color="default">{dict.label('ai_provider_type', value)}</Tag>,
     },
     {
       key: 'baseUrl',
       title: 'Base URL',
       dataIndex: 'baseUrl',
+      width: 180,
       ellipsis: true,
       render: (value: string) => (
         <Tooltip title={value}>
@@ -210,7 +200,7 @@ export default function ProviderPanel() {
       key: 'credentialSource',
       title: '密钥',
       dataIndex: 'credentialSource',
-      width: 110,
+      width: 100,
       render: (value: string) => {
         const map: Record<string, { text: string; color: string }> = {
           DB: { text: '已配置', color: 'success' },
@@ -225,7 +215,7 @@ export default function ProviderPanel() {
       key: 'healthStatus',
       title: '健康',
       dataIndex: 'healthStatus',
-      width: 130,
+      width: 120,
       render: (value: string, row: AiProvider) => {
         const result = row.id ? testResult[row.id] : undefined;
         return (
@@ -242,7 +232,7 @@ export default function ProviderPanel() {
       key: 'modelCount',
       title: '模型数',
       dataIndex: 'modelCount',
-      width: 80,
+      width: 76,
       align: 'right' as const,
       render: (value: number) => formatNumber(value),
     },
@@ -250,7 +240,7 @@ export default function ProviderPanel() {
       key: 'enabled',
       title: '启用',
       dataIndex: 'enabled',
-      width: 70,
+      width: 64,
       render: (value: boolean) => (
         <Tag color={value ? 'success' : 'default'}>{value ? '是' : '否'}</Tag>
       ),
@@ -259,30 +249,25 @@ export default function ProviderPanel() {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 210,
+      width: 150,
       render: (_: unknown, row: AiProvider) => (
-        <Space size={4} wrap>
-          <Button
-            size="small"
+        <Space size={2} wrap>
+          <ActionIcon
+            label={testing === row.id ? '测试中…' : '测试'}
             icon={<ExperimentOutlined />}
-            loading={testing === row.id}
+            disabled={testing === row.id}
             onClick={() => void testProvider(row)}
-          >
-            测试
-          </Button>
-          <Button
-            size="small"
+          />
+          <ActionIcon
+            label="模型"
             icon={<ApiOutlined />}
             onClick={() => {
               setSelectedId(row.id);
               setModelDrawer({ open: true, provider: row });
             }}
-          >
-            模型
-          </Button>
-          <Button
-            size="small"
-            type="text"
+          />
+          <ActionIcon
+            label="编辑"
             icon={<EditOutlined />}
             disabled={!canEdit}
             onClick={() => openProviderModal(row)}
@@ -294,7 +279,7 @@ export default function ProviderPanel() {
             disabled={!canEdit}
             onConfirm={() => void removeProvider(row)}
           >
-            <Button size="small" type="text" danger icon={<DeleteOutlined />} disabled={!canEdit} />
+            <ActionIcon label="删除" icon={<DeleteOutlined />} destructive disabled={!canEdit} />
           </Popconfirm>
         </Space>
       ),
@@ -309,49 +294,42 @@ export default function ProviderPanel() {
         会做私网与元数据地址拦截（SSRF 防护），填内网地址会直接报错。
       </Hint>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-        }}
+      <ListPanel
+        title="提供方"
+        count={providers.length}
+        readOnly={!canEdit}
+        actions={
+          <>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={() => void load()}
+              loading={loading}
+            >
+              刷新
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              icon={<PlusOutlined />}
+              disabled={!canEdit}
+              onClick={() => openProviderModal()}
+            >
+              新建提供方
+            </Button>
+          </>
+        }
       >
-        <Space size={8}>
-          <span style={{ fontSize: 13, fontWeight: 500 }}>提供方</span>
-          <Tag color="default">{providers.length}</Tag>
-          <ReadOnlyNote show={!canEdit} />
-        </Space>
-        <Space size={8}>
-          <Button
-            size="small"
-            icon={<ReloadOutlined />}
-            onClick={() => void load()}
-            loading={loading}
-          >
-            刷新
-          </Button>
-          <Button
-            size="small"
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={!canEdit}
-            onClick={() => openProviderModal()}
-          >
-            新建提供方
-          </Button>
-        </Space>
-      </div>
-
-      <ResizableTable
-        resizeKey="ai-provider"
-        rowKey="id"
-        columns={providerColumns}
-        dataSource={providers}
-        loading={loading}
-        pagination={false}
-        onRow={(row: AiProvider) => ({ onClick: () => setSelectedId(row.id) })}
-      />
+        <ResizableTable
+          resizeKey="ai-provider"
+          rowKey="id"
+          columns={providerColumns}
+          dataSource={providers}
+          loading={loading}
+          pagination={false}
+          onRow={(row: AiProvider) => ({ onClick: () => setSelectedId(row.id) })}
+        />
+      </ListPanel>
 
       <Modal
         title={providerModal.row ? '编辑提供方' : '新建提供方'}
@@ -546,13 +524,12 @@ function ModelDrawer({
   };
 
   const columns = [
-    { key: 'modelName', title: '名称', dataIndex: 'modelName', width: 170 },
     {
-      key: 'modelCode',
-      title: '编码',
-      dataIndex: 'modelCode',
-      width: 170,
-      render: (value: string) => <code style={{ fontSize: 12, opacity: 0.75 }}>{value}</code>,
+      key: 'modelName',
+      title: '名称',
+      dataIndex: 'modelName',
+      width: 220,
+      render: (_: unknown, row: AiModel) => <NameCell name={row.modelName} code={row.modelCode} />,
     },
     {
       key: 'modelKind',
@@ -596,7 +573,7 @@ function ModelDrawer({
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 100,
+      width: 80,
       render: (_: unknown, row: AiModel) => (
         <Space size={2}>
           <Button

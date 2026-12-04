@@ -33,7 +33,7 @@ import { ResizableTable } from '@/components/ResizableTable';
 import { aiPromptApi, type AiPromptTemplate, type AiPromptVersion } from '@/api/ai';
 import { usePerm } from '@/lib/perm';
 
-import { Hint, ReadOnlyNote, StatusTag, formatTime, useAiDict } from './shared';
+import { NameCell, Hint, ListPanel, StatusTag, formatTime, useAiDict } from './shared';
 
 export default function PromptPanel() {
   const hasPerm = usePerm();
@@ -102,13 +102,14 @@ export default function PromptPanel() {
   };
 
   const columns = [
-    { key: 'name', title: '模板', dataIndex: 'name', width: 190 },
     {
-      key: 'promptCode',
-      title: '编码',
-      dataIndex: 'promptCode',
-      width: 190,
-      render: (value: string) => <code style={{ fontSize: 12, opacity: 0.72 }}>{value}</code>,
+      key: 'name',
+      title: '模板',
+      dataIndex: 'name',
+      width: 230,
+      render: (_: unknown, row: AiPromptTemplate) => (
+        <NameCell name={row.name} code={row.promptCode} />
+      ),
     },
     { key: 'scene', title: '场景', dataIndex: 'scene', width: 130 },
     {
@@ -130,7 +131,7 @@ export default function PromptPanel() {
       key: 'action',
       title: '操作',
       dataIndex: 'id',
-      width: 110,
+      width: 80,
       render: (_: unknown, row: AiPromptTemplate) => (
         <Space size={2}>
           <Button
@@ -163,49 +164,42 @@ export default function PromptPanel() {
         <strong>提示词发布后，还要在智能体版本里重新指向它并发布</strong>，两者都到位才生效。
       </Hint>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-        }}
+      <ListPanel
+        title="模板"
+        count={templates.length}
+        readOnly={!canEdit}
+        actions={
+          <>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={() => void load()}
+              loading={loading}
+            >
+              刷新
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              icon={<PlusOutlined />}
+              disabled={!canEdit}
+              onClick={() => openTemplateModal()}
+            >
+              新建模板
+            </Button>
+          </>
+        }
       >
-        <Space size={8}>
-          <span style={{ fontSize: 13, fontWeight: 500 }}>模板</span>
-          <Tag color="default">{templates.length}</Tag>
-          <ReadOnlyNote show={!canEdit} />
-        </Space>
-        <Space size={8}>
-          <Button
-            size="small"
-            icon={<ReloadOutlined />}
-            onClick={() => void load()}
-            loading={loading}
-          >
-            刷新
-          </Button>
-          <Button
-            size="small"
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={!canEdit}
-            onClick={() => openTemplateModal()}
-          >
-            新建模板
-          </Button>
-        </Space>
-      </div>
-
-      <ResizableTable
-        resizeKey="ai-prompt"
-        rowKey="id"
-        columns={columns}
-        dataSource={templates}
-        loading={loading}
-        pagination={false}
-        onRow={(row: AiPromptTemplate) => ({ onClick: () => setSelectedId(row.id) })}
-      />
+        <ResizableTable
+          resizeKey="ai-prompt"
+          rowKey="id"
+          columns={columns}
+          dataSource={templates}
+          loading={loading}
+          pagination={false}
+          onRow={(row: AiPromptTemplate) => ({ onClick: () => setSelectedId(row.id) })}
+        />
+      </ListPanel>
 
       <Modal
         title={templateModal.row ? '编辑模板' : '新建模板'}
@@ -347,7 +341,7 @@ function VersionDrawer({
       key: 'time',
       title: '发布时间',
       dataIndex: 'publishedAt',
-      width: 150,
+      width: 110,
       render: (value: string) => (
         <span style={{ fontSize: 11.5, opacity: 0.6 }}>{formatTime(value)}</span>
       ),

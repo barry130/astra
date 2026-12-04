@@ -29,7 +29,9 @@ import {
   ExperimentOutlined,
   ClearOutlined,
   DeleteOutlined,
+  EditOutlined,
 } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import {
   qtAdminApi,
   githubAccelApi,
@@ -374,12 +376,15 @@ export default function QtAdminPage() {
       {
         title: '操作',
         key: 'action',
-        width: 160,
+        width: 96,
         render: (_: unknown, record: QtGithubAccel) => (
-          <Space>
-            <Button type="link" disabled={!canEdit} onClick={() => openAccelModal(record)}>
-              编辑
-            </Button>
+          <Space size={2}>
+            <ActionIcon
+              label="编辑"
+              icon={<EditOutlined />}
+              disabled={!canEdit}
+              onClick={() => openAccelModal(record)}
+            />
             <Popconfirm
               title="确认删除该节点？"
               disabled={!canEdit}
@@ -389,9 +394,7 @@ export default function QtAdminPage() {
                 loadAccels();
               }}
             >
-              <Button type="link" danger disabled={!canEdit}>
-                删除
-              </Button>
+              <ActionIcon label="删除" icon={<DeleteOutlined />} destructive disabled={!canEdit} />
             </Popconfirm>
           </Space>
         ),
@@ -408,7 +411,7 @@ export default function QtAdminPage() {
       {
         title: '平台',
         dataIndex: 'platforms',
-        width: 160,
+        width: 96,
         // platforms 是逗号分隔多值列：逐值渲染标签，一行可同时挂多个平台
         render: (v: string) => {
           const list = parsePlatforms(v);
@@ -485,10 +488,13 @@ export default function QtAdminPage() {
         key: 'action',
         width: 160,
         render: (_: unknown, record: QtUpdate) => (
-          <Space>
-            <Button type="link" disabled={!canEdit} onClick={() => openUpdateModal(record)}>
-              编辑
-            </Button>
+          <Space size={2}>
+            <ActionIcon
+              label="编辑"
+              icon={<EditOutlined />}
+              disabled={!canEdit}
+              onClick={() => openUpdateModal(record)}
+            />
             <Popconfirm
               title="确认删除？"
               disabled={!canEdit}
@@ -498,9 +504,7 @@ export default function QtAdminPage() {
                 loadUpdates();
               }}
             >
-              <Button type="link" danger disabled={!canEdit}>
-                删除
-              </Button>
+              <ActionIcon label="删除" icon={<DeleteOutlined />} destructive disabled={!canEdit} />
             </Popconfirm>
           </Space>
         ),
@@ -518,8 +522,9 @@ export default function QtAdminPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="轻听 API 管理"
         description="管理轻听的版本更新、音源包与下载加速。"
         actions={
@@ -532,7 +537,7 @@ export default function QtAdminPage() {
         }
       />
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+      <Row gutter={[16, 16]} className="shrink-0" style={{ marginBottom: 4 }}>
         <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
           <StatCard
             size="compact"
@@ -559,102 +564,110 @@ export default function QtAdminPage() {
         </Col>
       </Row>
 
-      <Card>
-        <Tabs
-          activeKey={qtTab}
-          onChange={setQtTab}
-          tabBarExtraContent={
-            qtTab === 'updates' || qtTab === 'github-accels' ? (
-              <Space>
-                {qtTab === 'updates' && canEdit && (
-                  <Button type="primary" icon={<PlusOutlined />} onClick={() => openUpdateModal()}>
-                    新增版本
+      <Tabs
+        fillHeight
+        activeKey={qtTab}
+        onChange={setQtTab}
+        tabBarExtraContent={
+          qtTab === 'updates' || qtTab === 'github-accels' ? (
+            <Space>
+              {qtTab === 'updates' && canEdit && (
+                <Button type="primary" icon={<PlusOutlined />} onClick={() => openUpdateModal()}>
+                  新增版本
+                </Button>
+              )}
+              {qtTab === 'github-accels' && (
+                <>
+                  {canEdit && (
+                    <Button type="primary" icon={<PlusOutlined />} onClick={() => openAccelModal()}>
+                      新增节点
+                    </Button>
+                  )}
+                  <Button
+                    icon={<ExperimentOutlined />}
+                    loading={probing}
+                    disabled={!canEdit}
+                    onClick={runProbe}
+                  >
+                    手动探活
                   </Button>
-                )}
-                {qtTab === 'github-accels' && (
-                  <>
-                    {canEdit && (
-                      <Button
-                        type="primary"
-                        icon={<PlusOutlined />}
-                        onClick={() => openAccelModal()}
-                      >
-                        新增节点
-                      </Button>
-                    )}
-                    <Button
-                      icon={<ExperimentOutlined />}
-                      loading={probing}
-                      disabled={!canEdit}
-                      onClick={runProbe}
-                    >
-                      手动探活
-                    </Button>
-                    <Button icon={<ClearOutlined />} disabled={!canEdit} onClick={evictAccelCache}>
-                      刷新缓存
-                    </Button>
-                  </>
-                )}
-              </Space>
-            ) : null
-          }
-          items={[
-            {
-              key: 'updates',
-              label: '版本更新',
-              children: (
-                <div>
-                  <ResizableTable
-                    rowKey="id"
-                    columns={updateColumns}
-                    dataSource={updates}
-                    loading={updatesLoading}
-                    scroll={{ x: 'max-content' }}
-                    pagination={{
-                      current: updatePage,
-                      total: updateTotal,
-                      pageSize: 10,
-                      onChange: (p) => {
-                        setUpdatePage(p);
-                        loadUpdates(p);
-                      },
-                    }}
-                  />
-                </div>
-              ),
-            },
-            {
-              key: 'source-releases',
-              label: '音源包',
-              children: <SourceReleasesTab />,
-            },
-            {
-              key: 'github-accels',
-              label: 'GitHub 加速节点',
-              children: (
-                <div>
-                  <ResizableTable
-                    rowKey="id"
-                    columns={accelColumns}
-                    dataSource={accels}
-                    loading={accelsLoading}
-                    scroll={{ x: 'max-content' }}
-                    pagination={{
-                      current: accelPage,
-                      total: accelTotal,
-                      pageSize: 20,
-                      onChange: (p) => {
-                        setAccelPage(p);
-                        loadAccels(p);
-                      },
-                    }}
-                  />
-                </div>
-              ),
-            },
-          ]}
-        />
-      </Card>
+                  <Button icon={<ClearOutlined />} disabled={!canEdit} onClick={evictAccelCache}>
+                    刷新缓存
+                  </Button>
+                </>
+              )}
+            </Space>
+          ) : null
+        }
+        items={[
+          {
+            key: 'updates',
+            label: '版本更新',
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <ResizableTable
+                  rowKey="id"
+                  columns={updateColumns}
+                  dataSource={updates}
+                  loading={updatesLoading}
+                  scroll={{ x: 'max-content' }}
+                  pagination={{
+                    current: updatePage,
+                    total: updateTotal,
+                    pageSize: 10,
+                    onChange: (p) => {
+                      setUpdatePage(p);
+                      loadUpdates(p);
+                    },
+                  }}
+                />
+              </Card>
+            ),
+          },
+          {
+            key: 'source-releases',
+            label: '音源包',
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <SourceReleasesTab />
+              </Card>
+            ),
+          },
+          {
+            key: 'github-accels',
+            label: 'GitHub 加速节点',
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <ResizableTable
+                  rowKey="id"
+                  columns={accelColumns}
+                  dataSource={accels}
+                  loading={accelsLoading}
+                  scroll={{ x: 'max-content' }}
+                  pagination={{
+                    current: accelPage,
+                    total: accelTotal,
+                    pageSize: 20,
+                    onChange: (p) => {
+                      setAccelPage(p);
+                      loadAccels(p);
+                    },
+                  }}
+                />
+              </Card>
+            ),
+          },
+        ]}
+      />
 
       {/* 版本更新弹窗 */}
       <Modal

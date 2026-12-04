@@ -72,12 +72,13 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
        分隔线颜色与表体行间线同源（border-border/60），
        DataTable 已把「最后一行」的底线去掉，这里不会出现双线 */
     <div
+      data-slot="table-pagination"
       className={cn(
-        'flex flex-wrap items-center justify-start gap-3 border-t border-[color:var(--color-border-light)] py-3.5 text-[13px] text-[color:var(--color-text-tertiary)] sm:justify-end',
+        'flex flex-wrap items-center justify-start gap-x-4 gap-y-2 border-t border-[color:var(--color-border-light)] py-3 text-[13px] text-[color:var(--color-text-tertiary)] sm:justify-end',
         className,
       )}
     >
-      <span className="text-muted-foreground">
+      <span className="text-muted-foreground tabular-nums">
         {pagination.showTotal
           ? pagination.showTotal(total, [
               total === 0 ? 0 : Math.min((current - 1) * pageSize + 1, total),
@@ -93,7 +94,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
           <select
             value={String(pageSize)}
             onChange={(e) => changePageSize(Number(e.target.value))}
-            className="bg-card h-9 cursor-pointer rounded-[10px] border border-[color:var(--color-border)] px-2 text-[13px] text-[color:var(--color-text)] transition-colors outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_30%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]"
+            className="bg-card h-8 cursor-pointer rounded-md border border-[color:var(--color-border)] px-2 text-[13px] text-[color:var(--color-text)] transition-colors outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_30%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]"
             aria-label="每页条数"
           >
             {pageSizes.map((s) => (
@@ -111,7 +112,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 rounded-full"
+            className="size-8 rounded-md text-[color:var(--color-text-tertiary)]"
             disabled={current <= 1}
             onClick={() => goto(1)}
             aria-label="首页"
@@ -121,7 +122,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 rounded-full"
+            className="size-8 rounded-md text-[color:var(--color-text-tertiary)]"
             disabled={current <= 1}
             onClick={() => goto(current - 1)}
             aria-label="上一页"
@@ -138,9 +139,14 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
               ) : (
                 <Button
                   key={p}
-                  variant={p === current ? 'default' : 'ghost'}
+                  variant="ghost"
                   size="icon"
-                  className="size-8 rounded-full text-[13px] font-medium tabular-nums"
+                  className={cn(
+                    'size-8 rounded-md text-[13px] font-medium tabular-nums',
+                    p === current
+                      ? 'bg-[var(--color-brand-soft)] text-[color:var(--color-brand-text)] hover:bg-[var(--color-brand-soft-hover)] hover:text-[color:var(--color-brand-text)]'
+                      : 'text-[color:var(--color-text-secondary)]',
+                  )}
                   onClick={() => goto(p)}
                   aria-current={p === current ? 'page' : undefined}
                   // 页码按钮只有数字，读屏会念成「3 按钮」；补一个完整名称
@@ -155,7 +161,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 rounded-full"
+            className="size-8 rounded-md text-[color:var(--color-text-tertiary)]"
             disabled={current >= pageCount}
             onClick={() => goto(current + 1)}
             aria-label="下一页"
@@ -165,7 +171,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 rounded-full"
+            className="size-8 rounded-md text-[color:var(--color-text-tertiary)]"
             disabled={current >= pageCount}
             onClick={() => goto(pageCount)}
             aria-label="末页"
@@ -177,7 +183,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
             <label className="text-muted-foreground ml-1 flex items-center gap-1.5">
               跳至
               <Input
-                className="h-9 w-14 rounded-[10px] text-center text-[13px]"
+                className="h-8 w-14 rounded-md text-center text-[13px] tabular-nums"
                 value={jumpValue}
                 onChange={(e) => setJumpValue(e.target.value.replace(/[^\d]/g, ''))}
                 onKeyDown={(e) => {

@@ -1,9 +1,10 @@
 /** 确认操作弹层：替代 alert/confirm 的受控确认。reason 输入可选（用于审计依据）。 */
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   Dialog,
   DialogContent,
@@ -16,6 +17,8 @@ import {
 export interface JobConfirmActionProps {
   /** 触发按钮文案。 */
   label: string;
+  /** 传入图标时，触发按钮只显示图标，文案改由悬浮提示承担。 */
+  icon?: ReactNode;
   title: string;
   description: string;
   confirmLabel?: string;
@@ -33,6 +36,7 @@ export interface JobConfirmActionProps {
 
 export function JobConfirmAction({
   label,
+  icon,
   title,
   description,
   confirmLabel = '确认',
@@ -50,22 +54,42 @@ export function JobConfirmAction({
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const triggerButton = (
+    <Button
+      ref={trigger}
+      variant="ghost"
+      size={icon ? 'icon' : 'sm'}
+      className={
+        danger
+          ? icon
+            ? 'text-destructive size-8'
+            : 'text-destructive'
+          : icon
+            ? 'size-8'
+            : undefined
+      }
+      disabled={disabled}
+      aria-label={icon ? label : undefined}
+      onClick={() => {
+        if (!retained) setReason('');
+        setError('');
+        setOpen(true);
+      }}
+    >
+      {icon ?? label}
+      {icon ? <span className="sr-only">{label}</span> : null}
+    </Button>
+  );
   return (
     <>
-      <Button
-        ref={trigger}
-        variant="ghost"
-        size="sm"
-        className={danger ? 'text-destructive' : undefined}
-        disabled={disabled}
-        onClick={() => {
-          if (!retained) setReason('');
-          setError('');
-          setOpen(true);
-        }}
-      >
-        {label}
-      </Button>
+      {icon ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{triggerButton}</TooltipTrigger>
+          <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
+      ) : (
+        triggerButton
+      )}
       <Dialog
         open={open}
         onOpenChange={(next) => {

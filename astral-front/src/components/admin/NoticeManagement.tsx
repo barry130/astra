@@ -27,6 +27,7 @@ import {
   ReloadOutlined,
   FileTextOutlined,
 } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import { AdminLoadNotice, AdminOptionNotice } from '@/components/admin/AdminLoadNotice';
 import { useAdminLoader, useAdminMutation, useAdminQuery } from '@/components/admin/use-admin-task';
 import {
@@ -443,32 +444,26 @@ export default function NoticeManagement() {
       {
         title: '操作',
         key: 'action',
-        width: 150,
+        width: 96,
         render: (_: unknown, record: SysNotice) => (
-          <Space>
-            <Button
-              type="link"
-              size="small"
+          <Space size={2}>
+            <ActionIcon
+              label="编辑"
               icon={<EditOutlined />}
               disabled={!canEdit || saving || optionLoading || !!optionError}
               onClick={() => openEdit(record)}
-            >
-              编辑
-            </Button>
+            />
             <Popconfirm
               title="确认删除该通知?"
               disabled={!canEdit || saving || optionLoading || !!optionError}
               onConfirm={() => handleDelete(record.id!)}
             >
-              <Button
-                type="link"
-                danger
-                size="small"
+              <ActionIcon
+                label="删除"
                 icon={<DeleteOutlined />}
+                destructive
                 disabled={!canEdit || saving || optionLoading || !!optionError}
-              >
-                删除
-              </Button>
+              />
             </Popconfirm>
           </Space>
         ),

@@ -50,9 +50,9 @@ export function EmptyState({
           {icon}
         </div>
       ) : (
-        <div className="mb-3 flex size-12 items-center justify-center rounded-xl bg-[var(--color-brand-soft)]">
+        <div className="mb-4 flex size-12 items-center justify-center rounded-xl border border-[color:var(--color-border-light)] bg-[var(--color-bg-tint)]">
           <InboxIcon
-            className="size-6 text-[color:var(--color-brand-text)]/70"
+            className="size-5 text-[color:var(--color-text-tertiary)]"
             strokeWidth={1.5}
             aria-hidden
           />

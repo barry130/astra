@@ -103,8 +103,8 @@ export function StatCard({
           </div>
           {extra ??
             (icon ? (
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-soft)]">
-                <span className="inline-flex text-[var(--color-brand-text)] [&_svg]:size-5">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-bg-tint)]">
+                <span className="inline-flex text-[color:var(--color-text-tertiary)] [&_svg]:size-4">
                   {icon}
                 </span>
               </div>
@@ -157,7 +157,7 @@ export interface StatTileProps {
 /** 卡内浅底分区里的「小标题 + 数值 + 备注」，用于次级指标（不要另起一张卡片） */
 export function StatTile({ label, value, hint, className, valueClassName }: StatTileProps) {
   return (
-    <div className={cn('rounded-xl bg-[var(--color-bg-tint)] p-4', className)}>
+    <div className={cn('rounded-lg bg-[var(--color-bg-tint)] p-4', className)}>
       <div className="text-muted-foreground mb-1 text-[13px]">{label}</div>
       <div
         className={cn('text-foreground text-lg font-semibold tabular-nums', valueClassName)}

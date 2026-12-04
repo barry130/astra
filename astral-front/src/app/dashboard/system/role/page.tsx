@@ -24,6 +24,7 @@ import {
   DeleteOutlined,
   SafetyOutlined,
 } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import {
   roleApi,
   rolePayload,
@@ -299,37 +300,35 @@ export default function RolePage() {
     {
       title: '操作',
       key: 'action',
-      width: 230,
+      width: 128,
       render: (_: unknown, r: Role) => (
-        <Space>
-          <Button
-            type="link"
+        <Space size={2}>
+          <ActionIcon
+            label="编辑"
             icon={<EditOutlined />}
             onClick={() => handleEdit(r)}
             disabled={!canEdit || saving}
-          >
-            编辑
-          </Button>
+          />
           {/* 提权写入口与后端 RequiresSuper 一致。 */}
-          <Button
-            type="link"
+          <ActionIcon
+            label={r.isSuper === 1 ? '超管默认拥有全部权限' : '分配权限'}
             icon={<SafetyOutlined />}
             disabled={
               !isSuper || permissionLoading || !!permissionError || r.isSuper === 1 || saving
             }
-            title={r.isSuper === 1 ? '超管角色默认拥有全部权限，无需分配' : undefined}
             onClick={() => handleAssignPermissions(r)}
-          >
-            权限
-          </Button>
+          />
           <Popconfirm
             title="确认删除?"
             disabled={!canEdit || saving}
             onConfirm={() => handleDelete(r.id)}
           >
-            <Button type="link" danger icon={<DeleteOutlined />} disabled={!canEdit || saving}>
-              删除
-            </Button>
+            <ActionIcon
+              label="删除"
+              icon={<DeleteOutlined />}
+              destructive
+              disabled={!canEdit || saving}
+            />
           </Popconfirm>
         </Space>
       ),
@@ -337,10 +336,17 @@ export default function RolePage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="角色权限" description="角色及其权限点、数据范围的分配" />
-      <Card>
-        <FilterBar split>
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <PageHeader
+        className="shrink-0"
+        title="角色权限"
+        description="角色及其权限点、数据范围的分配"
+      />
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
+        <FilterBar split className="shrink-0">
           <Input.Search
             placeholder="搜索角色编码/名称/描述"
             aria-label="搜索角色"
@@ -442,7 +448,7 @@ export default function RolePage() {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 12,
-              color: 'var(--muted-foreground, #888)',
+              color: 'var(--muted-foreground)',
               fontSize: 12,
             }}
           >
@@ -457,7 +463,7 @@ export default function RolePage() {
               maxHeight: 420,
               overflowY: 'auto',
               overflowX: 'hidden',
-              border: '1px solid var(--border, #e5e7eb)',
+              border: '1px solid var(--border)',
               borderRadius: 6,
               padding: 8,
             }}

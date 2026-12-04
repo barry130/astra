@@ -1,16 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  Card,
-  Tag,
-  Switch,
-  Button,
-  message,
-  Space,
-  Empty,
-  Tooltip,
-} from '@/components/antd-compat';
+import { Card, Tag, Button, message, Empty } from '@/components/antd-compat';
+import { ActionIcon } from '@/components/action-icon';
 import {
   ReloadOutlined,
   CheckCircleOutlined,
@@ -21,6 +13,7 @@ import { pluginApi, PluginInfo } from '@/api/plugin';
 import { usePerm } from '@/lib/perm';
 import { ResizableTable } from '@/components/ResizableTable';
 import { PageHeader } from '@/components/page-header';
+import { Power } from 'lucide-react';
 
 export default function PluginPage() {
   const [loading, setLoading] = useState(false);
@@ -95,30 +88,25 @@ export default function PluginPage() {
     {
       title: '操作',
       key: 'action',
-      width: 120,
+      width: 96,
       render: (_: unknown, record: PluginInfo) =>
         record.required ? (
-          <Tooltip title="系统内置插件，不允许禁用">
-            <Switch checked disabled checkedChildren="启用" unCheckedChildren="禁用" />
-          </Tooltip>
+          <ActionIcon label="系统内置插件，不允许禁用" icon={<Power />} disabled />
         ) : (
-          <Space>
-            <Switch
-              checked={record.enabled}
-              onChange={(checked) => togglePlugin(record, checked)}
-              disabled={!canEdit}
-              checkedChildren="启用"
-              unCheckedChildren="禁用"
-            />
-            {!canEdit && <Tag>只读</Tag>}
-          </Space>
+          <ActionIcon
+            label={record.enabled ? '禁用' : '启用'}
+            icon={<Power />}
+            onClick={() => togglePlugin(record, !record.enabled)}
+            disabled={!canEdit}
+          />
         ),
     },
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
+        className="shrink-0"
         title="插件管理"
         description="管理系统插件，支持启用/禁用及后续扩展"
         actions={
@@ -127,7 +115,10 @@ export default function PluginPage() {
           </Button>
         }
       />
-      <Card>
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
         {plugins.length === 0 ? (
           <Empty description="暂无插件，可在 astral-plugin 中新增业务插件" />
         ) : (

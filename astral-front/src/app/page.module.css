@@ -3,7 +3,7 @@
   top: 1rem;
   left: 1rem;
   z-index: 50;
-  transform: translateY(calc(-100% - 1rem));
+  transform: translateY(calc(-100% - 2rem));
 }
 
 .skipLink:focus {
@@ -17,11 +17,29 @@
   outline-offset: 4px;
 }
 
+/* 应用格位于 overflow-hidden 的细线网格内，外偏移的焦点框会被裁掉，改为内收。 */
+.appCard:focus-visible {
+  outline-offset: -3px;
+}
+
+/* 墨色舞台上的焦点框改用导航强调色，深底上才看得清。 */
+.stage .focusLink:focus-visible {
+  outline-color: var(--color-nav-accent);
+}
+
+/* 顶栏：画布色半透明 + 背景模糊，滚动时内容在顶栏下方淡出。 */
+.header {
+  background: color-mix(in srgb, var(--color-bg-base) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+}
+
 .appCard {
   transition: background-color 150ms ease;
 }
 
-.appArrow {
+.appArrow,
+.appAction {
   transition:
     color 150ms ease,
     transform 150ms ease;
@@ -34,13 +52,18 @@
 
   .appCard:hover .appArrow {
     color: var(--color-brand-text);
-    transform: translateX(2px);
+    transform: translate(2px, -2px);
+  }
+
+  .appCard:hover .appAction {
+    color: var(--color-brand-text);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .appCard,
-  .appArrow {
+  .appArrow,
+  .appAction {
     transition: none;
   }
 

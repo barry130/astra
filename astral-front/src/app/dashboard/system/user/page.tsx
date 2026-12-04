@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatDateTime } from '@/lib/format';
+import { ActionIcon } from '@/components/action-icon';
 import {
   Card,
   Button,
@@ -428,18 +429,14 @@ export default function UserPage() {
     {
       title: '操作',
       key: 'action',
-      width: 120,
+      width: 64,
       render: (_: unknown, r: User) => (
-        <Space>
-          <Button
-            type="link"
-            icon={<EditOutlined />}
-            onClick={() => openEdit(r)}
-            disabled={!canEdit || saving}
-          >
-            编辑
-          </Button>
-        </Space>
+        <ActionIcon
+          label="编辑"
+          icon={<EditOutlined />}
+          onClick={() => openEdit(r)}
+          disabled={!canEdit || saving}
+        />
       ),
     },
   ];
@@ -635,10 +632,17 @@ export default function UserPage() {
     : [];
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="用户管理" description="后台账号、启用状态与角色归属维护" />
-      <Card>
-        <FilterBar split>
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <PageHeader
+        className="shrink-0"
+        title="用户管理"
+        description="后台账号、启用状态与角色归属维护"
+      />
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
+        <FilterBar split className="shrink-0">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             {/* 必须写回 search 状态，否则翻页时 loadData(p, ps, search) 传回空串、丢失搜索条件 */}
             <Input.Search
@@ -760,6 +764,7 @@ export default function UserPage() {
         onCancel={closeEditor}
       >
         <Tabs
+          type="card"
           activeKey={!isSuper && activeTab === 'roles' ? 'info' : activeTab}
           onChange={setActiveTab}
           items={editTabItems}

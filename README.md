@@ -4,7 +4,7 @@
 
 ## 📸 界面预览
 
-> 截图取自本地开发环境（1440×900，浅色为主题默认），完整清单见 [docs/images](docs/images)。
+> 截图取自本地开发环境（1440×900，浅色为主题默认，2026-12-04 更新），完整清单见 [docs/images](docs/images)。
 
 <table>
   <tr>
@@ -75,14 +75,14 @@ Astral 是一套基于 Spring Boot 4.1（Java 25）+ Next.js 16 的全栈后台�
 | **API 文档** | SpringDoc OpenAPI 3.1（Swagger UI：`/swagger-ui.html`） |
 | **监控** | Spring Boot Actuator + Micrometer + Prometheus |
 | **工具库** | Hutool 5.8.47 |
-| **前端框架** | Next.js 16.4.3（App Router + Turbopack）+ React 19.2 + TypeScript 5.6 |
+| **前端框架** | Next.js 16.5.0（App Router + Turbopack）+ React 19.2 + TypeScript 5.6 |
 | **UI 组件** | shadcn/ui（Radix UI）+ Tailwind CSS v4 + lucide-react |
 | **图表** | ECharts 6（echarts-for-react） |
 | **构建工具** | Maven 3.9+（后端，无 wrapper）/ npm（前端，`package-lock.json`） |
 
 > 前端已从 Ant Design 全量迁移到 shadcn/ui + Tailwind v4（Next 16 起 `next lint` 已移除，改用 ESLint 9 flat config + Prettier，见下文「代码质量」）。
 >
-> 界面采用统一的薄荷绿 B 端 SaaS 设计语言：设计令牌集中在 `astral-front/src/app/globals.css`，页面骨架、表格、指标卡、空状态等全部走共享组件。**改动界面前先读 [docs/UI_GUIDE.md](docs/UI_GUIDE.md)**（组件清单 + 7 条复用规则 + 页面模板），不要在页面里另写一份 `StatCard` / `FilterBar` / `InfoRow`。
+> 界面采用**浅色纯白、深色纯黑、主体黑白灰**的极简单色设计语言：设计令牌集中在 `astral-front/src/app/globals.css`（`astral-blog` 共用纯白与墨色令牌并适配阅读排版），页面骨架、表格、指标卡、空状态等全部走共享组件。桌面固定 `100dvh` 外壳，仅内容区滚动，表格头与分页固定；行内操作只使用图标。**改动界面前先读 [docs/UI_GUIDE.md](docs/UI_GUIDE.md)**（令牌、组件清单、复用规则与页面模板），不要在页面里另写一份 `StatCard` / `FilterBar` / `InfoRow`。
 
 ## 🚀 快速开始
 
@@ -378,6 +378,7 @@ docker compose up -d --build
 | [编码规范](docs/CODING_GUIDE.md) | 写入语义、并发/缓存、渠道/表单、完整启动等强制规则 |
 | [验证与交付规范](docs/VERIFICATION_GUIDE.md) | 按改动必跑检查、HTTP 夹具、启动/关闭与证据清单 |
 | [2026-11 全项目修复复盘](docs/audit/2026-11-10-http/RETROSPECTIVE.md) | 问题根因、修复结果、防复发要求与最终验证边界 |
+| [2026-12 黑白 UI 整改复盘](docs/audit/2026-12-04-ui-redesign/RETROSPECTIVE.md) | 本轮 UI 问题、根因、修复、后续强制要求与最新截图 |
 | [备份指南](docs/BACKUP_GUIDE.md) | 数据库与对象存储的备份/恢复流程 |
 | [通知拆分方案](docs/NOTICE_FEEDBACK_SPLIT_PLAN.md) | 通知 HTTP 面从插件迁回宿主的落地记录 |
 | [代码质量评审](docs/CODE_QUALITY_REVIEW_2026-10-29.md) | 静态检查、Lint 与整改清单 |

@@ -11,9 +11,9 @@ const alertVariants = cva(
         default: 'bg-card text-card-foreground',
         destructive: 'text-destructive bg-destructive/5 border-destructive/30 [&>svg]:text-current',
         warning:
-          'text-amber-600 dark:text-amber-400 bg-amber-500/5 border-amber-500/30 [&>svg]:text-current',
+          'border-[color:color-mix(in_srgb,var(--color-warning)_28%,transparent)] bg-[color:color-mix(in_srgb,var(--color-warning)_8%,transparent)] text-[color:var(--color-warning-text)] [&>svg]:text-current',
         success:
-          'text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 border-emerald-500/30 [&>svg]:text-current',
+          'border-[color:color-mix(in_srgb,var(--color-success)_26%,transparent)] bg-[color:color-mix(in_srgb,var(--color-success)_7%,transparent)] text-[color:var(--color-success)] [&>svg]:text-current',
       },
     },
     defaultVariants: {

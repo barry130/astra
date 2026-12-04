@@ -76,6 +76,7 @@ export function Button({
         block && 'w-full',
         danger && type !== 'primary' && 'text-destructive hover:text-destructive',
         type === 'dashed' && 'border-dashed',
+        isIconOnly && size === 'small' && 'size-8',
         shape === 'circle' && 'rounded-full',
         shape === 'round' && 'rounded-full px-4',
         className,

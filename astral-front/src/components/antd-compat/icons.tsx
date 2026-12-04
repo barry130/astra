@@ -75,6 +75,8 @@ import {
   XCircle,
 } from 'lucide-react';
 
+import { cn } from '@/lib/utils';
+
 type LucideIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 /** antd 图标常见 props（额外允许 `spin`） */
@@ -85,10 +87,19 @@ export interface AntdIconProps extends SVGProps<SVGSVGElement> {
   twoToneColor?: string;
 }
 
-/** 默认图标尺寸对齐 antd（1em），并支持 spin */
+/**
+ * 默认尺寸对齐 antd（1em，随字号缩放），并支持 spin。
+ * 以行内块渲染：Tailwind preflight 把 svg 设成 display:block，「图标 + 文本」会把图标挤成单独一行
+ * （AI 工具表「处理器」列实测）；容器上的 [&_svg]:size-* 仍可覆盖这里的尺寸。
+ */
 function wrap(Icon: LucideIcon, displayName: string) {
   const Wrapped = ({ spin, className, ...rest }: AntdIconProps) => (
-    <Icon className={spin ? `animate-spin ${className ?? ''}` : className} {...rest} />
+    <Icon
+      width="1em"
+      height="1em"
+      className={cn('inline-block shrink-0 align-[-0.125em]', spin && 'animate-spin', className)}
+      {...rest}
+    />
   );
   Wrapped.displayName = displayName;
   return Wrapped;

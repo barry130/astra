@@ -37,7 +37,17 @@ import {
   UploadRequestOption,
   message,
 } from '@/components/antd-compat';
-import { BarChartOutlined, PlusOutlined, UploadOutlined } from '@/components/antd-compat/icons';
+import {
+  BarChartOutlined,
+  CloudUploadOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  ExclamationCircleOutlined,
+  PlusOutlined,
+  RollbackOutlined,
+  UploadOutlined,
+} from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import {
   sourceReleaseApi,
   qtAdminApi,
@@ -566,13 +576,16 @@ export default function SourceReleasesTab() {
     {
       title: '操作',
       key: 'action',
-      width: 300,
+      width: 190,
       fixed: 'right' as const,
       render: (_: unknown, r: QtSourceRelease) => (
-        <Space size={0} wrap>
-          <Button type="link" size="small" disabled={!canEdit} onClick={() => openModal(r)}>
-            编辑
-          </Button>
+        <Space size={2} wrap>
+          <ActionIcon
+            label="编辑"
+            icon={<EditOutlined />}
+            disabled={!canEdit}
+            onClick={() => openModal(r)}
+          />
           {r.published ? (
             <Popconfirm
               title="撤回后客户端停止投递该版本，确认？"
@@ -582,9 +595,7 @@ export default function SourceReleasesTab() {
                 if (res.code === 200) refreshAfter('已撤回');
               }}
             >
-              <Button type="link" size="small" disabled={!canEdit}>
-                撤回
-              </Button>
+              <ActionIcon label="撤回" icon={<RollbackOutlined />} disabled={!canEdit} />
             </Popconfirm>
           ) : (
             <Popconfirm
@@ -595,9 +606,7 @@ export default function SourceReleasesTab() {
                 if (res.code === 200) refreshAfter(`已发布 ${r.sourceVersionCode}`);
               }}
             >
-              <Button type="link" size="small" disabled={!canEdit}>
-                发布
-              </Button>
+              <ActionIcon label="发布" icon={<CloudUploadOutlined />} disabled={!canEdit} />
             </Popconfirm>
           )}
           {!r.bad && (
@@ -609,9 +618,12 @@ export default function SourceReleasesTab() {
                 if (res.code === 200) refreshAfter('已标记坏包');
               }}
             >
-              <Button type="link" size="small" danger disabled={!canEdit}>
-                标坏
-              </Button>
+              <ActionIcon
+                label="标记坏包"
+                icon={<ExclamationCircleOutlined />}
+                destructive
+                disabled={!canEdit}
+              />
             </Popconfirm>
           )}
           {!r.published && (
@@ -624,9 +636,7 @@ export default function SourceReleasesTab() {
                 else message.error(res.msg || '删除失败');
               }}
             >
-              <Button type="link" size="small" danger disabled={!canEdit}>
-                删除
-              </Button>
+              <ActionIcon label="删除" icon={<DeleteOutlined />} destructive disabled={!canEdit} />
             </Popconfirm>
           )}
         </Space>
@@ -652,8 +662,8 @@ export default function SourceReleasesTab() {
   ];
 
   return (
-    <div>
-      <FilterBar className="mb-3">
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
+      <FilterBar className="shrink-0">
         <Space>
           {canEdit && (
             <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>
@@ -883,14 +893,13 @@ export default function SourceReleasesTab() {
                           上传
                         </Button>
                       </Upload>
-                      <Button
-                        type="text"
-                        danger
+                      <ActionIcon
+                        label="删除"
+                        icon={<DeleteOutlined />}
+                        destructive
                         disabled={!canEdit}
                         onClick={() => remove(field.name)}
-                      >
-                        删除
-                      </Button>
+                      />
                     </Space>
                   );
                 })}

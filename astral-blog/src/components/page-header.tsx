@@ -4,13 +4,13 @@ interface PageHeaderProps {
   description?: string;
 }
 
-/** 内页刊头：标题与说明分栏，底部粗刊线明确正文起点。 */
+/** 内页标题与说明分栏，以留白和细线明确正文起点。 */
 export function PageHeader({ eyebrow, title, description }: PageHeaderProps) {
   return (
-    <header className="border-ink mb-9 grid gap-5 border-b pb-8 sm:grid-cols-[minmax(0,1fr)_minmax(220px,360px)] sm:items-end sm:pb-9">
+    <header className="border-line mb-4 grid gap-6 border-b pb-10 sm:grid-cols-[minmax(0,1fr)_minmax(220px,360px)] sm:items-end sm:pb-14">
       <div>
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h1 className="font-display text-ink mt-3 text-[36px] leading-[1.2] font-semibold tracking-[-0.015em] sm:text-[clamp(40px,3.4vw,50px)]">
+        <h1 className={`font-display text-ink ${eyebrow ? 'mt-4 ' : ''}text-[40px] leading-[1.2] font-semibold tracking-[-0.025em] sm:text-[64px]`}>
           {title}
         </h1>
       </div>

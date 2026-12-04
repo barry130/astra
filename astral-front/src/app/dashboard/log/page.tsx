@@ -99,19 +99,19 @@ export default function LogPage() {
 
   /** 操作日志表格列定义 */
   const operateColumns = [
-    { title: 'ID', dataIndex: 'id', key: 'id', width: 100 },
+    { title: 'ID', dataIndex: 'id', key: 'id', width: 76 },
     {
       title: '用户名',
       dataIndex: 'username',
       key: 'username',
-      width: 100,
+      width: 92,
       render: (v: string) => v || '-',
     },
     {
       title: '模块',
       dataIndex: 'module',
       key: 'module',
-      width: 100,
+      width: 120,
       render: (v: string) => <Tag color="blue">{v}</Tag>,
     },
     { title: '操作类型', dataIndex: 'operateType', key: 'operateType', width: 120 },
@@ -127,14 +127,14 @@ export default function LogPage() {
       dataIndex: 'requestUrl',
       key: 'requestUrl',
       ellipsis: true,
-      width: 280,
+      width: 240,
       render: (v: string) => <code style={{ fontSize: 12 }}>{v}</code>,
     },
     {
       title: 'IP',
       dataIndex: 'ip',
       key: 'ip',
-      width: 160,
+      width: 136,
       ellipsis: true,
       render: (v: string) => v || '-',
     },
@@ -235,106 +235,112 @@ export default function LogPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="日志管理" description="查看系统操作日志与登录日志" />
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <PageHeader className="shrink-0" title="日志管理" description="查看系统操作日志与登录日志" />
       <AdminLoadNotice
         error={error}
         hasData={(activeTab === 'operate' ? operateLogs : loginLogs).length > 0}
         onRetry={() => void loadLogs()}
       />
 
-      <Card className="fade-in-up">
-        <Tabs
-          activeKey={activeTab}
-          onChange={handleTabChange}
-          tabBarExtraContent={
-            <Button
-              icon={<DownloadOutlined />}
-              onClick={() => {
-                const kind = activeTab === 'operate' ? 'operate' : 'login';
-                exportCsv(
-                  `/api/v1/admin/log/${kind}_log/export`,
-                  `${kind}-logs-${new Date().toISOString().slice(0, 10)}.csv`,
-                )
-                  .then(() => message.success('已导出'))
-                  .catch((error: unknown) =>
-                    message.error(error instanceof Error ? error.message : '导出失败'),
-                  );
-              }}
-            >
-              导出 CSV
-            </Button>
-          }
-          items={[
-            {
-              key: 'operate',
-              label: (
-                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <FileTextOutlined />
-                  <span>操作日志</span>
-                </span>
-              ),
-              children: (
-                <div>
-                  <ResizableTable
-                    resizeKey="operate-logs"
-                    locale={{ emptyText: error ? <></> : '暂无操作日志' }}
-                    dataSource={operateLogs}
-                    columns={operateColumns}
-                    rowKey="id"
-                    loading={loading}
-                    pagination={{
-                      current: pageNum,
-                      pageSize,
-                      total: operateTotal,
-                      onChange: (page, size) => {
-                        setPageNum(page);
-                        setPageSize(size);
-                      },
-                      showSizeChanger: true,
-                      showTotal: (total) => `共 ${total} 条`,
-                    }}
-                    scroll={{ x: 'max-content' }}
-                  />
-                </div>
-              ),
-            },
-            {
-              key: 'login',
-              label: (
-                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <SecurityScanOutlined />
-                  <span>登录日志</span>
-                </span>
-              ),
-              children: (
-                <div>
-                  <ResizableTable
-                    resizeKey="login-logs"
-                    locale={{ emptyText: error ? <></> : '暂无登录日志' }}
-                    dataSource={loginLogs}
-                    columns={loginColumns}
-                    rowKey="id"
-                    loading={loading}
-                    pagination={{
-                      current: pageNum,
-                      pageSize,
-                      total: loginTotal,
-                      onChange: (page, size) => {
-                        setPageNum(page);
-                        setPageSize(size);
-                      },
-                      showSizeChanger: true,
-                      showTotal: (total) => `共 ${total} 条`,
-                    }}
-                    scroll={{ x: 'max-content' }}
-                  />
-                </div>
-              ),
-            },
-          ]}
-        />
-      </Card>
+      <Tabs
+        fillHeight
+        className="fade-in-up"
+        activeKey={activeTab}
+        onChange={handleTabChange}
+        tabBarExtraContent={
+          <Button
+            icon={<DownloadOutlined />}
+            onClick={() => {
+              const kind = activeTab === 'operate' ? 'operate' : 'login';
+              exportCsv(
+                `/api/v1/admin/log/${kind}_log/export`,
+                `${kind}-logs-${new Date().toISOString().slice(0, 10)}.csv`,
+              )
+                .then(() => message.success('已导出'))
+                .catch((error: unknown) =>
+                  message.error(error instanceof Error ? error.message : '导出失败'),
+                );
+            }}
+          >
+            导出 CSV
+          </Button>
+        }
+        items={[
+          {
+            key: 'operate',
+            label: (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <FileTextOutlined />
+                <span>操作日志</span>
+              </span>
+            ),
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <ResizableTable
+                  resizeKey="operate-logs"
+                  locale={{ emptyText: error ? <></> : '暂无操作日志' }}
+                  dataSource={operateLogs}
+                  columns={operateColumns}
+                  rowKey="id"
+                  loading={loading}
+                  pagination={{
+                    current: pageNum,
+                    pageSize,
+                    total: operateTotal,
+                    onChange: (page, size) => {
+                      setPageNum(page);
+                      setPageSize(size);
+                    },
+                    showSizeChanger: true,
+                    showTotal: (total) => `共 ${total} 条`,
+                  }}
+                  scroll={{ x: 'max-content' }}
+                />
+              </Card>
+            ),
+          },
+          {
+            key: 'login',
+            label: (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <SecurityScanOutlined />
+                <span>登录日志</span>
+              </span>
+            ),
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <ResizableTable
+                  resizeKey="login-logs"
+                  locale={{ emptyText: error ? <></> : '暂无登录日志' }}
+                  dataSource={loginLogs}
+                  columns={loginColumns}
+                  rowKey="id"
+                  loading={loading}
+                  pagination={{
+                    current: pageNum,
+                    pageSize,
+                    total: loginTotal,
+                    onChange: (page, size) => {
+                      setPageNum(page);
+                      setPageSize(size);
+                    },
+                    showSizeChanger: true,
+                    showTotal: (total) => `共 ${total} 条`,
+                  }}
+                  scroll={{ x: 'max-content' }}
+                />
+              </Card>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

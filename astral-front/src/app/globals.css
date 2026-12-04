@@ -6,54 +6,54 @@
 @custom-variant dark (&:is([data-theme="dark"] *), &[data-theme="dark"]);
 
 /* ============================================================
-   shadcn/ui 语义令牌 —— 冷灰表面与青蓝强调色，与下方应用令牌保持一致。
+   shadcn/ui 语义令牌 —— 纯白/纯黑表面与黑白强调色，与下方应用令牌保持一致。
    Tailwind 类（bg-background / text-foreground / border-border 等）
    经 @theme inline 解析到这些变量；明暗切换由 data-theme 驱动。
    ============================================================ */
 :root {
-  /* 云白工作区 + 深墨蓝导航 + 克制青蓝操作色。 */
+  /* 纯白极简工作区 + 浅色导航 + 墨黑强调色（只给主操作、当前位置与实时数据）。 */
   color-scheme: light;
-  --background: #f4f7fb;
-  --foreground: #172637;
+  --background: #ffffff;
+  --foreground: #101828;
   --card: #ffffff;
-  --card-foreground: #172637;
+  --card-foreground: #101828;
   --popover: #ffffff;
-  --popover-foreground: #172637;
-  --primary: #0f7288;
+  --popover-foreground: #101828;
+  --primary: #101828;
   --primary-foreground: #ffffff;
-  --secondary: #eaf0f5;
-  --secondary-foreground: #172637;
-  --muted: #edf2f6;
-  --muted-foreground: #607285;
-  --accent: #e4f1f4;
-  --accent-foreground: #172637;
-  --destructive: #c93c3c;
+  --secondary: #f6f7f9;
+  --secondary-foreground: #101828;
+  --muted: #f6f7f9;
+  --muted-foreground: #667085;
+  --accent: #f4f5f7;
+  --accent-foreground: #101828;
+  --destructive: #c4372f;
   --destructive-foreground: #ffffff;
-  --border: #d9e2eb;
-  --input: #d9e2eb;
-  --ring: #0f7288;
-  --radius: 0.75rem;
+  --border: #e4e7ec;
+  --input: #d9dde4;
+  --ring: #101828;
+  --radius: 0.625rem;
 }
 [data-theme='dark'] {
-  --background: #0c1622;
-  --foreground: #e4edf5;
-  --card: #122131;
-  --card-foreground: #e4edf5;
-  --popover: #162838;
-  --popover-foreground: #e4edf5;
-  --primary: #4db1c6;
-  --primary-foreground: #071a22;
-  --secondary: #182a3a;
-  --secondary-foreground: #e4edf5;
-  --muted: #182a3a;
-  --muted-foreground: #9bafbf;
-  --accent: #1c3644;
-  --accent-foreground: #e4edf5;
-  --destructive: #df6b6b;
+  --background: #000000;
+  --foreground: #f4f4f6;
+  --card: #000000;
+  --card-foreground: #f4f4f6;
+  --popover: #0f0f12;
+  --popover-foreground: #f4f4f6;
+  --primary: #f0f0f2;
+  --primary-foreground: #0a0a0a;
+  --secondary: #141418;
+  --secondary-foreground: #f4f4f6;
+  --muted: #141418;
+  --muted-foreground: #8e94a0;
+  --accent: #18181d;
+  --accent-foreground: #f4f4f6;
+  --destructive: #e5706a;
   --destructive-foreground: #ffffff;
-  --border: #293b4c;
-  --input: #293b4c;
-  --ring: #4db1c6;
+  --border: #202026;
+  --input: #27272f;
+  --ring: #f0f0f2;
 }
 
 @theme inline {
@@ -79,53 +79,69 @@
 }
 :root {
   /* 应用语义令牌：导航、文字、表面与状态分离，页面不得写死品牌色。 */
-  --color-surface-dark: #102233;
-  --color-surface-dark-hover: #1b3247;
-  --color-brand: #0f7288;
-  --color-brand-hover: #0b5f72;
-  --color-brand-text: #0b6478;
-  --color-brand-soft: #e4f2f5;
-  --color-brand-soft-hover: #d4e9ee;
-  --color-success: #0c8064;
-  --color-warning: #b86a0b;
-  --color-warning-text: #925209;
-  --color-error: #c93c3c;
-  --color-text: #172637;
-  --color-text-secondary: #465b6e;
-  --color-text-tertiary: #607285;
-  --color-border: #d9e2eb;
-  --color-border-light: #e7edf3;
-  --color-bg-base: #f4f7fb;
-  --color-bg-tint: #f7f9fc;
-  --color-bg-white: #ffffff;
-  --color-bg-card: #ffffff;
-  --color-bg-sidebar: #0d1b2a;
-  --color-nav-bg: #0d1b2a;
-  --color-nav-surface: #14283a;
-  --color-nav-text: #e8f0f6;
-  --color-nav-muted: #8ea4b5;
-  --color-nav-border: #24384a;
-  --color-nav-active: #123c4b;
-  --color-nav-accent: #4db1c6;
-  --shadow-sm: 0 1px 2px rgba(13, 27, 42, 0.04);
-  --shadow-md: 0 10px 28px -22px rgba(13, 27, 42, 0.22);
-  --shadow-lg: 0 18px 44px -20px rgba(13, 27, 42, 0.28);
-  --shadow-clay: 0 1px 2px rgba(13, 27, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --color-surface-dark: #141a22;
+  --color-surface-dark-hover: #1d2530;
+  --color-brand: var(--primary);
+  --color-brand-hover: #000000;
+  --color-brand-text: #101828;
+  --color-brand-soft: #f2f3f5;
+  --color-brand-soft-hover: #e6e8ec;
+  --color-success: #101828;
+  --color-warning: #b4690e;
+  --color-warning-text: #8f5108;
+  --color-error: #c4372f;
+  /* 第二分类色：只用于区分类别（标签），不表达状态 */
+  --color-violet: #475467;
+  --color-text: var(--foreground);
+  --color-text-secondary: #344054;
+  --color-text-tertiary: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-light: #eef0f3;
+  --color-bg-base: var(--background);
+  --color-bg-tint: var(--muted);
+  --color-bg-white: var(--card);
+  --color-bg-card: var(--card);
+  --color-bg-sidebar: #ffffff;
+  --color-nav-bg: #ffffff;
+  --color-nav-surface: #f4f5f7;
+  --color-nav-text: #101828;
+  --color-nav-muted: #667085;
+  --color-nav-border: #eaecf0;
+  --color-nav-active: #f2f3f5;
+  --color-nav-accent: #101828;
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 12px 32px -16px rgba(16, 24, 40, 0.16), 0 2px 6px -2px rgba(16, 24, 40, 0.05);
+  --shadow-lg: 0 24px 56px -20px rgba(16, 24, 40, 0.22), 0 4px 10px -4px rgba(16, 24, 40, 0.06);
+  --shadow-xl: 0 32px 72px -24px rgba(16, 24, 40, 0.28);
+  --shadow-clay: var(--shadow-xs);
+  /* 小圆角刻度：控件 8px（rounded-lg）、标签 6px（rounded-md）、卡片与弹窗 12px（rounded-xl）。 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
   --transition-fast: 0.15s ease;
   --transition-normal: 0.25s ease;
   --icon-sm: 14px;
   --icon-md: 16px;
   --icon-lg: 22px;
-  --menu-hover-bg: #14283a;
-  --menu-selected-bg: #123c4b;
+  --menu-hover-bg: var(--color-nav-surface);
+  --menu-selected-bg: var(--color-nav-active);
   --glass-bg: rgba(255, 255, 255, 0.92);
   --glass-bg-strong: rgba(255, 255, 255, 0.97);
-  --glass-border: rgba(217, 226, 235, 0.9);
+  --glass-border: rgba(228, 231, 236, 0.9);
   --glass-blur: blur(18px) saturate(120%);
+  --border-soft: var(--color-border-light);
+  --border-line: var(--color-border);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--ring) 24%, transparent);
+  /* 中文优先 HarmonyOS Sans SC / Noto Sans SC，西文交给系统 UI 字体；
+     等宽字体用于 ID、代码与密钥，避免与正文数字混淆。 */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', 'PingFang SC',
+    'HarmonyOS Sans SC', 'Noto Sans SC', 'MiSans', 'Hiragino Sans GB', 'Microsoft YaHei UI',
+    'Microsoft YaHei', sans-serif;
+  --font-mono:
+    'Cascadia Code', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
 * {
   box-sizing: border-box;
@@ -137,14 +153,17 @@ body {
      .dashboard-header / .tabs-wrapper 的 position: sticky 从此相对 body 吸顶而 body 永不滚动，
      吸顶整体失效（2026-11-10 后台页头吸顶事故根因）。clip 不创建滚动容器，sticky 正常。 */
   overflow-x: clip;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', sans-serif;
+  /* 系统字体栈：拉丁优先 SF / Segoe UI Variable，中文优先苹方 / HarmonyOS / Noto。
+     不引入网络字体：内网与离线构建环境都能得到一致的渲染。 */
+  font-family: var(--font-sans);
+  font-feature-settings: 'kern' 1;
+  font-variant-numeric: tabular-nums;
 }
 body {
   background: var(--color-bg-base);
   color: var(--color-text);
   line-height: 1.6;
+  text-rendering: optimizeLegibility;
 }
 html {
   height: 100%;
@@ -214,11 +233,11 @@ body {
 }
 .page-title {
   font-size: 24px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--color-text);
   margin-bottom: 20px;
-  line-height: 1.35;
-  letter-spacing: -0.6px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 .content-wrapper {
   padding: 0;
@@ -227,11 +246,12 @@ body {
   position: relative;
   overflow: hidden;
 }
+/* 登录页与控制台同一纯净平面语言：浅色模式全白通透、深色模式全黑。 */
 .login-container {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(460px, 0.92fr);
+  grid-template-columns: minmax(0, 1fr) minmax(480px, 0.86fr);
   min-height: 100dvh;
-  background: var(--color-nav-bg);
+  background: var(--color-bg-base);
 }
 .login-brand-panel {
   display: flex;
@@ -240,21 +260,21 @@ body {
   min-width: 0;
   padding: clamp(32px, 5vw, 72px);
   color: var(--color-nav-text);
-  border-right: 1px solid var(--color-nav-border);
   background: var(--color-nav-bg);
+  border-right: 1px solid var(--color-border-light);
 }
 .login-brand-copy {
   max-width: 640px;
   padding: 56px 0;
   margin: auto 0;
 }
+/* 中文标题不压负字距：汉字是满格字形，负字距会让笔画挤在一起。 */
 .login-brand-title {
   max-width: 9em;
-  margin-top: 24px;
-  font-size: clamp(40px, 4.5vw, 68px);
+  font-size: clamp(36px, 4vw, 56px);
   font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.055em;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
 }
 .login-brand-description {
   max-width: 500px;
@@ -290,6 +310,7 @@ body {
   color: var(--color-nav-muted);
   font-size: 12px;
   line-height: 1.7;
+  text-wrap: pretty;
 }
 .login-brand-footer {
   color: var(--color-nav-muted);
@@ -301,7 +322,7 @@ body {
   justify-content: center;
   min-width: 0;
   padding: 48px clamp(32px, 6vw, 88px);
-  background: var(--color-bg-base);
+  background: var(--color-bg-white);
 }
 .login-box {
   width: min(100%, 400px);
@@ -320,7 +341,7 @@ body {
   .login-brand-panel {
     padding: 28px 32px 36px;
     border-right: 0;
-    border-bottom: 1px solid var(--color-nav-border);
+    border-bottom: 1px solid var(--color-border-light);
   }
   .login-brand-copy {
     max-width: 560px;
@@ -375,10 +396,10 @@ body {
 }
 .login-title {
   color: var(--color-text);
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.035em;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 .login-subtitle {
   margin-top: 10px;
@@ -549,8 +570,9 @@ body {
 .dashboard-sider .sider-menu-wrap::-webkit-scrollbar-thumb:hover {
   background: var(--color-nav-muted);
 }
+/* 品牌区与顶栏同高（64px），两条底边线在同一水平线上。 */
 .sider-logo {
-  height: 72px;
+  height: 64px;
   display: flex;
   align-items: center;
 }
@@ -564,7 +586,7 @@ body {
 .sider-logo h1 span {
   color: var(--color-nav-text);
 }
-/* 导航选中态用左侧青蓝标线；圆角只服务于交互热区，不做胶囊模板。 */
+/* 导航选中态：半透明浅色底 + 青色图标；圆角只服务于交互热区。 */
 .dashboard-nav-item {
   position: relative;
   border-radius: 8px;
@@ -574,30 +596,23 @@ body {
     background-color var(--transition-fast),
     color var(--transition-fast);
 }
-.dashboard-nav-item[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  left: -12px;
-  top: 50%;
-  height: 20px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  transform: translateY(-50%);
-  background: var(--color-primary);
-}
+/* 顶栏与页签条与工作面统一纯色底，以发丝线区隔。 */
 .dashboard-header {
-  background: var(--color-bg-white) !important;
-  backdrop-filter: saturate(140%) blur(14px);
-  padding: 0 24px !important;
+  background: var(--color-bg-base);
+  padding: 0 32px !important;
   height: 64px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border-light);
   box-shadow: none;
   position: sticky;
   top: 0;
   z-index: 20;
+}
+.dashboard-header:has(+ .tabs-wrapper) {
+  border-bottom-color: transparent;
 }
 .header-user {
   display: flex;
@@ -613,25 +628,25 @@ body {
   background: var(--color-bg-tint);
 }
 .dashboard-content {
+  flex: 1 0 auto;
+  width: 100%;
   margin: 0 auto;
-  padding: 28px 32px 48px;
+  padding: 16px 28px 24px;
   max-width: 1600px;
-  min-height: calc(100vh - 108px);
-  min-height: calc(100dvh - 108px);
 }
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-text-tertiary) 30%, transparent);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.25);
+  background: color-mix(in srgb, var(--color-text-tertiary) 45%, transparent);
 }
 .text-surface-dark {
   color: var(--color-surface-dark);
@@ -655,37 +670,12 @@ body {
 .bg-white {
   background: var(--color-bg-white);
 }
-.mt-0 {
-  margin-top: 0;
-}
-.mt-8 {
-  margin-top: 8px;
-}
-.mt-16 {
-  margin-top: 16px;
-}
-.mt-24 {
-  margin-top: 24px;
-}
-.mb-0 {
-  margin-bottom: 0;
-}
-.mb-8 {
-  margin-bottom: 8px;
-}
-.mb-16 {
-  margin-bottom: 16px;
-}
-.mb-24 {
-  margin-bottom: 24px;
-}
-.p-16 {
-  padding: 16px;
-}
-.p-24 {
-  padding: 24px;
-}
+/* 不要在这里定义与 Tailwind 同名的间距类：本文件未分层，同名规则会压过 @layer utilities。
+   旧版曾有 .mt-8 { margin-top: 8px }，把 Tailwind 的 mt-8（2rem）悄悄改成 8px。 */
+/* 页签条紧贴顶栏吸顶，与顶栏同为工作面底色。 */
 .tabs-wrapper {
+  flex-shrink: 0;
+  top: 64px;
   background: var(--color-bg-base);
 }
 .filter-bar {
@@ -729,16 +719,6 @@ body {
   z-index: 30;
   backdrop-filter: blur(2px);
 }
-:root {
-  --border-soft: #f0f0f1;
-  --border-line: #f0f0f1;
-}
-body {
-  background: var(--color-bg-base) !important;
-}
-.sider-logo {
-  border-bottom: 1px solid var(--color-nav-border) !important;
-}
 .sider-search-empty {
   display: flex;
   flex-direction: column;
@@ -754,40 +734,61 @@ body {
   color: var(--color-text-secondary);
   opacity: 0.6;
 }
-.dashboard-header {
-  background: var(--color-bg-white) !important;
-  box-shadow: none !important;
-  border-bottom: 1px solid var(--color-border) !important;
+
+/* ---------- 控制台外壳：统一纯白（浅色）/ 纯黑（深色）极简平面 ----------
+   去掉四周深色边框包裹，桌面端主区直接以 100dvh 视口锁定布局，
+   头部与页签固定在顶部，内容区独立滚动；列表页内部的表格头与底部分页器可固定不动。 */
+.dashboard-shell {
+  display: flow-root;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-bg-base);
 }
-.page-title {
-  letter-spacing: -0.3px;
+.dashboard-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-bg-base);
 }
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-thumb {
-  background: #cfd6de;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #b9c2cc;
+@media (min-width: 769px) {
+  .dashboard-main {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .dashboard-header {
+    position: relative;
+    top: auto;
+  }
+  .tabs-wrapper {
+    position: relative;
+    top: auto;
+  }
+  .dashboard-content {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 /* ---------- 平板：≤1024px ---------- */
 @media (max-width: 1024px) {
   .dashboard-header {
-    padding: 0 16px !important;
+    padding: 0 24px !important;
   }
   .dashboard-content {
-    padding: 20px !important;
+    padding: 16px 20px 28px !important;
   }
   .page-title {
     font-size: 22px !important;
     margin-bottom: 16px;
   }
   .tabs-wrapper {
-    padding: 0 16px !important;
+    padding: 0 10px !important;
   }
 }
 
@@ -851,9 +852,6 @@ body {
     font-size: 20px !important;
   }
 }
-:root {
-  --focus-ring: 0 0 0 3px rgba(15, 114, 136, 0.22);
-}
 :focus:not(:focus-visible) {
   outline: none;
 }
@@ -881,8 +879,23 @@ summary {
 /* 触屏设备把可点区域补到 44px（CSS 兜底，组件里显式放大过的保持原样） */
 @media (pointer: coarse) {
   button:not([data-compact]),
-  [role='button']:not([data-compact]) {
-    min-height: 2.75rem;
+  [role='button']:not([data-compact]),
+  [role='combobox'],
+  input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+  select {
+    min-height: 44px;
+  }
+
+  /* 顶栏与页签条的图标按钮在触屏上同样补足 44px 宽（size-9 在移动端根字号下只有 31.5px） */
+  .dashboard-header :is([data-slot='button'], [data-slot$='-trigger']),
+  .dashboard-header .header-user,
+  .tabs-wrapper :is([data-slot='button'], [data-slot$='-trigger']),
+  button[aria-label='搜索'] {
+    min-width: 44px;
+  }
+
+  .tabs-wrapper [role='tab'] {
+    min-height: 44px;
   }
 }
 
@@ -921,57 +934,50 @@ summary {
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --color-surface-dark: #1d3447;
-  --color-surface-dark-hover: #29465c;
-  --color-brand: #4db1c6;
-  --color-brand-hover: #6bc2d3;
-  --color-brand-text: #79c7d7;
-  --color-brand-soft: rgba(77, 177, 198, 0.13);
-  --color-brand-soft-hover: rgba(77, 177, 198, 0.2);
-  --color-success: #58c3a4;
-  --color-warning: #e2ad55;
-  --color-warning-text: #e2ad55;
-  --color-error: #df6b6b;
-  --color-text: #e4edf5;
-  --color-text-secondary: #b0c0cd;
-  --color-text-tertiary: #9bafbf;
-  --color-border: #293b4c;
-  --color-border-light: #203142;
-  --color-bg-base: #0c1622;
-  --color-bg-tint: #162636;
-  --color-bg-white: #122131;
-  --color-bg-card: #122131;
-  --color-bg-sidebar: #091521;
-  --color-nav-bg: #091521;
-  --color-nav-surface: #122638;
-  --color-nav-text: #e8f0f6;
-  --color-nav-muted: #8ea4b5;
-  --color-nav-border: #21364a;
-  --color-nav-active: #123744;
-  --color-nav-accent: #62bed0;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 10px 28px -20px rgba(0, 0, 0, 0.48);
-  --shadow-lg: 0 18px 44px -18px rgba(0, 0, 0, 0.62);
-  --shadow-clay: 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --menu-hover-bg: #122638;
-  --menu-selected-bg: #123744;
-  --focus-ring: 0 0 0 3px rgba(77, 177, 198, 0.28);
-  --glass-bg: rgba(18, 33, 49, 0.94);
-  --glass-bg-strong: rgba(18, 33, 49, 0.98);
-  --glass-border: rgba(155, 175, 191, 0.18);
+  --color-surface-dark: #1a2029;
+  --color-surface-dark-hover: #232b36;
+  --color-brand: var(--primary);
+  --color-brand-hover: #ffffff;
+  --color-brand-text: #f0f0f2;
+  --color-brand-soft: rgba(255, 255, 255, 0.08);
+  --color-brand-soft-hover: rgba(255, 255, 255, 0.14);
+  --color-success: #e8e8ec;
+  --color-warning: #e0aa52;
+  --color-warning-text: #e0aa52;
+  --color-error: #e5706a;
+  --color-violet: #a8adb8;
+  --color-text: var(--foreground);
+  --color-text-secondary: #b9c0cb;
+  --color-text-tertiary: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-light: #18181d;
+  --color-bg-base: var(--background);
+  --color-bg-tint: var(--muted);
+  --color-bg-white: var(--card);
+  --color-bg-card: var(--card);
+  --color-bg-sidebar: #000000;
+  --color-nav-bg: #000000;
+  --color-nav-surface: #121216;
+  --color-nav-text: #f4f4f6;
+  --color-nav-muted: #8e94a0;
+  --color-nav-border: #1a1a20;
+  --color-nav-active: rgba(255, 255, 255, 0.1);
+  --color-nav-accent: #f0f0f2;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 12px 32px -16px rgba(0, 0, 0, 0.75);
+  --shadow-lg: 0 24px 56px -20px rgba(0, 0, 0, 0.85);
+  --shadow-xl: 0 32px 72px -24px rgba(0, 0, 0, 0.9);
+  --shadow-clay: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --menu-hover-bg: var(--color-nav-surface);
+  --menu-selected-bg: var(--color-nav-active);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--ring) 28%, transparent);
+  --glass-bg: rgba(0, 0, 0, 0.88);
+  --glass-bg-strong: rgba(0, 0, 0, 0.96);
+  --glass-border: rgba(255, 255, 255, 0.08);
 }
 [data-theme='dark'] body {
   background: var(--color-bg-base) !important;
-}
-[data-theme='dark'] .dashboard-header {
-  background: var(--color-bg-white) !important;
-  border-bottom-color: var(--color-border) !important;
-}
-[data-theme='dark'] .tabs-wrapper {
-  background: var(--color-bg-base);
-}
-[data-theme='dark'] .sider-logo {
-  border-bottom-color: var(--color-nav-border) !important;
 }
 [data-theme='dark'] .header-user .username-text {
   color: var(--color-text) !important;
@@ -1079,13 +1085,62 @@ summary {
 [data-theme='dark'] .global-loading-bar {
   background: rgba(138, 166, 214, 0.16);
 }
+.rt-table {
+  position: relative;
+}
+/* 移动端卡片模式仍是独立一行；桌面表格见下方 .rt-table--cols */
 .rt-toolbar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  margin-bottom: 4px;
-  /* 与表头同宽收进卡片：右对齐、无独立底色，避免在筛选条与表头之间浮出一片空白 */
-  padding: 6px 12px 2px;
+  margin-bottom: 8px;
+}
+/* 桌面表格：「列设置」图标按钮叠在表头行最右端，不再在筛选条与表头之间单独占一行。
+   左侧 16px 渐变让横向滚动时被压住的表头文字自然淡出；最后一列表头补右内边距避免压字。 */
+.rt-table--cols > .rt-toolbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0 6px 0 20px;
+  background: linear-gradient(to right, transparent, var(--card) 16px);
+}
+.rt-table--cols.rt-table--sm > .rt-toolbar {
+  height: 2.25rem;
+}
+.rt-table--cols thead th:last-child {
+  padding-right: 44px;
+}
+/* 主从布局里「当前选中」的行：品牌浅底 + 首列 2px 竖条（onRow 返回 className: 'rt-row-selected'） */
+.rt-row-selected,
+.rt-row-selected:hover {
+  background: var(--color-brand-soft);
+}
+.rt-row-selected > td:first-child {
+  box-shadow: inset 2px 0 0 var(--color-brand);
+}
+/* 横向滚动的宽表：末列「操作」吸在右侧，滚到哪都点得到，左侧一条细线与表体分隔。
+   底色必须实心（--card）；悬停/选中态用渐变叠在实心底上，半透明令牌也不会透出下面的列。
+   不设 z-index：表头 thead 是 z-[1] 的吸顶层，单元格不能盖过它。移动端走卡片模式，不吸附。 */
+@media (min-width: 769px) {
+  .rt-table--scroll td.rt-actions:last-child,
+  .rt-table--scroll:has(td.rt-actions:last-child) thead th:last-child {
+    position: sticky;
+    right: 0;
+    background-color: var(--card);
+    box-shadow: inset 1px 0 0 var(--color-border-light);
+  }
+  .rt-table--scroll tr:hover > td.rt-actions:last-child {
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--muted) 60%, transparent),
+      color-mix(in srgb, var(--muted) 60%, transparent)
+    );
+  }
+  .rt-table--scroll .rt-row-selected > td.rt-actions:last-child {
+    background-image: linear-gradient(var(--color-brand-soft), var(--color-brand-soft));
+  }
 }
 .rt-cols-panel {
   width: 220px;
@@ -1172,9 +1227,12 @@ table.rt-body-wrap td.rt-actions {
   overflow: visible;
   white-space: normal;
 }
-.rt-actions > div {
-  flex-wrap: wrap;
-  row-gap: 4px !important;
+.rt-actions {
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+.rt-actions > div:not(.whitespace-nowrap) {
+  flex-wrap: nowrap;
 }
 .rt-actions button {
   max-width: 100%;
@@ -1243,6 +1301,16 @@ table.rt-body-wrap td.rt-actions {
   /* 操作组自身也可换行（超窄卡 / 多按钮），且换行后保持右对齐 */
   flex-wrap: wrap;
   margin-left: auto;
+}
+@media (max-width: 768px) {
+  .rt-card-action button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  td button[aria-label] {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 .rt-card-grid {
   display: grid;
@@ -2443,15 +2511,9 @@ table.rt-body-wrap td.rt-actions {
 .compat-col-offset-23 {
   margin-left: calc(100% / 24 * 23);
 }
-/* 后台的表面层级：内容直接放在底色上，卡片承担内容分组。 */
-.dashboard-content [data-slot='card'] {
-  box-shadow: var(--shadow-sm);
-}
+/* 后台的表面层级：内容直接放在工作面底色上，卡片以细描边与极淡落影（--shadow-xs）承担分组。 */
 .dashboard-nav-item {
   min-height: 38px;
-}
-.dashboard-nav-item[aria-current='page'] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand-text) 10%, transparent);
 }
 .dashboard-tab[aria-selected='true'] svg {
   color: var(--color-brand-text);

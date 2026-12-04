@@ -19,12 +19,12 @@ export function SiteFooter({ footerText, siteTitle }: SiteFooterProps) {
   const text = footerText?.trim();
 
   return (
-    <footer className="border-ink mt-16 border-t sm:mt-20">
+    <footer className="border-line mt-16 border-t sm:mt-20">
       <div className="page-shell py-9 sm:py-11">
-        <div className="grid gap-7 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div className="grid gap-7 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <div>
             {title ? (
-              <p className="font-display text-ink text-[25px] font-semibold">{title}</p>
+              <p className="font-display text-ink text-[30px] font-semibold tracking-[-0.025em] sm:text-[36px]">{title}</p>
             ) : null}
             {text ? (
               <p className="text-ink-soft mt-3 max-w-xl text-[13px] leading-7">{text}</p>
@@ -46,10 +46,10 @@ export function SiteFooter({ footerText, siteTitle }: SiteFooterProps) {
           </nav>
         </div>
 
-        <div className="border-line text-ink-faint mt-8 flex flex-col gap-2 border-t pt-4 text-[12px] sm:flex-row sm:items-center sm:justify-between">
+        <div className="text-ink-faint mt-8 flex flex-col gap-2 text-[12px] sm:flex-row sm:items-center sm:justify-between">
           <p className="tabular-nums">
             © {year}
-            {title ? ` ${title}` : null} · 公开写作与知识归档
+            {title ? ` ${title}` : null}
           </p>
           <a
             href="#top"

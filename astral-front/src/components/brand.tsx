@@ -3,8 +3,8 @@ import { Orbit } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const MARK_SIZE = {
-  sm: 'size-8 rounded-lg [&_svg]:size-4',
-  md: 'size-10 rounded-[10px] [&_svg]:size-5',
+  sm: 'size-8 rounded-md [&_svg]:size-4',
+  md: 'size-9 rounded-lg [&_svg]:size-[18px]',
   lg: 'size-12 rounded-xl [&_svg]:size-6',
 } as const;
 
@@ -48,7 +48,7 @@ export function BrandLockup({
       <span className="min-w-0 leading-none">
         <span
           className={cn(
-            'block text-[18px] font-semibold tracking-[-0.025em]',
+            'block text-[17px] font-semibold tracking-[-0.015em]',
             inverted ? 'text-[color:var(--color-nav-text)]' : 'text-foreground',
           )}
         >

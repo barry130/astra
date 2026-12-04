@@ -132,12 +132,19 @@ export default function AiConfigPage() {
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       <PageHeading />
       <Tabs
+        fillHeight
         activeKey={activeKey}
         onChange={setActiveKey}
-        items={tabs.map((item) => ({ key: item.key, label: item.label, children: item.children }))}
+        items={tabs.map((item) => ({
+          key: item.key,
+          label: item.label,
+          children: (
+            <div className="md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-1">{item.children}</div>
+          ),
+        }))}
       />
     </div>
   );
@@ -145,7 +152,7 @@ export default function AiConfigPage() {
 
 function PageHeading() {
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div className="shrink-0">
       <PageHeader
         title="AI 助手配置"
         description="连接模型、配置智能体并发布，统一管理 AI 服务与使用情况。"

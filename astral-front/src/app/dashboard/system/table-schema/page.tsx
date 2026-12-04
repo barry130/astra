@@ -30,6 +30,7 @@ import {
   DeleteOutlined,
   DownloadOutlined,
 } from '@/components/antd-compat/icons';
+import { ActionIcon } from '@/components/action-icon';
 import { request, ApiResult } from '@/api/client';
 import { loadAdminDictOptions as fetchDictOptions } from '@/components/admin/admin-dictionaries';
 // 代码高亮体积大且只在 Tab 展开/抽屉打开时才可见，改为客户端按需加载（ssr: false 仅在客户端组件可用）
@@ -521,12 +522,10 @@ export default function TableSchemaPage() {
     {
       title: '操作',
       key: 'action',
-      width: 160,
+      width: 96,
       render: (_: unknown, r: TableSchema) => (
-        <Space>
-          <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(r)}>
-            编辑
-          </Button>
+        <Space size={2}>
+          <ActionIcon label="编辑" icon={<EditOutlined />} onClick={() => handleEdit(r)} />
           <MoreActions label={r.tableName}>
             <Button
               type="link"
@@ -594,10 +593,17 @@ export default function TableSchemaPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="表结构管理" description="自定义表结构与字段定义维护" />
-      <Card>
-        <FilterBar split>
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <PageHeader
+        className="shrink-0"
+        title="表结构管理"
+        description="自定义表结构与字段定义维护"
+      />
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
+        <FilterBar split className="shrink-0">
           <Space wrap>
             <Select
               style={{ width: 150 }}
@@ -656,7 +662,7 @@ export default function TableSchemaPage() {
         width="80%"
         footer={null}
       >
-        <Tabs defaultActiveKey="entity">
+        <Tabs type="card" defaultActiveKey="entity">
           <TabPane
             tab={
               <span>
@@ -805,7 +811,9 @@ export default function TableSchemaPage() {
             options={dialectOptions}
           />
           <Tooltip title="MySQL：内联COMMENT + AUTO_INCREMENT；PostgreSQL：COMMENT ON + BIGSERIAL">
-            <span style={{ fontSize: 12, color: '#999' }}>切换方言会重新生成SQL</span>
+            <span style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>
+              切换方言会重新生成SQL
+            </span>
           </Tooltip>
         </div>
         <div style={{ position: 'relative' }}>
@@ -1002,7 +1010,7 @@ export default function TableSchemaPage() {
             {
               title: '操作',
               key: 'action',
-              width: 80,
+              width: 56,
               render: (_: unknown, __: unknown, index: number) => (
                 <Popconfirm title="确认删除此字段?" onConfirm={() => removeField(index)}>
                   <Button type="link" danger icon={<DeleteOutlined />} size="small" />
@@ -1053,7 +1061,7 @@ export default function TableSchemaPage() {
           </Button>,
         ]}
       >
-        <Tabs defaultActiveKey="alter">
+        <Tabs type="card" defaultActiveKey="alter">
           <TabPane tab="ALTER SQL" key="alter">
             <SyntaxHighlighter
               language="sql"

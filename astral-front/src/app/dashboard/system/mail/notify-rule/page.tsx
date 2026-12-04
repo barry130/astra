@@ -509,7 +509,8 @@ export default function NotifyRulePage() {
 
   /** 渠道 chips：渠道 · 模板 / 限额 / 平台 */
   const renderChannels = (channels?: NotifyRuleChannelVo[]) => {
-    if (!channels?.length) return <span style={{ color: '#999' }}>未配置</span>;
+    if (!channels?.length)
+      return <span style={{ color: 'var(--color-text-tertiary)' }}>未配置</span>;
     return (
       <Space size={4} wrap>
         {channels.map((c, i) => {
@@ -558,7 +559,7 @@ export default function NotifyRulePage() {
       render: (v: string, row: NotifyRuleVo) => (
         <div>
           <Tag color="blue">{row.eventName || v}</Tag>
-          <div style={{ fontSize: 12, color: '#999' }}>{v}</div>
+          <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>{v}</div>
         </div>
       ),
     },
@@ -571,7 +572,9 @@ export default function NotifyRulePage() {
       render: (v: string, row: NotifyRuleVo) => (
         <div>
           <div>{v || '-'}</div>
-          {row.remark ? <div style={{ fontSize: 12, color: '#999' }}>{row.remark}</div> : null}
+          {row.remark ? (
+            <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>{row.remark}</div>
+          ) : null}
         </div>
       ),
     },
@@ -608,7 +611,7 @@ export default function NotifyRulePage() {
     {
       title: '操作',
       key: 'action',
-      width: 110,
+      width: 96,
       render: (_: unknown, row: NotifyRuleVo) => (
         <Space size={2}>
           {canEdit ? (
@@ -628,7 +631,7 @@ export default function NotifyRulePage() {
               </Popconfirm>
             </>
           ) : (
-            <span style={{ color: '#999' }}>无权限</span>
+            <span style={{ color: 'var(--color-text-tertiary)' }}>无权限</span>
           )}
         </Space>
       ),
@@ -647,9 +650,13 @@ export default function NotifyRulePage() {
     publishDef?.payloadFields?.map((f) => f.name) || publishDef?.payloadKeys || [];
 
   return (
-    <div className="space-y-4">
-      <Card>
+    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+      <Card
+        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      >
         <div
+          className="shrink-0"
           style={{
             marginBottom: 16,
             display: 'flex',
@@ -661,7 +668,14 @@ export default function NotifyRulePage() {
         >
           <span style={{ fontWeight: 600, fontSize: 16 }}>
             通知规则
-            <span style={{ marginLeft: 12, fontWeight: 400, fontSize: 12, color: '#999' }}>
+            <span
+              style={{
+                marginLeft: 12,
+                fontWeight: 400,
+                fontSize: 12,
+                color: 'var(--color-text-tertiary)',
+              }}
+            >
               一条规则绑一个事件；每个渠道单独配模板、限额、平台与收件人，必达渠道不可移除
             </span>
           </span>
@@ -803,7 +817,14 @@ export default function NotifyRulePage() {
 
           <div style={{ marginBottom: 8, fontSize: 13, fontWeight: 500 }}>
             投递渠道
-            <span style={{ marginLeft: 8, fontWeight: 400, fontSize: 12, color: '#999' }}>
+            <span
+              style={{
+                marginLeft: 8,
+                fontWeight: 400,
+                fontSize: 12,
+                color: 'var(--color-text-tertiary)',
+              }}
+            >
               {selectedEvent
                 ? '勾选后出现对应渠道配置；模板留空则按事件×渠道自动匹配'
                 : '请先选择绑定事件'}
@@ -829,7 +850,7 @@ export default function NotifyRulePage() {
               );
             })}
             {!selectedEvent && (
-              <span style={{ fontSize: 12, color: '#999' }}>
+              <span style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>
                 事件声明了可投递渠道后，这里才会出现选项
               </span>
             )}
@@ -884,7 +905,7 @@ export default function NotifyRulePage() {
         width={720}
         destroyOnClose
       >
-        <div style={{ marginBottom: 12, fontSize: 12, color: '#999' }}>
+        <div style={{ marginBottom: 12, fontSize: 12, color: 'var(--color-text-tertiary)' }}>
           按启用中的规则逐条投递，逐规则回报结果；收件人留空时使用规则里配置的收件人。
         </div>
         <div style={{ marginBottom: 12 }}>
@@ -937,7 +958,7 @@ export default function NotifyRulePage() {
             style={{
               maxHeight: 220,
               overflow: 'auto',
-              borderTop: '1px solid #f0f0f0',
+              borderTop: '1px solid var(--color-border-light)',
               paddingTop: 8,
             }}
           >
@@ -955,8 +976,12 @@ export default function NotifyRulePage() {
                 <Tag color={r.ok ? 'green' : 'red'}>{r.ok ? '成功' : '失败'}</Tag>
                 <span style={{ minWidth: 140 }}>{r.ruleName || `规则 ${r.ruleId}`}</span>
                 <span style={{ minWidth: 60 }}>{channelLabel(r.channel)}</span>
-                <span style={{ flex: 1, color: '#666' }}>{r.recipient || '-'}</span>
-                {!r.ok && r.error ? <span style={{ color: '#cf1322' }}>{r.error}</span> : null}
+                <span style={{ flex: 1, color: 'var(--color-text-secondary)' }}>
+                  {r.recipient || '-'}
+                </span>
+                {!r.ok && r.error ? (
+                  <span style={{ color: 'var(--color-error)' }}>{r.error}</span>
+                ) : null}
               </div>
             ))}
           </div>

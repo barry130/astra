@@ -4,7 +4,7 @@
 'use client';
 
 import { useCallback, useId, useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, RefreshCw, RotateCcw } from 'lucide-react';
 import { dictLabel, fetchDictOptions } from '@/api/dict';
 import {
   jobApi,
@@ -49,6 +49,7 @@ function MonitorCommandAction({
   return (
     <JobConfirmAction
       label={kind === 'reset' ? '重置' : '重放'}
+      icon={kind === 'reset' ? <RotateCcw className="size-4" /> : <RefreshCw className="size-4" />}
       title={kind === 'reset' ? '重置熔断器' : '重放该投递项'}
       description={
         kind === 'reset'
@@ -277,6 +278,7 @@ function CircuitSection() {
           { title: '下次探测', dataIndex: 'nextProbeAt' },
           {
             title: '操作',
+            width: 64,
             render: (_, row) => (
               <MonitorCommandAction kind="reset" row={row} onSuccess={circuits.reload} />
             ),

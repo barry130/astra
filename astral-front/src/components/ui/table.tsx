@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 /** 样式化原生表格（shadcn table）：配合业务侧自建分页/排序逻辑使用 */
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div data-slot="table-container" className="relative w-full">
       <table data-slot="table" className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>
   );
@@ -20,7 +20,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot="table-header"
-      className={cn('[&_tr]:border-b [&_tr]:border-[color:var(--color-border-light)]', className)}
+      className={cn('[&_tr]:border-b [&_tr]:border-[color:var(--color-border)]', className)}
       {...props}
     />
   );
@@ -59,7 +59,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
 }
 
 /**
- * 数据行：行间用「淡分隔线」而不是重边框，悬停给一层比表头更明显的浅灰底。
+ * 数据行：行间用「淡分隔线」而不是重边框，悬停给一层中性浅灰底（不带品牌色）。
  * 分隔线的宽度与颜色由 TableHeader / TableBody 下发（见上），本组件不写 border，
  * 否则会在同一元素上产生两个 border-color 声明、互相覆盖。
  * 不采用斑马纹——本项目是极简中性色系，斑马纹在长表格里反而显得脏，
@@ -70,7 +70,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot="table-row"
       className={cn(
-        'transition-colors hover:bg-[color:color-mix(in_srgb,var(--color-brand)_5%,transparent)]',
+        'transition-colors hover:bg-muted/60',
         className,
       )}
       {...props}
@@ -88,7 +88,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'text-[color:var(--color-text-tertiary)] h-12 px-4 text-left align-middle text-[12.5px] font-semibold tracking-[0.01em] whitespace-nowrap [&:has([role=checkbox])]:pr-0',
+        'text-[color:var(--color-text-tertiary)] h-10 px-4 text-left align-middle text-[12.5px] font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}
@@ -101,7 +101,7 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     <td
       data-slot="table-cell"
       className={cn(
-        'px-4 py-3.5 align-middle text-[13.5px] whitespace-nowrap [&:has([role=checkbox])]:pr-0',
+        'px-4 py-3 align-middle text-[13.5px] whitespace-nowrap [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}

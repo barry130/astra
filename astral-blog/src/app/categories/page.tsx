@@ -24,16 +24,15 @@ export default async function CategoriesPage() {
   return (
     <div className="page-shell py-8 sm:py-12">
       <PageHeader
-        eyebrow="内容索引"
         title="分类与标签"
         description="分类呈现稳定的内容脉络，标签连接跨栏目的文章。"
       />
       <section
         aria-label="分类目录"
-        className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-16"
+        className="space-y-14 sm:space-y-20"
       >
         <div>
-          <div className="border-ink flex items-baseline justify-between gap-3 border-t pt-5">
+          <div className="flex items-baseline justify-between gap-3">
             <h2 className="font-display text-ink text-[25px] font-semibold">按分类查阅</h2>
             {categories ? (
               <span className="text-ink-faint text-[11px] tabular-nums">
@@ -41,7 +40,7 @@ export default async function CategoriesPage() {
               </span>
             ) : null}
           </div>
-          <div className="mt-4">
+          <div className="category-index mt-4">
             {categories ? (
               categories.length > 0 ? (
                 <CategoryTreeList nodes={categories} />
@@ -59,8 +58,8 @@ export default async function CategoriesPage() {
             )}
           </div>
         </div>
-        <div>
-          <div className="border-ink flex items-baseline justify-between gap-3 border-t pt-5">
+        <div className="border-line border-t pt-8 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-12">
+          <div className="flex items-baseline justify-between gap-3 sm:block">
             <h2 className="font-display text-ink text-[25px] font-semibold">按标签查阅</h2>
             {tags ? (
               <span className="text-ink-faint text-[11px] tabular-nums">{tags.length} 个</span>

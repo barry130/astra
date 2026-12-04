@@ -178,7 +178,7 @@ export function Modal({
           </DialogTitle>
           <DialogPrimitive.Close
             aria-label="关闭"
-            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-[color:var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-bg-tint)] hover:text-[color:var(--color-text)]"
+            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[color:var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-bg-tint)] hover:text-[color:var(--color-text)]"
           >
             <X className="size-4" />
           </DialogPrimitive.Close>
@@ -269,7 +269,7 @@ export function Drawer({
         <DialogContentSurface
           data-slot="dialog-content"
           className={cn(
-            'bg-card fixed z-50 flex flex-col border-[color:var(--color-border-light)] shadow-[0_28px_70px_-30px_rgba(16,32,26,0.35)] outline-none',
+            'bg-card fixed z-50 flex flex-col border-[color:var(--color-border-light)] shadow-[var(--shadow-xl)] outline-none',
             PLACEMENT_CLS[placement] ?? PLACEMENT_CLS.right,
             'data-[state=open]:animate-in data-[state=closed]:animate-out',
             className,
@@ -343,6 +343,8 @@ export interface TabsProps {
   tabBarExtraContent?: ReactNode;
   className?: string;
   style?: CSSProperties;
+  /** 全高模式：头栏固定，当前 Tab 内容区撑满剩余视口高度以便内部表格独立滚动 */
+  fillHeight?: boolean;
 }
 
 /** `<Tabs.TabPane>` 占位：仅承载 props，实际渲染由 Tabs 统一处理 */
@@ -399,6 +401,7 @@ function TabsBase({
   className,
   style,
   tabBarExtraContent,
+  fillHeight = false,
 }: TabsProps) {
   const list = normalizeItems(items, children);
   const [inner, setInner] = useState(defaultActiveKey ?? list[0]?.key ?? '');
@@ -416,13 +419,22 @@ function TabsBase({
   };
 
   return (
-    <div className={cn('w-full min-w-0', className)} style={style}>
-      <div className="flex w-full min-w-0 flex-wrap items-center gap-3">
+    <div
+      className={cn(
+        'w-full min-w-0',
+        fillHeight && 'md:flex md:min-h-0 md:flex-1 md:flex-col',
+        className,
+      )}
+      style={style}
+    >
+      <div className="flex w-full min-w-0 shrink-0 flex-wrap items-center gap-3">
         <div
           role="tablist"
           className={cn(
-            'tabs-scroll border-border flex max-w-full min-w-0 items-center gap-1 border-b',
-            !card && 'flex-1',
+            'tabs-scroll flex max-w-full min-w-0 items-center',
+            card
+              ? 'gap-0.5 rounded-lg bg-[var(--color-bg-tint)] p-0.5'
+              : 'flex-1 gap-1 shadow-[inset_0_-1px_0_var(--border)]',
           )}
         >
           {list.map((tab) => {
@@ -463,23 +475,21 @@ function TabsBase({
                 className={cn(
                   // inline-flex + items-center：Tailwind preflight 把 svg 设为 display:block，
                   // 页签标签里若写成 <span><Icon /> 文案</span>，图标会独占一行把文案挤下去
-                  'focus-visible:ring-ring inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset [&_svg]:size-4',
-                  size === 'small' ? 'text-[12.5px]' : 'text-[13px]',
+                  'focus-visible:ring-ring inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset [&_svg]:size-4',
                   tab.disabled && 'cursor-not-allowed opacity-40',
+                  on
+                    ? 'text-[color:var(--color-text)]'
+                    : 'text-[color:var(--color-text-tertiary)] hover:text-[color:var(--color-text)]',
                   card
                     ? cn(
-                        'border-border rounded-t-xl border border-b-0',
-                        size === 'small' ? 'px-3 py-1.5' : 'px-4 py-2',
-                        on
-                          ? 'bg-card font-medium text-[color:var(--color-text)]'
-                          : 'bg-[var(--color-bg-tint)] text-[color:var(--color-text-tertiary)] hover:text-[color:var(--color-text)]',
+                        'rounded-md',
+                        size === 'small' ? 'h-7 px-2.5 text-[12.5px]' : 'h-8 px-3 text-[13px]',
+                        on && 'bg-card shadow-[var(--shadow-xs)]',
                       )
                     : cn(
                         'border-b-2',
-                        size === 'small' ? 'px-3 py-2' : 'px-3.5 py-2.5',
-                        on
-                          ? 'border-primary text-foreground font-medium'
-                          : 'text-muted-foreground hover:text-foreground border-transparent',
+                        size === 'small' ? 'px-3 py-2 text-[13px]' : 'px-3 py-2.5 text-[13.5px]',
+                        on ? 'border-primary' : 'border-transparent',
                       ),
                 )}
               >
@@ -512,7 +522,11 @@ function TabsBase({
               id={`${tabsId}-panel-${tab.key}`}
               aria-labelledby={`${tabsId}-tab-${tab.key}`}
               hidden={!on}
-              className={cn('min-w-0 pt-4', !on && 'hidden')}
+              className={cn(
+                'min-w-0 pt-4',
+                fillHeight && on && 'md:flex md:min-h-0 md:flex-1 md:flex-col',
+                !on && 'hidden',
+              )}
             >
               {tab.children}
             </div>

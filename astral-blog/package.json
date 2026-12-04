@@ -32,7 +32,7 @@
     "highlight.js": "^11.12.0",
     "lucide-react": "^1.61.0",
     "marked": "^18.1.1",
-    "next": "16.4.3",
+    "next": "16.5.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sonner": "^2.0.8",

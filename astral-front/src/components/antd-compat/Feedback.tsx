@@ -69,7 +69,7 @@ export function Spin({ size = 'default', spinning = true, className, style, chil
   }
 
   return (
-    <div className={cn('relative', className)} style={style}>
+    <div className={cn('relative flex min-h-0 flex-1 flex-col', className)} style={style}>
       {children}
       {spinning && (
         <div className="bg-background/60 absolute inset-0 z-[2] flex items-center justify-center">
@@ -178,9 +178,13 @@ export interface ResultProps {
 
 export function Result({ status = 'info', title, subTitle, extra, className, style }: ResultProps) {
   const iconMap = {
-    success: <CheckCircle2 className="size-12 text-emerald-500" strokeWidth={1.5} />,
+    success: (
+      <CheckCircle2 className="size-12 text-[color:var(--color-success)]" strokeWidth={1.5} />
+    ),
     error: <XCircle className="text-destructive size-12" strokeWidth={1.5} />,
-    warning: <TriangleAlert className="size-12 text-amber-500" strokeWidth={1.5} />,
+    warning: (
+      <TriangleAlert className="size-12 text-[color:var(--color-warning)]" strokeWidth={1.5} />
+    ),
     info: <Info className="text-muted-foreground size-12" strokeWidth={1.5} />,
     '404': <AlertCircle className="text-muted-foreground size-12" strokeWidth={1.5} />,
     '403': <AlertCircle className="text-muted-foreground size-12" strokeWidth={1.5} />,

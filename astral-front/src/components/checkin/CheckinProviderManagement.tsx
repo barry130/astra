@@ -7,6 +7,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { KeyRound, PencilLine, Power } from 'lucide-react';
 import { fetchDictOptions, type DictOption } from '@/api/dict';
 import {
   checkinApi,
@@ -15,6 +16,7 @@ import {
   type CheckinProviderDetail,
 } from '@/api/checkin';
 import { AdminLoadNotice } from '@/components/admin/AdminLoadNotice';
+import { ActionIcon } from '@/components/action-icon';
 import { JobToolbar } from '@/components/job/JobToolbar';
 import { Button } from '@/components/ui/button';
 import {
@@ -105,9 +107,14 @@ export function CheckinProviderManagement() {
             title: '操作',
             render: (_, row) => (
               <div className="flex flex-wrap gap-1">
-                <JobReadAction onClick={() => setEditing(row)}>编辑</JobReadAction>
+                <ActionIcon
+                  label="编辑"
+                  icon={<PencilLine className="size-4" />}
+                  onClick={() => setEditing(row)}
+                />
                 <JobConfirmAction
                   label={row.enabled ? '停用' : '启用'}
+                  icon={<Power className="size-4" />}
                   title={row.enabled ? '停用授权服务' : '启用授权服务'}
                   description="切换后将影响使用此服务的账号授权，已保存的密钥保持不变。"
                   confirmLabel={row.enabled ? '停用' : '启用'}
@@ -138,6 +145,7 @@ export function CheckinProviderManagement() {
                 {row.hasClientSecret ? (
                   <JobConfirmAction
                     label="清除密钥"
+                    icon={<KeyRound className="size-4" />}
                     title="清除客户端密钥"
                     description="清除后，要求客户端密钥的服务将无法完成授权。"
                     confirmLabel="清除"
