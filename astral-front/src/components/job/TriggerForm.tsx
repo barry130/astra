@@ -3,6 +3,8 @@
  * 与抖动范围只渲染后端返回的字段。失败保留草稿，提交中的重复点击复用 requestId。 */
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchDictOptions, type DictOption } from '@/api/dict';
 import {
@@ -384,20 +386,24 @@ function TriggerFormDraft({
         </label>
         <label className="space-y-1 text-sm">
           重复方式
-          <select className={selectClass} value={type} onChange={(e) => setType(e.target.value)}>
+          <SearchableNativeSelect
+            className={selectClass}
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+          >
             {typeOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </SearchableNativeSelect>
         </label>
       </div>
 
       {type === 'CRON' ? (
         <div className="border-border space-y-2 rounded-lg border p-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <select
+            <SearchableNativeSelect
               aria-label="Cron 预设"
               className={selectClass}
               value={presetId}
@@ -409,7 +415,7 @@ function TriggerFormDraft({
                   {p.label}
                 </option>
               ))}
-            </select>
+            </SearchableNativeSelect>
             {presetId !== 'raw'
               ? (CRON_PRESETS.find((p) => p.id === presetId)?.fields ?? []).map((field) => (
                   <label key={field.key} className="flex items-center gap-2">
@@ -514,14 +520,14 @@ function TriggerFormDraft({
           </label>
           <label className="space-y-1 text-sm">
             触发结果（成功含 ALREADY_DONE）
-            <select
+            <SearchableNativeSelect
               className={selectClass}
               value={onOutcome}
               onChange={(e) => setOnOutcome(e.target.value)}
             >
               <option value="SUCCESS">SUCCESS</option>
               <option value="ALREADY_DONE">ALREADY_DONE</option>
-            </select>
+            </SearchableNativeSelect>
           </label>
         </div>
       ) : null}
@@ -543,7 +549,7 @@ function TriggerFormDraft({
         </label>
         <label className="space-y-1 text-sm">
           状态
-          <select
+          <SearchableNativeSelect
             className={selectClass}
             value={status}
             onChange={(e) => setStatus(e.target.value)}
@@ -561,7 +567,7 @@ function TriggerFormDraft({
                 {option.label}
               </option>
             ))}
-          </select>
+          </SearchableNativeSelect>
         </label>
       </div>
 
@@ -575,7 +581,7 @@ function TriggerFormDraft({
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
             错过计划时
-            <select
+            <SearchableNativeSelect
               className={selectClass}
               value={misfirePolicy}
               onChange={(e) => setMisfirePolicy(e.target.value)}
@@ -594,7 +600,7 @@ function TriggerFormDraft({
                   {option.label}
                 </option>
               ))}
-            </select>
+            </SearchableNativeSelect>
           </label>
           <label className="space-y-1 text-sm">
             宽限秒数
@@ -629,7 +635,7 @@ function TriggerFormDraft({
           </label>
           <label className="space-y-1 text-sm">
             关联日历（可选，排除/放行日期例外）
-            <select
+            <SearchableNativeSelect
               className={selectClass}
               value={calendarId}
               onChange={(e) => setCalendarId(e.target.value)}
@@ -640,7 +646,7 @@ function TriggerFormDraft({
                   {cal.name}（{cal.timezone}）
                 </option>
               ))}
-            </select>
+            </SearchableNativeSelect>
           </label>
         </div>
       </details>

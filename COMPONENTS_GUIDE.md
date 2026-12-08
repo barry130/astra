@@ -2,6 +2,8 @@
 
 本文档介绍 Astral 后台管理系统的各模块功能与使用方法。
 
+轻听API 内的「曲风与推荐」页签：`/dashboard/qt?tab=recommendations`，提供用户多兴趣分析、共享曲库、服务端推荐预览与版本化规则调参；旧独立地址 `/dashboard/qt/recommendations` 自动跳转。接口、上送样例、数据表及容量边界见 [推荐 v2 对接文档](docs/QT_RECOMMENDATION_V2.md)。页面复用 PageHeader、StatCard、SectionCard、shadcn 表格/表单，页签组件位于 `src/components/qt-recommendation/recommendation-panel.tsx`，专用分析组件位于同目录 `user-analysis.tsx`。
+
 ---
 
 ## 📦 模块概览

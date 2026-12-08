@@ -6,6 +6,8 @@
  */
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useEffect, useState } from 'react';
 import { KeyRound, PencilLine, Power } from 'lucide-react';
 import { fetchDictOptions, type DictOption } from '@/api/dict';
@@ -379,7 +381,7 @@ function ProviderEditorDialog({
             </label>
             <label className="block space-y-1 text-sm">
               适配器类型
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={form.adapterType}
                 onChange={(e) => setForm({ ...form, adapterType: e.target.value })}
@@ -391,7 +393,7 @@ function ProviderEditorDialog({
                   </option>
                 ))}
                 {rawAdapter ? <option value={form.adapterType}>{form.adapterType}</option> : null}
-              </select>
+              </SearchableNativeSelect>
             </label>
             <label className="block space-y-1 text-sm">
               Issuer（核验域）

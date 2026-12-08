@@ -1,0 +1,131 @@
+{
+  "tableName": "qt_rec_result",
+  "tableComment": "每日推荐与FM请求快照",
+  "moduleName": "qt",
+  "className": "QtRecResult",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "id",
+      "isRequired": true,
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "uid",
+      "fieldName": "uid",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "uid",
+      "isRequired": true
+    },
+    {
+      "columnName": "cache_key",
+      "fieldName": "cacheKey",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "cache_key",
+      "isRequired": true,
+      "length": 128
+    },
+    {
+      "columnName": "request_hash",
+      "fieldName": "requestHash",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "request_hash",
+      "isRequired": true,
+      "length": 64
+    },
+    {
+      "columnName": "recommendation_id",
+      "fieldName": "recommendationId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "recommendation_id",
+      "isRequired": true,
+      "length": 64
+    },
+    {
+      "columnName": "mode",
+      "fieldName": "mode",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "mode",
+      "isRequired": true,
+      "length": 12
+    },
+    {
+      "columnName": "payload",
+      "fieldName": "payload",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "comment": "payload",
+      "isRequired": true
+    },
+    {
+      "columnName": "expires_at",
+      "fieldName": "expiresAt",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "expires_at",
+      "isRequired": true
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "create_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "update_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_qt_rec_result_key",
+      "columns": [
+        "uid",
+        "cache_key"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "uk_qt_rec_result_id",
+      "columns": [
+        "recommendation_id"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_qt_rec_result_expiry",
+      "columns": [
+        "expires_at"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_qt_rec_result_user",
+      "columns": [
+        "uid",
+        "create_time"
+      ],
+      "isUnique": false
+    }
+  ]
+}

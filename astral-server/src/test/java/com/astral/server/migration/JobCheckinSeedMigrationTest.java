@@ -382,7 +382,8 @@ class JobCheckinSeedMigrationTest {
                 java.nio.file.Files.createDirectories(output.getParent());
                 java.nio.file.Files.writeString(output, generated);
             }
-            assertEquals(3, fixture.flyway(null).migrate().migrationsExecuted);
+            assertEquals(3, fixture.flyway("20261129005").migrate().migrationsExecuted);
+            fixture.flyway(null).migrate();
             fixture.flyway(null).validate();
             assertEquals(
                     "HTTP",

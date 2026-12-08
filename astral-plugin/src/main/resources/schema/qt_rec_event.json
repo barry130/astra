@@ -1,0 +1,108 @@
+{
+  "tableName": "qt_rec_event",
+  "tableComment": "推荐上报幂等账本",
+  "moduleName": "qt",
+  "className": "QtRecEvent",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "id",
+      "isRequired": true,
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "uid",
+      "fieldName": "uid",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "uid",
+      "isRequired": true
+    },
+    {
+      "columnName": "kind",
+      "fieldName": "kind",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "kind",
+      "isRequired": true,
+      "length": 12
+    },
+    {
+      "columnName": "event_id",
+      "fieldName": "eventId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "event_id",
+      "isRequired": true,
+      "length": 64
+    },
+    {
+      "columnName": "payload_hash",
+      "fieldName": "payloadHash",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "payload_hash",
+      "isRequired": true,
+      "length": 64
+    },
+    {
+      "columnName": "song_id",
+      "fieldName": "songId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "song_id",
+      "isRequired": true
+    },
+    {
+      "columnName": "details",
+      "fieldName": "details",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "comment": "details",
+      "isRequired": false
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "create_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "update_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_qt_rec_event_key",
+      "columns": [
+        "uid",
+        "kind",
+        "event_id"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_qt_rec_event_song",
+      "columns": [
+        "song_id"
+      ],
+      "isUnique": false
+    }
+  ]
+}

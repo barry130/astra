@@ -56,6 +56,7 @@ public class QtPlugin implements AstralPlugin, PluginFrontendExtension, Permissi
                 "/api/v1/app/github",
                 "/api/v1/app/version",
                 "/api/v1/app/source",
+                "/api/v1/app/recommend",
                 "/api/v1/admin/qt");
     }
 

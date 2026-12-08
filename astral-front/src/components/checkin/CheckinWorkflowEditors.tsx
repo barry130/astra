@@ -1,6 +1,8 @@
 /** 签到工作流与代理写路径：草稿保存/静态校验/发布、代理分组与节点编辑/归档/异步探测。 */
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useState, type RefObject } from 'react';
 import { Send, ShieldCheck } from 'lucide-react';
 import { fetchDictOptions } from '@/api/dict';
@@ -345,7 +347,7 @@ function ProxyGroupForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-sm">
           选择策略
-          <select
+          <SearchableNativeSelect
             aria-label="选择策略"
             className={selectClass}
             value={strategy}
@@ -361,11 +363,11 @@ function ProxyGroupForm({
                 {option.label}
               </option>
             ))}
-          </select>
+          </SearchableNativeSelect>
         </label>
         <label className="space-y-1 text-sm">
           粘性范围
-          <select
+          <SearchableNativeSelect
             aria-label="粘性范围"
             className={selectClass}
             value={stickyScope}
@@ -383,7 +385,7 @@ function ProxyGroupForm({
                 {option.label}
               </option>
             ))}
-          </select>
+          </SearchableNativeSelect>
         </label>
       </div>
       <p className="text-muted-foreground text-xs leading-relaxed">
@@ -404,7 +406,7 @@ function ProxyGroupForm({
       </p>
       <label className="block space-y-1 text-sm">
         启用状态
-        <select
+        <SearchableNativeSelect
           aria-label="启用状态"
           className={selectClass}
           value={enabled ? 'true' : 'false'}
@@ -413,7 +415,7 @@ function ProxyGroupForm({
         >
           <option value="true">启用</option>
           <option value="false">停用</option>
-        </select>
+        </SearchableNativeSelect>
       </label>
       <div className="border-border flex flex-wrap items-center justify-end gap-3 border-t pt-4">
         {save.error ? (
@@ -610,7 +612,7 @@ function ProxyNodeForm({
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="space-y-1 text-sm">
               协议
-              <select
+              <SearchableNativeSelect
                 aria-label="协议"
                 className={selectClass}
                 value={scheme}
@@ -624,7 +626,7 @@ function ProxyNodeForm({
                 {!['HTTP', 'HTTPS', 'SOCKS5', 'VLESS', 'HYSTERIA2'].includes(scheme) ? (
                   <option value={scheme}>{scheme}</option>
                 ) : null}
-              </select>
+              </SearchableNativeSelect>
             </label>
             {!linked ? (
               <>
@@ -691,7 +693,7 @@ function ProxyNodeForm({
             </label>
             <label className="space-y-1 text-sm">
               启用状态
-              <select
+              <SearchableNativeSelect
                 aria-label="节点启用状态"
                 className={selectClass}
                 value={enabled ? 'true' : 'false'}
@@ -700,7 +702,7 @@ function ProxyNodeForm({
               >
                 <option value="true">启用</option>
                 <option value="false">停用</option>
-              </select>
+              </SearchableNativeSelect>
             </label>
             {!linked ? (
               <>

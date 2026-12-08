@@ -3,6 +3,8 @@
  * 不提供无条件清隔离重跑；服务端证据不足会保持 MANUAL，前端如实显示错误。 */
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useState } from 'react';
 import { fetchDictOptions } from '@/api/dict';
 import { jobApi, type JobExecution } from '@/api/job';
@@ -185,7 +187,7 @@ export function ExecutionActions({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
               处置结论
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={resolution}
                 disabled={resolve.pending || resolve.retained}
@@ -203,7 +205,7 @@ export function ExecutionActions({
                       ?.label ?? value}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
             </label>
             <div className="space-y-1 text-sm" role="status">
               <p>停止确认</p>

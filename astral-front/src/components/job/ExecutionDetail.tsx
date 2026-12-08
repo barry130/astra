@@ -1,5 +1,7 @@
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useState } from 'react';
 import { fetchDictOptions } from '@/api/dict';
 import { jobApi, type JobId } from '@/api/job';
@@ -113,7 +115,7 @@ export function ExecutionDetail({ id }: ExecutionDetailProps) {
           >
             <label className="mb-3 flex flex-wrap items-center gap-2 text-sm">
               当前尝试
-              <select
+              <SearchableNativeSelect
                 aria-label="切换执行尝试"
                 className="border-input bg-background focus-visible:ring-ring h-9 max-w-full rounded-md border px-3 focus-visible:ring-2"
                 value={attemptId}
@@ -125,7 +127,7 @@ export function ExecutionDetail({ id }: ExecutionDetailProps) {
                     #{attempt.attemptNo} · {attempt.state}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
             </label>
             <JobReadTable
               rowKey="id"

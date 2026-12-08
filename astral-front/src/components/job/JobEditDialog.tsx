@@ -1,5 +1,7 @@
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useMemo, useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { fetchDictOptions, type DictOption } from '@/api/dict';
@@ -468,7 +470,7 @@ function JobEditSession({ open, onClose, definitionId, onSaved }: JobEditDialogP
                 </label>
                 <label className="space-y-1 text-sm">
                   任务类型
-                  <select
+                  <SearchableNativeSelect
                     className={selectClass}
                     value={handlerType}
                     disabled={Boolean(definitionId)}
@@ -489,7 +491,7 @@ function JobEditSession({ open, onClose, definitionId, onSaved }: JobEditDialogP
                           {h.available === false ? '（不可用）' : ''}
                         </option>
                       ))}
-                  </select>
+                  </SearchableNativeSelect>
                 </label>
               </div>
               {(() => {
@@ -704,7 +706,7 @@ function JobEditSession({ open, onClose, definitionId, onSaved }: JobEditDialogP
                   </label>
                   <label className="space-y-1 text-sm">
                     并发策略
-                    <select
+                    <SearchableNativeSelect
                       className={selectClass}
                       value={concurrencyPolicy}
                       onChange={(e) => setConcurrencyPolicy(e.target.value)}
@@ -723,7 +725,7 @@ function JobEditSession({ open, onClose, definitionId, onSaved }: JobEditDialogP
                           {option.label}
                         </option>
                       ))}
-                    </select>
+                    </SearchableNativeSelect>
                   </label>
                 </div>
                 <PolicyGroup
@@ -971,7 +973,7 @@ function PolicyGroup({
         const fallback = defaults?.[field.path];
         return (
           <div key={field.key} className="grid items-center gap-2 sm:grid-cols-[auto_1fr_auto]">
-            <select
+            <SearchableNativeSelect
               aria-label={`${title}-${field.label} 模式`}
               className={selectClass}
               value={d.inherit ? 'inherit' : 'override'}
@@ -984,9 +986,9 @@ function PolicyGroup({
             >
               <option value="inherit">继承默认</option>
               <option value="override">覆盖</option>
-            </select>
+            </SearchableNativeSelect>
             {strategyField && field.path === 'strategy' ? (
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={d.value || 'EXPONENTIAL'}
                 disabled={d.inherit}
@@ -1003,9 +1005,9 @@ function PolicyGroup({
                     }
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
             ) : booleanField === field.key ? (
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={d.value || 'true'}
                 disabled={d.inherit}
@@ -1013,7 +1015,7 @@ function PolicyGroup({
               >
                 <option value="true">启用</option>
                 <option value="false">停用</option>
-              </select>
+              </SearchableNativeSelect>
             ) : (
               <Input
                 value={d.value}

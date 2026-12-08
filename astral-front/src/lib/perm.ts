@@ -19,6 +19,8 @@ export const MAIL_PERMISSIONS = {
 export const QT_PERMISSIONS = {
   /** 轻听后台管理 */
   admin: 'admin:qt:admin',
+  recommendationView: 'admin:qt:recommend:view',
+  recommendationEdit: 'admin:qt:recommend:edit',
   /** 结果级权限：版本更新 beta 渠道可见资格 */
   updateChannelBeta: 'user:qt:update:channel:beta',
   /** 结果级权限：音源包 beta 渠道可见资格 */

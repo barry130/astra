@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Card,
   Row,
@@ -48,6 +50,12 @@ import { ResizableTable } from '@/components/ResizableTable';
 import SourceReleasesTab from './SourceReleasesTab';
 import { PageHeader } from '@/components/page-header';
 import { StatCard } from '@/components/stat-card';
+import { AdminLoadingNotice } from '@/components/admin/AdminLoadNotice';
+
+const RecommendationPanel = dynamic(
+  () => import('@/components/qt-recommendation/recommendation-panel'),
+  { loading: () => <AdminLoadingNotice label="正在加载曲风与推荐…" /> },
+);
 
 const { Paragraph } = Typography;
 
@@ -68,6 +76,16 @@ function joinPlatforms(list?: Array<number | string> | null): string {
 }
 
 export default function QtAdminPage() {
+  return (
+    <Suspense fallback={<AdminLoadingNotice label="正在加载轻听 API…" />}>
+      <QtAdminContent />
+    </Suspense>
+  );
+}
+
+function QtAdminContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [overview, setOverview] = useState<QtOverview | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -76,7 +94,6 @@ export default function QtAdminPage() {
   const [updateTotal, setUpdateTotal] = useState(0);
   const [updatePage, setUpdatePage] = useState(1);
   const [updatesLoading, setUpdatesLoading] = useState(false);
-  const [qtTab, setQtTab] = useState('updates');
   const [updateModal, setUpdateModal] = useState(false);
   const [updateIsEdit, setUpdateIsEdit] = useState(false);
   const [updateForm] = Form.useForm<Omit<QtUpdate, 'platforms'> & { platforms: number[] }>();
@@ -100,6 +117,18 @@ export default function QtAdminPage() {
   const hasPerm = usePerm();
   // 轻听后台管理权限：必须与后端 QtAdminController 类级 @RequiresPermission("admin:qt:admin") 保持一致
   const canEdit = hasPerm(QT_PERMISSIONS.admin);
+  const canRecommend = hasPerm(QT_PERMISSIONS.recommendationView);
+  const availableTabs = [
+    ...(canEdit ? ['updates', 'source-releases', 'github-accels'] : []),
+    ...(canRecommend ? ['recommendations'] : []),
+  ];
+  const requestedTab = searchParams.get('tab');
+  const qtTab = availableTabs.find((key) => key === requestedTab) ?? availableTabs[0];
+  const selectTab = (key: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('tab', key);
+    router.replace(`/dashboard/qt?${params.toString()}`, { scroll: false });
+  };
 
   // 由数据字典派生出的下拉选项（数值类将 value 转为 number 以便比较）
   // 用 useMemo 固定引用：这些数组会被下面 columns 的 useMemo 作为依赖
@@ -137,7 +166,7 @@ export default function QtAdminPage() {
   );
 
   const loadOverview = () => {
-    qtAdminApi
+    return qtAdminApi
       .overview()
       .then((res) => {
         if (res.code === 200) setOverview(res.data);
@@ -148,7 +177,7 @@ export default function QtAdminPage() {
   const loadUpdates = useCallback(
     (page = updatePage) => {
       setUpdatesLoading(true);
-      qtAdminApi
+      return qtAdminApi
         .updates(page, 10)
         .then((res) => {
           if (res.code === 200) {
@@ -164,7 +193,7 @@ export default function QtAdminPage() {
   const loadAccels = useCallback(
     (page = accelPage) => {
       setAccelsLoading(true);
-      githubAccelApi
+      return githubAccelApi
         .list(page, 20)
         .then((res) => {
           if (res.code === 200) {
@@ -183,6 +212,7 @@ export default function QtAdminPage() {
   };
 
   useEffect(() => {
+    if (!canEdit) return;
     loadOverview();
     loadUpdates(1);
     loadAccels(1);
@@ -195,10 +225,9 @@ export default function QtAdminPage() {
     ])
       .then(setDict)
       .catch(() => {});
-    // 初次挂载时全量加载：loadOverview/loadUpdates/loadAccels 引用了分页 state，
-    // 加入依赖会在翻页时把列表重置回第一页，这里保持仅挂载执行一次。
+    // 获得轻听管理权限后加载；分页回调不作为依赖，避免翻页时重置列表。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [canEdit]);
 
   // ==================== 版本更新 ====================
   /**
@@ -521,53 +550,56 @@ export default function QtAdminPage() {
     ],
   );
 
+  if (!qtTab) return <Alert type="info" showIcon message="暂无轻听管理或推荐分析权限。" />;
+
   return (
     <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <PageHeader
         className="shrink-0"
         title="轻听 API 管理"
-        description="管理轻听的版本更新、音源包与下载加速。"
+        description="管理轻听的版本更新、音源包、下载加速与曲风推荐。"
         actions={
-          <Space>
+          qtTab !== 'recommendations' && (
             <Button icon={<ReloadOutlined spin={loading} />} onClick={refresh}>
               刷新
             </Button>
-            {!canEdit && <Tag>只读</Tag>}
-          </Space>
+          )
         }
       />
 
-      <Row gutter={[16, 16]} className="shrink-0" style={{ marginBottom: 4 }}>
-        <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
-          <StatCard
-            size="compact"
-            label="用户数"
-            value={overview?.userCount ?? '-'}
-            icon={<UserOutlined />}
-          />
-        </Col>
-        <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
-          <StatCard
-            size="compact"
-            label="签到记录"
-            value={overview?.dakaCount ?? '-'}
-            icon={<CalendarOutlined />}
-          />
-        </Col>
-        <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
-          <StatCard
-            size="compact"
-            label="版本更新"
-            value={overview?.updateCount ?? '-'}
-            icon={<CloudDownloadOutlined />}
-          />
-        </Col>
-      </Row>
+      {canEdit && qtTab !== 'recommendations' && (
+        <Row gutter={[16, 16]} className="shrink-0" style={{ marginBottom: 4 }}>
+          <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
+            <StatCard
+              size="compact"
+              label="用户数"
+              value={overview?.userCount ?? '-'}
+              icon={<UserOutlined />}
+            />
+          </Col>
+          <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
+            <StatCard
+              size="compact"
+              label="签到记录"
+              value={overview?.dakaCount ?? '-'}
+              icon={<CalendarOutlined />}
+            />
+          </Col>
+          <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
+            <StatCard
+              size="compact"
+              label="版本更新"
+              value={overview?.updateCount ?? '-'}
+              icon={<CloudDownloadOutlined />}
+            />
+          </Col>
+        </Row>
+      )}
 
       <Tabs
         fillHeight
         activeKey={qtTab}
-        onChange={setQtTab}
+        onChange={selectTab}
         tabBarExtraContent={
           qtTab === 'updates' || qtTab === 'github-accels' ? (
             <Space>
@@ -666,7 +698,12 @@ export default function QtAdminPage() {
               </Card>
             ),
           },
-        ]}
+          {
+            key: 'recommendations',
+            label: '曲风与推荐',
+            children: <RecommendationPanel />,
+          },
+        ].filter((item) => availableTabs.includes(item.key))}
       />
 
       {/* 版本更新弹窗 */}

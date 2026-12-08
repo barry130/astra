@@ -22,6 +22,15 @@ import org.junit.jupiter.api.Test;
 class AuthInterceptorZoneTest {
 
     @Test
+    void recommendationRoutesRequireActiveLoginIncludingMatrixParameterPaths() {
+        assertEquals(RequestZone.APP_USER, AuthInterceptor.classify("/api/v1/app/recommend/daily", null));
+        assertEquals(
+                RequestZone.APP_USER,
+                AuthInterceptor.classify(RequestPathSupport.normalize("/api/v1/app/recommend;x/listens/batch"), null));
+        assertEquals(RequestZone.APP_PUBLIC, AuthInterceptor.classify("/api/v1/app/recommendations", null));
+    }
+
+    @Test
     @DisplayName("矩阵参数绕过形态归一后必须落进管理端区（不再跳过身份门禁）")
     void matrixParameterBypassIsAdminZone() {
         String lookupPath = RequestPathSupport.normalize("/api/v1/admin;x/system/user/page");

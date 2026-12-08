@@ -1,5 +1,7 @@
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { checkinApi, requireCheckinPage, type CheckinSite } from '@/api/checkin';
@@ -309,7 +311,7 @@ export function CheckinStatisticsPanel({ onConfigure }: { onConfigure?: () => vo
               <label htmlFor="stats-site" className="text-muted-foreground text-sm">
                 站点
               </label>
-              <select
+              <SearchableNativeSelect
                 id="stats-site"
                 value={siteId}
                 onChange={(e) => setSiteId(e.target.value)}
@@ -321,7 +323,7 @@ export function CheckinStatisticsPanel({ onConfigure }: { onConfigure?: () => vo
                     {site.name ? ` · ${site.name}` : ''}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
             </div>
             {todayError ? (
               <AdminLoadNotice

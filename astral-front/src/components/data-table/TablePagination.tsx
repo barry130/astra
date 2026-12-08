@@ -1,5 +1,7 @@
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -91,7 +93,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
       {pagination.showSizeChanger && (
         <label className="text-muted-foreground flex items-center gap-1.5">
           每页
-          <select
+          <SearchableNativeSelect
             value={String(pageSize)}
             onChange={(e) => changePageSize(Number(e.target.value))}
             className="bg-card h-8 cursor-pointer rounded-md border border-[color:var(--color-border)] px-2 text-[13px] text-[color:var(--color-text)] transition-colors outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_30%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]"
@@ -102,7 +104,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
                 {s}
               </option>
             ))}
-          </select>
+          </SearchableNativeSelect>
           条
         </label>
       )}

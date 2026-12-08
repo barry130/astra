@@ -8,6 +8,8 @@
  * 冲突整批回滚时保留预览快照，不自动重试。全部请求转发 AbortSignal。 */
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   applyJobTemplateTargets,
@@ -308,7 +310,7 @@ export function JobTemplatePanel({ siteId }: { siteId: string | number }) {
                   </label>
                   <label className="block space-y-1 text-sm">
                     并发策略（空 = 不设置）
-                    <select
+                    <SearchableNativeSelect
                       className={selectClass}
                       value={concurrencyPolicy}
                       onChange={(e) => setConcurrencyPolicy(e.target.value)}
@@ -319,20 +321,20 @@ export function JobTemplatePanel({ siteId }: { siteId: string | number }) {
                           {option.label}
                         </option>
                       ))}
-                    </select>
+                    </SearchableNativeSelect>
                   </label>
                 </div>
                 <div className="space-y-2">
                   <label className="block space-y-1 text-sm">
                     策略覆盖
-                    <select
+                    <SearchableNativeSelect
                       className={selectClass}
                       value={policyMode}
                       onChange={(e) => setPolicyMode(e.target.value as 'inherit' | 'custom')}
                     >
                       <option value="inherit">不设置（应用时保留账号当前覆盖）</option>
                       <option value="custom">自定义（JSON 对象）</option>
-                    </select>
+                    </SearchableNativeSelect>
                   </label>
                   {policyMode === 'custom' ? (
                     <textarea
@@ -361,7 +363,7 @@ export function JobTemplatePanel({ siteId }: { siteId: string | number }) {
                       aria-label="计划名称"
                       placeholder="计划名称"
                     />
-                    <select
+                    <SearchableNativeSelect
                       aria-label="重复方式"
                       className={selectClass}
                       value={row.type}
@@ -372,9 +374,9 @@ export function JobTemplatePanel({ siteId }: { siteId: string | number }) {
                           {TRIGGER_NAMES[option.value] ?? option.label}
                         </option>
                       ))}
-                    </select>
+                    </SearchableNativeSelect>
                     {(JOB_TEMPLATE_TRIGGER_TYPES as readonly string[]).includes(row.type) ? (
-                      <select
+                      <SearchableNativeSelect
                         className={selectClass}
                         value={row.status || 'PAUSED'}
                         onChange={(e) => updateTrigger(index, { status: e.target.value })}
@@ -384,7 +386,7 @@ export function JobTemplatePanel({ siteId }: { siteId: string | number }) {
                             {option.label}
                           </option>
                         ))}
-                      </select>
+                      </SearchableNativeSelect>
                     ) : null}
                     <Button
                       variant="outline"
@@ -508,14 +510,14 @@ export function JobTemplatePanel({ siteId }: { siteId: string | number }) {
                       />
                       <label className="block space-y-1 text-sm">
                         成功后触发 onOutcome
-                        <select
+                        <SearchableNativeSelect
                           className={selectClass}
                           value={row.onOutcome || 'SUCCESS'}
                           onChange={(e) => updateTrigger(index, { onOutcome: e.target.value })}
                         >
                           <option value="SUCCESS">SUCCESS</option>
                           <option value="SUCCEEDED">SUCCEEDED</option>
-                        </select>
+                        </SearchableNativeSelect>
                       </label>
                     </div>
                   ) : null}

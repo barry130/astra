@@ -31,6 +31,12 @@ import { Check, ChevronDown, Eye, EyeOff, Loader2, Search, X } from 'lucide-reac
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import {
+  matchesSelectSearch,
+  SelectSearchInput,
+  SelectSearchMenu,
+  selectText,
+} from '@/components/ui/select-search';
 
 /* ================================================================ 通用样式 */
 
@@ -580,11 +586,13 @@ export function InputNumber({
 
 export interface SelectOption {
   label?: ReactNode;
+  /** Additional dictionary code or alias to match without changing the visible label. */
+  searchText?: string;
   value?: string | number | boolean | null;
   disabled?: boolean;
 }
 
-export interface SelectProps {
+export interface SelectProps extends AriaAttributes {
   value?: unknown;
   defaultValue?: unknown;
   onChange?: (value: any, option?: SelectOption | SelectOption[]) => void;
@@ -618,12 +626,22 @@ function optionsFromChildren(children: ReactNode): SelectOption[] {
   const out: SelectOption[] = [];
   Children.forEach(children, (child) => {
     if (!isValidElement(child)) return;
-    const props = child.props as { value?: any; disabled?: boolean; children?: ReactNode };
+    const props = child.props as {
+      value?: any;
+      disabled?: boolean;
+      children?: ReactNode;
+      searchText?: string;
+    };
     if (props.children !== undefined && props.value === undefined) {
       out.push(...optionsFromChildren(props.children));
       return;
     }
-    out.push({ value: props.value, label: props.children, disabled: props.disabled });
+    out.push({
+      value: props.value,
+      label: props.children,
+      disabled: props.disabled,
+      searchText: props.searchText,
+    });
   });
   return out;
 }
@@ -637,7 +655,7 @@ function SelectBase({
   mode,
   placeholder,
   allowClear,
-  showSearch,
+  showSearch = true,
   filterOption,
   optionFilterProp,
   onSearch,
@@ -653,6 +671,9 @@ function SelectBase({
   className,
   style,
   id,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
 }: SelectProps) {
   const multiple = mode === 'multiple' || mode === 'tags';
   const [open, setOpen] = useState(false);
@@ -688,21 +709,6 @@ function SelectBase({
     },
     [optionList],
   );
-
-  const filterKey = optionFilterProp ?? 'label';
-
-  const visibleOptions = useMemo(() => {
-    if (!keyword) return optionList;
-    if (filterOption === false) return optionList;
-    if (typeof filterOption === 'function')
-      return optionList.filter((o) => filterOption(keyword, o));
-    const kw = keyword.toLowerCase();
-    return optionList.filter((o) =>
-      String((o as Record<string, unknown>)[filterKey] ?? o.label ?? '')
-        .toLowerCase()
-        .includes(kw),
-    );
-  }, [optionList, keyword, filterOption, filterKey]);
 
   const commit = (next: any, option?: SelectOption) => {
     if (!controlled) setInner(next);
@@ -753,6 +759,7 @@ function SelectBase({
     <Popover
       open={disabled ? false : open}
       onOpenChange={(next) => {
+        if (disabled) return;
         setOpen(next);
         if (!next) {
           commitKeywordAsTag();
@@ -763,6 +770,23 @@ function SelectBase({
       <PopoverTrigger asChild>
         <div
           id={id}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={ariaDescribedBy}
+          aria-haspopup="listbox"
+          onKeyDown={(event) => {
+            if (
+              event.target !== event.currentTarget ||
+              disabled ||
+              event.nativeEvent.isComposing ||
+              event.keyCode === 229
+            )
+              return;
+            if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) {
+              event.preventDefault();
+              setOpen(true);
+            }
+          }}
           role="combobox"
           aria-expanded={open}
           aria-disabled={disabled}
@@ -842,68 +866,44 @@ function SelectBase({
         align="start"
         className="w-auto p-1"
         style={{
-          minWidth: 'max(var(--radix-popover-trigger-width, 10rem), 10rem)',
+          minWidth:
+            'min(max(var(--radix-popover-trigger-width, 10rem), 10rem), calc(100vw - 2rem))',
           maxWidth: 'min(420px, calc(100vw - 2rem))',
         }}
       >
-        {(showSearch || mode === 'tags') && (
-          <div className="border-border mb-1 border-b pb-1">
-            <input
-              autoFocus
-              value={keyword}
-              placeholder="搜索…"
-              onChange={(e) => {
-                setKeyword(e.target.value);
-                onSearch?.(e.target.value);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  commitKeywordAsTag();
+        <SelectSearchMenu
+          options={optionList.map((option) => ({ ...option, value: option.value }))}
+          isSelected={(value) => selected.includes(value)}
+          onSelect={pick}
+          multiple={multiple}
+          searchable={showSearch || mode === 'tags'}
+          query={keyword}
+          onQueryChange={(next) => {
+            setKeyword(next);
+            onSearch?.(next);
+          }}
+          filter={
+            filterOption === false
+              ? false
+              : typeof filterOption === 'function'
+                ? filterOption
+                : optionFilterProp
+                  ? (input, option) =>
+                      matchesSelectSearch(
+                        input,
+                        (Reflect.get(option, optionFilterProp) as ReactNode) ?? option.label,
+                      )
+                  : undefined
+          }
+          emptyText={notFoundContent ?? '无匹配选项'}
+          onCreate={
+            mode === 'tags'
+              ? (value) => {
+                  if (!selected.includes(value)) commit([...selected, value]);
                 }
-              }}
-              className="placeholder:text-muted-foreground h-7 w-full rounded-sm bg-transparent px-2 text-sm outline-none"
-            />
-          </div>
-        )}
-        <div className="max-h-64 overflow-y-auto">
-          {visibleOptions.length === 0 ? (
-            <div className="text-muted-foreground px-2 py-3 text-center text-sm">
-              {notFoundContent ?? '无匹配数据'}
-            </div>
-          ) : (
-            visibleOptions.map((option, i) => {
-              const active = selected.some((v) => v === option.value);
-              return (
-                <button
-                  key={`${String(option.value)}-${i}`}
-                  type="button"
-                  disabled={option.disabled}
-                  onClick={() => pick(option)}
-                  className={cn(
-                    'hover:bg-accent flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm',
-                    active && 'bg-accent/60 font-medium',
-                    option.disabled && 'cursor-not-allowed opacity-40',
-                  )}
-                >
-                  <span className="break-words whitespace-normal">
-                    {option.label ?? String(option.value)}
-                  </span>
-                  {active ? <Check className="text-primary size-3.5 shrink-0" /> : null}
-                </button>
-              );
-            })
-          )}
-        </div>
-        {mode === 'tags' && keyword.trim() ? (
-          <button
-            type="button"
-            onClick={commitKeywordAsTag}
-            className="border-border text-muted-foreground hover:bg-accent mt-1 w-full cursor-pointer rounded-sm border-t px-2 py-1.5 text-left text-xs"
-          >
-            添加「{keyword.trim()}」
-          </button>
-        ) : null}
+              : undefined
+          }
+        />
       </PopoverContent>
     </Popover>
   );
@@ -912,6 +912,7 @@ function SelectBase({
 /** `<Select.Option>` 占位组件：仅用于让 JSX 结构合法，值由 Select 解析 children 得到 */
 function SelectOption(_props: {
   value?: any;
+  searchText?: string;
   disabled?: boolean;
   children?: ReactNode;
   key?: unknown;
@@ -1551,11 +1552,13 @@ const subtreeValues = (node: TreeSelectNode): any[] => [
 
 function TreeCheckList({
   nodes,
+  visible,
   selected,
   onToggle,
   depth = 0,
 }: {
   nodes: TreeSelectNode[];
+  visible: Set<TreeSelectNode>;
   selected: any[];
   onToggle: (node: TreeSelectNode) => void;
   depth?: number;
@@ -1563,6 +1566,7 @@ function TreeCheckList({
   return (
     <ul className="space-y-0.5">
       {nodes.map((node, i) => {
+        if (!visible.has(node)) return null;
         const hasChildren = !!node.children?.length;
         const values = subtreeValues(node);
         const checked = !hasChildren
@@ -1595,6 +1599,7 @@ function TreeCheckList({
             {hasChildren ? (
               <TreeCheckList
                 nodes={node.children!}
+                visible={visible}
                 selected={selected}
                 onToggle={onToggle}
                 depth={depth + 1}
@@ -1623,6 +1628,20 @@ export function TreeSelect({
   size = 'middle',
 }: TreeSelectProps) {
   const [open, setOpen] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const visible = useMemo(() => {
+    const found = new Set<TreeSelectNode>();
+    const walk = (node: TreeSelectNode, parentMatch: boolean): boolean => {
+      const ownMatch =
+        parentMatch || matchesSelectSearch(keyword, node.title, String(node.value ?? ''));
+      let childMatch = false;
+      for (const child of node.children ?? []) if (walk(child, ownMatch)) childMatch = true;
+      if (ownMatch || childMatch) found.add(node);
+      return ownMatch || childMatch;
+    };
+    for (const node of treeData) walk(node, false);
+    return found;
+  }, [treeData, keyword]);
   const selected: any[] = Array.isArray(value)
     ? value
     : value === undefined || value === null
@@ -1648,6 +1667,7 @@ export function TreeSelect({
     if (treeCheckable === false || treeCheckable === undefined) {
       onChange?.(node.value);
       setOpen(false);
+      setKeyword('');
       return;
     }
     // 勾选/取消：连同整棵子树一起增删（父节点值同样计入，对应 SHOW_ALL 语义）
@@ -1661,10 +1681,29 @@ export function TreeSelect({
   };
 
   return (
-    <Popover open={disabled ? false : open} onOpenChange={setOpen}>
+    <Popover
+      open={disabled ? false : open}
+      onOpenChange={(next) => {
+        if (disabled) return;
+        setOpen(next);
+        if (!next) setKeyword('');
+      }}
+    >
       <PopoverTrigger asChild>
         <div
           role="combobox"
+          aria-label={selectText(placeholder) || '选择项目'}
+          onKeyDown={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !disabled &&
+              !event.nativeEvent.isComposing &&
+              ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)
+            ) {
+              event.preventDefault();
+              setOpen(true);
+            }
+          }}
           aria-expanded={open}
           tabIndex={disabled ? -1 : 0}
           className={cn(
@@ -1732,8 +1771,33 @@ export function TreeSelect({
         collisionPadding={12}
         className="w-[var(--radix-popover-trigger-width)] max-w-[min(560px,calc(100vw-2rem))] min-w-56 p-1"
       >
-        <div className="max-h-72 overflow-y-auto">
-          <TreeCheckList nodes={treeData} selected={selected} onToggle={toggle} />
+        <SelectSearchInput
+          value={keyword}
+          onChange={setKeyword}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+            if (event.key === 'Enter') event.preventDefault();
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              event.currentTarget.parentElement?.parentElement
+                ?.querySelector<HTMLButtonElement>('[role="checkbox"]:not(:disabled)')
+                ?.focus();
+            }
+          }}
+        />
+        <div className="max-h-72 overflow-y-auto overscroll-contain">
+          {visible.size === 0 ? (
+            <p role="status" className="text-muted-foreground px-2 py-4 text-center text-sm">
+              无匹配选项
+            </p>
+          ) : (
+            <TreeCheckList
+              nodes={treeData}
+              visible={visible}
+              selected={selected}
+              onToggle={toggle}
+            />
+          )}
         </div>
       </PopoverContent>
     </Popover>

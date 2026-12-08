@@ -50,7 +50,8 @@ function fixture(respond = () => preview, configured = false) {
 }
 const control = text => {
   const label = [...document.querySelectorAll('label')].find(element => element.textContent.trim().startsWith(text));
-  return label?.control || label?.querySelector('input,select,textarea');
+  // These request-flow tests drive the native form bridge; popup interaction has browser coverage.
+  return label?.querySelector('input,select,textarea') || label?.control;
 };
 const button = text => [...document.querySelectorAll('button')].find(element => element.textContent.trim() === text);
 async function click(element) {

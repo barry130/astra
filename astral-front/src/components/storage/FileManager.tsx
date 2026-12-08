@@ -1,5 +1,7 @@
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -810,7 +812,7 @@ export default function FileManager({
                 className="h-9 pl-9"
               />
             </div>
-            <select
+            <SearchableNativeSelect
               aria-label="文件类型"
               className={selectClass}
               value={category}
@@ -825,8 +827,8 @@ export default function FileManager({
                   {d.label}
                 </option>
               ))}
-            </select>
-            <select
+            </SearchableNativeSelect>
+            <SearchableNativeSelect
               aria-label="可见性"
               className={selectClass}
               value={visibility}
@@ -841,8 +843,8 @@ export default function FileManager({
                   {d.label}
                 </option>
               ))}
-            </select>
-            <select
+            </SearchableNativeSelect>
+            <SearchableNativeSelect
               aria-label="排序"
               className={selectClass}
               value={sort}
@@ -857,7 +859,7 @@ export default function FileManager({
                   {d.label}
                 </option>
               ))}
-            </select>
+            </SearchableNativeSelect>
             <div className="border-border flex rounded-md border">
               <Button
                 variant={view === 'list' ? 'secondary' : 'ghost'}
@@ -924,7 +926,7 @@ export default function FileManager({
                 <FolderOpen className="size-4" />
                 移动
               </Button>
-              <select
+              <SearchableNativeSelect
                 aria-label="批量修改可见性"
                 className={selectClass}
                 value=""
@@ -943,7 +945,7 @@ export default function FileManager({
                     {d.label}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
               <Button
                 variant="outline"
                 size="sm"
@@ -1356,7 +1358,7 @@ export default function FileManager({
               <label className="mb-2 block text-sm" htmlFor="storage-target">
                 目标文件夹
               </label>
-              <select
+              <SearchableNativeSelect
                 id="storage-target"
                 className={cn(selectClass, 'w-full')}
                 value={targetId}
@@ -1369,7 +1371,7 @@ export default function FileManager({
                     {folder.folderPath}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
               {!targetFolders.length && (
                 <p className="text-muted-foreground mt-2 text-xs">
                   没有可用目标；不同存储配置的文件请分别选择后移动。

@@ -19,6 +19,12 @@ export function useAdminLoader(fallback: string) {
   const task = useAdminTask();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const invalidate = useCallback(() => {
+    task.invalidate();
+    // An invalidated request cannot run its finalizer; explicitly return the UI to idle.
+    setLoading(false);
+    setError('');
+  }, [task]);
   const run = useCallback(
     <T>(work: () => Promise<T>, onSuccess: (value: T) => void) =>
       task.run(work, {
@@ -32,7 +38,7 @@ export function useAdminLoader(fallback: string) {
       }),
     [task, fallback],
   );
-  return { loading, error, run, invalidate: task.invalidate };
+  return { loading, error, run, invalidate };
 }
 
 export function useAdminMutation(fallback: string) {

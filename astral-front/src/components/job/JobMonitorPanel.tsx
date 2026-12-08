@@ -3,6 +3,8 @@
  * UNKNOWN 独立样式“待核验”，绝不并入失败计数。概览聚合数字原样透传，前端不自行加减。 */
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useId, useState, type ReactNode } from 'react';
 import { ChevronDown, RefreshCw, RotateCcw } from 'lucide-react';
 import { dictLabel, fetchDictOptions } from '@/api/dict';
@@ -183,7 +185,7 @@ function QueueSection() {
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <label className="w-48 text-sm">
           状态筛选
-          <select
+          <SearchableNativeSelect
             className={selectClass}
             value={stateFilter}
             onChange={(event) => setStateFilter(event.target.value)}
@@ -194,7 +196,7 @@ function QueueSection() {
                 {option.label}
               </option>
             ))}
-          </select>
+          </SearchableNativeSelect>
         </label>
       </div>
       <JobReadTable<JobQueueRow>

@@ -6,6 +6,8 @@
 适用范围：`astral-front/src/**`（Next.js 16 + Tailwind v4 + shadcn/ui）与
 `astral-blog/src/**`（公开阅读站）。后端无关，改动不涉及 Java 侧。
 
+轻听推荐分析组件：`astral-front/src/components/qt-recommendation/user-analysis.tsx` 的 `UserMusicPanel` 展示多兴趣分布、推荐预览和歌曲证据，推荐预览包含心动/常听/探索口味选择，切换口味只重取候选；切换账号/平台/口味时取消过期响应；`AnalysisMessage` 区分加载、错误和空态。`recommendation-panel.tsx` 在「轻听API → 曲风与推荐」页签内按需加载，入口 `/dashboard/qt?tab=recommendations`，旧 `/dashboard/qt/recommendations` 自动跳转。复用宿主 PageHeader、StatCard / SectionCard 与现有表格、表单基元，推荐面板独立滚动，不重复展示页面标题和版本统计。
+
 ---
 
 ## 1. 三层结构（先判断你要的东西属于哪一层）
@@ -111,6 +113,8 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 
 系统管理页的请求反馈复用 `admin/AdminLoadNotice.tsx`（`error` / `hasData` / `onRetry`）：复用 `ErrorState` 显示失败与重试，并明确标记保留的上次成功数据。同一模块的 `AdminLoadingNotice`（可选 `label`）提供非空、带 `role=status` 的待加载反馈；`AdminOptionNotice`（`error` / `onRetry`）用于必填选项失败，页面须在重试成功前禁用相应提交，不假装自由输入。并发读/单次写使用 `admin/use-admin-task.ts` 的 `useAdminLoader` / `useAdminMutation`，查询快照由 `useAdminQuery` 保留；这些接口不替代共享 axios 出口。
 
+`useAdminLoader.invalidate()` 取消旧响应的界面回写，同时清除加载状态和旧错误；再次调用 `run()` 才进入新一轮加载。字典数据未选择类型时显示「请先选择字典类型」，不显示永久转圈；清空选择或关闭预览后同样立即恢复空闲。底层任务在组件卸载时只作代际失效，不触发卸载后的状态更新。
+
 ### 3.2 指标与数据展示
 
 | 组件                   | 文件                   | 说明                                                                                                                                                                                                                                                                                  |
@@ -158,6 +162,8 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 | 任务相关 | `job/JobConfirmAction.tsx` | 受控确认弹窗，支持 requireReason、reasonMaxLength、retained 和 errorMessage；执行取消支持可选原因并原样传递，账号撤销原因必填且上限 512 字符。 |
 | 签到相关 | `checkin/CheckinEditors.tsx` | Cookie 导入按站点 executorType 条件渲染 browserStorage，仅 BROWSER 提交；来源及 UTF8 大小/数组/键值上限与后端一致，不回填已保存秘密。账号代理换路显式撤销旧会话，以返回版本保存停用新路线，再重新授权启用。 |
 | 签到相关 | `checkin/CheckinStatisticsPanel.tsx` / `checkin/CheckinStatisticsMatrix.tsx` | 计划机会明确为计划推演，覆盖及计划外覆盖来自已验证日成果；不完整显示未计算，无逐日重复完整度列，正向完整证据仍可显示数值。查询切换中止旧请求并清除旧窗口统计。 |
+
+共用下拉组件：`ui/select-search.tsx` 提供名称/值/补充编码筛选与键盘操作；`ui/select.tsx` 保持组合式 Select API；`ui/searchable-native-select.tsx` 用于已有 `<option>` / `<optgroup>` 表单，保留原生 change 事件和表单值。兼容层 Select / TreeSelect 也默认提供搜索。
 
 ### 3.4 色调约定
 
@@ -228,6 +234,7 @@ shadcn 语义变量（`--background` / `--foreground` / `--primary` / `--muted` 
 - 行内操作**只用图标**：统一用 `ActionIcon`（Tooltip + `aria-label`），不显示“编辑 / 删除 / 发送测试邮件”等常驻文字；“更多”统一用 `MoreActions` 的 `···` 图标。避免操作按钮撑高整行；危险操作仍保留确认与权限校验。
 - 创建、编辑、详情与确认优先弹窗/抽屉；不要点击按钮后在页面底部展开内联表单，也不要把表格高度让给常驻编辑区。
 - 搜索框的宽度作用于完整控件，允许在窄屏收缩。中文输入法组词期间的 Enter 不触发搜索；加载和显式取消的 Enter 不重复提交。
+- 管理端的选择类下拉默认支持搜索，包括单选、多选、树形和分页条数；新页面不要直接使用不可搜索的原生 `<select>`。普通选项按显示名称和值进行不区分大小写的包含匹配；额外字典编码可通过 `searchText` 提供。保留远程 `onSearch` / `filterOption=false` 的语义，不能再用本地筛选丢弃远程结果。筛选不修改已选值，关闭后清空查询，中文输入法组词中的 Enter 不触发选择或新增标签。
 - 可清空输入框在空值与非空值之间保持同一个输入节点，避免首次输入丢失焦点。只读/禁用输入不提供可用的清空按钮。
 - 清空按钮与自动补全选项操作结束后将焦点交回输入框；自动补全浮层使用输入锚点，展开和筛选不得抢走输入焦点。
 - 对话区仅在有消息时跟随消息滚动，空白对话保持顶部说明可见；窄屏下输入区不收缩，对话列表按需展开。

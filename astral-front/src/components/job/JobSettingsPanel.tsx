@@ -3,6 +3,8 @@
  * 未编辑的组与字段原样保留；引擎参数（engine 组）同表单编辑。 */
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useState } from 'react';
 import { jobApi, type JobEngineSettings, type JobPolicyPatch, type JobSettings } from '@/api/job';
 import { fetchDictOptions } from '@/api/dict';
@@ -311,7 +313,7 @@ export function JobSettingsPanel({ onSaved }: { onSaved?: () => void } = {}) {
               </div>
               <label className="w-28 shrink-0 text-sm">
                 <span className="sr-only">自动调度</span>
-                <select
+                <SearchableNativeSelect
                   className={selectClass}
                   value={currentDraft['engine.dispatcherEnabled'] || ''}
                   onChange={(event) =>
@@ -326,7 +328,7 @@ export function JobSettingsPanel({ onSaved }: { onSaved?: () => void } = {}) {
                   </option>
                   <option value="false">关闭</option>
                   <option value="true">开启</option>
-                </select>
+                </SearchableNativeSelect>
               </label>
             </div>
             <p className="text-muted-foreground py-4 text-xs">
@@ -348,7 +350,7 @@ export function JobSettingsPanel({ onSaved }: { onSaved?: () => void } = {}) {
                       field.boolean ? (
                         <label key={field.key} className="space-y-1 text-sm">
                           {field.label}
-                          <select
+                          <SearchableNativeSelect
                             className={selectClass}
                             value={currentDraft[field.key] || ''}
                             onChange={(event) =>
@@ -363,12 +365,12 @@ export function JobSettingsPanel({ onSaved }: { onSaved?: () => void } = {}) {
                             </option>
                             <option value="true">开启</option>
                             <option value="false">关闭</option>
-                          </select>
+                          </SearchableNativeSelect>
                         </label>
                       ) : field.key === 'retry.strategy' ? (
                         <label key={field.key} className="space-y-1 text-sm">
                           {field.label}
-                          <select
+                          <SearchableNativeSelect
                             className={selectClass}
                             value={currentDraft[field.key] || ''}
                             onChange={(event) =>
@@ -394,7 +396,7 @@ export function JobSettingsPanel({ onSaved }: { onSaved?: () => void } = {}) {
                                 {currentDraft[field.key]}
                               </option>
                             ) : null}
-                          </select>
+                          </SearchableNativeSelect>
                         </label>
                       ) : (
                         <label key={field.key} className="space-y-1 text-sm">

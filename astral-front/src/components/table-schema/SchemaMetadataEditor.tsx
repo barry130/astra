@@ -1,5 +1,7 @@
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useState } from 'react';
 import type { IndexPredicate, IndexSchema, TableSchema } from '@/api/table-schema';
 import { Button } from '@/components/ui/button';
@@ -163,7 +165,7 @@ export function SchemaMetadataEditor({
                 {index.columns.filter(Boolean).map((column, i) => (
                   <label key={`${column}-${i}`} className="text-sm">
                     {column} 排序{' '}
-                    <select
+                    <SearchableNativeSelect
                       className="border-input bg-background rounded border p-1"
                       aria-label={`${column} 排序`}
                       value={index.columnOrders?.[column] ?? 'ASC'}
@@ -178,7 +180,7 @@ export function SchemaMetadataEditor({
                     >
                       <option>ASC</option>
                       <option>DESC</option>
-                    </select>
+                    </SearchableNativeSelect>
                   </label>
                 ))}
               </div>

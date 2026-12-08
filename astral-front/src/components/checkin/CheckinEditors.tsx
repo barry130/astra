@@ -2,6 +2,8 @@
  * 全部走 checkinApi 真实接口；失败保留草稿并原样显示后端错误；凭据永不回显。 */
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useEffect, useState } from 'react';
 import { fetchDictOptions } from '@/api/dict';
 import { parseBrowserStorage } from '@/api/checkin-browser-storage';
@@ -176,7 +178,7 @@ export function SiteEditorDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
               站点任务用途
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={templateType}
                 onChange={(e) => setTemplateType(e.target.value)}
@@ -187,11 +189,11 @@ export function SiteEditorDialog({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
             </label>
             <label className="space-y-1 text-sm">
               如何操作网站
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={executorType}
                 onChange={(e) => setExecutorType(e.target.value)}
@@ -202,7 +204,7 @@ export function SiteEditorDialog({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
             </label>
           </div>
           <p className="text-muted-foreground text-xs leading-relaxed">
@@ -459,7 +461,7 @@ export function AccountEditorDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
               授权方式
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={authType}
                 onChange={(e) =>
@@ -475,12 +477,12 @@ export function AccountEditorDialog({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
             </label>
             {authType === 'DEVICE_CODE' ? (
               <label className="space-y-1 text-sm">
                 授权服务
-                <select
+                <SearchableNativeSelect
                   className={selectClass}
                   value={providerId}
                   onChange={(e) => setProviderId(e.target.value)}
@@ -491,7 +493,7 @@ export function AccountEditorDialog({
                       {provider.name}
                     </option>
                   ))}
-                </select>
+                </SearchableNativeSelect>
               </label>
             ) : null}
             <label className="flex items-center gap-2 pt-6 text-sm">
@@ -519,7 +521,7 @@ export function AccountEditorDialog({
           {useProxyPool ? (
             <label className="block space-y-1 text-sm">
               代理分组
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={proxyGroupId}
                 disabled={revoke.pending || revoke.retained}
@@ -533,7 +535,7 @@ export function AccountEditorDialog({
                       {group.name}
                     </option>
                   ))}
-              </select>
+              </SearchableNativeSelect>
             </label>
           ) : null}
           <label className="block space-y-1 text-sm">
@@ -547,7 +549,7 @@ export function AccountEditorDialog({
           {editing ? (
             <label className="block space-y-1 text-sm">
               启用状态
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 disabled={routeChanged}
                 value={routeChanged ? 'false' : enabled ? 'true' : 'false'}
@@ -555,7 +557,7 @@ export function AccountEditorDialog({
               >
                 <option value="true">启用</option>
                 <option value="false">停用</option>
-              </select>
+              </SearchableNativeSelect>
             </label>
           ) : null}
           {routeChanged ? (

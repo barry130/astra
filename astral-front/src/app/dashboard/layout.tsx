@@ -47,7 +47,7 @@ import { useTheme } from '../providers';
 import { getNavExtensions, type NavExtension } from '@/api/plugin';
 import { menuApi, SysMenu } from '@/api/menu';
 import { initStatTracker, trackPage } from '@/lib/statTracker';
-import { hasPermissionIn } from '@/lib/perm';
+import { hasPermissionIn, QT_PERMISSIONS } from '@/lib/perm';
 import NoticeBell from '@/components/NoticeBell';
 import { BrandLockup, BrandMark } from '@/components/brand';
 import { cn } from '@/lib/utils';
@@ -673,7 +673,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
    * 插件页签的后端接口已声明权限，不过滤会出现「菜单可见、点进去全 403」。
    */
   const visiblePluginNavItems = useMemo(
-    () => pluginNavItems.filter((n) => hasPermissionIn(userPermissions, n.permission)),
+    () =>
+      pluginNavItems.filter(
+        (n) =>
+          hasPermissionIn(userPermissions, n.permission) ||
+          // 推荐分析已并入轻听 API，只有分析权限的管理员也需要看到统一入口。
+          (n.path === '/dashboard/qt' &&
+            hasPermissionIn(userPermissions, QT_PERMISSIONS.recommendationView)),
+      ),
     [pluginNavItems, userPermissions],
   );
 

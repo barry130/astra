@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "batchId": "2378f097-2044-4fc7-a517-944d5a087e7c",
+  "installationId": "92943561-442d-4893-a172-30e7cf4ec783",
+  "sentAt": "2026-12-08T16:10:00+08:00",
+  "timeZone": "Asia/Shanghai",
+  "plays": [
+    {
+      "eventId": "9d4ed764-69e9-4be1-a4b4-c825a7a940a2",
+      "platform": "qq",
+      "trackId": "song-001",
+      "startedAt": "2026-12-08T16:00:00+08:00",
+      "endedAt": "2026-12-08T16:00:55+08:00",
+      "listenedMs": 45000,
+      "trackDurationMs": 240000,
+      "endReason": "user_next",
+      "playSource": "fm",
+      "recommendationId": null
+    }
+  ],
+  "tracks": [
+    {
+      "platform": "qq",
+      "trackId": "song-001",
+      "title": "示例歌曲",
+      "artists": [
+        "AC/DC"
+      ],
+      "album": "示例专辑",
+      "durationMs": 240000,
+      "recordingVersion": null,
+      "isrc": null
+    }
+  ],
+  "featureReports": [
+    {
+      "reportId": "1023c65d-f9e5-449e-88ed-ddae99cc503b",
+      "platform": "qq",
+      "trackId": "song-001",
+      "analyzedAt": "2026-12-08T16:00:20+08:00",
+      "featureVersion": "acoustic-v1",
+      "source": "model",
+      "modelId": "ced-tiny",
+      "modelVersion": "efe3a5cfad74e56598d855d055006903adc00e38",
+      "sample": {
+        "offsetMs": 8000,
+        "durationMs": 6400,
+        "sampleRateHz": 16000
+      },
+      "style": {
+        "source": "model",
+        "candidates": [
+          {
+            "value": "rock",
+            "score": 0.78
+          },
+          {
+            "value": "ballad",
+            "score": 0.43
+          }
+        ]
+      },
+      "bpm": {
+        "value": 124,
+        "source": "dsp",
+        "score": 0.52
+      },
+      "vocal": {
+        "value": "unknown",
+        "source": null,
+        "score": null
+      },
+      "language": {
+        "value": "en",
+        "source": "text_hint",
+        "score": null
+      },
+      "acoustic": {
+        "rms": 0.12,
+        "centroidHz": 2300,
+        "beatStrength": 0.52,
+        "crestFactor": 3.8,
+        "flatness": 0.16,
+        "onsetRate": 2.1,
+        "bands": {
+          "subBass": 0.1,
+          "bass": 0.2,
+          "lowMid": 0.24,
+          "midVocal": 0.28,
+          "highPresence": 0.12,
+          "air": 0.06
+        }
+      },
+      "rawTags": [
+        {
+          "id": "/m/02sgy",
+          "value": "Electric guitar",
+          "score": 0.72
+        }
+      ]
+    }
+  ]
+}

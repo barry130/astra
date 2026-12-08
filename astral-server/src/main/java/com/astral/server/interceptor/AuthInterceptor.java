@@ -382,7 +382,8 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (PUBLIC_PATHS.contains(lookupPath) || (matchedPattern != null && PUBLIC_PATHS.contains(matchedPattern))) {
             return RequestZone.PUBLIC_PATH;
         }
-        boolean appUserZone = inZone(lookupPath, matchedPattern, QT_USER_PREFIX);
+        boolean appUserZone = inZone(lookupPath, matchedPattern, QT_USER_PREFIX)
+                || inZone(lookupPath, matchedPattern, "/api/v1/app/recommend");
         if (RequestPathSupport.under(lookupPath, APP_PUBLIC_PREFIX) && !appUserZone) {
             return RequestZone.APP_PUBLIC;
         }

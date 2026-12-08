@@ -1,5 +1,7 @@
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -289,7 +291,7 @@ function Definitions({ onCreate }: { onCreate?: () => void }) {
             placeholder="所属模块（全部）"
             onChange={(event) => setDraft({ ...draft, ownerNamespace: event.target.value })}
           />
-          <select
+          <SearchableNativeSelect
             aria-label="任务状态"
             className={`${selectClass} sm:w-32`}
             value={draft.status}
@@ -301,8 +303,8 @@ function Definitions({ onCreate }: { onCreate?: () => void }) {
                 {option.label}
               </option>
             ))}
-          </select>
-          <select
+          </SearchableNativeSelect>
+          <SearchableNativeSelect
             aria-label="任务类型"
             className={`${selectClass} sm:w-48`}
             value={draft.handlerType}
@@ -314,7 +316,7 @@ function Definitions({ onCreate }: { onCreate?: () => void }) {
                 {handlerName(handler.handlerType, handler.displayName)}
               </option>
             ))}
-          </select>
+          </SearchableNativeSelect>
           <Button type="submit" variant="outline" className="justify-self-start">
             查询
           </Button>
@@ -609,7 +611,7 @@ export function Executions({ definitionId }: { definitionId?: JobId }) {
           </Button>
         }
       >
-        <select
+        <SearchableNativeSelect
           aria-label="执行状态"
           className={`${selectClass} w-44 max-w-full`}
           value={state}
@@ -624,7 +626,7 @@ export function Executions({ definitionId }: { definitionId?: JobId }) {
               {option.label}
             </option>
           ))}
-        </select>
+        </SearchableNativeSelect>
       </JobToolbar>
       <AdminLoadNotice error={dicts.error} hasData={Boolean(dicts.data)} onRetry={dicts.reload} />
       <JobReadTable<JobExecution>

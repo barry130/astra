@@ -42,9 +42,6 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /** 业务异常默认业务码：业务规则被违反，但服务端已正常处理 */
-    private static final int DEFAULT_BUSINESS_CODE = ApiConstants.BUSINESS_ERROR_CODE;
-
     /**
      * 服务端异常登记器（可选注入：astral.stat.enabled=false 时无该 Bean）。
      * 兜底 500 异步登记进 stat_error_log(source=server)，管理台「错误统计」
@@ -60,12 +57,12 @@ public class GlobalExceptionHandler {
      * 业务异常：HTTP 200（服务端已处理），body.code 取显式业务码（{@code BusinessException.of(code, msg)}），
      * 未显式指定时按 errorCode 语义映射。
      *
-     * @see #mapBusinessCode(String)
+     * @see BusinessException#getResponseCode()
      */
     @ExceptionHandler(BusinessException.class)
     public Result<?> handleBusinessException(BusinessException e) {
         // 显式业务码优先（BusinessException.of(code, msg)），否则按 errorCode 语义映射
-        int code = e.getCode() != null ? e.getCode() : mapBusinessCode(e.getErrorCode());
+        int code = e.getResponseCode();
         Result<?> body;
         if (e.getErrorCode() != null) {
             log.warn("Business exception: errorCode={}, message={}", e.getErrorCode(), e.getMessage());
@@ -76,32 +73,6 @@ public class GlobalExceptionHandler {
         }
         body.setCode(code);
         return body;
-    }
-
-    /**
-     * 把细分业务错误码映射为 body 业务码。
-     *
-     * <p>只对「语义明确的少数几类」做特殊映射，其余一律 300（业务失败）——
-     * 不做过度设计，但保证 401/403/429 这三个最影响客户端行为的业务码是对的。</p>
-     *
-     * @param errorCode 业务错误码，可为 null
-     * @return 对应的业务码（401 / 403 / 429 / 300）
-     */
-    private int mapBusinessCode(String errorCode) {
-        if (errorCode == null) {
-            return DEFAULT_BUSINESS_CODE;
-        }
-        return switch (errorCode) {
-            // 未登录 / 凭据错误 / Token 失效（AUTH010/011 = 登录需补 TOTP 动态码，同属凭据未齐）
-            case "AUTH001", "AUTH002", "AUTH004", "AUTH005", "AUTH006", "AUTH007", "AUTH010", "AUTH011" ->
-                ApiConstants.UNAUTHORIZED_CODE;
-            // 账号锁定 / 限流类：语义上属于「稍后再试」；STORAGE042 = 上传并发已满（设计 §7.5 要求 429）
-            case "AUTH003", "AUTH008", "STORAGE007", "STORAGE026", "STORAGE042" -> ApiConstants.TOO_MANY_REQUESTS_CODE;
-            // 权限不足
-            case "COMMON005", "STORAGE013", "STORAGE014", "STORAGE015", "STORAGE018" -> ApiConstants.FORBIDDEN_CODE;
-            // 其余业务失败（含「数据不存在」「冲突」等：服务端已处理，属业务结论而非传输失败）
-            default -> DEFAULT_BUSINESS_CODE;
-        };
     }
 
     /** 参数校验失败：HTTP 200 + 320 */

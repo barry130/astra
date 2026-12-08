@@ -1,0 +1,136 @@
+# 轻听服务端推荐 v2
+
+本次只实现 Astral；qt-pc / qt-uniappx 由客户端负责人接入。云端数据用于推荐/FM，不提供客户端在线历史列表，不存音频、播放URL或封面URL。首版不依赖 embedding、LLM、GPU、向量数据库。
+
+## 客户端接口
+
+上送完整样例：[qt-recommendation-batch-v2.json](qt-recommendation-batch-v2.json)。
+
+App 使用 `Authorization: Bearer <token>` 和既有四个系统头（X-App-Ut / X-App-Version / X-Device / X-OS）。新推荐接口也兼容 satoken 请求头；同时携带时 satoken 优先，客户端不要混用两个账号的凭据。身份只来自会话，batchId/installationId 不能改变归属。管理端维持既有 Cookie/CSRF 或 satoken 认证方式。
+
+| 方法与路径 | 用途 | 权限 |
+| --- | --- | --- |
+| POST /api/v1/app/recommend/listens/batch | 批量播放、元数据、特征补传 | user:qt:recommend:write |
+| GET /api/v1/app/recommend/daily?taste=heart&platforms=qq,wyy&limit=30 | 每日推荐 | user:qt:recommend:read |
+| POST /api/v1/app/recommend/fm | 下一批 FM | user:qt:recommend:read |
+| PUT /api/v1/app/recommend/preference | 喜欢/屏蔽/恢复中立 | user:qt:recommend:write |
+
+建议10–20次播放或10–15分钟批发；最多200 plays、200 tracks、100 featureReports，总JSON ≤512KiB。可以只有 plays 或只有 featureReports，至少一类非空。上传/FM 每用户每分钟20次，daily/preference 30次。响应统一 `{code,msg,data,timestamp}`，先检查业务 code，再处理逐项确认。
+
+### 播放与逐项确认
+
+客户端累计真实 playing 时长，暂停/缓冲/seek 不计入。每次播放会话结束后只产生一条最终 event；不足30000ms 不入队。不能满30秒先上报一次、结束后改同一个 event。后端只作数值校验：30000–86400000ms，结束不早于开始，listenedMs 不超过墙钟间隔+2s，不重做客户端计时。
+
+- endReason：completed / user_next / user_stop / playback_error / interrupted。
+- playSource：manual / playlist / daily_recommend / fm / other。
+- 业务时间为带偏移的 ISO-8601；允许离线补传，拒绝2000年前及超出当前时间5分钟的时间。timeZone 必须为有效时区，但不改变每日推荐日界。
+- 去重键为（登录用户、play、eventId）或（登录用户、feature、reportId），与 batchId / installationId 无关。队列必须按账号隔离。
+- 重传相同 ID、相同内容返回 duplicate；同 ID 改内容返回 rejected/id_conflict。新增播放使用新 eventId；更新特征使用新 reportId、更晚 analyzedAt。
+- 播放凭据和累计次数/时长/完成次数/首末时间在同一事务中提交；服务器失败或网络断开时重试原ID，不会多计。下游没有观察到<30s行为，因此不能据此推断负反馈。
+- 有效 plays 先于 featureReports 处理。无特征不影响播放入库，格式错误的单条报告不阻塞有效播放；根JSON/版本/批量超限整批拒绝。
+
+成功响应的 data 示例：
+
+```json
+{
+  "batchId": "batch-001",
+  "plays": [{"index":0,"id":"event-001","status":"accepted","code":null,"message":null}],
+  "featureReports": [{"index":0,"id":"report-001","status":"retryable","code":"qualified_play_required","message":"send the qualified play first"}],
+  "tracks": [{"index":0,"id":"song-001","status":"accepted","code":null,"message":null}]
+}
+```
+
+index 对应请求中该类数组下标；不可只按 trackId 清队列。accepted / duplicate 清对应项；rejected 需隔离或修正，不能无限重试；retryable 保留原ID退避重试。qualified_play_required 的报告需先补送该账号的合格播放。只有成功业务响应中的逐项确认可用于删除队列；数据库故障不会返回假成功。
+
+### 歌曲与特征
+
+platform 以服务端启用的「推荐音源平台」字典（qt_rec_platform）为准；初始值 qq/wyy/kg/kw/bili/bd（波点）/migu（咪咕音乐）/qs（汽水音乐）。咪咕沿用客户端现有编码 migu；新增汽水统一约定 qs。后续在「系统管理 → 字典管理」增加并启用字典项，下一批上报及下一次推荐请求自动支持，无需发版/重启。平台编码保持稳定，非空且最多16字符；local/podcast/broadcast 默认未注册，不接收。停用项不接受新的上报/筛选，也不进入后续推荐；既有历史保留。trackId 原样保留（包括bili分P），最多256字符；事件/报告/批次/设备ID最多64字符，建议UUID。不同平台不会按歌名合并。title/album 最多512字符，recordingVersion128，isrc32。artists 最多20项、每项256字符，单歌手字符串作为完整数组元素，不能暴力拆 AC/DC。
+
+首次播放没有元数据也接受歌曲占位；无title前不参与推荐。tracks 仅在该用户存在合格播放（含本批）时接受；只填空字段，不让客户端反复改写共享标题/歌手。可在重复 plays 批次中补齐 tracks；省略/null/空artists不擦除已存信息。
+
+统一25标签：pop, ballad, rock, metal, punk, indie, electronic, dance, lofi, ambient, hiphop, rnb, soul, funk, folk, country, guofeng, acg, jazz, blues, reggae, latin, classical, soundtrack, instrumental。多维多标签，非互斥分类。每报告0–3个已过客户端门槛的候选，score [0,1]；不凑数量。
+
+- acg、guofeng 仅允许明确tag；DSP不允许 instrumental / 人声整曲判定。未知人声为 `{"value":"unknown","source":null,"score":null}`。
+- source 顶层可省略，各字段仍保留来源；自动来源允许tag/model/dsp，language另允许text_hint。manual/server 在任何自动来源字段均拒绝，避免共享标签循环确认。个人手动标签继续留客户端。
+- language：zh/ja/ko/en/und；文字线索不是已验证歌词语种，排序只弱参考，不作硬过滤。
+- 模型来源要求真实 modelId/modelVersion。支持ced-tiny和apple-sound-analysis（Apple当前version1）；CED用真实权重版本。rawTags最多12条，仅有模型身份时接受，缺稳定ID则省略，不编造。原始模型标签保留为证据，当前不跨引擎直接比较rawTags分数。
+- tag可以没有sample/acoustic/featureVersion。声学缺项必须null/省略，不能补默认值；有声学值时要求acoustic-v1、sampleRateHz16000、durationMs6400、offsetMs有效。
+- acoustic-v1：解码后Pre-EQ/Pre-音量/Pre-响度均衡，多声道均值单声道；rms线性[0,1]；crestFactor为100ms非静音块峰值/rms均值、截到12，线性[1,12]；centroidHz为1024-Hann/hop256、bin1..495幅度质心；flatness为bin12..360线性平坦度；onsetRate为62.5Hz通量峰值次数/秒；beatStrength为60–185BPM最佳lag自相关[0,1]。
+- bands为同分母六频段功率占比：bin1..6 / 7..15 / 16..40 / 41..180 / 181..360 / 361..495；提供时六项齐全且和与1误差≤0.001。改变数学口径须升级featureVersion并先让后端支持。
+
+## 每日推荐与FM
+
+每日推荐按Asia/Shanghai日期、账号、口味taste、规范化平台集合和数量缓存，首次请求在服务器生成，无须午夜遍历全体用户。次日00:00到期；当天新数据不打乱已有推荐，显式屏蔽立即过滤缓存；探索快照还会按当前完整历史重新过滤已变为熟悉的歌手，保留recommendationId，不补入新歌。每日默认30、最多50首。空候选不缓存，补齐数据后可重试。
+
+每日推荐、FM、管理端预览统一支持独立字段 `taste`（与 `mode=daily/fm/preview` 分开）：
+
+| taste | 界面名称 | 服务端选歌规则 |
+| --- | --- | --- |
+| heart | 心动模式 | 以已同步的收藏和近期/高频播放作兴趣种子，收藏直接入候选并加权，召回相近曲风与听感；每歌手最多2首 |
+| familiar | 常听模式 | 按全部合格历史累计常听歌手，定向召回其作品并优先排序；辅以相近曲风、共同收听和热门；每歌手最多4首 |
+| explore | 探索模式 | 只选择全部合格历史中未听过的歌手，同时结合曲风/声学相似度、共同收听及新鲜度排序；每歌手最多1首 |
+
+省略或JSON null默认heart；空字符串、大小写变体及其他值返回业务码320。GET示例：`/api/v1/app/recommend/daily?taste=explore&platforms=qq,bd&limit=30`。响应回显taste，客户端的每日缓存也须区分taste。这里“未听过”指Astral收到的≥30秒合格播放，无法判断只在设备上保留或未上传的记录。
+
+探索按完整历史检查，不受1000首近期/200首高频画像采样影响；跨平台相同歌手名可识别，数组中任一合作歌手听过即排除。仅去首尾空格、忽略大小写，不拆分`AC/DC`或单元素歌手字符串、不猜艺名别名；歌手缺失时不参与探索。排除条件在召回LIMIT前执行，候选不足返回短/空列表，不用熟悉歌手补齐。
+
+心动读取既有`qt_like_song`未删除行（含已同步的歌单成员）及推荐偏好like，按原始platform+sid匹配共享曲库、去重；block优先。仅有收藏歌单头或尚未进入共享曲库的歌曲暂不能参与，不额外请求音乐平台、不虚构播放。收藏取消影响下一次生成/管理预览，当日快照保持稳定。没有足够个人信号时以全站候选冷启动，并标记coldStart。
+
+FM请求：
+
+```json
+{"requestId":"c33612de-e789-4a6d-a668-3ef1a28684b7","taste":"familiar","platforms":["qq","wyy"],"limit":10,"excludeSongIds":["1000042"]}
+```
+
+requestId 每次新取一批换新值，重试保持原值和参数；24h内相同请求返回同一结果，不同参数（包括taste）拒绝；切换口味取新批次时也必须换requestId。最多20首、excludeSongIds最多200项；内部songId按十进制字符串传递，避免JS精度丢失。最近24h听过的歌曲、显式block和最近20个有效FM批次（跨口味）被排除。候选不足返回短列表/空列表，不放松屏蔽条件。
+
+响应data：
+
+```json
+{
+  "recommendationId":"b48c5da9-f8f2-4384-80b6-e05eec06d6df",
+  "mode":"daily","taste":"heart","date":"2026-12-08","ruleVersion":1,
+  "coldStart":false,"status":"ready","expiresAt":1796745600000,
+  "items":[{"songId":"1000042","platform":"qq","trackId":"song-002","title":"另一首歌","artists":["歌手"],"album":null,"durationMs":240000,"recordingVersion":null,"isrc":null,"score":0.76,"reason":"taste"}]
+}
+```
+
+score是排序分数而非准确率；reason为taste/co_listen/popular/explore/favorite/familiar_artist（后两者分别为收藏偏好、常听歌手）。无候选为status=insufficient_candidates、items=[]；不伪造歌曲。coldStart指无有效个人兴趣样本。客户端仍按platform+trackId用既有音源解析播放，失效歌曲可在下一批excludeSongIds排除。合格播放回传recommendationId；后端只对本用户确实收到的歌曲归因，无效ID丢弃归因但不丢合格播放。
+
+显式偏好PUT请求 `{"platform":"qq","trackId":"song-002","value":"block"}`，value为like/block/neutral；幂等绝对状态，neutral清除偏好。仅接收共享库歌曲，不制造播放次数，不改全站标签。
+
+## 服务端分析与容量边界
+
+每用户/歌曲/证据家族(tag、dsp、model:模型ID)只保留最近analyzedAt的完整报告，报告ID的精简去重凭据保留。每首歌最多聚合最近64份当前证据；同模型先平均，再按tag=1、model=.7、dsp=.3合并，重复引擎输出不会提高模型分数。原报告保留版本与rawTags，分歧不强行归成唯一曲风。
+
+能量基线为 `0.4×beatStrength + 0.3×clamp(onsetRate/6) + 0.2×clamp((centroidHz-800)/2700) + 0.1×clamp((bpm-60)/120)`；有效覆盖权重≥.6才计算，缺项重新归一，否则unknown。默认阈值.35/.65；rms保留作诊断，不把母带响度直接当兴趣。BPM默认最低置信度.3；<90 slow、90–125 mid、>125 fast；不直接平均半拍/双拍冲突。mood当前unknown，声学量不足以可靠推出治愈/伤感。
+
+画像使用最多1000首近期、200首高频、100首最近收藏/主动喜欢的歌曲合并，全部累计数据仍保存。播放权重log1p、默认半衰期45天、长期保留.15基础权重；推荐保留逐曲兴趣方向，不只用一个平均曲风。
+
+召回访问全站共享库，明确限制上界：热门160、最近80、6个标签各80、2种能量各60、索引探索正向80+回绕80、共同收听200；心动另取最多200首收藏，常听另取12位常听歌手各30首。共同收听最多10种子×20邻居，取30邻居各30首近期歌曲。排序使用标签交集、尺度归一声学距离（至少3个共同特征，可加6频段）、语言弱提示、协同和热门；不同taste分别采用收藏加权、歌手频次加权或陌生歌手硬过滤，并使用上述歌手配额；听过的非收藏旧歌轻度降权。不需要全库两两计算，声学距离也不是embedding。`V20261208004`增加歌手规范化函数及GIN表达式索引，为常听歌手定向召回提供索引；不新增实体字段。歌手画像按当前用户全部历史聚合，成本随个人曲库增长；探索过滤可能检查多于返回上限的索引候选，以上是召回返回上限而非数据库扫描行数或压测承诺。
+
+| 表 | 内容/增长 |
+| --- | --- |
+| qt_rec_song | 原始平台歌曲元数据及共享分析 |
+| qt_rec_user_song | 每用户每歌曲一行累计次数、时长、首末时间 |
+| qt_rec_event | 每play/report ID的永久去重摘要；play附最小行为信息 |
+| qt_rec_evidence | 每用户/歌曲/来源家族一份最新分析 |
+| qt_rec_result | 每日/FM快照，过期7天后分批清理 |
+| qt_rec_preference | 用户明确喜欢/屏蔽 |
+| qt_rec_rule | 当前规则与版本 |
+
+去重账本不能当普通日志随意删除，否则旧队列可能重复累计。快照清理后迟到播放仍累计，但不能保证归因。用户物理删除会FK级联删除私有记录；宿主逻辑删除不是物理清除。
+
+1000日活、每人30–80次合格播放/日=3–8万事件/日，均值0.35–0.93次/秒；20次一批约1500–4000播放请求/日，另计补传/推荐。按播放账本含索引约0.8–1.2KB预算，24–96MB/日、0.7–2.9GB/月；还需当前特征、用户歌曲行、曲库、WAL、备份和余量。实际应通过pg_total_relation_size实测，这不是压测结论。轻负载可从2核4GB验证，与Astral其他插件同机优先4核8GB、至少80GB SSD。关注事务耗时、推荐延迟、CPU/IO、表增长再扩容。
+
+## 管理与上线
+
+导航入口为「轻听API → 曲风与推荐」页签，直达地址 /dashboard/qt?tab=recommendations；旧 /dashboard/qt/recommendations 自动跳转，不再显示独立侧栏入口。admin:qt:recommend:view查看，admin:qt:recommend:edit修改规则/重算。仅有推荐查看权限的管理员也能看到轻听API入口及推荐页签，不会加载需要admin:qt:admin的版本/音源/加速管理接口。沿用宿主权限初始化和角色分配。管理路由均在/api/v1/admin/qt/recommend：overview、users(search/after)、catalog(platform/label/after)、users/{uid}/analysis、users/{uid}/preview、rules(GET/PUT)、reanalyze(POST,limit≤100)。预览不污染真实FM已推送记录，支持心动/常听/探索三段切换。切换口味只重取预览、不重复加载画像；页面区分加载/失败/空结果，切换用户/平台/口味或卸载时取消过期请求。
+
+每批上传仅查询一次平台字典，各条目复用同一集合；推荐/筛选每请求查询一次，无进程白名单缓存。每日推荐/FM不传platforms或传空数组时使用当前全部启用平台，传入非空数组时校验字典项，数量上限跟随字典。FM使用同一requestId重试时，默认平台集合新增不会造成参数冲突，已停用平台会从旧快照中过滤。前端平台下拉复用该字典，点击「刷新分析」即可更新。`bd`只负责曲目身份与推荐筛选，媒体解析由客户端实现。
+
+规则version乐观锁防并发覆盖，调整后每分钟分批重算100首；PG advisory lock协调多实例。过期快照每分钟最多清理500行。字典负责展示25标签及平台、速度、能量、来源、推荐原因，显示名称可改，协议ID不改。
+
+Flyway新增V20261208001/V20261208002/V20261208003（波点字典初始项）/V20261208004（三种推荐口味索引与原因）/V20261208005（咪咕、汽水字典初始项），七表均有plugin schema JSON、宿主序列INPUT实体与Mapper。正常部署自动迁移，不需要外部密钥或新基础设施。字典迁移只补缺失项，保留现有名称、排序、启停状态和ID。客户端需要完成真实时长计时、按账号持久化队列、逐项确认、接口功能开关及平台播放解析后才能端到端启用。
+
+部署后，在现有角色管理中给需要启用推荐的 App 用户角色授予 `user:qt:recommend:read` 与 `user:qt:recommend:write`；后台查看、规则修改分别授予上面的 view/edit 权限。新接口不会绕过现有角色授权，撤权后同一会话立即拒绝调用。推荐接口的参数错误为业务码320，权限不足为403（`errorCode=COMMON005`），客户端不能仅判断HTTP 200。

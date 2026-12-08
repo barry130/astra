@@ -1093,6 +1093,237 @@ class AdminHttpAcceptanceTest {
         assertReply(request("GET", base + "/audit-events", null, restricted.headers(false)), 200, 403);
     }
 
+    @Test
+    void recommendationIngestionAndDailyFmUseAuthenticatedAccountsAndSharedCatalog() throws Exception {
+        String app = "/api/v1/app/recommend", management = "/api/v1/admin/qt/recommend";
+        Session admin = administrator();
+        assertReply(request("GET", app + "/daily", null, Map.of()), 200, 401);
+        long uid = createUser("http_rec_listener", "APP", admin);
+        long peer = createUser("http_rec_peer", "APP", admin);
+        assertReply(
+                request(
+                        "POST",
+                        ROLE,
+                        Map.of("roleCode", "HTTP_REC", "roleName", "Recommendation test"),
+                        admin.headers(true)),
+                200,
+                200);
+        long role = find(readData(ROLE + "/all", admin), "roleCode", "HTTP_REC")
+                .path("id")
+                .asLong();
+        List<Long> permissions = new ArrayList<>();
+        for (JsonNode permission :
+                readData("/api/v1/admin/system/permission/tree", admin).findParents("permissionCode"))
+            if (Set.of("user:qt:recommend:write", "user:qt:recommend:read")
+                    .contains(permission.path("permissionCode").asText()))
+                permissions.add(permission.path("id").asLong());
+        assertEquals(2, permissions.size());
+        assertReply(
+                request(
+                        "PUT",
+                        ROLE + "/" + role + "/permissions",
+                        Map.of("permissionIds", permissions),
+                        admin.headers(true)),
+                200,
+                200);
+        for (long user : List.of(uid, peer))
+            assertReply(
+                    request("PUT", USER + "/" + user + "/roles", Map.of("roleIds", List.of(role)), admin.headers(true)),
+                    200,
+                    200);
+        Reply login = request(
+                "POST",
+                "/api/v1/app/user/login",
+                Map.of("username", "http_rec_listener", "password", FIXTURE_PASSWORD),
+                Map.of());
+        assertReply(login, 200, 200);
+        Map<String, String> headers = Map.of(
+                "Authorization",
+                "Bearer " + login.body().path("data").path("token").asText());
+        Reply peerLogin = request(
+                "POST",
+                "/api/v1/app/user/login",
+                Map.of("username", "http_rec_peer", "password", FIXTURE_PASSWORD),
+                Map.of());
+        assertReply(peerLogin, 200, 200);
+        Map<String, String> peerHeaders = Map.of(
+                "Authorization",
+                "Bearer " + peerLogin.body().path("data").path("token").asText());
+        assertReply(
+                request(
+                        "GET",
+                        management + "/overview",
+                        null,
+                        Map.of(
+                                "satoken",
+                                login.body().path("data").path("token").asText())),
+                200,
+                403);
+        var at = java.time.Instant.now().minusSeconds(86400 * 3);
+        List<Map<String, Object>> plays = new ArrayList<>(), tracks = new ArrayList<>(), reports = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            String id = "http-track-" + i;
+            plays.add(Map.of(
+                    "eventId",
+                    "event-" + i,
+                    "platform",
+                    "qq",
+                    "trackId",
+                    id,
+                    "startedAt",
+                    at.minusSeconds(60).toString(),
+                    "endedAt",
+                    at.toString(),
+                    "listenedMs",
+                    45000,
+                    "endReason",
+                    "user_next",
+                    "playSource",
+                    "manual"));
+            tracks.add(Map.of(
+                    "platform", "qq", "trackId", id, "title", "HTTP Song " + i, "artists", List.of("Artist " + i)));
+            reports.add(Map.of(
+                    "reportId",
+                    "report-" + i,
+                    "platform",
+                    "qq",
+                    "trackId",
+                    id,
+                    "analyzedAt",
+                    at.toString(),
+                    "style",
+                    Map.of("source", "tag", "candidates", List.of(Map.of("value", "rock", "score", .8)))));
+        }
+        Map<String, Object> batch = Map.of(
+                "schemaVersion",
+                2,
+                "batchId",
+                "batch-http",
+                "installationId",
+                "http-device",
+                "timeZone",
+                "Asia/Shanghai",
+                "sentAt",
+                java.time.Instant.now().toString(),
+                "plays",
+                plays,
+                "tracks",
+                tracks,
+                "featureReports",
+                reports);
+        Reply first = request("POST", app + "/listens/batch", batch, peerHeaders);
+        assertReply(first, 200, 200);
+        assertEquals(
+                "accepted",
+                first.body().path("data").path("plays").get(0).path("status").asText());
+        Reply duplicate = request("POST", app + "/listens/batch", batch, peerHeaders);
+        assertReply(duplicate, 200, 200);
+        assertEquals(
+                "duplicate",
+                duplicate
+                        .body()
+                        .path("data")
+                        .path("plays")
+                        .get(0)
+                        .path("status")
+                        .asText());
+        Map<String, Object> own = Map.of(
+                "schemaVersion",
+                2,
+                "batchId",
+                "own-http",
+                "installationId",
+                "http-device",
+                "timeZone",
+                "Asia/Shanghai",
+                "sentAt",
+                java.time.Instant.now().toString(),
+                "plays",
+                List.of(plays.getFirst()),
+                "tracks",
+                List.of(tracks.getFirst()),
+                "featureReports",
+                List.of(Map.of("reportId", "bad", "source", "server")));
+        Reply ownReply = request("POST", app + "/listens/batch", own, headers);
+        assertReply(ownReply, 200, 200);
+        assertEquals(
+                "accepted",
+                ownReply.body().path("data").path("plays").get(0).path("status").asText());
+        assertEquals(
+                "rejected",
+                ownReply.body()
+                        .path("data")
+                        .path("featureReports")
+                        .get(0)
+                        .path("status")
+                        .asText());
+        JsonNode analysis = readData(management + "/users/" + uid + "/analysis", admin);
+        assertEquals(1, analysis.path("history").size());
+        assertEquals(1, analysis.path("history").get(0).path("plays").asInt());
+        Reply daily = request("GET", app + "/daily?platforms=qq&limit=5", null, headers);
+        assertReply(daily, 200, 200);
+        assertReply(request("GET", app + "/daily?limit=wrong", null, headers), 200, 320);
+        assertReply(request("POST", app + "/fm", Map.of("limit", "wrong"), headers), 200, 320);
+        assertEquals(5, daily.body().path("data").path("items").size());
+        assertEquals("heart", daily.body().path("data").path("taste").asText());
+        assertReply(request("GET", app + "/daily?taste=invalid", null, headers), 200, 320);
+        for (String taste : List.of("heart", "familiar", "explore")) {
+            Reply selected = request("GET", app + "/daily?platforms=qq&limit=5&taste=" + taste, null, headers);
+            assertReply(selected, 200, 200);
+            assertEquals(taste, selected.body().path("data").path("taste").asText());
+            Reply preview = request(
+                    "POST",
+                    management + "/users/" + uid + "/preview",
+                    Map.of("taste", taste, "limit", 5),
+                    admin.headers(true));
+            assertReply(preview, 200, 200);
+            assertEquals(taste, preview.body().path("data").path("taste").asText());
+            if ("explore".equals(taste))
+                for (JsonNode item : selected.body().path("data").path("items"))
+                    assertFalse(item.path("artists").toString().contains("Artist 0"));
+        }
+        assertEquals(
+                daily.body().path("data"),
+                request("GET", app + "/daily?platforms=qq&limit=5", null, headers)
+                        .body()
+                        .path("data"));
+        assertFalse(daily.body().toString().contains("url"));
+        Map<String, Object> fm = Map.of("requestId", "fm-http", "platforms", List.of("qq"), "limit", 2);
+        Reply fm1 = request("POST", app + "/fm", fm, headers);
+        assertReply(fm1, 200, 200);
+        assertEquals(
+                fm1.body().path("data"),
+                request("POST", app + "/fm", fm, headers).body().path("data"));
+        assertReply(
+                request(
+                        "POST",
+                        app + "/fm",
+                        Map.of("requestId", "fm-http", "platforms", List.of("qq"), "limit", 2, "taste", "explore"),
+                        headers),
+                200,
+                320);
+        for (String taste : List.of("familiar", "explore")) {
+            Reply next = request(
+                    "POST", app + "/fm", Map.of("requestId", "fm-http-" + taste, "taste", taste, "limit", 2), headers);
+            assertReply(next, 200, 200);
+            assertEquals(taste, next.body().path("data").path("taste").asText());
+        }
+        assertReply(request("GET", management + "/catalog", null, admin.headers(false)), 200, 200);
+        assertReply(request("GET", management + "/rules", null, admin.headers(false)), 200, 200);
+        // Removing write permission from the existing session must block uploads, including replays.
+        assertReply(
+                request(
+                        "PUT",
+                        ROLE + "/" + role + "/permissions",
+                        Map.of("permissionIds", List.of()),
+                        admin.headers(true)),
+                200,
+                200);
+        Reply revoked = request("POST", app + "/listens/batch", own, headers);
+        assertReply(revoked, 200, 403);
+        assertEquals("COMMON005", revoked.body().path("errorCode").asText());
+    }
+
     private long createUser(String username, String type, Session admin) throws Exception {
         assertReply(
                 request(

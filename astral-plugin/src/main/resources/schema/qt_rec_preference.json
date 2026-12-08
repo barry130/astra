@@ -1,0 +1,74 @@
+{
+  "tableName": "qt_rec_preference",
+  "tableComment": "用户歌曲显式偏好",
+  "moduleName": "qt",
+  "className": "QtRecPreference",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "id",
+      "isRequired": true,
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "uid",
+      "fieldName": "uid",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "uid",
+      "isRequired": true
+    },
+    {
+      "columnName": "song_id",
+      "fieldName": "songId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "song_id",
+      "isRequired": true
+    },
+    {
+      "columnName": "value",
+      "fieldName": "value",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "value",
+      "isRequired": true,
+      "length": 16
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "create_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "update_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_qt_rec_preference_key",
+      "columns": [
+        "uid",
+        "song_id"
+      ],
+      "isUnique": true
+    }
+  ]
+}

@@ -2396,7 +2396,8 @@ class JobExecutionKernelPostgresTest {
         try (Fixture f = new Fixture()) {
             long first = retentionFixture(f, "retention-first");
             long second = retentionFixture(f, "retention-second");
-            f.jdbc.execute("CREATE TEMP TABLE retention_blocked_ids(id bigint)");
+            // Fixture uses a new connection per statement; keep this helper in its isolated schema.
+            f.jdbc.execute("CREATE TABLE retention_blocked_ids(id bigint)");
             f.jdbc.update("INSERT INTO retention_blocked_ids(id) VALUES (?)", second);
             f.jdbc.execute("""
                     CREATE FUNCTION block_retention_delete() RETURNS trigger LANGUAGE plpgsql AS $$

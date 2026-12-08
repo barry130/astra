@@ -589,7 +589,11 @@ export default function DictPage() {
                     className="w-full sm:w-[300px]"
                     value={selectedTypeId}
                     onChange={handleSelectType}
-                    options={allTypes.map((t) => ({ label: t.dictName, value: t.id }))}
+                    options={allTypes.map((t) => ({
+                      label: t.dictName,
+                      value: t.id,
+                      searchText: t.dictCode,
+                    }))}
                   />
                   {canEdit && (
                     <Button

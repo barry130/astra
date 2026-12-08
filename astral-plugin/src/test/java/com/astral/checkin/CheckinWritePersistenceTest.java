@@ -906,7 +906,9 @@ class CheckinWritePersistenceTest {
         assertThat(payload.get("result")).isEqualTo("VERIFIED");
         assertThat(payload.get("credentialVersion"))
                 .isEqualTo(Long.toString(jdbc.queryForObject(
-                        "SELECT credential_version FROM checkin_account WHERE id=?", Long.class, account.id())));
+                        "SELECT credential_version FROM checkin_account WHERE id=?",
+                        Long.class,
+                        Long.parseLong(account.id()))));
         assertThat(payload.get("businessDate"))
                 .isEqualTo(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"))
                         .toString());

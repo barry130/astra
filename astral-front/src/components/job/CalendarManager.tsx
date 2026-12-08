@@ -2,6 +2,8 @@
  * 所有写操作携带 expectedVersion；预览结果按后端合同宽容渲染，未知结构退化为键值/JSON，绝不编造。 */
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useRef, useState } from 'react';
 import { Ban, CalendarDays, Pencil } from 'lucide-react';
 import { fetchDictOptions } from '@/api/dict';
@@ -177,14 +179,14 @@ function CalendarEditDialog({
           {editing ? (
             <label className="block space-y-1 text-sm">
               启用状态
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={draft.enabled ? 'true' : 'false'}
                 onChange={(event) => setDraft({ ...draft, enabled: event.target.value === 'true' })}
               >
                 <option value="true">启用</option>
                 <option value="false">停用</option>
-              </select>
+              </SearchableNativeSelect>
             </label>
           ) : null}
           <div className="border-border flex flex-wrap items-center justify-end gap-3 border-t pt-4">
@@ -337,7 +339,7 @@ function ExceptionsDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
               动作
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={action}
                 disabled={importCmd.pending || importCmd.retained}
@@ -351,7 +353,7 @@ function ExceptionsDialog({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
             </label>
             <label className="space-y-1 text-sm">
               原因（可选）

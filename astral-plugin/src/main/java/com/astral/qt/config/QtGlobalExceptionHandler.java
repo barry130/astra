@@ -6,12 +6,14 @@ import com.astral.qt.common.QtException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * 轻听插件统一异常处理
@@ -37,7 +39,7 @@ public class QtGlobalExceptionHandler {
     @ResponseStatus(HttpStatus.OK)
     public Result<Void> handleBusinessException(BusinessException e) {
         log.warn("[QtPlugin] 拦截器业务异常 code={}, msg={}", e.getErrorCode(), e.getMessage());
-        return Result.error(e.getCode() != null ? e.getCode() : 300, e.getMessage());
+        return Result.error(e.getResponseCode(), e.getErrorCode(), e.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -62,6 +64,12 @@ public class QtGlobalExceptionHandler {
     @ResponseStatus(HttpStatus.OK)
     public Result<Void> handleMissingParam(MissingServletRequestParameterException e) {
         return Result.error(320, "缺少请求参数: " + e.getParameterName());
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    @ResponseStatus(HttpStatus.OK)
+    public Result<Void> handleMalformedParameters(Exception e) {
+        return Result.error(320, "COMMON002", "参数格式错误，请检查请求类型与 JSON 格式");
     }
 
     @ExceptionHandler(Exception.class)

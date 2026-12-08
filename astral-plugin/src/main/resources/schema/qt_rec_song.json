@@ -1,0 +1,212 @@
+{
+  "tableName": "qt_rec_song",
+  "tableComment": "推荐共享歌曲",
+  "moduleName": "qt",
+  "className": "QtRecSong",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "id",
+      "isRequired": true,
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "platform",
+      "fieldName": "platform",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "platform",
+      "isRequired": true,
+      "length": 16
+    },
+    {
+      "columnName": "track_id",
+      "fieldName": "trackId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "track_id",
+      "isRequired": true,
+      "length": 256
+    },
+    {
+      "columnName": "title",
+      "fieldName": "title",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "title",
+      "isRequired": false,
+      "length": 512
+    },
+    {
+      "columnName": "artists_json",
+      "fieldName": "artistsJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "comment": "artists_json",
+      "isRequired": false
+    },
+    {
+      "columnName": "album",
+      "fieldName": "album",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "album",
+      "isRequired": false,
+      "length": 512
+    },
+    {
+      "columnName": "duration_ms",
+      "fieldName": "durationMs",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "duration_ms",
+      "isRequired": false
+    },
+    {
+      "columnName": "recording_version",
+      "fieldName": "recordingVersion",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "recording_version",
+      "isRequired": false,
+      "length": 128
+    },
+    {
+      "columnName": "isrc",
+      "fieldName": "isrc",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "isrc",
+      "isRequired": false,
+      "length": 32
+    },
+    {
+      "columnName": "analysis_json",
+      "fieldName": "analysisJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "comment": "analysis_json",
+      "isRequired": false
+    },
+    {
+      "columnName": "tags_json",
+      "fieldName": "tagsJson",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "comment": "tags_json",
+      "isRequired": true,
+      "defaultValue": "'[]'"
+    },
+    {
+      "columnName": "energy",
+      "fieldName": "energy",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "energy",
+      "isRequired": false,
+      "length": 24
+    },
+    {
+      "columnName": "tempo_band",
+      "fieldName": "tempoBand",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "tempo_band",
+      "isRequired": false,
+      "length": 24
+    },
+    {
+      "columnName": "rule_version",
+      "fieldName": "ruleVersion",
+      "fieldType": "Integer",
+      "jdbcType": "INTEGER",
+      "comment": "rule_version",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "play_count",
+      "fieldName": "playCount",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "play_count",
+      "isRequired": true,
+      "defaultValue": "0"
+    },
+    {
+      "columnName": "last_played_at",
+      "fieldName": "lastPlayedAt",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "last_played_at",
+      "isRequired": false
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "create_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "update_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_qt_rec_song_key",
+      "columns": [
+        "platform",
+        "track_id"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_qt_rec_song_popular",
+      "columns": [
+        "platform",
+        "play_count"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_qt_rec_song_energy",
+      "columns": [
+        "energy",
+        "play_count"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_qt_rec_song_rule",
+      "columns": [
+        "rule_version",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_qt_rec_song_global_popular",
+      "columns": [
+        "play_count",
+        "id"
+      ],
+      "isUnique": false
+    }
+  ]
+}

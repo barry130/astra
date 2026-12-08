@@ -64,4 +64,17 @@ public class BusinessException extends RuntimeException {
     public Integer getCode() {
         return code;
     }
+
+    /** 宿主与插件共用的响应业务码；显式指定值优先，细分 errorCode 独立保留。 */
+    public int getResponseCode() {
+        if (code != null) return code;
+        if (errorCode == null) return ApiConstants.BUSINESS_ERROR_CODE;
+        return switch (errorCode) {
+            case "AUTH001", "AUTH002", "AUTH004", "AUTH005", "AUTH006", "AUTH007", "AUTH010", "AUTH011" ->
+                ApiConstants.UNAUTHORIZED_CODE;
+            case "AUTH003", "AUTH008", "STORAGE007", "STORAGE026", "STORAGE042" -> ApiConstants.TOO_MANY_REQUESTS_CODE;
+            case "COMMON005", "STORAGE013", "STORAGE014", "STORAGE015", "STORAGE018" -> ApiConstants.FORBIDDEN_CODE;
+            default -> ApiConstants.BUSINESS_ERROR_CODE;
+        };
+    }
 }

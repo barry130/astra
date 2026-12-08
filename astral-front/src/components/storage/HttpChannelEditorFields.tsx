@@ -1,5 +1,7 @@
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import {
   forwardRef,
   useCallback,
@@ -713,7 +715,7 @@ const HttpChannelEditorFields = forwardRef<HttpChannelFieldsHandle, HttpChannelE
           <p className="text-sm font-medium">基本信息</p>
           <label className="block space-y-1 text-sm sm:w-1/2">
             <span>状态</span>
-            <select
+            <SearchableNativeSelect
               className={selectClass}
               value={form.enabled ? 'ENABLED' : 'DISABLED'}
               disabled={saving}
@@ -721,7 +723,7 @@ const HttpChannelEditorFields = forwardRef<HttpChannelFieldsHandle, HttpChannelE
             >
               <option value="ENABLED">启用</option>
               <option value="DISABLED">停用</option>
-            </select>
+            </SearchableNativeSelect>
           </label>
           <label className="block space-y-1 text-sm">
             <span>上传地址（endpoint）</span>
@@ -775,7 +777,7 @@ const HttpChannelEditorFields = forwardRef<HttpChannelFieldsHandle, HttpChannelE
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
               <span>认证方式</span>
-              <select
+              <SearchableNativeSelect
                 className={selectClass}
                 value={form.authMode}
                 disabled={saving}
@@ -786,7 +788,7 @@ const HttpChannelEditorFields = forwardRef<HttpChannelFieldsHandle, HttpChannelE
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </SearchableNativeSelect>
             </label>
             {form.authMode !== 'NONE' && form.authMode !== 'BASIC' && (
               <>
@@ -957,7 +959,7 @@ const HttpChannelEditorFields = forwardRef<HttpChannelFieldsHandle, HttpChannelE
                     })
                   }
                 />
-                <select
+                <SearchableNativeSelect
                   aria-label={`成功条件操作 ${index + 1}`}
                   className={cn(selectClass, 'sm:w-28')}
                   value={condition.op}
@@ -972,10 +974,10 @@ const HttpChannelEditorFields = forwardRef<HttpChannelFieldsHandle, HttpChannelE
                 >
                   <option value="EQ">相等</option>
                   <option value="EXISTS">存在</option>
-                </select>
+                </SearchableNativeSelect>
                 {condition.op === 'EQ' && (
                   <>
-                    <select
+                    <SearchableNativeSelect
                       aria-label={`成功条件类型 ${index + 1}`}
                       className={cn(selectClass, 'sm:w-28')}
                       value={condition.type}
@@ -991,7 +993,7 @@ const HttpChannelEditorFields = forwardRef<HttpChannelFieldsHandle, HttpChannelE
                       <option value="STRING">字符串</option>
                       <option value="NUMBER">数字</option>
                       <option value="BOOLEAN">布尔</option>
-                    </select>
+                    </SearchableNativeSelect>
                     <Input
                       aria-label={`成功条件期望值 ${index + 1}`}
                       placeholder="true"

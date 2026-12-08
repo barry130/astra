@@ -1,5 +1,7 @@
 'use client';
 
+import { SearchableNativeSelect } from '@/components/ui/searchable-native-select';
+
 import { useCallback, useId, useState, type RefObject } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import {
@@ -191,7 +193,7 @@ function SubscriptionForm({
       <fieldset disabled={busy} className="space-y-4 disabled:opacity-60">
         <label className="block space-y-2 text-sm">
           <span>导入来源</span>
-          <select
+          <SearchableNativeSelect
             className="border-input bg-background h-10 w-full rounded-md border px-3"
             value={mode}
             onChange={(event) => {
@@ -203,7 +205,7 @@ function SubscriptionForm({
             {settings.configured ? <option value="saved">更新已保存订阅</option> : null}
             <option value="url">{settings.configured ? '更换订阅地址' : '订阅地址'}</option>
             <option value="content">粘贴订阅内容</option>
-          </select>
+          </SearchableNativeSelect>
         </label>
         {mode === 'url' ? (
           <div className="space-y-2 text-sm">

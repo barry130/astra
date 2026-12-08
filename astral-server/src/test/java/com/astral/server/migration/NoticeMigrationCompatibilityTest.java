@@ -128,23 +128,49 @@ class NoticeMigrationCompatibilityTest {
     }
 
     @Test
-    void publicTableDoesNotHideMissingNoticeTableInTargetSchema() throws Exception {
+    void searchPathTableDoesNotHideMissingNoticeTableInTargetSchema() throws Exception {
         withDatabase((url, schema, connection) -> {
-            // The entire server is disposable. Refuse to replace any preexisting sentinel.
-            connection.createStatement().execute("CREATE TABLE public.sys_notice (sentinel text PRIMARY KEY)");
+            // Exercise a fallback search-path table without modifying the shared public schema.
+            String shadow = "notice_shadow_" + UUID.randomUUID().toString().replace("-", "");
+            connection.createStatement().execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(shadow)));
             try {
-                connection.createStatement().execute("INSERT INTO public.sys_notice VALUES ('untouched')");
-                Flyway flyway = configuration(url, schema).load();
+                connection
+                        .createStatement()
+                        .execute(String.format(
+                                "CREATE TABLE %s.sys_notice (sentinel text PRIMARY KEY)",
+                                SqlIdentifiers.requireSafe(shadow)));
+                connection
+                        .createStatement()
+                        .execute(String.format(
+                                "INSERT INTO %s.sys_notice VALUES ('untouched')", SqlIdentifiers.requireSafe(shadow)));
+                connection
+                        .createStatement()
+                        .execute(String.format(
+                                "SET search_path TO %s, %s",
+                                SqlIdentifiers.requireSafe(schema), SqlIdentifiers.requireSafe(shadow)));
+                assertEquals(1, count(connection, "SELECT count(*) FROM sys_notice WHERE sentinel='untouched'"));
+                Flyway flyway = configuration(url + "?currentSchema=" + schema + "," + shadow, schema)
+                        .load();
                 flyway.migrate();
-                assertEquals(1, count(connection, "SELECT count(*) FROM public.sys_notice WHERE sentinel='untouched'"));
                 assertEquals(
                         1,
                         count(
                                 connection,
-                                "SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='sys_notice'"));
+                                String.format(
+                                        "SELECT count(*) FROM %s.sys_notice WHERE sentinel='untouched'",
+                                        SqlIdentifiers.requireSafe(shadow))));
+                assertEquals(
+                        1,
+                        count(
+                                connection,
+                                String.format(
+                                        "SELECT count(*) FROM pg_attribute WHERE attrelid='%s.sys_notice'::regclass AND attnum>0 AND NOT attisdropped",
+                                        SqlIdentifiers.requireSafe(shadow))));
                 verifyFinalShape(connection, flyway);
             } finally {
-                connection.createStatement().execute("DROP TABLE public.sys_notice");
+                connection
+                        .createStatement()
+                        .execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(shadow)));
             }
         });
     }

@@ -1,0 +1,106 @@
+{
+  "tableName": "qt_rec_evidence",
+  "tableComment": "当前歌曲分析证据",
+  "moduleName": "qt",
+  "className": "QtRecEvidence",
+  "fields": [
+    {
+      "columnName": "id",
+      "fieldName": "id",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "id",
+      "isRequired": true,
+      "isPrimaryKey": true,
+      "isAutoIncrement": false,
+      "mybatisPlusIdType": "INPUT"
+    },
+    {
+      "columnName": "uid",
+      "fieldName": "uid",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "uid",
+      "isRequired": true
+    },
+    {
+      "columnName": "song_id",
+      "fieldName": "songId",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "song_id",
+      "isRequired": true
+    },
+    {
+      "columnName": "evidence_key",
+      "fieldName": "evidenceKey",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "evidence_key",
+      "isRequired": true,
+      "length": 96
+    },
+    {
+      "columnName": "analyzed_at",
+      "fieldName": "analyzedAt",
+      "fieldType": "Long",
+      "jdbcType": "BIGINT",
+      "comment": "analyzed_at",
+      "isRequired": true
+    },
+    {
+      "columnName": "payload",
+      "fieldName": "payload",
+      "fieldType": "String",
+      "jdbcType": "TEXT",
+      "comment": "payload",
+      "isRequired": true
+    },
+    {
+      "columnName": "create_time",
+      "fieldName": "createTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "create_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT"
+    },
+    {
+      "columnName": "update_time",
+      "fieldName": "updateTime",
+      "fieldType": "LocalDateTime",
+      "jdbcType": "TIMESTAMP",
+      "comment": "update_time",
+      "isRequired": true,
+      "defaultValue": "CURRENT_TIMESTAMP",
+      "isAutoFill": "INSERT_UPDATE"
+    }
+  ],
+  "indexes": [
+    {
+      "indexName": "uk_qt_rec_evidence_key",
+      "columns": [
+        "song_id",
+        "uid",
+        "evidence_key"
+      ],
+      "isUnique": true
+    },
+    {
+      "indexName": "idx_qt_rec_evidence_recent",
+      "columns": [
+        "song_id",
+        "analyzed_at"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_qt_rec_evidence_uid",
+      "columns": [
+        "uid"
+      ],
+      "isUnique": false
+    }
+  ]
+}
