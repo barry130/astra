@@ -52,6 +52,21 @@ public class QtRecommendationController {
         return Result.success(recommendations.daily(uid(request), platforms, limit, taste));
     }
 
+    @PostMapping(value = "/features/status", consumes = "application/json")
+    @RateLimit(key = "user", limit = 20, duration = 60)
+    @RequiresPermission(value = "user:qt:recommend:write", name = "推荐偏好上报")
+    public Result<List<RecommendContract.FeatureStatus>> featureStatus(HttpServletRequest request) throws IOException {
+        byte[] body = request.getInputStream().readNBytes(65537);
+        RecommendContract.require(body.length <= 65536, "status request exceeds 64 KiB");
+        RecommendContract.FeatureStatusRequest input;
+        try {
+            input = RecommendContract.JSON.readValue(body, RecommendContract.FeatureStatusRequest.class);
+        } catch (tools.jackson.core.JacksonException ex) {
+            throw RecommendContract.invalid("invalid feature status request");
+        }
+        return Result.success(ingestion.featureStatus(uid(request), input));
+    }
+
     @PostMapping("/fm")
     @RateLimit(key = "user", limit = 20, duration = 60)
     @RequiresPermission(value = "user:qt:recommend:read", name = "每日推荐与FM")

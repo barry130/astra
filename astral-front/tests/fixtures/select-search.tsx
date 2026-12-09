@@ -76,6 +76,7 @@ function Fixture() {
   const [nativeValue, setNativeValue] = useState('');
   const [formValue, setFormValue] = useState('');
   const [dialog, setDialog] = useState(false);
+  const [asyncPlatforms, setAsyncPlatforms] = useState<string[]>([]);
   const compound = (label: string, longList = false) => (
     <Select value={value} onValueChange={setValue}>
       <SelectTrigger aria-label={label}>
@@ -206,6 +207,41 @@ function Fixture() {
       <section id="disabled">
         <h2>禁用</h2>
         <CompatSelect aria-label="禁用选择" disabled value="qq" options={options} />
+      </section>
+      <section id="resets">
+        <h2>表单重置</h2>
+        <form>
+          <SearchableNativeSelect aria-label="原生重置音源" name="native" defaultValue="qq">
+            <option value="qq">QQ音乐</option>
+            <option value="qs">汽水音乐</option>
+          </SearchableNativeSelect>
+          <Select name="compound" defaultValue="qq">
+            <SelectTrigger aria-label="组合重置音源">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="qq">QQ音乐</SelectItem>
+              <SelectItem value="qs">汽水音乐</SelectItem>
+            </SelectContent>
+          </Select>
+          <button type="reset">重置表单音源</button>
+        </form>
+      </section>
+      <section id="async-options">
+        <h2>异步选项</h2>
+        <SearchableNativeSelect aria-label="异步音源">
+          {asyncPlatforms.map((platform) => (
+            <option key={platform} value={platform}>
+              {platform}
+            </option>
+          ))}
+        </SearchableNativeSelect>
+        <button type="button" onClick={() => setAsyncPlatforms(['qq', 'qs'])}>
+          加载音源
+        </button>
+        <button type="button" onClick={() => setAsyncPlatforms(['qs'])}>
+          移除首个音源
+        </button>
       </section>
       <label>
         <span>嵌套标签音源</span>

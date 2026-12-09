@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState, type ComponentProps } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { nativeSelectOptions, SelectSearchMenu } from '@/components/ui/select-search';
@@ -17,6 +17,7 @@ export function SearchableNativeSelect({
   id,
   disabled,
   multiple,
+  form,
   ref: forwardedRef,
   onInvalid,
   ...props
@@ -29,6 +30,38 @@ export function SearchableNativeSelect({
   const [inner, setInner] = useState(defaultValue ?? (multiple ? [] : (options[0]?.value ?? '')));
   const current = value ?? inner;
   const selected = Array.isArray(current) ? current.map(String) : [String(current)];
+  useEffect(() => {
+    const element = native.current;
+    if (!element) return;
+    let active = true;
+    let resetTimer: ReturnType<typeof setTimeout> | undefined;
+    const sync = () => {
+      if (value === undefined) {
+        setInner(
+          multiple ? Array.from(element.selectedOptions, (option) => option.value) : element.value,
+        );
+      } else {
+        const values = new Set(Array.isArray(value) ? value.map(String) : [String(value)]);
+        for (const option of element.options) option.selected = values.has(option.value);
+      }
+    };
+    // Native selects may choose a new first option when async options change.
+    sync();
+    const owner = element.form;
+    const reset = (event: Event) => {
+      // Browser-triggered reset can run microtasks before the default reset action.
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        if (active && !event.defaultPrevented) sync();
+      }, 0);
+    };
+    owner?.addEventListener('reset', reset);
+    return () => {
+      active = false;
+      clearTimeout(resetTimer);
+      owner?.removeEventListener('reset', reset);
+    };
+  }, [children, defaultValue, form, multiple, value]);
   return (
     <Popover
       open={!disabled && open}
@@ -77,6 +110,7 @@ export function SearchableNativeSelect({
       </PopoverTrigger>
       <select
         {...props}
+        form={form}
         ref={(element) => {
           native.current = element;
           if (typeof forwardedRef === 'function') return forwardedRef(element);

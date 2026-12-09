@@ -5,16 +5,56 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.astral.common.exception.BusinessException;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class FeatureAnalysisTest {
     private RecommendContract.Feature report(String fields) {
+        return report(fields, Instant.now());
+    }
+
+    private RecommendContract.Feature report(String fields, Instant analyzedAt) {
         return RecommendContract.JSON.readValue(
-                "{\"reportId\":\"a\",\"platform\":\"qq\",\"trackId\":\"1\",\"analyzedAt\":\"" + Instant.now() + "\","
+                "{\"reportId\":\"a\",\"platform\":\"qq\",\"trackId\":\"1\",\"analyzedAt\":\"" + analyzedAt + "\","
                         + fields + "}",
                 RecommendContract.Feature.class);
+    }
+
+    @Test
+    void uncertainBpmCannotHideAnExistingQualifiedSignal() {
+        var reliable = report(
+                "\"bpm\":{\"value\":124,\"source\":\"dsp\",\"score\":0.9}",
+                Instant.now().minusSeconds(60));
+        for (String source : List.of("dsp", "tag")) {
+            var uncertain = report("\"bpm\":{\"value\":62,\"source\":\"" + source + "\",\"score\":0.1}");
+            var rules = new RecommendContract.RuleState(1, RecommendContract.Rules.defaults());
+            var analysis = FeatureAnalysis.aggregate(List.of(reliable, uncertain), rules);
+            assertEquals(reliable.bpm(), analysis.bpm());
+            assertEquals("mid", analysis.tempoBand());
+            assertNull(FeatureAnalysis.aggregate(List.of(uncertain), rules).bpm());
+        }
+    }
+
+    @Test
+    void signalSelectionUsesSourceWeightAndConfidenceBeforeRecency() {
+        var reliable = report("""
+                "modelId":"ced-tiny","modelVersion":"test",
+                "vocal":{"value":"vocal","source":"model","score":0.9},
+                "language":{"value":"zh","source":"model","score":0.9}
+                """, Instant.now().minusSeconds(60));
+        var uncertain = report("""
+                "vocal":{"value":"instrumental","source":"tag","score":0.1},
+                "language":{"value":"en","source":"tag","score":0.1}
+                """);
+        for (var reports : List.of(List.of(reliable, uncertain), List.of(uncertain, reliable))) {
+            reports.forEach(f -> RecommendContract.validate(f, java.util.Set.of("qq")));
+            var analysis = FeatureAnalysis.aggregate(
+                    reports, new RecommendContract.RuleState(1, RecommendContract.Rules.defaults()));
+            assertEquals(reliable.vocal(), analysis.vocal());
+            assertEquals(reliable.language(), analysis.language());
+        }
     }
 
     @Test
@@ -41,6 +81,44 @@ class FeatureAnalysisTest {
         }
         var f = report("\"vocal\":{\"value\":\"instrumental\",\"source\":\"dsp\",\"score\":0.9}");
         assertThrows(RuntimeException.class, () -> RecommendContract.validate(f, java.util.Set.of("qq")));
+    }
+
+    @Test
+    void acousticReportsWithoutGenreCandidatesStillProduceListeningCharacteristics() {
+        for (String style : List.of(
+                "null",
+                "{}",
+                "{\"source\":null,\"candidates\":[]}",
+                "{\"candidates\":[]}",
+                "{\"source\":null,\"candidates\":null}",
+                "{\"source\":\"dsp\",\"candidates\":[]}")) {
+            var f = report("\"style\":" + style + "," + """
+                    "featureVersion":"acoustic-v1",
+                    "sample":{"offsetMs":8000,"durationMs":6400,"sampleRateHz":16000},
+                    "bpm":{"value":124,"source":"dsp","score":0.8},
+                    "acoustic":{"rms":0.12,"centroidHz":2300,"beatStrength":0.7,
+                      "crestFactor":3.8,"flatness":0.16,"onsetRate":4}
+                    """);
+            RecommendContract.validate(f, java.util.Set.of("qq"));
+            var analysis = FeatureAnalysis.aggregate(
+                    List.of(f), new RecommendContract.RuleState(1, RecommendContract.Rules.defaults()));
+            assertTrue(analysis.labels().isEmpty(), style);
+            assertEquals("moderate", analysis.energy(), style);
+            assertEquals("mid", analysis.tempoBand(), style);
+            assertEquals(1, analysis.evidenceCount(), style);
+        }
+    }
+
+    @Test
+    void emptyGenreCandidatesDoNotAllowForbiddenSourcesOrUnattributedLabels() {
+        for (String source : List.of("manual", "server", "text_hint", "invalid", "")) {
+            var f = report("\"style\":{\"source\":\"" + source + "\",\"candidates\":[]}");
+            assertThrows(BusinessException.class, () -> RecommendContract.validate(f, java.util.Set.of("qq")));
+        }
+        for (String source : List.of("\"source\":null,", "")) {
+            var f = report("\"style\":{" + source + "\"candidates\":[{\"value\":\"rock\",\"score\":0.8}]}");
+            assertThrows(BusinessException.class, () -> RecommendContract.validate(f, java.util.Set.of("qq")));
+        }
     }
 
     @Test

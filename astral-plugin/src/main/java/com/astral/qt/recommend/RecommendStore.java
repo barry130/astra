@@ -13,6 +13,8 @@ import com.astral.qt.mapper.QtRecSongMapper;
 import com.astral.qt.mapper.QtRecUserSongMapper;
 import com.astral.qt.recommend.RecommendContract.RuleState;
 import com.astral.qt.recommend.RecommendContract.Rules;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -101,6 +103,41 @@ public class RecommendStore {
 
     public QtRecUserSong history(long uid, long songId) {
         return one(QtRecUserSong.class, "SELECT * FROM qt_rec_user_song WHERE uid=? AND song_id=?", uid, songId);
+    }
+
+    /** Reconcile only locally known reports; never expose or enumerate a user's listening history. */
+    public List<RecommendContract.FeatureStatus> featureStatus(long uid, RecommendContract.FeatureStatusRequest input) {
+        RecommendContract.require(input != null && input.items() != null, "items required");
+        var items = input.items();
+        RecommendContract.require(!items.isEmpty() && items.size() <= 100, "1..100 items required");
+        for (var item : items) {
+            RecommendContract.require(item != null, "item required");
+            RecommendContract.text(item.platform(), 16, true, "platform");
+            RecommendContract.text(item.trackId(), 256, true, "trackId");
+            RecommendContract.text(item.reportId(), 64, true, "reportId");
+        }
+        var enabled = platforms();
+        List<Object> args = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            var item = items.get(i);
+            Collections.addAll(args, item.platform(), item.trackId(), item.reportId(), i);
+        }
+        Collections.addAll(args, uid, uid);
+        String values = String.join(",", Collections.nCopies(items.size(), "(?::text,?::text,?::text,?::int)"));
+        return jdbc.query(
+                "WITH requested(platform,track_id,report_id,ord) AS (VALUES " + values + ") "
+                        + "SELECT r.*,h.id IS NOT NULL AS qualified, "
+                        + "EXISTS(SELECT 1 FROM qt_rec_event e WHERE e.uid=? AND e.kind='feature' "
+                        + "AND e.event_id=r.report_id AND e.song_id=s.id) AS received "
+                        + "FROM requested r LEFT JOIN qt_rec_song s ON s.platform=r.platform AND s.track_id=r.track_id "
+                        + "LEFT JOIN qt_rec_user_song h ON h.uid=? AND h.song_id=s.id ORDER BY r.ord",
+                (rs, n) -> new RecommendContract.FeatureStatus(
+                        rs.getString("platform"),
+                        rs.getString("track_id"),
+                        rs.getString("report_id"),
+                        enabled.contains(rs.getString("platform")) && rs.getBoolean("qualified"),
+                        rs.getBoolean("received")),
+                args.toArray());
     }
 
     public RuleState rules() {

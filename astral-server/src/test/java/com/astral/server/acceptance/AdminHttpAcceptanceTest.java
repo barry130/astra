@@ -105,12 +105,14 @@ class AdminHttpAcceptanceTest {
             ownsRedisDatabase = true;
         }
         schema = "http_acceptance_" + UUID.randomUUID().toString().replace("-", "");
-        String databaseUrl = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
-        database = new JdbcTemplate(new DriverManagerDataSource(databaseUrl, "astral_audit", ""));
+        String databaseUrl = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/"
+                + SqlIdentifiers.requireSafe(System.getProperty("audit.postgres.database", "postgres"));
+        String databaseUser = System.getProperty("audit.postgres.user", "astral_audit");
+        database = new JdbcTemplate(new DriverManagerDataSource(databaseUrl, databaseUser, ""));
         database.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
         // Deferred binding triggers resolve helper functions in this isolated schema too.
         database = new JdbcTemplate(
-                new DriverManagerDataSource(databaseUrl + "?currentSchema=" + schema, "astral_audit", ""));
+                new DriverManagerDataSource(databaseUrl + "?currentSchema=" + schema, databaseUser, ""));
         Files.createDirectories(Path.of("target"));
         runtime = Files.createTempDirectory(Path.of("target").toAbsolutePath(), "http-acceptance-");
         int port;
@@ -137,7 +139,7 @@ class AdminHttpAcceptanceTest {
                 "--spring.config.location=classpath:/application.yml",
                 "--management.endpoint.health.probes.enabled=true",
                 "--spring.datasource.url=" + databaseUrl + "?currentSchema=" + schema,
-                "--spring.datasource.username=astral_audit",
+                "--spring.datasource.username=" + databaseUser,
                 "--spring.datasource.password=",
                 "--spring.flyway.schemas=" + schema,
                 "--spring.flyway.default-schema=" + schema,
@@ -1260,6 +1262,99 @@ class AdminHttpAcceptanceTest {
         JsonNode analysis = readData(management + "/users/" + uid + "/analysis", admin);
         assertEquals(1, analysis.path("history").size());
         assertEquals(1, analysis.path("history").get(0).path("plays").asInt());
+        Map<String, Object> statusRequest = Map.of(
+                "items", List.of(Map.of("platform", "qq", "trackId", "http-track-0", "reportId", "recovery-http")));
+        assertReply(request("POST", app + "/features/status", statusRequest, Map.of()), 200, 401);
+        Reply beforeRecovery = request("POST", app + "/features/status", statusRequest, headers);
+        assertReply(beforeRecovery, 200, 200);
+        assertTrue(beforeRecovery.body().path("data").get(0).path("qualified").asBoolean());
+        assertFalse(beforeRecovery.body().path("data").get(0).path("received").asBoolean());
+        Map<String, Object> recoveredFeature = Map.of(
+                "reportId",
+                "recovery-http",
+                "platform",
+                "qq",
+                "trackId",
+                "http-track-0",
+                "analyzedAt",
+                at.toString(),
+                "featureVersion",
+                "acoustic-v1",
+                "sample",
+                Map.of("offsetMs", 8000, "durationMs", 6400, "sampleRateHz", 16000),
+                "style",
+                Map.of("candidates", List.of()),
+                "bpm",
+                Map.of("value", 124, "source", "dsp", "score", .8),
+                "acoustic",
+                Map.of(
+                        "rms",
+                        .12,
+                        "centroidHz",
+                        2300,
+                        "beatStrength",
+                        .7,
+                        "crestFactor",
+                        3.8,
+                        "flatness",
+                        .16,
+                        "onsetRate",
+                        2.1));
+        Map<String, Object> recovery = Map.of(
+                "schemaVersion",
+                2,
+                "batchId",
+                "recovery-batch",
+                "installationId",
+                "http-device",
+                "timeZone",
+                "Asia/Shanghai",
+                "sentAt",
+                java.time.Instant.now().toString(),
+                "plays",
+                List.of(),
+                "featureReports",
+                List.of(recoveredFeature));
+        Reply recovered = request("POST", app + "/listens/batch", recovery, headers);
+        assertReply(recovered, 200, 200);
+        assertEquals(
+                "accepted",
+                recovered
+                        .body()
+                        .path("data")
+                        .path("featureReports")
+                        .get(0)
+                        .path("status")
+                        .asText());
+        Reply recoveredStatus = request("POST", app + "/features/status", statusRequest, headers);
+        assertReply(recoveredStatus, 200, 200);
+        assertTrue(recoveredStatus.body().path("data").get(0).path("received").asBoolean());
+        assertFalse(request("POST", app + "/features/status", statusRequest, peerHeaders)
+                .body()
+                .path("data")
+                .get(0)
+                .path("received")
+                .asBoolean());
+        JsonNode recoveredAnalysis = readData(management + "/users/" + uid + "/analysis", admin);
+        assertEquals(1, recoveredAnalysis.path("history").get(0).path("plays").asInt());
+        assertEquals(
+                "mid",
+                recoveredAnalysis
+                        .path("history")
+                        .get(0)
+                        .path("song")
+                        .path("analysis")
+                        .path("tempoBand")
+                        .asText());
+        assertFalse("unknown"
+                .equals(recoveredAnalysis
+                        .path("history")
+                        .get(0)
+                        .path("song")
+                        .path("analysis")
+                        .path("energy")
+                        .asText()));
+        assertReply(request("POST", app + "/features/status", Map.of("items", List.of()), headers), 200, 320);
         Reply daily = request("GET", app + "/daily?platforms=qq&limit=5", null, headers);
         assertReply(daily, 200, 200);
         assertReply(request("GET", app + "/daily?limit=wrong", null, headers), 200, 320);
@@ -1322,6 +1417,7 @@ class AdminHttpAcceptanceTest {
         Reply revoked = request("POST", app + "/listens/batch", own, headers);
         assertReply(revoked, 200, 403);
         assertEquals("COMMON005", revoked.body().path("errorCode").asText());
+        assertReply(request("POST", app + "/features/status", statusRequest, headers), 200, 403);
     }
 
     private long createUser(String username, String type, Session admin) throws Exception {

@@ -90,6 +90,29 @@ function Select({
   const options = React.useMemo(() => collectOptions(children), [children]);
   const current = value ?? innerValue;
   const isOpen = !disabled && (open ?? innerOpen);
+  React.useEffect(() => {
+    const element = native.current;
+    const owner = element?.form;
+    if (!element || !owner) return;
+    let active = true;
+    let resetTimer: ReturnType<typeof setTimeout> | undefined;
+    const reset = (event: Event) => {
+      // Wait until the native default action has restored the form controls.
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        if (!active || event.defaultPrevented) return;
+        const next = value ?? defaultValue;
+        element.value = next;
+        if (value === undefined) setInnerValue(next);
+      }, 0);
+    };
+    owner.addEventListener('reset', reset);
+    return () => {
+      active = false;
+      clearTimeout(resetTimer);
+      owner.removeEventListener('reset', reset);
+    };
+  }, [defaultValue, form, name, required, value]);
   const setOpen = (next: boolean) => {
     if (disabled) return;
     setInnerOpen(next);

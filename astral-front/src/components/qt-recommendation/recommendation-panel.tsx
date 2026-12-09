@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { dictLabel, fetchDictOptions } from '@/api/dict';
 import {
@@ -424,8 +424,11 @@ function RulesEditor({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const mutation = useRef<AbortController | null>(null);
   useEffect(() => {
     const controller = new AbortController();
+    setState(null);
+    setBusy(false);
     setError('');
     api
       .rules(controller.signal)
@@ -435,36 +438,38 @@ function RulesEditor({
       .catch((err: unknown) => {
         if (!controller.signal.aborted) setError(message(err));
       });
-    return () => controller.abort();
-  }, [revision]);
-  const save = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!state || busy) return;
+    return () => {
+      controller.abort();
+      mutation.current?.abort();
+      mutation.current = null;
+    };
+  }, [revision, editable]);
+  const mutate = async (action: 'save' | 'reanalyze') => {
+    if (!editable || !state || mutation.current) return;
+    const controller = new AbortController();
+    mutation.current = controller;
     setBusy(true);
     setError('');
     setNotice('');
     try {
-      const result = await api.saveRules(state);
-      setState(result.data);
-      setNotice('规则已保存，服务器每分钟分批重算歌曲。当天已生成的推荐保持稳定。');
+      if (action === 'save') {
+        const result = await api.saveRules(state, controller.signal);
+        if (controller.signal.aborted) return;
+        setState(result.data);
+        setNotice('规则已保存，服务器每分钟分批重算歌曲。当天已生成的推荐保持稳定。');
+      } else {
+        const result = await api.reanalyze(controller.signal);
+        if (controller.signal.aborted) return;
+        setNotice(`本批已重算 ${result.data} 首歌曲。`);
+      }
       onSaved();
     } catch (err: unknown) {
-      setError(message(err));
+      if (!controller.signal.aborted) setError(message(err));
     } finally {
-      setBusy(false);
-    }
-  };
-  const recompute = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const result = await api.reanalyze();
-      setNotice(`本批已重算 ${result.data} 首歌曲。`);
-      onSaved();
-    } catch (err: unknown) {
-      setError(message(err));
-    } finally {
-      setBusy(false);
+      if (mutation.current === controller) {
+        mutation.current = null;
+        setBusy(false);
+      }
     }
   };
   return (
@@ -475,10 +480,16 @@ function RulesEditor({
     >
       {error && <AnalysisMessage error>{error}</AnalysisMessage>}
       {notice && <AnalysisMessage>{notice}</AnalysisMessage>}
-      {!state ? (
+      {!state && !error ? (
         <AnalysisMessage>正在加载规则…</AnalysisMessage>
-      ) : (
-        <form onSubmit={save} className="space-y-5">
+      ) : state ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void mutate('save');
+          }}
+          className="space-y-5"
+        >
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {ruleFields.map((field) => (
               <div className="space-y-2" key={field.key}>
@@ -514,13 +525,18 @@ function RulesEditor({
               >
                 {busy ? '处理中…' : '保存规则'}
               </Button>
-              <Button variant="outline" type="button" disabled={busy} onClick={recompute}>
+              <Button
+                variant="outline"
+                type="button"
+                disabled={busy}
+                onClick={() => void mutate('reanalyze')}
+              >
                 立即重算一批
               </Button>
             </div>
           )}
         </form>
-      )}
+      ) : null}
     </SectionCard>
   );
 }

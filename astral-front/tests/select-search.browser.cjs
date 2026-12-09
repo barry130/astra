@@ -170,6 +170,49 @@ const front = path.resolve(__dirname, '..');
     );
     assert.equal(await page.getByRole('combobox', { name: '禁用选择' }).isDisabled(), true);
     checks.push('implicit native labels and disabled triggers retain their behavior');
+    await choose('原生重置音源', '汽水', '汽水音乐');
+    await choose('组合重置音源', '汽水', '汽水音乐');
+    assert.deepEqual(
+      await page.locator('#resets form').evaluate((form) => Object.fromEntries(new FormData(form))),
+      { native: 'qs', compound: 'qs' },
+    );
+    await page.getByRole('button', { name: '重置表单音源', exact: true }).click();
+    await page
+      .waitForFunction(() =>
+        [...document.querySelectorAll('#resets [role="combobox"]')].every((el) =>
+          el.textContent.includes('QQ音乐'),
+        ),
+      )
+      .catch(async (error) => {
+        console.error(
+          'Reset state:',
+          await page.locator('#resets').evaluate((section) => ({
+            labels: [...section.querySelectorAll('[role="combobox"]')].map((el) => el.textContent),
+            values: [...section.querySelectorAll('select')].map((el) => ({
+              name: el.name,
+              value: el.value,
+            })),
+          })),
+        );
+        throw error;
+      });
+    assert.deepEqual(
+      await page.locator('#resets form').evaluate((form) => Object.fromEntries(new FormData(form))),
+      { native: 'qq', compound: 'qq' },
+    );
+    checks.push('native browser form reset restores both displayed labels and submitted values');
+    await page.getByRole('button', { name: '加载音源', exact: true }).click();
+    assert.equal(
+      await page.getByRole('combobox', { name: '异步音源', exact: true }).innerText(),
+      'qq',
+    );
+    await page.getByRole('button', { name: '移除首个音源', exact: true }).click();
+    assert.equal(
+      await page.getByRole('combobox', { name: '异步音源', exact: true }).innerText(),
+      'qs',
+    );
+    assert.equal(await page.locator('#async-options select').inputValue(), 'qs');
+    checks.push('async native options follow browser selection when loaded or removed');
     await page.getByRole('button', { name: '打开测试弹窗', exact: true }).click();
     await page.getByRole('combobox', { name: '弹窗音源', exact: true }).click();
     await page.getByRole('listbox').hover();

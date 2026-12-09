@@ -30,6 +30,10 @@ public class ListeningIngestionService {
 
     private record Item<T>(int index, String id, T value) {}
 
+    public List<RecommendContract.FeatureStatus> featureStatus(long uid, RecommendContract.FeatureStatusRequest input) {
+        return store.featureStatus(uid, input);
+    }
+
     public BatchAck ingest(long uid, Batch batch) {
         RecommendContract.validate(batch);
         var platforms = store.platforms();

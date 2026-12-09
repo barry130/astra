@@ -46,6 +46,8 @@
 
 现有 HTTP 夹具固定连接 `127.0.0.1`，PostgreSQL 数据库 `postgres`、用户 `astral_audit`、空密码；用户须有建/删本测试 schema 的权限。Redis 无密码，DB 15 必须为空且由测试独占。该配置只用于隔离本机夹具，不得指向共享或生产服务。人工预览数据库 `astral_preview` 与该夹具不同，不直接混用。
 
+`AdminHttpAcceptanceTest`、`RecommendationPostgresTest`、`FreshDatabaseMigrationTest` 也允许通过 `-Daudit.postgres.database=<专用库>` 与 `-Daudit.postgres.user=<专用角色>` 显式选择隔离库/角色；省略时仍用上述默认值。数据库名须通过 `SqlIdentifiers.requireSafe` 白名单。其它 PG 测试未必支持这两个覆盖项，执行完整 reactor 前逐个核对连接配置，不可把局部夹具的隔离能力扩大成全仓保证。
+
 PowerShell 示例（端口只是示例，先确认归属并准备相应专用实例）：
 
 ```powershell

@@ -65,10 +65,9 @@ public final class FeatureAnalysis {
             if (!inputs.isEmpty()) familyAcoustics.add(mean(inputs));
         }
         Acoustic a = familyAcoustics.isEmpty() ? null : mean(familyAcoustics);
-        Signal<Double> bpm = best(reports, Feature::bpm);
-        if (bpm != null && (bpm.score() == null || bpm.score() < state.rules().bpmConfidence())) bpm = null;
-        Signal<String> vocal = best(reports, Feature::vocal);
-        Signal<String> lang = best(reports, Feature::language);
+        Signal<Double> bpm = best(reports, Feature::bpm, state.rules().bpmConfidence());
+        Signal<String> vocal = best(reports, Feature::vocal, 0);
+        Signal<String> lang = best(reports, Feature::language, 0);
         var r = state.rules();
         Double energy = null;
         if (a != null) {
@@ -116,14 +115,24 @@ public final class FeatureAnalysis {
         return "tag".equals(source) ? 1 : "model".equals(source) ? .7 : "dsp".equals(source) ? .3 : .15;
     }
 
-    private static <T> Signal<T> best(List<Feature> reports, Function<Feature, Signal<T>> field) {
+    private static <T> Signal<T> best(
+            List<Feature> reports, Function<Feature, Signal<T>> field, double minimumConfidence) {
         return reports.stream()
                 .filter(f -> field.apply(f) != null
                         && field.apply(f).value() != null
                         && !"unknown".equals(field.apply(f).value())
-                        && !"und".equals(field.apply(f).value()))
+                        && !"und".equals(field.apply(f).value())
+                        && (minimumConfidence == 0
+                                || (field.apply(f).score() != null
+                                        && field.apply(f).score() >= minimumConfidence)))
+                // Filter unusable BPM first: a newer, uncertain observation must not erase a
+                // qualified one. Preserve the winning signal rather than averaging half/double beats.
                 .max(Comparator.<Feature>comparingDouble(
-                                f -> weight(field.apply(f).source()))
+                                f -> weight(field.apply(f).source())
+                                        * (field.apply(f).score() == null
+                                                ? 0
+                                                : field.apply(f).score()))
+                        .thenComparingDouble(f -> weight(field.apply(f).source()))
                         .thenComparingLong(f -> RecommendContract.time(f.analyzedAt())))
                 .map(field)
                 .orElse(null);

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 class FreshDatabaseMigrationTest {
     private static FluentConfiguration configuration(String url, String schema) {
         return Flyway.configure()
-                .dataSource(url, "astral_audit", "")
+                .dataSource(url, System.getProperty("audit.postgres.user", "astral_audit"), "")
                 .locations("classpath:db/migration")
                 .schemas(schema)
                 .defaultSchema(schema)
@@ -32,9 +32,11 @@ class FreshDatabaseMigrationTest {
 
     @Test
     void emptyDatabaseMigratesAllVersionsWithoutRewritingHistory() throws Exception {
-        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
+        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/"
+                + SqlIdentifiers.requireSafe(System.getProperty("audit.postgres.database", "postgres"));
         String schema = "migration_audit_" + UUID.randomUUID().toString().replace("-", "");
-        try (Connection connection = DriverManager.getConnection(url, "astral_audit", "")) {
+        try (Connection connection =
+                DriverManager.getConnection(url, System.getProperty("audit.postgres.user", "astral_audit"), "")) {
             try {
                 Flyway flyway = configuration(url, schema).load();
                 flyway.migrate();
@@ -59,9 +61,11 @@ class FreshDatabaseMigrationTest {
 
     @Test
     void storageLedgersBackfillConsumptionAndUseIndependentGlobalSequences() throws Exception {
-        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
+        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/"
+                + SqlIdentifiers.requireSafe(System.getProperty("audit.postgres.database", "postgres"));
         String schema = "migration_audit_" + UUID.randomUUID().toString().replace("-", "");
-        try (Connection connection = DriverManager.getConnection(url, "astral_audit", "")) {
+        try (Connection connection =
+                DriverManager.getConnection(url, System.getProperty("audit.postgres.user", "astral_audit"), "")) {
             try {
                 configuration(url, schema).target("20261108001").load().migrate();
                 connection.setSchema(schema);
@@ -186,7 +190,7 @@ class FreshDatabaseMigrationTest {
                 insert.setLong(1, highWater + 100);
                 insert.executeUpdate();
             }
-            var upgrade = configuration(url, schema).load();
+            var upgrade = configuration(url, schema).target("20261208005").load();
             assertEquals(1, upgrade.migrate().migrationsExecuted);
             upgrade.validate();
             assertEquals(2, scalar(connection, """
@@ -221,7 +225,7 @@ class FreshDatabaseMigrationTest {
                     INSERT INTO sys_dict_data(id,dict_type_id,dict_value,dict_label,dict_sort,status)
                     SELECT 9000002,id,'qs','Custom Qishui',81,1 FROM sys_dict_type WHERE dict_code='qt_rec_platform'
                     """);
-            var upgrade = configuration(url, schema).load();
+            var upgrade = configuration(url, schema).target("20261208005").load();
             assertEquals(1, upgrade.migrate().migrationsExecuted);
             upgrade.validate();
             assertEquals(2, scalar(connection, """
@@ -241,9 +245,11 @@ class FreshDatabaseMigrationTest {
 
     @Test
     void existingTesterPermissionAndRoleReferenceSurviveHistoricalSeed() throws Exception {
-        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
+        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/"
+                + SqlIdentifiers.requireSafe(System.getProperty("audit.postgres.database", "postgres"));
         String schema = "migration_audit_" + UUID.randomUUID().toString().replace("-", "");
-        try (Connection connection = DriverManager.getConnection(url, "astral_audit", "")) {
+        try (Connection connection =
+                DriverManager.getConnection(url, System.getProperty("audit.postgres.user", "astral_audit"), "")) {
             try {
                 configuration(url, schema).target("20260925001").load().migrate();
                 connection.setSchema(schema);
@@ -358,9 +364,11 @@ class FreshDatabaseMigrationTest {
     }
 
     private void withLegacyRules(MigrationAssertion assertion) throws Exception {
-        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
+        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/"
+                + SqlIdentifiers.requireSafe(System.getProperty("audit.postgres.database", "postgres"));
         String schema = "migration_audit_" + UUID.randomUUID().toString().replace("-", "");
-        try (Connection connection = DriverManager.getConnection(url, "astral_audit", "")) {
+        try (Connection connection =
+                DriverManager.getConnection(url, System.getProperty("audit.postgres.user", "astral_audit"), "")) {
             try {
                 configuration(url, schema).target("20261028003").load().migrate();
                 connection.setSchema(schema);
@@ -428,9 +436,11 @@ class FreshDatabaseMigrationTest {
     }
 
     private void withIsolatedDatabase(MigrationAssertion assertion) throws Exception {
-        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
+        String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/"
+                + SqlIdentifiers.requireSafe(System.getProperty("audit.postgres.database", "postgres"));
         String schema = "migration_audit_" + UUID.randomUUID().toString().replace("-", "");
-        try (Connection connection = DriverManager.getConnection(url, "astral_audit", "")) {
+        try (Connection connection =
+                DriverManager.getConnection(url, System.getProperty("audit.postgres.user", "astral_audit"), "")) {
             try {
                 assertion.run(url, schema, connection);
             } finally {

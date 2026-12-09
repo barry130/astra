@@ -120,6 +120,13 @@ public final class RecommendContract {
 
     public record BatchAck(String batchId, List<Ack> plays, List<Ack> featureReports, List<Ack> tracks) {}
 
+    public record FeatureRef(String platform, String trackId, String reportId) {}
+
+    public record FeatureStatusRequest(List<FeatureRef> items) {}
+
+    public record FeatureStatus(
+            String platform, String trackId, String reportId, boolean qualified, boolean received) {}
+
     public record Selection(
             String requestId, List<String> platforms, Integer limit, List<Long> excludeSongIds, String taste) {
         public Selection(String requestId, List<String> platforms, Integer limit, List<Long> excludeSongIds) {
@@ -295,7 +302,8 @@ public final class RecommendContract {
             text(f.modelVersion(), 128, true, "modelVersion");
         } else require(f.modelVersion() == null, "modelId required");
         if (f.style() != null) {
-            source(f.style().source(), false);
+            // An empty style carries no claim to attribute; acoustic/BPM reports remain useful.
+            source(f.style().source(), size(f.style().candidates()) == 0);
             require(!"text_hint".equals(f.style().source()), "text cannot infer genre");
             require(size(f.style().candidates()) <= 3, "at most 3 style candidates");
             Set<String> seen = new java.util.HashSet<>();

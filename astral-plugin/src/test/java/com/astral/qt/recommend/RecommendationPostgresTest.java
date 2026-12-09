@@ -126,6 +126,93 @@ class RecommendationPostgresTest {
     }
 
     @Test
+    void signalConfidenceMigrationRequeuesExistingAnalysisWithoutChangingRulesOrHistory() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.ingest.ingest(1, song("old-analysis", "rock"));
+            var before = f.store.rules();
+            assertEquals(before.version(), f.store.song("qq", "old-analysis").getRuleVersion());
+            f.jdbc.execute(Files.readString(Path.of(
+                    System.getProperty("basedir"),
+                    "..",
+                    "astral-server",
+                    "src",
+                    "main",
+                    "resources",
+                    "db",
+                    "migration",
+                    "V20261208006__qt_recommendation_signal_confidence.sql")));
+            assertEquals(before.version() + 1, f.store.rules().version());
+            assertEquals(before.rules(), f.store.rules().rules());
+            assertEquals(1, f.store.reanalyze(100));
+            assertEquals(
+                    before.version() + 1, f.store.song("qq", "old-analysis").getRuleVersion());
+            assertEquals(1L, f.number("SELECT sum(play_count) FROM qt_rec_user_song"));
+            assertEquals(1L, f.number("SELECT count(*) FROM qt_rec_evidence"));
+        }
+    }
+
+    @Test
+    void featureReconciliationRecoversAcousticsWithoutInventingPlaysOrExposingAnotherAccount() throws Exception {
+        try (Fixture f = new Fixture()) {
+            var ref = new RecommendContract.FeatureRef("qq", "cached:P2", "cached-report");
+            var request = new RecommendContract.FeatureStatusRequest(List.of(ref));
+            assertFalse(f.ingest.featureStatus(1, request).getFirst().qualified());
+            f.ingest.ingest(
+                    1,
+                    batch(
+                            List.of(node(play("actual-play", "cached:P2", OLD))),
+                            List.of(node(track("cached:P2"))),
+                            List.of()));
+            assertTrue(f.ingest.featureStatus(1, request).getFirst().qualified());
+            assertFalse(f.ingest.featureStatus(1, request).getFirst().received());
+            assertFalse(f.ingest.featureStatus(2, request).getFirst().qualified());
+            var report = new Feature(
+                    "cached-report",
+                    "qq",
+                    "cached:P2",
+                    Instant.ofEpochMilli(OLD).toString(),
+                    "acoustic-v1",
+                    null,
+                    null,
+                    null,
+                    new RecommendContract.Sample(8000, 6400, 16000),
+                    new RecommendContract.Style(null, List.of()),
+                    new RecommendContract.Signal<>(124d, "dsp", .9),
+                    null,
+                    null,
+                    new RecommendContract.Acoustic(
+                            .12, 2300d, .7, 3.8, .16, 2.1, new RecommendContract.Bands(.1, .2, .2, .25, .18, .07)),
+                    List.of());
+            var upload = batch(List.of(), List.of(), List.of(node(report)));
+            assertEquals(
+                    "accepted",
+                    f.ingest.ingest(1, upload).featureReports().getFirst().status());
+            var analysis = RecommendationService.analysis(f.store.song("qq", "cached:P2"));
+            assertTrue(analysis.labels().isEmpty());
+            assertNotEquals("unknown", analysis.energy());
+            assertEquals("mid", analysis.tempoBand());
+            assertTrue(f.ingest.featureStatus(1, request).getFirst().received());
+            assertFalse(f.ingest.featureStatus(2, request).getFirst().received());
+            assertEquals(
+                    "duplicate",
+                    f.ingest.ingest(1, upload).featureReports().getFirst().status());
+            assertEquals(1, f.number("SELECT play_count FROM qt_rec_user_song WHERE uid=1"));
+            var differentPart = new RecommendContract.FeatureStatusRequest(
+                    List.of(new RecommendContract.FeatureRef("qq", "cached:P1", "cached-report")));
+            assertFalse(f.ingest.featureStatus(1, differentPart).getFirst().received());
+            f.jdbc.update("UPDATE sys_dict_data SET status=0 WHERE dict_value='qq'");
+            assertFalse(f.ingest.featureStatus(1, request).getFirst().qualified());
+            assertThrows(
+                    RuntimeException.class,
+                    () -> f.ingest.featureStatus(
+                            1, new RecommendContract.FeatureStatusRequest(java.util.Collections.nCopies(101, ref))));
+            assertThrows(
+                    RuntimeException.class,
+                    () -> f.ingest.featureStatus(1, new RecommendContract.FeatureStatusRequest(List.of())));
+        }
+    }
+
+    @Test
     void platformDictionaryChangesApplyToUploadsRecommendationsAndAdminWithoutRestart() throws Exception {
         try (Fixture f = new Fixture()) {
             // No product code mentions this platform; adding dictionary data enables every entry point.
@@ -564,10 +651,12 @@ class RecommendationPostgresTest {
         final RecommendationService recommend;
 
         Fixture() throws Exception {
-            String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
-            admin = new JdbcTemplate(new DriverManagerDataSource(url, "astral_audit", ""));
+            String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/"
+                    + SqlIdentifiers.requireSafe(System.getProperty("audit.postgres.database", "postgres"));
+            String user = System.getProperty("audit.postgres.user", "astral_audit");
+            admin = new JdbcTemplate(new DriverManagerDataSource(url, user, ""));
             admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
-            var source = new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", "");
+            var source = new DriverManagerDataSource(url + "?currentSchema=" + schema, user, "");
             jdbc = new JdbcTemplate(source);
             jdbc.execute("CREATE TABLE sys_dict_type(id BIGINT PRIMARY KEY,dict_code TEXT,status INTEGER)");
             jdbc.execute("CREATE TABLE sys_dict_data(dict_type_id BIGINT,dict_value TEXT,status INTEGER)");

@@ -111,18 +111,23 @@ export const recommendationAdminApi = {
     ),
   rules: (signal?: AbortSignal) =>
     request.get<RecommendationRuleState>(`${base}/rules`, { signal }),
-  saveRules: ({ version, rules: r }: RecommendationRuleState) =>
-    request.put<RecommendationRuleState>(`${base}/rules`, {
-      version,
-      rules: {
-        calmMax: r.calmMax,
-        energeticMin: r.energeticMin,
-        bpmConfidence: r.bpmConfidence,
-        centroidFloor: r.centroidFloor,
-        centroidSpan: r.centroidSpan,
-        onsetScale: r.onsetScale,
-        halfLifeDays: r.halfLifeDays,
+  saveRules: ({ version, rules: r }: RecommendationRuleState, signal?: AbortSignal) =>
+    request.put<RecommendationRuleState>(
+      `${base}/rules`,
+      {
+        version,
+        rules: {
+          calmMax: r.calmMax,
+          energeticMin: r.energeticMin,
+          bpmConfidence: r.bpmConfidence,
+          centroidFloor: r.centroidFloor,
+          centroidSpan: r.centroidSpan,
+          onsetScale: r.onsetScale,
+          halfLifeDays: r.halfLifeDays,
+        },
       },
-    }),
-  reanalyze: () => request.post<number>(`${base}/reanalyze`, undefined, { params: { limit: 100 } }),
+      { signal },
+    ),
+  reanalyze: (signal?: AbortSignal) =>
+    request.post<number>(`${base}/reanalyze`, undefined, { params: { limit: 100 }, signal }),
 };
