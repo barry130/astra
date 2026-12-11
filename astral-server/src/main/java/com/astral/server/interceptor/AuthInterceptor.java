@@ -382,8 +382,10 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (PUBLIC_PATHS.contains(lookupPath) || (matchedPattern != null && PUBLIC_PATHS.contains(matchedPattern))) {
             return RequestZone.PUBLIC_PATH;
         }
+        boolean anonymousRecommendUpload = "/api/v1/app/recommend/listens/anonymous-batch".equals(lookupPath)
+                && (matchedPattern == null || "/api/v1/app/recommend/listens/anonymous-batch".equals(matchedPattern));
         boolean appUserZone = inZone(lookupPath, matchedPattern, QT_USER_PREFIX)
-                || inZone(lookupPath, matchedPattern, "/api/v1/app/recommend");
+                || (inZone(lookupPath, matchedPattern, "/api/v1/app/recommend") && !anonymousRecommendUpload);
         if (RequestPathSupport.under(lookupPath, APP_PUBLIC_PREFIX) && !appUserZone) {
             return RequestZone.APP_PUBLIC;
         }

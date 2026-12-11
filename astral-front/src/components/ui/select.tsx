@@ -3,7 +3,14 @@
 import * as React from 'react';
 import { ChevronDownIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { SelectSearchMenu, selectText, type SearchOption } from '@/components/ui/select-search';
+import {
+  SELECT_POPUP_CLASS,
+  SelectSearchMenu,
+  selectPopupStyle,
+  selectText,
+  selectTriggerDisplayClass,
+  type SearchOption,
+} from '@/components/ui/select-search';
 import { cn } from '@/lib/utils';
 
 interface SelectContextValue {
@@ -195,9 +202,12 @@ function SelectTrigger({
         disabled={disabled || context.disabled}
         data-placeholder={!context.value ? '' : undefined}
         className={cn(
-          'border-input bg-card flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-[13.5px] whitespace-nowrap shadow-[var(--shadow-xs)] outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60',
-          'data-[placeholder]:text-muted-foreground data-[size=default]:h-10 data-[size=sm]:h-9',
+          'bg-card text-foreground w-full min-w-0 cursor-pointer gap-2 rounded-lg border border-[color:var(--color-border)] px-3 text-[13.5px] shadow-[var(--shadow-xs)] transition-[color,box-shadow,border-color,background-color] outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)] disabled:cursor-not-allowed disabled:opacity-60',
+          'data-[placeholder]:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8',
+          context.open && 'border-[color:color-mix(in_srgb,var(--color-brand)_40%,var(--color-border))]',
           className,
+          selectTriggerDisplayClass(className),
+          'items-center justify-between whitespace-nowrap',
         )}
         onKeyDown={(event) => {
           onKeyDown?.(event);
@@ -209,7 +219,13 @@ function SelectTrigger({
         {...props}
       >
         {children}
-        <ChevronDownIcon className="size-4 shrink-0 opacity-50" aria-hidden />
+        <ChevronDownIcon
+          className={cn(
+            'text-muted-foreground size-4 shrink-0 transition-transform duration-150',
+            context.open && 'rotate-180',
+          )}
+          aria-hidden
+        />
       </button>
     </PopoverTrigger>
   );
@@ -221,7 +237,7 @@ function SelectValue({
 }: React.ComponentProps<'span'> & { placeholder?: React.ReactNode }) {
   const { value, options } = useSelect();
   return (
-    <span data-slot="select-value" className="min-w-0 truncate" {...props}>
+    <span data-slot="select-value" className="min-w-0 flex-1 truncate text-left" {...props}>
       {children ??
         (value ? (options.find((option) => option.value === value)?.label ?? value) : placeholder)}
     </span>
@@ -229,23 +245,27 @@ function SelectValue({
 }
 function SelectContent({
   className,
+  style,
+  searchable = true,
   children: _children,
   position: _position,
   ...props
-}: React.ComponentProps<typeof PopoverContent> & { position?: 'popper' | 'item-aligned' }) {
+}: React.ComponentProps<typeof PopoverContent> & {
+  position?: 'popper' | 'item-aligned';
+  searchable?: boolean;
+}) {
   const context = useSelect();
   return (
     <PopoverContent
       align="start"
       data-slot="select-content"
-      className={cn(
-        'w-auto max-w-[calc(100vw-2rem)] min-w-[max(var(--radix-popover-trigger-width),12rem)] p-1',
-        className,
-      )}
+      className={cn(SELECT_POPUP_CLASS, className)}
+      style={{ ...selectPopupStyle(searchable), ...style }}
       {...props}
     >
       <SelectSearchMenu
         options={context.options}
+        searchable={searchable}
         isSelected={(value) => value === context.value}
         onSelect={(option) => context.choose(option.value)}
       />

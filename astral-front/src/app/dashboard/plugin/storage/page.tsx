@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Alert,
   Button,
@@ -39,6 +39,7 @@ import { uploadWithStorageTicket } from '@/lib/storage-upload';
 import { PageHeader } from '@/components/page-header';
 import { StatCard } from '@/components/stat-card';
 import { FilterBar } from '@/components/filter-bar';
+import { overviewTabFirst } from '@/lib/tab-order';
 import {
   storageApi,
   type StorageConfig,
@@ -153,16 +154,20 @@ export default function StoragePage() {
 
   // ==================== 存储配置 ====================
   const [configs, setConfigs] = useState<StorageConfig[]>([]);
-  /** 概览计数（统计条）：随配置/文件夹列表一并刷新 */
+  const [activeTab, setActiveTab] = useState('configs');
+  const loadedTabsRef = useRef<Set<string>>(new Set());
+  /** 概览计数：仅在切入「概览」页签或手动刷新时按需拉取 */
   const [overview, setOverview] = useState<StorageOverview | null>(null);
-  /** useCallback 固定引用：供 loadConfigs/loadFolders 复用且保持 exhaustive-deps 可证明稳定 */
+  const [overviewLoading, setOverviewLoading] = useState(false);
   const loadOverview = useCallback(() => {
+    setOverviewLoading(true);
     storageApi
       .getOverview()
       .then((res) => {
         if (res.code === 200) setOverview(res.data);
       })
-      .catch((e) => message.error(errText(e)));
+      .catch((e) => message.error(errText(e)))
+      .finally(() => setOverviewLoading(false));
   }, []);
   const [configModal, setConfigModal] = useState<{ open: boolean; editing?: StorageConfig }>({
     open: false,
@@ -179,7 +184,7 @@ export default function StoragePage() {
   >();
 
   const loadConfigs = () => {
-    loadOverview();
+    loadedTabsRef.current.add('configs');
     storageApi
       .listConfigs()
       .then((res) => {
@@ -316,7 +321,7 @@ export default function StoragePage() {
   }>({ open: false, rows: [] });
 
   const loadFolders = () => {
-    loadOverview();
+    loadedTabsRef.current.add('folders');
     storageApi
       .listFolders()
       .then((res) => {
@@ -390,6 +395,9 @@ export default function StoragePage() {
 
   // 打开文件夹弹窗；编辑时把 upload_policy JSON 回显到策略表单字段，绑定/策略回显到组件状态
   const openFolderModal = (record?: StorageFolder) => {
+    if (!loadedTabsRef.current.has('configs')) {
+      loadConfigs();
+    }
     const bindings: FolderBindingRow[] = (record?.configs || []).map((c) => ({
       storageConfigId: c.configId,
       priority: c.priority,
@@ -697,6 +705,7 @@ export default function StoragePage() {
   });
 
   const loadTasks = (current = 1, size = 20) => {
+    loadedTabsRef.current.add('tasks');
     storageApi
       .pageTasks({ current, size })
       .then((res) => {
@@ -705,6 +714,7 @@ export default function StoragePage() {
       .catch((e) => message.error(errText(e)));
   };
   const loadAudits = (current = 1, size = 20) => {
+    loadedTabsRef.current.add('audit');
     storageApi
       .pageAudit({ current, size })
       .then((res) => {
@@ -714,10 +724,6 @@ export default function StoragePage() {
   };
 
   useEffect(() => {
-    loadConfigs();
-    loadFolders();
-    loadTasks();
-    loadAudits();
     // 枚举选项走数据字典（storage_*，V5__storage_dict.sql）；失败时降级为字典原值展示
     fetchDictOptions([
       'storage_provider_type',
@@ -734,9 +740,32 @@ export default function StoragePage() {
       .catch((error) => {
         message.warning(`枚举字典加载失败，下拉与标签将显示原始值：${errText(error)}`);
       });
-    // 挂载一次性拉取；loadConfigs/loadFolders 每渲染重建，列入依赖会变成每渲染重拉（仓库既有 disable 惯例）
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (activeTab === 'overview') {
+      loadOverview();
+      return;
+    }
+    if (activeTab === 'configs' && !loadedTabsRef.current.has('configs')) {
+      loadConfigs();
+      return;
+    }
+    if (
+      (activeTab === 'folders' || activeTab === 'uploadTest') &&
+      !loadedTabsRef.current.has('folders')
+    ) {
+      loadFolders();
+      return;
+    }
+    if (activeTab === 'tasks' && !loadedTabsRef.current.has('tasks')) {
+      loadTasks();
+      return;
+    }
+    if (activeTab === 'audit' && !loadedTabsRef.current.has('audit')) {
+      loadAudits();
+    }
+  }, [activeTab, loadOverview]);
 
   /** Provider 展示配色（纯前端观感，保留映射；文案标签走 storage_provider_type 字典） */
   const PROVIDER_COLOR: Record<string, string> = {
@@ -1036,39 +1065,11 @@ export default function StoragePage() {
         description="配置存储渠道，为文件夹设置访问权限，再上传和管理文件。"
       />
 
-      <div className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard
-          size="compact"
-          label="存储配置"
-          value={String(overview?.configCount ?? '-')}
-          sub={`启用 ${overview?.enabledConfigCount ?? '-'} 个`}
-        />
-        <StatCard
-          size="compact"
-          label="异常渠道"
-          value={String(overview?.downConfigCount ?? '-')}
-          tone={overview ? (overview.downConfigCount > 0 ? 'danger' : 'success') : 'normal'}
-          sub={
-            overview && overview.downConfigCount > 0 ? '测试消息见存储配置页签' : '健康探测全部正常'
-          }
-        />
-        <StatCard
-          size="compact"
-          label="文件夹"
-          value={String(overview?.folderCount ?? '-')}
-          sub="含上传策略与授权"
-        />
-        <StatCard
-          size="compact"
-          label="文件"
-          value={String(overview?.fileCount ?? '-')}
-          sub="已登记对象"
-        />
-      </div>
-
       <Tabs
         fillHeight
-        items={[
+        activeKey={activeTab}
+        onChange={setActiveTab}
+        items={overviewTabFirst([
           {
             key: 'configs',
             label: '存储配置',
@@ -1282,18 +1283,15 @@ export default function StoragePage() {
                 className="md:flex md:min-h-0 md:flex-1 md:flex-col"
                 bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
               >
-                <FilterBar
-                  className="shrink-0"
-                  actions={
-                    <Button icon={<ReloadOutlined />} onClick={() => loadTasks()}>
-                      刷新
-                    </Button>
-                  }
-                />
                 <PagedTable
                   files={tasks}
                   rowKey="id"
                   onPage={(current, size) => loadTasks(current, size)}
+                  toolbarActions={
+                    <Button icon={<ReloadOutlined />} onClick={() => loadTasks()}>
+                      刷新
+                    </Button>
+                  }
                   columns={[
                     { title: 'ID', dataIndex: 'id', width: 100 },
                     { title: '类型', dataIndex: 'taskType', width: 200 },
@@ -1324,18 +1322,15 @@ export default function StoragePage() {
                 className="md:flex md:min-h-0 md:flex-1 md:flex-col"
                 bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
               >
-                <FilterBar
-                  className="shrink-0"
-                  actions={
-                    <Button icon={<ReloadOutlined />} onClick={() => loadAudits()}>
-                      刷新
-                    </Button>
-                  }
-                />
                 <PagedTable
                   files={audits}
                   rowKey="id"
                   onPage={(current, size) => loadAudits(current, size)}
+                  toolbarActions={
+                    <Button icon={<ReloadOutlined />} onClick={() => loadAudits()}>
+                      刷新
+                    </Button>
+                  }
                   columns={[
                     { title: '动作', dataIndex: 'action', width: 160 },
                     {
@@ -1372,7 +1367,53 @@ export default function StoragePage() {
               </Card>
             ),
           },
-        ]}
+          {
+            key: 'overview',
+            label: '概览',
+            children: (
+              <div className="space-y-3 md:min-h-0 md:flex-1 md:overflow-y-auto">
+                <div className="flex items-center justify-end">
+                  <Button icon={<ReloadOutlined spin={overviewLoading} />} onClick={loadOverview}>
+                    刷新概览
+                  </Button>
+                </div>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  <StatCard
+                    size="compact"
+                    label="存储配置"
+                    value={String(overview?.configCount ?? '-')}
+                    sub={`启用 ${overview?.enabledConfigCount ?? '-'} 个`}
+                  />
+                  <StatCard
+                    size="compact"
+                    label="异常渠道"
+                    value={String(overview?.downConfigCount ?? '-')}
+                    tone={
+                      overview ? (overview.downConfigCount > 0 ? 'danger' : 'success') : 'normal'
+                    }
+                    sub={
+                      overview && overview.downConfigCount > 0
+                        ? '测试消息见存储配置页签'
+                        : '健康探测全部正常'
+                    }
+                  />
+                  <StatCard
+                    size="compact"
+                    label="文件夹"
+                    value={String(overview?.folderCount ?? '-')}
+                    sub="含上传策略与授权"
+                  />
+                  <StatCard
+                    size="compact"
+                    label="文件"
+                    value={String(overview?.fileCount ?? '-')}
+                    sub="已登记对象"
+                  />
+                </div>
+              </div>
+            ),
+          },
+        ])}
       />
 
       {/* 存储配置弹窗 */}
@@ -2066,11 +2107,13 @@ function PagedTable<T extends object>({
   columns,
   onPage,
   rowKey,
+  toolbarActions,
 }: {
   files: StoragePageResult<T> | T[];
   columns: DataTableColumn<T>[];
   onPage?: (current: number, size: number) => void;
   rowKey: string;
+  toolbarActions?: ReactNode;
 }) {
   const plain = Array.isArray(files);
   const records = plain ? files : files.records || [];
@@ -2080,6 +2123,7 @@ function PagedTable<T extends object>({
       rowKey={rowKey}
       columns={columns}
       dataSource={records}
+      toolbarActions={toolbarActions}
       pagination={
         plain
           ? {

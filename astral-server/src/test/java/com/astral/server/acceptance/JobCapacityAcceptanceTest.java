@@ -291,9 +291,9 @@ class JobCapacityAcceptanceTest {
 
     private double arrivalRatePerMinute(long firstDefinition, long lastDefinition) {
         Double arrival = database.queryForObject(
-                "SELECT COUNT(*)::double / (" + durationSeconds + " / 60.0) FROM job_execution"
-                        + " WHERE definition_id BETWEEN ? AND ?",
+                "SELECT COUNT(*)::double / (? / 60.0) FROM job_execution WHERE definition_id BETWEEN ? AND ?",
                 Double.class,
+                durationSeconds,
                 firstDefinition,
                 lastDefinition);
         return arrival == null ? 0 : arrival;
@@ -328,22 +328,20 @@ class JobCapacityAcceptanceTest {
                     recorder.executionKinds(seed.baselineFirstDefinition(), seed.baselineLastDefinition()));
             report.put(
                     "executionFailures",
-                    database.queryForList(
-                            "SELECT e.state,e.reason_code,COUNT(*) FROM job_execution e"
-                                    + " WHERE e.definition_id BETWEEN ? AND ?"
-                                    + " GROUP BY e.state,e.reason_code",
-                            seed.baselineFirstDefinition(),
-                            seed.baselineLastDefinition()));
+                    database.queryForList("""
+                            SELECT e.state,e.reason_code,COUNT(*) FROM job_execution e
+                            WHERE e.definition_id BETWEEN ? AND ?
+                            GROUP BY e.state,e.reason_code
+                            """, seed.baselineFirstDefinition(), seed.baselineLastDefinition()));
             report.put(
                     "executionErrorTypes",
-                    database.queryForList(
-                            "SELECT l.event_code,l.detail_json,COUNT(*) FROM job_run_log l"
-                                    + " JOIN job_execution e ON e.id=l.execution_id"
-                                    + " WHERE e.definition_id BETWEEN ? AND ?"
-                                    + " AND l.event_code='CHECKIN_EXECUTION_ERROR'"
-                                    + " GROUP BY l.event_code,l.detail_json",
-                            seed.baselineFirstDefinition(),
-                            seed.baselineLastDefinition()));
+                    database.queryForList("""
+                            SELECT l.event_code,l.detail_json,COUNT(*) FROM job_run_log l
+                            JOIN job_execution e ON e.id=l.execution_id
+                            WHERE e.definition_id BETWEEN ? AND ?
+                              AND l.event_code='CHECKIN_EXECUTION_ERROR'
+                            GROUP BY l.event_code,l.detail_json
+                            """, seed.baselineFirstDefinition(), seed.baselineLastDefinition()));
         }
         report.putAll(extra);
         Path file = recorder.writeReport(runtime.resolve("report"), name + "-report.json", report);

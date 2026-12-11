@@ -177,19 +177,7 @@ class ReliableNotificationBridgeTest {
                 assertEquals(
                         Outcome.CONFIRMED_SENT,
                         f.bridge.sendOnce(target, "receipt-race:0").outcome());
-                for (String update : List.of(
-                        "UPDATE sys_notify_rule SET enabled=0 WHERE id=1",
-                        "DELETE FROM sys_mail_template WHERE id=3",
-                        "UPDATE sys_user SET status=0 WHERE id=41")) {
-                    try (var other = f.source.getConnection();
-                            var statement = other.createStatement()) {
-                        statement.execute("SET lock_timeout='150ms'");
-                        var blocked = assertThrows(java.sql.SQLException.class, () -> statement.executeUpdate(update));
-                        assertEquals("55P03", blocked.getSQLState(), update);
-                    } catch (java.sql.SQLException failure) {
-                        throw new IllegalStateException(failure);
-                    }
-                }
+                assertWritesBlocked(f.source);
             });
             f.jdbc.update("UPDATE sys_notify_rule SET enabled=0 WHERE id=1");
             assertFalse(f.bridge.eligible(target));
@@ -233,6 +221,27 @@ class ReliableNotificationBridgeTest {
         }
     }
 
+    private static void assertWritesBlocked(javax.sql.DataSource source) {
+        try (var other = source.getConnection();
+                var statement = other.createStatement()) {
+            statement.execute("SET lock_timeout='150ms'");
+            var rule = assertThrows(
+                    java.sql.SQLException.class,
+                    () -> statement.executeUpdate("UPDATE sys_notify_rule SET enabled=0 WHERE id=1"));
+            assertEquals("55P03", rule.getSQLState());
+            var template = assertThrows(
+                    java.sql.SQLException.class,
+                    () -> statement.executeUpdate("DELETE FROM sys_mail_template WHERE id=3"));
+            assertEquals("55P03", template.getSQLState());
+            var user = assertThrows(
+                    java.sql.SQLException.class,
+                    () -> statement.executeUpdate("UPDATE sys_user SET status=0 WHERE id=41"));
+            assertEquals("55P03", user.getSQLState());
+        } catch (java.sql.SQLException failure) {
+            throw new IllegalStateException(failure);
+        }
+    }
+
     private static final class Fixture implements AutoCloseable {
         final JdbcTemplate jdbc;
         final TransactionTemplate tx;
@@ -251,7 +260,8 @@ class ReliableNotificationBridgeTest {
                 admin = new JdbcTemplate(
                         new org.springframework.jdbc.datasource.DriverManagerDataSource(url, "astral_audit", ""));
                 schema = "notify_bridge_" + UUID.randomUUID().toString().replace("-", "");
-                admin.execute("CREATE SCHEMA " + com.astral.common.util.SqlIdentifiers.requireSafe(schema));
+                admin.execute(
+                        String.format("CREATE SCHEMA %s", com.astral.common.util.SqlIdentifiers.requireSafe(schema)));
                 source = new org.springframework.jdbc.datasource.DriverManagerDataSource(
                         url + "?currentSchema=" + schema, "astral_audit", "");
             } else {
@@ -292,7 +302,7 @@ class ReliableNotificationBridgeTest {
                     "INSERT INTO sys_notify_rule_channel(id,rule_id,channel,template_id,enabled,daily_limit,platform) VALUES(2,1,'INAPP',3,1,0,'web')");
             jdbc.update(
                     "INSERT INTO sys_mail_template(id,scene,channel,subject,content) VALUES(3,'jobExecutionFailed','INAPP',?,'Frozen body')",
-                    "Failure $" + "{reason}");
+                    "Failure ${reason}");
             jdbc.execute(
                     "INSERT INTO sys_notify_rule_recipient(id,channel_id,recipient_type,recipient_value) VALUES(4,2,'FIXED','41')");
             jdbc.execute("INSERT INTO sys_user(id,username,status,deleted,user_type) VALUES(41,'fixture',1,0,'ADMIN')");
@@ -367,7 +377,9 @@ class ReliableNotificationBridgeTest {
         @Override
         public void close() {
             if (admin == null) jdbc.execute("SHUTDOWN");
-            else admin.execute("DROP SCHEMA " + com.astral.common.util.SqlIdentifiers.requireSafe(schema) + " CASCADE");
+            else
+                admin.execute(String.format(
+                        "DROP SCHEMA %s CASCADE", com.astral.common.util.SqlIdentifiers.requireSafe(schema)));
         }
     }
 }

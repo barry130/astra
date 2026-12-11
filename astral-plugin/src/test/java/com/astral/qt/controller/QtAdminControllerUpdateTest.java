@@ -111,8 +111,8 @@ class QtAdminControllerUpdateTest {
                 .thenAnswer(invocation -> {
                     LambdaUpdateWrapper<QtAppUpdate> wrapper = invocation.getArgument(1);
                     // Render the actual whitelist wrapper, so assertions also cover clearing fields to SQL NULL.
-                    String sql =
-                            "UPDATE qt_app_update SET " + wrapper.getSqlSet() + " WHERE " + wrapper.getSqlSegment();
+                    String sql = String.format(
+                            "UPDATE qt_app_update SET %s WHERE %s", wrapper.getSqlSet(), wrapper.getSqlSegment());
                     Matcher matcher = PARAMETER.matcher(sql);
                     List<Object> parameters = new ArrayList<>();
                     StringBuilder prepared = new StringBuilder();

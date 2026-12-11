@@ -30,6 +30,16 @@ public class QtRecommendationController {
     @RateLimit(key = "user", limit = 20, duration = 60)
     @RequiresPermission(value = "user:qt:recommend:write", name = "推荐偏好上报")
     public Result<RecommendContract.BatchAck> batch(HttpServletRequest request) throws IOException {
+        return Result.success(ingestion.ingest(uid(request), readBatch(request)));
+    }
+
+    @PostMapping(value = "/listens/anonymous-batch", consumes = "application/json")
+    @RateLimit(key = "ip", limit = 20, duration = 60)
+    public Result<RecommendContract.BatchAck> anonymousBatch(HttpServletRequest request) throws IOException {
+        return Result.success(ingestion.ingestAnonymous(readBatch(request)));
+    }
+
+    private static RecommendContract.Batch readBatch(HttpServletRequest request) throws IOException {
         byte[] body = request.getInputStream().readNBytes(524289);
         RecommendContract.require(body.length <= 524288, "batch exceeds 512 KiB");
         RecommendContract.Batch input;
@@ -38,7 +48,7 @@ public class QtRecommendationController {
         } catch (tools.jackson.core.JacksonException ex) {
             throw RecommendContract.invalid("invalid JSON batch");
         }
-        return Result.success(ingestion.ingest(uid(request), input));
+        return input;
     }
 
     @GetMapping("/daily")

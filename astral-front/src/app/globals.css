@@ -1093,11 +1093,13 @@ summary {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 8px;
   margin-bottom: 8px;
 }
 /* 桌面表格：「列设置」图标按钮叠在表头行最右端，不再在筛选条与表头之间单独占一行。
    左侧 16px 渐变让横向滚动时被压住的表头文字自然淡出；最后一列表头补右内边距避免压字。 */
-.rt-table--cols > .rt-toolbar {
+.rt-table--cols > .rt-toolbar,
+.rt-table--toolbar > .rt-toolbar {
   position: absolute;
   top: 0;
   right: 0;
@@ -1107,11 +1109,16 @@ summary {
   padding: 0 6px 0 20px;
   background: linear-gradient(to right, transparent, var(--card) 16px);
 }
-.rt-table--cols.rt-table--sm > .rt-toolbar {
+.rt-table--cols.rt-table--sm > .rt-toolbar,
+.rt-table--toolbar.rt-table--sm > .rt-toolbar {
   height: 2.25rem;
 }
 .rt-table--cols thead th:last-child {
   padding-right: 44px;
+}
+/* 工具条带页面操作时，为「刷新 + 列设置」预留表头右端空间 */
+.rt-table--toolbar thead th:last-child {
+  padding-right: 8.5rem;
 }
 /* 主从布局里「当前选中」的行：品牌浅底 + 首列 2px 竖条（onRow 返回 className: 'rt-row-selected'） */
 .rt-row-selected,

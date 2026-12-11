@@ -125,12 +125,19 @@ public class AppUserRoleService {
         // 幂等清理——正常库删 0 行；与授权方向相反的同一不变量：APP_USER 永不持有 DATA 权限。
         // 注意收回范围刻意只有 user: 前缀（本初始化器只「发放」user: 权限，对应地也只收回它发得出去的）；
         // admin: 域 DATA 权限的误发存量一次性清理由 V20261001009 负责，这里不做全库清扫。
-        int revoked = rolePermissionMapper.delete(new QueryWrapper<RolePermission>()
-                .eq("role_id", roleId)
-                .inSql(
-                        "permission_id",
-                        "SELECT id FROM sys_permission WHERE permission_code LIKE '" + APP_PERMISSION_PREFIX
-                                + "%' AND type = " + PermissionType.DATA));
+        List<Long> rangePermissionIds = permissionMapper
+                .selectList(new QueryWrapper<Permission>()
+                        .select("id")
+                        .likeRight("permission_code", APP_PERMISSION_PREFIX)
+                        .eq("type", PermissionType.DATA))
+                .stream()
+                .map(Permission::getId)
+                .toList();
+        int revoked = rangePermissionIds.isEmpty()
+                ? 0
+                : rolePermissionMapper.delete(new QueryWrapper<RolePermission>()
+                        .eq("role_id", roleId)
+                        .in("permission_id", rangePermissionIds));
         if (revoked > 0) {
             log.info("[AppUserRole] 已从 {} 收回范围(DATA)权限 {} 条（范围权限不随默认角色发放）", ROLE_CODE, revoked);
         }

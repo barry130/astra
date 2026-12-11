@@ -139,6 +139,18 @@ FROM astral.flyway_schema_history ORDER BY installed_rank;
 | 20261108005 / 08006 / 08007 | 用量/工具人工核对及状态字典 |
 | 20261108008 | 知识任务持久游标、活动任务索引与默认状态；无游标的旧未完成任务转失败供显式重试 |
 
+## 2026-12 轻听推荐
+
+| 版本 | 文件 | 作用 |
+|---|---|---|
+| 20261208001 | `V20261208001__qt_recommendation.sql` | 共享推荐曲库、收听事件、用户画像、推荐结果与规则表 |
+| 20261208002 | `V20261208002__qt_recommendation_dictionaries.sql` | 推荐平台与曲风相关字典 |
+| 20261208003 | `V20261208003__qt_recommendation_bodian_platform.sql` | 新增波点音源推荐平台 |
+| 20261208004 | `V20261208004__qt_recommendation_tastes.sql` | 用户口味偏好与推荐缓存字段 |
+| 20261208005 | `V20261208005__qt_recommendation_migu_qishui_platforms.sql` | 新增咪咕与汽水音源推荐平台 |
+| 20261208006 | `V20261208006__qt_recommendation_signal_confidence.sql` | 推荐特征信号置信度字段 |
+| 20261211001 | `V20261211001__qt_recommend_anonymous_uploads_and_covers.sql` | 支持匿名共享曲库上报（独立事件/资格/按设备隔离证据表）、歌曲封面、Discogs 曲风标签字典补充与空标签歌曲软归档（`catalog_active` + 局部索引），并通过现有任务模块登记每六小时分批归档已完成分析且无推荐标签的共享歌曲 |
+
 已经发布的历史迁移文件和校验和不修改。`beforeEachMigrate__ensure_sys_notice.sql` 在正式迁移锁内补齐历史通知表前置依赖；`HistoricalSeedCompatibilityCallback` 只对三个精确匹配的历史种子语句执行等价纠偏，替换失败仍中止事务。
 
 PostgreSQL 启动由 `PostgresMigrationStrategy` 在调用 Flyway 前获取按 schema/history 表区分的事务 advisory lock，覆盖空库检查、自动baseline与整条迁移链，避免两个实例同时首次启动时空历史表竞态。最多等待锁5分钟，失败直接中止启动；独立连接事务在完成/异常时回滚释放锁。连接池需能提供该锁连接及Flyway自己的连接。其他数据库不使用PostgreSQL锁；当前运行库仍是PostgreSQL。

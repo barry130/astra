@@ -3,7 +3,13 @@
 import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { nativeSelectOptions, SelectSearchMenu } from '@/components/ui/select-search';
+import {
+  nativeSelectOptions,
+  SELECT_POPUP_CLASS,
+  SelectSearchMenu,
+  selectPopupStyle,
+  selectTriggerDisplayClass,
+} from '@/components/ui/select-search';
 import { cn } from '@/lib/utils';
 
 /** Searchable presentation with a native select for form values and real change events. */
@@ -18,10 +24,11 @@ export function SearchableNativeSelect({
   disabled,
   multiple,
   form,
+  searchable = true,
   ref: forwardedRef,
   onInvalid,
   ...props
-}: ComponentProps<'select'>) {
+}: ComponentProps<'select'> & { searchable?: boolean }) {
   const generatedId = useId();
   const native = useRef<HTMLSelectElement | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -86,8 +93,11 @@ export function SearchableNativeSelect({
           data-slot="searchable-select-trigger"
           style={style}
           className={cn(
-            'border-input bg-card flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-left text-sm outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50',
+            'bg-card text-foreground h-9 w-full min-w-0 cursor-pointer gap-2 rounded-lg border border-[color:var(--color-border)] px-3 text-left text-[13.5px] shadow-[var(--shadow-xs)] transition-[color,box-shadow,border-color,background-color] outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)] disabled:cursor-not-allowed disabled:opacity-50',
+            open && 'border-[color:color-mix(in_srgb,var(--color-brand)_40%,var(--color-border))]',
             className,
+            selectTriggerDisplayClass(className),
+            'items-center justify-between whitespace-nowrap',
           )}
           onKeyDown={(event) => {
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -96,7 +106,7 @@ export function SearchableNativeSelect({
             }
           }}
         >
-          <span className="min-w-0 truncate">
+          <span className="min-w-0 flex-1 truncate text-left">
             {options
               .filter((option) => selected.includes(option.value))
               .map((option) => option.label)
@@ -105,7 +115,13 @@ export function SearchableNativeSelect({
                 [],
               )}
           </span>
-          <ChevronDown className="size-4 shrink-0 opacity-50" aria-hidden />
+          <ChevronDown
+            className={cn(
+              'text-muted-foreground size-4 shrink-0 transition-transform duration-150',
+              open && 'rotate-180',
+            )}
+            aria-hidden
+          />
         </button>
       </PopoverTrigger>
       <select
@@ -141,11 +157,13 @@ export function SearchableNativeSelect({
       </select>
       <PopoverContent
         align="start"
-        className="w-auto max-w-[calc(100vw-2rem)] min-w-[max(var(--radix-popover-trigger-width),12rem)] p-1"
+        className={SELECT_POPUP_CLASS}
+        style={selectPopupStyle(searchable)}
       >
         <SelectSearchMenu
           options={options}
           multiple={multiple}
+          searchable={searchable}
           isSelected={(next) => selected.includes(next)}
           onSelect={(option) => {
             const element = native.current;

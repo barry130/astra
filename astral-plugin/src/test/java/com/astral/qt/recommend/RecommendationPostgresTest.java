@@ -73,7 +73,7 @@ class RecommendationPostgresTest {
     }
 
     private static Track track(String id) {
-        return new Track("qq", id, "Song " + id, List.of("Artist " + id), null, 240000L, null, null);
+        return new Track("qq", id, "Song " + id, List.of("Artist " + id), null, null, 240000L, null, null);
     }
 
     private static Feature feature(String id, String track, String style, long at) {
@@ -81,6 +81,7 @@ class RecommendationPostgresTest {
                 id,
                 "qq",
                 track,
+                null,
                 Instant.ofEpochMilli(at).toString(),
                 null,
                 "tag",
@@ -170,6 +171,7 @@ class RecommendationPostgresTest {
                     "cached-report",
                     "qq",
                     "cached:P2",
+                    null,
                     Instant.ofEpochMilli(OLD).toString(),
                     "acoustic-v1",
                     null,
@@ -209,6 +211,321 @@ class RecommendationPostgresTest {
             assertThrows(
                     RuntimeException.class,
                     () -> f.ingest.featureStatus(1, new RecommendContract.FeatureStatusRequest(List.of())));
+        }
+    }
+
+    @Test
+    void anonymousListeningAggregatesAcrossInstallationsAndReturnsSharedCover() throws Exception {
+        try (Fixture f = new Fixture()) {
+            Batch original = song("anonymous-song", "rock");
+            Track withCover = new Track(
+                    "qq",
+                    "anonymous-song",
+                    "Song anonymous-song",
+                    List.of("Artist anonymous-song"),
+                    null,
+                    "https://images.example/anonymous-song.jpg",
+                    240000L,
+                    null,
+                    null);
+            Batch firstBatch = new Batch(
+                    original.schemaVersion(),
+                    original.batchId(),
+                    "anonymous-install-a",
+                    original.sentAt(),
+                    original.timeZone(),
+                    original.plays(),
+                    List.of(node(withCover)),
+                    original.featureReports());
+
+            var first = f.ingest.ingestAnonymous(firstBatch);
+            assertEquals("accepted", first.plays().getFirst().status());
+            assertEquals("accepted", first.featureReports().getFirst().status());
+            assertEquals(1L, f.number("SELECT play_count FROM qt_rec_song WHERE track_id='anonymous-song'"));
+            assertEquals(0L, f.number("SELECT count(*) FROM qt_rec_user_song"));
+            assertEquals(0L, f.number("SELECT count(*) FROM qt_rec_event"));
+            assertEquals(2L, f.number("SELECT count(*) FROM qt_rec_anonymous_event"));
+            assertEquals(1L, f.number("SELECT count(*) FROM qt_rec_anonymous_song"));
+            assertEquals(1L, f.number("SELECT count(*) FROM qt_rec_anonymous_evidence"));
+
+            var duplicate = f.ingest.ingestAnonymous(firstBatch);
+            assertEquals("duplicate", duplicate.plays().getFirst().status());
+            assertEquals(1L, f.number("SELECT play_count FROM qt_rec_song WHERE track_id='anonymous-song'"));
+
+            // Another installation cannot inject tracks/evidence without its own qualified play.
+            Batch unqualifiedOtherInstall = new Batch(
+                    2,
+                    "anonymous-batch-unqualified",
+                    "anonymous-install-b",
+                    original.sentAt(),
+                    original.timeZone(),
+                    List.of(),
+                    List.of(node(withCover)),
+                    List.of(node(feature("anonymous-feature-b", "anonymous-song", "jazz", OLD + 60000))));
+            var unqualifiedAck = f.ingest.ingestAnonymous(unqualifiedOtherInstall);
+            assertEquals("rejected", unqualifiedAck.tracks().getFirst().status());
+            assertEquals(
+                    "qualified_play_required",
+                    unqualifiedAck.tracks().getFirst().code());
+            assertEquals("retryable", unqualifiedAck.featureReports().getFirst().status());
+            assertEquals(
+                    "qualified_play_required",
+                    unqualifiedAck.featureReports().getFirst().code());
+            assertEquals(1L, f.number("SELECT count(*) FROM qt_rec_anonymous_evidence"));
+
+            Batch secondBatch = new Batch(
+                    2,
+                    "anonymous-batch-b",
+                    "anonymous-install-b",
+                    original.sentAt(),
+                    original.timeZone(),
+                    List.of(node(play("anonymous-play-b", "anonymous-song", OLD))),
+                    List.of(node(withCover)),
+                    List.of(node(feature("anonymous-feature-b", "anonymous-song", "jazz", OLD + 60000))));
+            var secondAck = f.ingest.ingestAnonymous(secondBatch);
+            assertEquals("accepted", secondAck.plays().getFirst().status());
+            assertEquals("accepted", secondAck.featureReports().getFirst().status());
+            assertEquals(2L, f.number("SELECT play_count FROM qt_rec_song WHERE track_id='anonymous-song'"));
+            assertEquals(2L, f.number("SELECT count(*) FROM qt_rec_anonymous_song"));
+            assertEquals(2L, f.number("SELECT count(*) FROM qt_rec_anonymous_evidence"));
+            var mergedLabels = RecommendationService.analysis(f.store.song("qq", "anonymous-song"))
+                    .labels();
+            assertTrue(mergedLabels.containsKey("rock"));
+            assertTrue(mergedLabels.containsKey("jazz"));
+
+            var admin = new RecommendationAdminService(f.store);
+            var catalog = admin.catalog(1, 20, null, null);
+            assertEquals(
+                    "https://images.example/anonymous-song.jpg",
+                    catalog.items().getFirst().picUrl());
+            assertEquals(1, catalog.pageNum());
+            assertEquals(20, catalog.pageSize());
+            assertEquals(1L, catalog.total());
+            var overview = admin.overview();
+            assertEquals(1L, overview.songs());
+            assertEquals(0L, overview.listeners());
+            assertEquals(2L, overview.qualifiedPlays());
+        }
+    }
+
+    @Test
+    void emptyTagArchivalOnlyArchivesAnalyzedSongsDoesNotPingPongOnReplayAndReactivatesOnLabels() throws Exception {
+        try (Fixture f = new Fixture()) {
+            // Unanalyzed song (waiting for async feature report) must NOT be archived.
+            f.ingest.ingest(
+                    1,
+                    batch(
+                            List.of(node(play("p-unanalyzed", "unanalyzed", OLD))),
+                            List.of(node(track("unanalyzed"))),
+                            List.of()));
+            assertEquals(0L, f.store.emptyTagSongCount());
+            assertEquals(new RecommendStore.ArchiveBatch(0, 0), f.store.archiveEmptyTagSongs(10));
+
+            // Analyzed song with empty labels IS archived.
+            var emptyStyleReport = new Feature(
+                    "r-empty",
+                    "qq",
+                    "analyzed-empty",
+                    null,
+                    Instant.ofEpochMilli(OLD).toString(),
+                    "acoustic-v1",
+                    null,
+                    null,
+                    null,
+                    new RecommendContract.Sample(8000, 6400, 16000),
+                    new RecommendContract.Style(null, List.of()),
+                    new RecommendContract.Signal<>(120d, "dsp", .9),
+                    null,
+                    null,
+                    new RecommendContract.Acoustic(.12, 2300d, .7, 3.8, .16, 2.1, null),
+                    List.of());
+            f.ingest.ingest(
+                    1,
+                    batch(
+                            List.of(node(play("p-empty", "analyzed-empty", OLD))),
+                            List.of(node(track("analyzed-empty"))),
+                            List.of(node(emptyStyleReport))));
+            assertEquals(1L, f.store.emptyTagSongCount());
+            assertEquals(new RecommendStore.ArchiveBatch(1, 1), f.store.archiveEmptyTagSongs(10));
+            assertEquals(0L, f.store.emptyTagSongCount());
+            assertFalse(f.store.song("qq", "analyzed-empty").getCatalogActive());
+
+            // Replaying an archived song must NOT reactivate catalog_active.
+            f.ingest.ingest(
+                    2, batch(List.of(node(play("p-empty-2", "analyzed-empty", OLD + 1000))), List.of(), List.of()));
+            assertFalse(f.store.song("qq", "analyzed-empty").getCatalogActive());
+            assertEquals(2L, f.store.song("qq", "analyzed-empty").getPlayCount());
+
+            // Archived songs stay out of admin catalog, favorites, and reanalyze queue.
+            var admin = new RecommendationAdminService(f.store);
+            assertEquals(1L, admin.catalog(1, 20, null, null).total());
+            f.recommend.preference(1, new Preference("qq", "analyzed-empty", "like"));
+            assertTrue(f.recommend.preview(1, new Selection(null, List.of(), 10, List.of(), "heart")).items().stream()
+                    .noneMatch(item -> "analyzed-empty".equals(item.trackId())));
+
+            // Adding real labels via feature report reactivates the song automatically.
+            f.ingest.ingest(
+                    2,
+                    batch(
+                            List.of(),
+                            List.of(),
+                            List.of(node(feature("r-labeled", "analyzed-empty", "rock", OLD + 2000)))));
+            assertTrue(f.store.song("qq", "analyzed-empty").getCatalogActive());
+            assertEquals(2L, admin.catalog(1, 20, null, null).total());
+        }
+    }
+
+    @Test
+    void pureNonMusicIsExcludedFromRecommendationsAndAdminUsersPaginationWorks() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.ingest.ingest(1, song("seed-pop", "pop"));
+            f.ingest.ingest(2, song("spoken-only", "non-music"));
+            var mixed = new Feature(
+                    "r-mixed",
+                    "qq",
+                    "pop-with-intro",
+                    null,
+                    Instant.ofEpochMilli(OLD).toString(),
+                    null,
+                    "model",
+                    "discogs-effnet",
+                    "v1",
+                    null,
+                    new RecommendContract.Style(
+                            "model",
+                            List.of(
+                                    new RecommendContract.Candidate("pop", .7),
+                                    new RecommendContract.Candidate("non-music", .3))),
+                    null,
+                    null,
+                    null,
+                    null,
+                    null);
+            f.ingest.ingest(
+                    2,
+                    batch(
+                            List.of(node(play("p-mixed", "pop-with-intro", OLD))),
+                            List.of(node(track("pop-with-intro"))),
+                            List.of(node(mixed))));
+
+            var preview = f.recommend.preview(1, new Selection(null, List.of("qq"), 10, List.of()));
+            assertTrue(preview.items().stream().noneMatch(item -> "spoken-only".equals(item.trackId())));
+            assertTrue(preview.items().stream().anyMatch(item -> "pop-with-intro".equals(item.trackId())));
+
+            var admin = new RecommendationAdminService(f.store);
+            assertEquals(3L, admin.catalog(1, 20, null, null).total());
+            assertEquals(
+                    1L,
+                    admin.catalog(1, 20, null, "non-music").items().stream()
+                            .filter(item -> "spoken-only".equals(item.trackId()))
+                            .count());
+            var allUsers = admin.users(1, 10, "");
+            assertEquals(2L, allUsers.total());
+            assertEquals(2, allUsers.items().size());
+            var filtered = admin.users(1, 10, "bob");
+            assertEquals(1L, filtered.total());
+            assertEquals("2", filtered.items().getFirst().uid());
+        }
+    }
+
+    @Test
+    void adminEditsCatalogMetadataAndArchivesInsteadOfDeletingSharedRows() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.ingest.ingest(1, song("edit-me", "rock"));
+            var admin = new RecommendationAdminService(f.store);
+            var before = f.store.song("qq", "edit-me");
+            var updated = admin.updateSong(
+                    before.getId(),
+                    new RecommendContract.CatalogEdit(
+                            "Renamed song",
+                            List.of("Artist A", "Artist B"),
+                            "Remastered",
+                            "https://images.example/cover.jpg",
+                            210000L,
+                            "live",
+                            "US-ABC-26-00001"));
+            assertEquals("Renamed song", updated.title());
+            assertEquals(List.of("Artist A", "Artist B"), updated.artists());
+            assertEquals("Remastered", updated.album());
+            assertEquals(210000L, updated.durationMs());
+            assertEquals("live", updated.recordingVersion());
+            assertEquals("US-ABC-26-00001", updated.isrc());
+            var reloaded = f.store.song("qq", "edit-me");
+            assertEquals("Renamed song", reloaded.getTitle());
+
+            assertTrue(admin.deleteSong(before.getId()));
+            assertFalse(f.store.song("qq", "edit-me").getCatalogActive());
+            assertEquals(0L, admin.catalog(1, 20, null, null).total());
+            assertThrows(
+                    RuntimeException.class,
+                    () -> admin.updateSong(
+                            before.getId(),
+                            new RecommendContract.CatalogEdit("Gone", List.of(), null, null, null, null, null)));
+            // The history and dedup ledger stay intact even though the catalog row is archived.
+            assertEquals(1L, f.number("SELECT count(*) FROM qt_rec_user_song WHERE song_id=?", before.getId()));
+            assertTrue(f.number("SELECT count(*) FROM qt_rec_event") > 0);
+        }
+    }
+
+    @Test
+    void adminEditsAndDeletesUserListeningEvidenceWithoutTouchingTheSharedCatalog() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.ingest.ingest(1, song("evidence", "rock"));
+            var admin = new RecommendationAdminService(f.store);
+            long songId = f.store.song("qq", "evidence").getId();
+            var edited = admin.updateHistory(1, songId, new RecommendContract.HistoryEdit(7L, 350000L, 5L));
+            assertEquals(7L, edited.plays());
+            assertEquals(350000L, edited.listenedMs());
+            assertEquals(5L, edited.completedCount());
+            assertEquals(
+                    5L, f.number("SELECT completed_count FROM qt_rec_user_song WHERE uid=1 AND song_id=?", songId));
+
+            assertTrue(admin.deleteHistory(1, songId));
+            assertEquals(0L, f.number("SELECT count(*) FROM qt_rec_user_song WHERE uid=1 AND song_id=?", songId));
+            assertEquals(0L, f.number("SELECT count(*) FROM qt_rec_evidence WHERE uid=1 AND song_id=?", songId));
+            assertTrue(f.store.song("qq", "evidence").getCatalogActive());
+            assertThrows(
+                    RuntimeException.class,
+                    () -> admin.updateHistory(1, songId, new RecommendContract.HistoryEdit(1L, 1L, 0L)));
+        }
+    }
+
+    @Test
+    void userAnalysisPaginatesEvidenceByLastPlayedAt() throws Exception {
+        try (Fixture f = new Fixture()) {
+            for (int i = 0; i < 3; i++) f.ingest.ingest(1, song("history-" + i, "rock"));
+            var first = f.recommend.userAnalysis(1, 1, 2);
+            assertEquals(3L, first.historyTotal());
+            assertEquals(1, first.historyPageNum());
+            assertEquals(2, first.historyPageSize());
+            assertEquals(2, first.history().size());
+            var second = f.recommend.userAnalysis(1, 2, 2);
+            assertEquals(1, second.history().size());
+            assertTrue(second.history().stream()
+                    .noneMatch(h -> first.history().stream()
+                            .anyMatch(a -> a.song().songId().equals(h.song().songId()))));
+            assertThrows(RuntimeException.class, () -> f.recommend.userAnalysis(1, 0, 20));
+            assertThrows(RuntimeException.class, () -> f.recommend.userAnalysis(1, 1, 101));
+        }
+    }
+
+    @Test
+    void previewNonceMakesResultsReproducibleAndRefreshable() throws Exception {
+        try (Fixture f = new Fixture()) {
+            for (int i = 0; i < 12; i++) f.ingest.ingest(2, song("nonce-" + i, "rock"));
+            var request = new Selection(null, List.of("qq"), 5, List.of(), "heart");
+            var first = f.recommend.preview(1, request, "preview-nonce-a");
+            var replay = f.recommend.preview(1, request, "preview-nonce-a");
+            var refreshed = f.recommend.preview(1, request, "preview-nonce-b");
+            assertEquals(first.items(), replay.items());
+            assertNotEquals(first.recommendationId(), refreshed.recommendationId());
+            assertNotEquals(
+                    first.items().stream()
+                            .map(RecommendationService.Recommended::songId)
+                            .toList(),
+                    refreshed.items().stream()
+                            .map(RecommendationService.Recommended::songId)
+                            .toList());
         }
     }
 
@@ -266,13 +583,13 @@ class RecommendationPostgresTest {
                             .getFirst()
                             .platform());
             var admin = new RecommendationAdminService(f.store);
-            assertEquals(1, admin.catalog(0, "future", null).items().size());
+            assertEquals(1, admin.catalog(1, 20, "future", null).items().size());
             f.recommend.preference(1, new Preference("future", "dynamic-song", "like"));
             f.jdbc.update("UPDATE sys_dict_data SET status=0 WHERE dict_value=?", "future");
             assertTrue(f.recommend.fm(1, fmInput).items().isEmpty());
             assertTrue(f.recommend.daily(1, List.of(), 5).items().isEmpty());
             assertThrows(RuntimeException.class, () -> f.recommend.daily(1, List.of("future"), 5));
-            assertThrows(RuntimeException.class, () -> admin.catalog(0, "future", null));
+            assertThrows(RuntimeException.class, () -> admin.catalog(1, 20, "future", null));
             assertThrows(
                     RuntimeException.class,
                     () -> f.recommend.preference(1, new Preference("future", "dynamic-song", "like")));
@@ -664,10 +981,12 @@ class RecommendationPostgresTest {
             for (String platform : List.of("qq", "wyy", "kg", "kw", "bili", "bd")) {
                 jdbc.update("INSERT INTO sys_dict_data VALUES(1,?,1)", platform);
             }
-            jdbc.execute("CREATE TABLE sys_user(id BIGINT PRIMARY KEY)");
-            jdbc.execute("INSERT INTO sys_user VALUES (1),(2),(3)");
-            jdbc.execute("CREATE TABLE qt_like_song(uid BIGINT,platform TEXT,sid TEXT,deleted_at TIMESTAMP,"
-                    + "updated_at TIMESTAMP,create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+            jdbc.execute("CREATE TABLE sys_user(id BIGINT PRIMARY KEY,username TEXT)");
+            jdbc.execute("INSERT INTO sys_user VALUES (1,'alice'),(2,'bob'),(3,'charlie')");
+            jdbc.execute("""
+                    CREATE TABLE qt_like_song(uid BIGINT,platform TEXT,sid TEXT,deleted_at TIMESTAMP,
+                      updated_at TIMESTAMP,create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP)
+                    """);
             String migration = Files.readString(Path.of(
                     System.getProperty("basedir"),
                     "..",
@@ -681,6 +1000,18 @@ class RecommendationPostgresTest {
             try (var c = source.getConnection();
                     var statement = c.createStatement()) {
                 statement.execute(migration);
+                String anonymousUploads = Files.readString(Path.of(
+                        System.getProperty("basedir"),
+                        "..",
+                        "astral-server",
+                        "src",
+                        "main",
+                        "resources",
+                        "db",
+                        "migration",
+                        "V20261211001__qt_recommend_anonymous_uploads_and_covers.sql"));
+                statement.execute(
+                        anonymousUploads.substring(0, anonymousUploads.indexOf("DO $qt_recommend_cleanup_seed$")));
                 String tastes = Files.readString(Path.of(
                         System.getProperty("basedir"),
                         "..",
@@ -734,8 +1065,8 @@ class RecommendationPostgresTest {
             recommend = new RecommendationService(store);
         }
 
-        long number(String sql) {
-            return jdbc.queryForObject(sql, Long.class);
+        long number(String sql, Object... args) {
+            return jdbc.queryForObject(sql, Long.class, args);
         }
 
         @Override

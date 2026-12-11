@@ -1,8 +1,33 @@
 'use client';
 
-import { Children, isValidElement, useId, useRef, useState, type ReactNode } from 'react';
-import { Check, Search } from 'lucide-react';
+import {
+  Children,
+  isValidElement,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import { Check, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+export const SELECT_POPUP_CLASS =
+  'w-auto overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-popover p-1.5 text-popover-foreground shadow-[var(--shadow-md)]';
+
+export function selectPopupStyle(searchable = true): CSSProperties {
+  const minBase = searchable ? '11rem' : '5.5rem';
+  return {
+    minWidth: `min(max(var(--radix-popover-trigger-width, ${minBase}), ${minBase}), calc(100vw - 2rem))`,
+    maxWidth: 'min(26rem, calc(100vw - 2rem))',
+  };
+}
+
+export function selectTriggerDisplayClass(className?: string): string | undefined {
+  if (className && /\bhidden\b/.test(className)) return undefined;
+  if (className && /\binline-flex\b/.test(className)) return 'inline-flex';
+  return 'flex';
+}
 
 /** Read visible JSX text, rather than searching for "[object Object]" in rich labels. */
 export function selectText(node: ReactNode): string {
@@ -34,18 +59,29 @@ export function SelectSearchInput({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="border-border mb-1 flex items-center gap-2 border-b px-2 pb-1">
-      <Search className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
+    <div className="bg-muted/65 focus-within:bg-card mb-1.5 flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 transition-colors focus-within:border-[color:color-mix(in_srgb,var(--color-brand)_26%,var(--color-border))]">
+      <Search className="text-muted-foreground/80 size-3.5 shrink-0" aria-hidden />
       <input
         type="text"
         autoComplete="off"
         aria-label="搜索选项"
-        placeholder="搜索名称或编码…"
-        className="placeholder:text-muted-foreground h-8 min-w-0 flex-1 bg-transparent text-sm outline-none"
+        placeholder="搜索选项…"
+        className="text-foreground placeholder:text-muted-foreground/75 h-8 min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:shadow-none!"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         {...props}
       />
+      {value ? (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="清空搜索"
+          onClick={() => onChange('')}
+          className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:shadow-none!"
+        >
+          <X className="size-3" aria-hidden />
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -135,7 +171,7 @@ export function SelectSearchMenu<V>({
         role="listbox"
         aria-label="可选项"
         aria-multiselectable={multiple || undefined}
-        className="max-h-64 overflow-y-auto overscroll-contain"
+        className="[&::-webkit-scrollbar-thumb]:bg-border max-h-64 space-y-0.5 overflow-y-auto overscroll-contain pr-0.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full"
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           const buttons = enabledButtons();
@@ -157,14 +193,21 @@ export function SelectSearchMenu<V>({
         }}
       >
         {visible.length === 0 ? (
-          <p role="status" className="text-muted-foreground px-2 py-4 text-center text-sm">
+          <p role="status" className="text-muted-foreground px-3 py-6 text-center text-[13px]">
             {emptyText}
           </p>
         ) : (
           visible.map((option, index) => (
             <div key={`${String(option.value)}-${index}`}>
               {option.group && option.group !== visible[index - 1]?.group && (
-                <div className="text-muted-foreground px-2 py-1 text-xs">{option.group}</div>
+                <div
+                  className={cn(
+                    'text-muted-foreground px-2.5 pt-2 pb-1 text-[11px] font-medium tracking-wide',
+                    index > 0 && 'border-border/60 mt-1 border-t',
+                  )}
+                >
+                  {option.group}
+                </div>
               )}
               <button
                 type="button"
@@ -173,14 +216,22 @@ export function SelectSearchMenu<V>({
                 disabled={option.disabled}
                 onClick={() => choose(option)}
                 className={cn(
-                  'hover:bg-accent focus:bg-accent flex w-full cursor-pointer items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-left text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50',
-                  isSelected(option.value) && 'bg-accent',
+                  'flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13.5px] leading-5 transition-colors outline-none focus-visible:shadow-none! disabled:cursor-not-allowed disabled:opacity-45',
+                  isSelected(option.value)
+                    ? 'bg-accent text-foreground font-medium'
+                    : 'text-foreground/85 hover:bg-accent/70 hover:text-foreground focus-visible:bg-accent/80 focus-visible:text-foreground',
                 )}
               >
                 <span className="min-w-0 break-words">
                   {option.label ?? String(option.value ?? '')}
                 </span>
-                {isSelected(option.value) && <Check className="size-3.5 shrink-0" aria-hidden />}
+                {isSelected(option.value) && (
+                  <Check
+                    className="text-foreground size-3.5 shrink-0"
+                    strokeWidth={2.25}
+                    aria-hidden
+                  />
+                )}
               </button>
             </div>
           ))
@@ -189,7 +240,7 @@ export function SelectSearchMenu<V>({
       {onCreate && keyword.trim() && (
         <button
           type="button"
-          className="border-border mt-1 w-full border-t px-2 py-2 text-left text-sm"
+          className="border-border text-foreground hover:bg-accent mt-1.5 flex w-full cursor-pointer items-center gap-1.5 rounded-lg border border-dashed px-2.5 py-1.5 text-left text-[13px] transition-colors focus-visible:shadow-none!"
           onClick={() => {
             onCreate(keyword.trim());
             updateQuery('');

@@ -7,6 +7,7 @@ import com.astral.qt.recommend.RecommendStore;
 import com.astral.qt.recommend.RecommendationAdminService;
 import com.astral.qt.recommend.RecommendationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,30 +34,64 @@ public class QtRecommendationAdminController {
     @GetMapping("/users")
     @RequiresPermission(value = "admin:qt:recommend:view", name = "用户曲风推荐分析")
     public Result<RecommendationAdminService.Page<RecommendationAdminService.Listener>> users(
-            @RequestParam(defaultValue = "0") long after, @RequestParam(required = false) String search) {
-        return Result.success(admin.users(after, search));
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "20") int pageSize,
+            @RequestParam(required = false) String search) {
+        return Result.success(admin.users(pageNum, pageSize, search));
     }
 
     @GetMapping("/catalog")
     @RequiresPermission(value = "admin:qt:recommend:view", name = "用户曲风推荐分析")
     public Result<RecommendationAdminService.Page<RecommendationService.SongView>> catalog(
-            @RequestParam(defaultValue = "0") long after,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "20") int pageSize,
             @RequestParam(required = false) String platform,
             @RequestParam(required = false) String label) {
-        return Result.success(admin.catalog(after, platform, label));
+        return Result.success(admin.catalog(pageNum, pageSize, platform, label));
     }
 
     @GetMapping("/users/{uid}/analysis")
     @RequiresPermission(value = "admin:qt:recommend:view", name = "用户曲风推荐分析")
-    public Result<RecommendationService.UserAnalysis> analysis(@PathVariable long uid) {
-        return Result.success(recommendations.userAnalysis(uid));
+    public Result<RecommendationService.UserAnalysis> analysis(
+            @PathVariable long uid,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        return Result.success(recommendations.userAnalysis(uid, pageNum, pageSize));
     }
 
     @PostMapping("/users/{uid}/preview")
     @RequiresPermission(value = "admin:qt:recommend:view", name = "用户曲风推荐分析")
     public Result<RecommendationService.Recommendation> preview(
-            @PathVariable long uid, @RequestBody RecommendContract.Selection input) {
-        return Result.success(recommendations.preview(uid, input));
+            @PathVariable long uid,
+            @RequestParam(required = false) String nonce,
+            @RequestBody RecommendContract.Selection input) {
+        return Result.success(recommendations.preview(uid, input, nonce));
+    }
+
+    @PutMapping("/catalog/{songId}")
+    @RequiresPermission(value = "admin:qt:recommend:edit", name = "推荐规则维护")
+    public Result<RecommendationService.SongView> updateSong(
+            @PathVariable long songId, @RequestBody RecommendContract.CatalogEdit input) {
+        return Result.success(admin.updateSong(songId, input));
+    }
+
+    @DeleteMapping("/catalog/{songId}")
+    @RequiresPermission(value = "admin:qt:recommend:edit", name = "推荐规则维护")
+    public Result<Boolean> deleteSong(@PathVariable long songId) {
+        return Result.success(admin.deleteSong(songId));
+    }
+
+    @PutMapping("/users/{uid}/history/{songId}")
+    @RequiresPermission(value = "admin:qt:recommend:edit", name = "推荐规则维护")
+    public Result<RecommendationService.History> updateHistory(
+            @PathVariable long uid, @PathVariable long songId, @RequestBody RecommendContract.HistoryEdit input) {
+        return Result.success(admin.updateHistory(uid, songId, input));
+    }
+
+    @DeleteMapping("/users/{uid}/history/{songId}")
+    @RequiresPermission(value = "admin:qt:recommend:edit", name = "推荐规则维护")
+    public Result<Boolean> deleteHistory(@PathVariable long uid, @PathVariable long songId) {
+        return Result.success(admin.deleteHistory(uid, songId));
     }
 
     @GetMapping("/rules")

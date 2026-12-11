@@ -50,7 +50,7 @@ async function fixture() {
       ruleReads++;
       data = { version: 1, rules };
     } else if (config.url.endsWith('/users') || config.url.endsWith('/catalog')) {
-      data = { items: [], nextAfter: null };
+      data = { items: [], pageNum: 1, pageSize: 20, total: 0 };
     } else if (config.url.endsWith('/byCode')) data = [];
     return reply(config, data);
   };

@@ -25,6 +25,7 @@ export interface RecommendationSong {
   title: string | null;
   artists: string[];
   album: string | null;
+  picUrl: string | null;
   durationMs: number | null;
   recordingVersion: string | null;
   isrc: string | null;
@@ -45,15 +46,41 @@ export interface RecommendationListener {
   plays: number;
   lastPlayedAt: number;
 }
-export interface CursorPage<T> {
+export interface RecommendationPage<T> {
   items: T[];
-  nextAfter: string | null;
+  pageNum: number;
+  pageSize: number;
+  total: number;
+}
+export interface RecommendationHistory {
+  song: RecommendationSong;
+  plays: number;
+  listenedMs: number;
+  completedCount: number;
+  lastPlayedAt: number;
 }
 export interface UserMusicAnalysis {
   uid: string;
   sampledSongs: number;
   interests: Record<string, number>;
-  history: { song: RecommendationSong; plays: number; listenedMs: number; lastPlayedAt: number }[];
+  history: RecommendationHistory[];
+  historyPageNum: number;
+  historyPageSize: number;
+  historyTotal: number;
+}
+export interface CatalogEdit {
+  title: string | null;
+  artists: string[];
+  album: string | null;
+  picUrl: string | null;
+  durationMs: number | null;
+  recordingVersion: string | null;
+  isrc: string | null;
+}
+export interface HistoryEdit {
+  playCount: number;
+  listenedMs: number;
+  completedCount: number;
 }
 export type RecommendationTaste = 'heart' | 'familiar' | 'explore';
 
@@ -86,27 +113,48 @@ const base = '/api/v1/admin/qt/recommend';
 export const recommendationAdminApi = {
   overview: (signal?: AbortSignal) =>
     request.get<RecommendationOverview>(`${base}/overview`, { signal }),
-  users: (search = '', after = '0', signal?: AbortSignal) =>
-    request.get<CursorPage<RecommendationListener>>(`${base}/users`, {
-      params: { search, after },
+  users: (search = '', pageNum = 1, pageSize = 20, signal?: AbortSignal) =>
+    request.get<RecommendationPage<RecommendationListener>>(`${base}/users`, {
+      params: { search, pageNum, pageSize },
       signal,
     }),
-  catalog: (platform = '', label = '', after = '0', signal?: AbortSignal) =>
-    request.get<CursorPage<RecommendationSong>>(`${base}/catalog`, {
-      params: { after, ...(platform ? { platform } : {}), ...(label ? { label } : {}) },
+  catalog: (platform = '', label = '', pageNum = 1, pageSize = 20, signal?: AbortSignal) =>
+    request.get<RecommendationPage<RecommendationSong>>(`${base}/catalog`, {
+      params: { pageNum, pageSize, ...(platform ? { platform } : {}), ...(label ? { label } : {}) },
       signal,
     }),
-  analysis: (uid: string, signal?: AbortSignal) =>
-    request.get<UserMusicAnalysis>(`${base}/users/${encodeURIComponent(uid)}/analysis`, { signal }),
+  analysis: (uid: string, pageNum = 1, pageSize = 20, signal?: AbortSignal) =>
+    request.get<UserMusicAnalysis>(`${base}/users/${encodeURIComponent(uid)}/analysis`, {
+      params: { pageNum, pageSize },
+      signal,
+    }),
   preview: (
     uid: string,
     platforms: string[],
     taste: RecommendationTaste = 'heart',
+    nonce = '',
     signal?: AbortSignal,
   ) =>
     request.post<RecommendationPreview>(
       `${base}/users/${encodeURIComponent(uid)}/preview`,
       { platforms, taste, limit: 20, excludeSongIds: [] },
+      { params: nonce ? { nonce } : {}, signal },
+    ),
+  updateCatalog: (songId: string, input: CatalogEdit, signal?: AbortSignal) =>
+    request.put<RecommendationSong>(`${base}/catalog/${encodeURIComponent(songId)}`, input, {
+      signal,
+    }),
+  deleteCatalog: (songId: string, signal?: AbortSignal) =>
+    request.delete<boolean>(`${base}/catalog/${encodeURIComponent(songId)}`, { signal }),
+  updateHistory: (uid: string, songId: string, input: HistoryEdit, signal?: AbortSignal) =>
+    request.put<RecommendationHistory>(
+      `${base}/users/${encodeURIComponent(uid)}/history/${encodeURIComponent(songId)}`,
+      input,
+      { signal },
+    ),
+  deleteHistory: (uid: string, songId: string, signal?: AbortSignal) =>
+    request.delete<boolean>(
+      `${base}/users/${encodeURIComponent(uid)}/history/${encodeURIComponent(songId)}`,
       { signal },
     ),
   rules: (signal?: AbortSignal) =>

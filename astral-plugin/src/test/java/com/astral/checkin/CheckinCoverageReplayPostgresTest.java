@@ -149,7 +149,7 @@ class CheckinCoverageReplayPostgresTest {
         try (Fixture f = new Fixture(DAY, "UTC", false)) {
             f.changeAt(
                     "08:00:00",
-                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+1 WHERE id=2"));
+                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+1 WHERE id=?", 2L));
             Change source = f.changes().getFirst();
             var missing = new Change(
                     source.eventId(),

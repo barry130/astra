@@ -89,7 +89,7 @@ class UserRoleNotificationTest {
         });
         when(mapper.update(isNull(), any(Wrapper.class))).thenAnswer(call -> {
             LambdaUpdateWrapper<UserRole> update = call.getArgument(1);
-            String sql = "UPDATE user_roles SET " + update.getSqlSet() + " WHERE " + update.getSqlSegment();
+            String sql = String.format("UPDATE user_roles SET %s WHERE %s", update.getSqlSet(), update.getSqlSegment());
             var params = update.getParamNameValuePairs();
             java.util.regex.Matcher placeholders = java.util.regex.Pattern.compile(
                             "#\\{ew\\.paramNameValuePairs\\.([^}]+)}")

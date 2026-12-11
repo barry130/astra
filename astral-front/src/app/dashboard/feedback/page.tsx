@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { formatDateTime } from '@/lib/format';
 import {
@@ -21,6 +21,7 @@ import {
   Divider,
   Tooltip,
   Spin,
+  Tabs,
 } from '@/components/antd-compat';
 import {
   ReloadOutlined,
@@ -29,7 +30,6 @@ import {
   SendOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
-  BarChartOutlined,
 } from '@/components/antd-compat/icons';
 import dynamic from 'next/dynamic';
 import { CHART_COLORS } from '@/lib/chart-colors';
@@ -57,6 +57,7 @@ import { usePerm } from '@/lib/perm';
 import { PageHeader } from '@/components/page-header';
 import { StatCard } from '@/components/stat-card';
 import { FilterBar } from '@/components/filter-bar';
+import { overviewTabFirst } from '@/lib/tab-order';
 
 const { Text, Paragraph } = Typography;
 
@@ -86,12 +87,16 @@ function FeedbackPanel() {
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined);
   const [typeFilter, setTypeFilter] = useState<string | undefined>(undefined);
   const [keyword, setKeyword] = useState('');
+  const [activeTab, setActiveTab] = useState<'list' | 'statistics'>('list');
   const [stat, setStat] = useState<FeedbackStat | null>(null);
+  const [statLoading, setStatLoading] = useState(false);
+  const statLoadedRef = useRef(false);
+  const statStaleRef = useRef(false);
+  const dictLoadedRef = useRef(false);
 
   // 详情 Drawer
   const [detail, setDetail] = useState<Feedback | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [trendOpen, setTrendOpen] = useState(false);
   const [replies, setReplies] = useState<FeedbackReply[]>([]);
   const [replyText, setReplyText] = useState('');
   const [replying, setReplying] = useState(false);
@@ -130,29 +135,53 @@ function FeedbackPanel() {
   );
 
   const loadStat = useCallback(() => {
-    feedbackAdminApi
+    setStatLoading(true);
+    return feedbackAdminApi
       .stat()
       .then((res) => {
-        if (res.code === 200) setStat(res.data);
+        if (res.code === 200) {
+          setStat(res.data);
+          statLoadedRef.current = true;
+          statStaleRef.current = false;
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        message.error('反馈统计加载失败');
+      })
+      .finally(() => {
+        setStatLoading(false);
+      });
   }, []);
 
   useEffect(() => {
     let alive = true;
     load(1, pageSize, keyword, statusFilter, typeFilter, () => alive);
-    loadStat();
-    loadFeedbackDicts().catch(() => {});
+    if (!dictLoadedRef.current) {
+      dictLoadedRef.current = true;
+      loadFeedbackDicts().catch(() => {
+        dictLoadedRef.current = false;
+      });
+    }
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, typeFilter]);
 
+  useEffect(() => {
+    if (activeTab !== 'statistics') return;
+    if (!statLoadedRef.current || statStaleRef.current) {
+      void loadStat();
+    }
+  }, [activeTab, loadStat]);
+
   const refresh = useCallback(() => {
+    if (activeTab === 'statistics') {
+      void loadStat();
+      return;
+    }
     load();
-    loadStat();
-  }, [load, loadStat]);
+  }, [activeTab, load, loadStat]);
 
   const openDetail = useCallback(async (record: Feedback) => {
     setDetail(record);
@@ -190,6 +219,7 @@ function FeedbackPanel() {
       try {
         await feedbackAdminApi.changeStatus(id, status);
         message.success('状态已更新');
+        statStaleRef.current = true;
         refresh();
         if (detail?.id === id) {
           setDetail((d) => (d ? { ...d, status } : d));
@@ -207,6 +237,7 @@ function FeedbackPanel() {
       try {
         await feedbackAdminApi.changePublic(record.id!, checked);
         message.success(checked ? '已设为公开' : '已设为私有');
+        statStaleRef.current = true;
         refresh();
       } catch (e: unknown) {
         message.error((e as Error).message);
@@ -220,6 +251,7 @@ function FeedbackPanel() {
       try {
         await feedbackAdminApi.delete(id);
         message.success('已删除');
+        statStaleRef.current = true;
         refresh();
       } catch (e: unknown) {
         message.error((e as Error).message);
@@ -238,6 +270,7 @@ function FeedbackPanel() {
       await feedbackAdminApi.reply(detail.id!, replyText.trim());
       message.success('回复成功');
       setReplyText('');
+      statStaleRef.current = true;
       openDetail(detail);
     } catch (e: unknown) {
       message.error((e as Error).message);
@@ -409,112 +442,153 @@ function FeedbackPanel() {
         title="反馈管理"
         description="收集并处理用户提交的问题、建议与需求，支持回复与状态流转"
         actions={
-          <Space size={8} wrap>
-            <Button icon={<BarChartOutlined />} onClick={() => setTrendOpen(true)}>
-              近7天趋势
-            </Button>
-            <Button icon={<ReloadOutlined />} onClick={refresh}>
-              刷新
-            </Button>
-          </Space>
+          <Button
+            icon={<ReloadOutlined spin={activeTab === 'statistics' ? statLoading : loading} />}
+            onClick={refresh}
+          >
+            刷新
+          </Button>
         }
       />
-      {/* 统计卡片 */}
-      <Row gutter={[12, 12]} className="shrink-0">
-        <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
-          <StatCard size="compact" label="全部" value={stat?.total ?? '-'} />
-        </Col>
-        <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
-          <StatCard size="compact" label="待处理" value={stat?.pending ?? '-'} tone="warn" />
-        </Col>
-        <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
-          <StatCard size="compact" label="已接收" value={stat?.received ?? '-'} />
-        </Col>
-        <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
-          <StatCard size="compact" label="今日新增" value={stat?.todayNew ?? '-'} tone="success" />
-        </Col>
-        <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
-          <StatCard size="compact" label="未回复" value={stat?.unreplied ?? '-'} tone="danger" />
-        </Col>
-        <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
-          <StatCard size="compact" label="已解决" value={stat?.resolved ?? '-'} tone="success" />
-        </Col>
-      </Row>
 
-      <Card
-        className="md:flex md:min-h-0 md:flex-1 md:flex-col"
-        bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-      >
-        <FilterBar className="shrink-0">
-          <Space wrap>
-            <Input.Search
-              placeholder="搜索标题/内容"
-              allowClear
-              style={{ width: 220 }}
-              onSearch={(v) => {
-                setKeyword(v);
-                load(1, pageSize, v);
-              }}
-            />
-            <Select
-              placeholder="状态"
-              allowClear
-              style={{ width: 130 }}
-              value={statusFilter}
-              onChange={(v) => setStatusFilter(v)}
-              options={feedbackStatusOptions()}
-            />
-            <Select
-              placeholder="类型"
-              allowClear
-              style={{ width: 120 }}
-              value={typeFilter}
-              onChange={(v) => setTypeFilter(v)}
-              options={feedbackTypeOptions()}
-            />
-          </Space>
-        </FilterBar>
+      <Tabs
+        fillHeight
+        activeKey={activeTab}
+        onChange={(key) => setActiveTab(key as 'list' | 'statistics')}
+        items={overviewTabFirst([
+          {
+            key: 'list',
+            label: '反馈列表',
+            children: (
+              <Card
+                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+              >
+                <FilterBar className="shrink-0">
+                  <Space wrap>
+                    <Input.Search
+                      placeholder="搜索标题/内容"
+                      allowClear
+                      style={{ width: 220 }}
+                      onSearch={(v) => {
+                        setKeyword(v);
+                        load(1, pageSize, v);
+                      }}
+                    />
+                    <Select
+                      placeholder="状态"
+                      allowClear
+                      style={{ width: 130 }}
+                      value={statusFilter}
+                      onChange={(v) => setStatusFilter(v)}
+                      options={feedbackStatusOptions()}
+                    />
+                    <Select
+                      placeholder="类型"
+                      allowClear
+                      style={{ width: 120 }}
+                      value={typeFilter}
+                      onChange={(v) => setTypeFilter(v)}
+                      options={feedbackTypeOptions()}
+                    />
+                  </Space>
+                </FilterBar>
 
-        <ResizableTable
-          rowKey="id"
-          columns={columns}
-          dataSource={data}
-          loading={loading}
-          scroll={{ x: 'max-content' }}
-          pagination={{
-            current: page,
-            total,
-            pageSize,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            pageSizeOptions: ['5', '10', '20', '50', '100'],
-            showTotal: (t) => `共 ${t} 条`,
-            onChange: (p, ps) => {
-              setPage(p);
-              setPageSize(ps);
-              load(p, ps);
-            },
-          }}
-        />
-      </Card>
+                <ResizableTable
+                  rowKey="id"
+                  columns={columns}
+                  dataSource={data}
+                  loading={loading}
+                  scroll={{ x: 'max-content' }}
+                  pagination={{
+                    current: page,
+                    total,
+                    pageSize,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    pageSizeOptions: ['5', '10', '20', '50', '100'],
+                    showTotal: (t) => `共 ${t} 条`,
+                    onChange: (p, ps) => {
+                      setPage(p);
+                      setPageSize(ps);
+                      load(p, ps);
+                    },
+                  }}
+                />
+              </Card>
+            ),
+          },
+          {
+            key: 'statistics',
+            label: '统计',
+            children: (
+              <div className="space-y-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
+                <Row gutter={[12, 12]}>
+                  <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
+                    <StatCard size="compact" label="全部" value={stat?.total ?? '-'} />
+                  </Col>
+                  <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
+                    <StatCard
+                      size="compact"
+                      label="待处理"
+                      value={stat?.pending ?? '-'}
+                      tone="warn"
+                    />
+                  </Col>
+                  <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
+                    <StatCard size="compact" label="已接收" value={stat?.received ?? '-'} />
+                  </Col>
+                  <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
+                    <StatCard
+                      size="compact"
+                      label="今日新增"
+                      value={stat?.todayNew ?? '-'}
+                      tone="success"
+                    />
+                  </Col>
+                  <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
+                    <StatCard
+                      size="compact"
+                      label="未回复"
+                      value={stat?.unreplied ?? '-'}
+                      tone="danger"
+                    />
+                  </Col>
+                  <Col xs={{ span: 12 }} sm={{ span: 8 }} lg={{ span: 4 }}>
+                    <StatCard
+                      size="compact"
+                      label="已解决"
+                      value={stat?.resolved ?? '-'}
+                      tone="success"
+                    />
+                  </Col>
+                </Row>
 
-      {/* 近7天趋势弹窗 */}
-      <Drawer
-        title="近7天新增反馈趋势"
-        width={520}
-        open={trendOpen}
-        onClose={() => setTrendOpen(false)}
-      >
-        <div className="rounded-[var(--radius-md)] bg-[var(--color-bg-tint)] p-4">
-          {stat && !(stat.last7Days ?? []).some((day) => day.count > 0) ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">近 7 天暂无新增反馈</p>
-          ) : (
-            <div className="chart-box" style={{ height: 260 }}>
-              <ReactECharts option={chartOption} notMerge autoResize style={{ height: '100%' }} />
-            </div>
-          )}
-        </div>
-      </Drawer>
+                <Card title="近 7 天新增反馈趋势">
+                  {statLoading && !stat ? (
+                    <div className="py-12 text-center">
+                      <Spin />
+                    </div>
+                  ) : stat && !(stat.last7Days ?? []).some((day) => day.count > 0) ? (
+                    <p className="text-muted-foreground py-6 text-center text-sm">
+                      近 7 天暂无新增反馈
+                    </p>
+                  ) : (
+                    <div className="chart-box" style={{ height: 280 }}>
+                      <ReactECharts
+                        option={chartOption}
+                        notMerge
+                        autoResize
+                        style={{ height: '100%' }}
+                      />
+                    </div>
+                  )}
+                </Card>
+              </div>
+            ),
+          },
+        ])}
+      />
 
       {/* 详情 Drawer */}
       <Drawer

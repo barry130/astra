@@ -33,9 +33,12 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/compon
 import { cn } from '@/lib/utils';
 import {
   matchesSelectSearch,
+  SELECT_POPUP_CLASS,
+  selectPopupStyle,
   SelectSearchInput,
   SelectSearchMenu,
   selectText,
+  selectTriggerDisplayClass,
 } from '@/components/ui/select-search';
 
 /* ================================================================ 通用样式 */
@@ -792,11 +795,14 @@ function SelectBase({
           aria-disabled={disabled}
           tabIndex={disabled ? -1 : 0}
           className={cn(
-            'bg-card flex w-full cursor-pointer items-center gap-1 rounded-lg border border-[color:var(--color-border)] px-3 py-1 shadow-[var(--shadow-xs)] transition-[color,box-shadow,border-color] outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]',
+            'bg-card w-full cursor-pointer gap-1.5 rounded-lg border border-[color:var(--color-border)] px-3 py-1 shadow-[var(--shadow-xs)] transition-[color,box-shadow,border-color,background-color] outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_28%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]',
+            open && 'border-[color:color-mix(in_srgb,var(--color-brand)_40%,var(--color-border))]',
             SIZE_H[size] ?? SIZE_H.middle,
             disabled && 'cursor-not-allowed opacity-50',
             status === 'error' && 'border-destructive',
             className,
+            selectTriggerDisplayClass(className),
+            'items-center',
           )}
           style={style}
         >
@@ -864,12 +870,8 @@ function SelectBase({
           宽度钳制走内联 style：Tailwind 任意值类对 max(var(...)) 的编译不可靠 */}
       <PopoverContent
         align="start"
-        className="w-auto p-1"
-        style={{
-          minWidth:
-            'min(max(var(--radix-popover-trigger-width, 10rem), 10rem), calc(100vw - 2rem))',
-          maxWidth: 'min(420px, calc(100vw - 2rem))',
-        }}
+        className={SELECT_POPUP_CLASS}
+        style={selectPopupStyle(showSearch || mode === 'tags')}
       >
         <SelectSearchMenu
           options={optionList.map((option) => ({ ...option, value: option.value }))}
@@ -1769,7 +1771,7 @@ export function TreeSelect({
       <PopoverContent
         align="start"
         collisionPadding={12}
-        className="w-[var(--radix-popover-trigger-width)] max-w-[min(560px,calc(100vw-2rem))] min-w-56 p-1"
+        className="w-[var(--radix-popover-trigger-width)] max-w-[min(560px,calc(100vw-2rem))] min-w-56 p-1.5 shadow-[var(--shadow-md)]"
       >
         <SelectSearchInput
           value={keyword}

@@ -48,7 +48,8 @@ class SysMenuPatchTest {
                 // Another committed edit arrives after the service read, before its update.
                 jdbc.update("UPDATE sys_menu SET name='Concurrent name' WHERE id=1");
                 LambdaUpdateWrapper<SysMenu> update = call.getArgument(1);
-                String sql = "UPDATE sys_menu SET " + update.getSqlSet() + " WHERE " + update.getSqlSegment();
+                String sql =
+                        String.format("UPDATE sys_menu SET %s WHERE %s", update.getSqlSet(), update.getSqlSegment());
                 var placeholders = Pattern.compile("#\\{ew\\.paramNameValuePairs\\.([^}]+)}")
                         .matcher(sql);
                 var values = new ArrayList<Object>();

@@ -133,35 +133,34 @@ class CheckinDeviceFlowPersistenceTest {
             fixture.jdbc.update(
                     "UPDATE checkin_account SET use_proxy_pool=true, proxy_group_id=77 WHERE id=?", accountId);
             long attemptId = fixture.stageExchangeCandidate(accountId, false);
-            long baseEpoch = fixture.longValue("SELECT lease_epoch FROM checkin_auth_attempt WHERE id=" + attemptId);
+            long baseEpoch = fixture.longValue("SELECT lease_epoch FROM checkin_auth_attempt WHERE id=?", attemptId);
             fixture.service.startWorker();
-            fixture.awaitUntil(
-                    () -> fixture.bool(
-                            "SELECT lease_until IS NOT NULL AND lease_until > CURRENT_TIMESTAMP AT TIME ZONE 'UTC' "
-                                    + "AND lease_until <= CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 seconds' "
-                                    + "FROM checkin_auth_attempt WHERE id="
-                                    + attemptId),
-                    "pool backoff lease");
-            assertEquals("EXCHANGING", fixture.text("SELECT state FROM checkin_auth_attempt WHERE id=" + attemptId));
+            fixture.awaitUntil(() -> fixture.bool("""
+                            SELECT lease_until IS NOT NULL
+                              AND lease_until > CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                              AND lease_until <= CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 seconds'
+                            FROM checkin_auth_attempt WHERE id=?
+                            """, attemptId), "pool backoff lease");
+            assertEquals("EXCHANGING", fixture.text("SELECT state FROM checkin_auth_attempt WHERE id=?", attemptId));
             assertTrue(
-                    fixture.bool("SELECT candidate_credentials_cipher IS NOT NULL FROM checkin_auth_attempt WHERE id="
-                            + attemptId),
+                    fixture.bool(
+                            "SELECT candidate_credentials_cipher IS NOT NULL FROM checkin_auth_attempt WHERE id=?",
+                            attemptId),
                     "single-use candidate must be retained");
             assertTrue(
-                    fixture.bool("SELECT access_token_cipher IS NULL FROM checkin_account WHERE id=" + accountId),
+                    fixture.bool("SELECT access_token_cipher IS NULL FROM checkin_account WHERE id=?", accountId),
                     "no credential may be installed while the pool is unusable");
-            long firstEpoch = fixture.longValue("SELECT lease_epoch FROM checkin_auth_attempt WHERE id=" + attemptId);
+            long firstEpoch = fixture.longValue("SELECT lease_epoch FROM checkin_auth_attempt WHERE id=?", attemptId);
             assertEquals(baseEpoch + 1, firstEpoch);
             fixture.awaitUntil(
-                    () -> fixture.longValue("SELECT lease_epoch FROM checkin_auth_attempt WHERE id=" + attemptId)
+                    () -> fixture.longValue("SELECT lease_epoch FROM checkin_auth_attempt WHERE id=?", attemptId)
                             >= firstEpoch + 1,
                     "second bounded retry after backoff expiry");
-            assertEquals("EXCHANGING", fixture.text("SELECT state FROM checkin_auth_attempt WHERE id=" + attemptId));
-            assertTrue(
-                    fixture.bool("SELECT candidate_credentials_cipher IS NOT NULL AND failure_code IS NULL "
-                            + "FROM checkin_auth_attempt WHERE id="
-                            + attemptId),
-                    "bounded retries keep the candidate and stay failure-free");
+            assertEquals("EXCHANGING", fixture.text("SELECT state FROM checkin_auth_attempt WHERE id=?", attemptId));
+            assertTrue(fixture.bool("""
+                            SELECT candidate_credentials_cipher IS NOT NULL AND failure_code IS NULL
+                            FROM checkin_auth_attempt WHERE id=?
+                            """, attemptId), "bounded retries keep the candidate and stay failure-free");
         }
     }
 
@@ -487,12 +486,12 @@ class CheckinDeviceFlowPersistenceTest {
             fixture.connector.enqueueJson(200, REFRESH_JSON);
             fixture.service.startWorker();
             fixture.awaitUntil(
-                    () -> fixture.longValue("SELECT credential_version FROM checkin_account WHERE id=" + healthy) == 4,
+                    () -> fixture.longValue("SELECT credential_version FROM checkin_account WHERE id=?", healthy) == 4,
                     "due account refreshed");
 
             assertEquals(
-                    "v1|RT-OLD", fixture.text("SELECT refresh_token_cipher FROM checkin_account WHERE id=" + degraded));
-            assertNull(fixture.text("SELECT refresh_owner FROM checkin_account WHERE id=" + degraded));
+                    "v1|RT-OLD", fixture.text("SELECT refresh_token_cipher FROM checkin_account WHERE id=?", degraded));
+            assertNull(fixture.text("SELECT refresh_owner FROM checkin_account WHERE id=?", degraded));
             assertEquals(1, fixture.count("SELECT COUNT(*) FROM checkin_auth_attempt WHERE kind='TOKEN_REFRESH'"));
             assertEquals("VERIFIED", fixture.text("SELECT state FROM checkin_auth_attempt WHERE kind='TOKEN_REFRESH'"));
             assertEquals(1, fixture.connector.refreshes());
@@ -586,8 +585,10 @@ class CheckinDeviceFlowPersistenceTest {
                     1,
                     fixture.count("SELECT COUNT(*) FROM job_command_receipt WHERE command_kind='AUTH_ATTEMPT_CANCEL'"));
             assertEquals(1, fixture.count("SELECT COUNT(*) FROM job_audit_event WHERE action='DEVICE_FLOW_CANCELLED'"));
-            assertTrue(fixture.bool("SELECT expires_at > CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '29 days' "
-                    + "FROM job_command_receipt WHERE request_id='cancel-once'"));
+            assertTrue(fixture.bool("""
+                    SELECT expires_at > CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '29 days'
+                    FROM job_command_receipt WHERE request_id='cancel-once'
+                    """));
         }
     }
 
@@ -985,11 +986,11 @@ class CheckinDeviceFlowPersistenceTest {
         }
 
         long stageExchangeCandidate(long accountId, boolean expired) {
-            long generation = longValue("SELECT auth_generation FROM checkin_account WHERE id=" + accountId);
-            long credentialVersion = longValue("SELECT credential_version FROM checkin_account WHERE id=" + accountId);
-            long sessionGeneration = longValue("SELECT session_generation FROM checkin_account WHERE id=" + accountId);
-            long refreshEpoch = longValue("SELECT refresh_epoch FROM checkin_account WHERE id=" + accountId);
-            int accountVersion = integer("SELECT version FROM checkin_account WHERE id=" + accountId);
+            long generation = longValue("SELECT auth_generation FROM checkin_account WHERE id=?", accountId);
+            long credentialVersion = longValue("SELECT credential_version FROM checkin_account WHERE id=?", accountId);
+            long sessionGeneration = longValue("SELECT session_generation FROM checkin_account WHERE id=?", accountId);
+            long refreshEpoch = longValue("SELECT refresh_epoch FROM checkin_account WHERE id=?", accountId);
+            int accountVersion = integer("SELECT version FROM checkin_account WHERE id=?", accountId);
             String candidate = "{\"accessTokenCipher\":\"v1|ACC-CAND\",\"generation\":" + generation
                     + ",\"baseCredentialVersion\":" + credentialVersion + ",\"accountVersion\":" + accountVersion
                     + ",\"sessionGeneration\":" + sessionGeneration + ",\"refreshEpoch\":" + refreshEpoch
@@ -1019,24 +1020,24 @@ class CheckinDeviceFlowPersistenceTest {
             return jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'", LocalDateTime.class);
         }
 
-        int count(String sql) {
-            return jdbc.queryForObject(sql, Integer.class);
+        int count(String sql, Object... args) {
+            return jdbc.queryForObject(sql, Integer.class, args);
         }
 
-        int integer(String sql) {
-            return jdbc.queryForObject(sql, Integer.class);
+        int integer(String sql, Object... args) {
+            return jdbc.queryForObject(sql, Integer.class, args);
         }
 
-        long longValue(String sql) {
-            return jdbc.queryForObject(sql, Long.class);
+        long longValue(String sql, Object... args) {
+            return jdbc.queryForObject(sql, Long.class, args);
         }
 
-        String text(String sql) {
-            return jdbc.queryForObject(sql, String.class);
+        String text(String sql, Object... args) {
+            return jdbc.queryForObject(sql, String.class, args);
         }
 
-        boolean bool(String sql) {
-            return jdbc.queryForObject(sql, Boolean.class);
+        boolean bool(String sql, Object... args) {
+            return jdbc.queryForObject(sql, Boolean.class, args);
         }
 
         void awaitUntil(BooleanSupplier condition, String what) throws InterruptedException {
@@ -1057,7 +1058,7 @@ class CheckinDeviceFlowPersistenceTest {
             service.stopWorker();
             transport.close();
             try {
-                admin.execute("DROP SCHEMA " + SqlIdentifiers.requireSafe(schema) + " CASCADE");
+                admin.execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(schema)));
             } catch (RuntimeException ex) {
                 // Schema teardown is best effort; a blocked worker releases it eventually.
             }

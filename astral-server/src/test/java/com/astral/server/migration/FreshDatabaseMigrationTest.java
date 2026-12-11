@@ -244,6 +244,70 @@ class FreshDatabaseMigrationTest {
     }
 
     @Test
+    void recommendationAnonymousUploadsAndArchivalMigrationIsIdempotentAndSeedsLabelsAndJob() throws Exception {
+        withIsolatedDatabase((url, schema, connection) -> {
+            configuration(url, schema).target("20261208006").load().migrate();
+            connection.setSchema(schema);
+            connection.createStatement().execute("""
+                    INSERT INTO qt_rec_song(id,platform,track_id,title,tags_json)
+                    VALUES(4100001,'qq','pre-migration-song','Pre Song','["pop"]')
+                    """);
+            Flyway upgrade = configuration(url, schema).load();
+            upgrade.migrate();
+            upgrade.validate();
+            assertEquals(
+                    1,
+                    scalar(
+                            connection,
+                            "SELECT count(*) FROM qt_rec_song WHERE id=4100001 AND catalog_active=TRUE AND pic_url IS NULL"));
+            assertEquals(
+                    0,
+                    scalar(
+                            connection,
+                            "SELECT count(*) FROM information_schema.tables "
+                                    + "WHERE table_schema=current_schema() AND table_name='qt_rec_event_ledger'"));
+            assertEquals(
+                    3,
+                    scalar(
+                            connection,
+                            "SELECT count(*) FROM information_schema.tables "
+                                    + "WHERE table_schema=current_schema() AND table_name IN "
+                                    + "('qt_rec_anonymous_event','qt_rec_anonymous_song','qt_rec_anonymous_evidence')"));
+            assertEquals(
+                    7,
+                    scalar(
+                            connection,
+                            "SELECT count(*) FROM sys_dict_data d JOIN sys_dict_type t ON t.id=d.dict_type_id "
+                                    + "WHERE t.dict_code='qt_rec_label' AND d.status=1 AND d.dict_value IN "
+                                    + "('brass-military','children','folk-world-country','funk-soul','hip-hop','non-music','stage-screen')"));
+            assertEquals(
+                    1,
+                    scalar(
+                            connection,
+                            "SELECT count(*) FROM job_definition WHERE owner_namespace='system' "
+                                    + "AND job_code='system:qt-recommend-empty-tag-cleanup' "
+                                    + "AND handler_type='QT_RECOMMEND_EMPTY_TAG_CLEANUP' AND status='ACTIVE'"));
+            assertEquals(
+                    1,
+                    scalar(
+                            connection,
+                            "SELECT count(*) FROM job_trigger t JOIN job_definition d ON d.id=t.definition_id "
+                                    + "WHERE d.job_code='system:qt-recommend-empty-tag-cleanup' AND t.status='ACTIVE'"));
+            assertEquals(
+                    5,
+                    scalar(
+                            connection,
+                            "SELECT count(*) FROM pg_indexes WHERE schemaname=current_schema() AND indexname IN "
+                                    + "('idx_qt_rec_song_active_popular','idx_qt_rec_song_active_id',"
+                                    + "'idx_qt_rec_song_active_rule','idx_qt_rec_song_empty_tag_archival',"
+                                    + "'idx_qt_rec_anonymous_event_play')"));
+            assertTrue(scalar(connection, "SELECT max_value FROM sequence_segment WHERE biz_key='sys_dict_data_id'")
+                    > scalar(connection, "SELECT max(id) FROM sys_dict_data"));
+            assertEquals(0, upgrade.migrate().migrationsExecuted);
+        });
+    }
+
+    @Test
     void existingTesterPermissionAndRoleReferenceSurviveHistoricalSeed() throws Exception {
         String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/"
                 + SqlIdentifiers.requireSafe(System.getProperty("audit.postgres.database", "postgres"));

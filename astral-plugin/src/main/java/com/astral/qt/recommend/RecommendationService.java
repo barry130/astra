@@ -44,6 +44,7 @@ public class RecommendationService {
             String title,
             List<String> artists,
             String album,
+            String picUrl,
             Long durationMs,
             String recordingVersion,
             String isrc,
@@ -56,6 +57,7 @@ public class RecommendationService {
             String title,
             List<String> artists,
             String album,
+            String picUrl,
             Long durationMs,
             String recordingVersion,
             String isrc,
@@ -73,9 +75,16 @@ public class RecommendationService {
             List<Recommended> items,
             long expiresAt) {}
 
-    public record History(SongView song, long plays, long listenedMs, long lastPlayedAt) {}
+    public record History(SongView song, long plays, long listenedMs, long completedCount, long lastPlayedAt) {}
 
-    public record UserAnalysis(String uid, int sampledSongs, Map<String, Double> interests, List<History> history) {}
+    public record UserAnalysis(
+            String uid,
+            int sampledSongs,
+            Map<String, Double> interests,
+            List<History> history,
+            int historyPageNum,
+            int historyPageSize,
+            long historyTotal) {}
 
     public Recommendation daily(long uid, List<String> platforms, int limit) {
         return daily(uid, platforms, limit, null);
@@ -90,14 +99,20 @@ public class RecommendationService {
     }
 
     public Recommendation preview(long uid, Selection input) {
+        return preview(uid, input, null);
+    }
+
+    public Recommendation preview(long uid, Selection input, String nonce) {
         Selection normalized = normalize(input, false);
         RuleState rules = store.rules();
+        String randomSeed = nonce == null || nonce.isBlank() ? UUID.randomUUID().toString() : nonce;
+        RecommendContract.text(randomSeed, 64, true, "nonce");
         return rank(
                 uid,
                 "preview",
                 normalized,
                 rules,
-                "preview:" + uid + ":" + RecommendContract.hash(normalized),
+                "preview:" + uid + ":" + RecommendContract.hash(normalized) + ":" + RecommendContract.hash(randomSeed),
                 Instant.now().toEpochMilli() + 3600000);
     }
 
@@ -124,10 +139,12 @@ public class RecommendationService {
                 Recommendation result = RecommendContract.JSON.readValue(previous.getPayload(), Recommendation.class);
                 // Explicit blocks take effect even within an otherwise stable daily snapshot.
                 Set<Long> blocked = blocked(uid);
+                Set<Long> activeSongs = activeSongIds(result.items());
                 Set<Long> discoverable =
                         "explore".equals(request.taste()) ? discoverableSnapshot(uid, result.items()) : null;
                 List<Recommended> items = result.items().stream()
                         .filter(s -> request.platforms().contains(s.platform())
+                                && activeSongs.contains(Long.parseLong(s.songId()))
                                 && !blocked.contains(Long.parseLong(s.songId()))
                                 && (discoverable == null || discoverable.contains(Long.parseLong(s.songId()))))
                         .toList();
@@ -207,8 +224,11 @@ public class RecommendationService {
                 SELECT f.song_id FROM (
                   SELECT s.id AS song_id,COALESCE(l.updated_at,l.create_time) AS saved_at
                   FROM qt_like_song l JOIN qt_rec_song s ON s.platform=l.platform AND s.track_id=l.sid
-                  WHERE l.uid=? AND l.deleted_at IS NULL
-                  UNION ALL SELECT song_id,update_time FROM qt_rec_preference WHERE uid=? AND value='like'
+                  WHERE l.uid=? AND l.deleted_at IS NULL AND s.catalog_active=TRUE
+                  UNION ALL
+                  SELECT p.song_id,p.update_time FROM qt_rec_preference p
+                  JOIN qt_rec_song s ON s.id=p.song_id
+                  WHERE p.uid=? AND p.value='like' AND s.catalog_active=TRUE
                 ) f
                 WHERE NOT EXISTS (SELECT 1 FROM qt_rec_preference p
                                   WHERE p.uid=? AND p.song_id=f.song_id AND p.value='block')
@@ -237,11 +257,145 @@ public class RecommendationService {
         return artists;
     }
 
-    private static final String EXPLORABLE = """
-            AND qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
-            AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
-                            WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
-            AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id)
+    private static final String DISCOVERABLE_SQL = """
+            SELECT s.id FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.id IN (:ids)
+              AND qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+              AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                              WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id)
+            """;
+
+    private static final String LANE_SAVED_SQL = """
+            SELECT s.* FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.title IS NOT NULL AND s.platform IN (:platforms)
+              AND s.tags_json::jsonb<>'["non-music"]'::jsonb AND s.id NOT IN (:excluded)
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
+              AND (CAST(:explore AS boolean)=FALSE OR (
+                qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                                WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h2 WHERE h2.uid=:uid AND h2.song_id=s.id)))
+              AND s.id IN (:saved)
+            ORDER BY s.play_count DESC,s.id LIMIT 200
+            """;
+
+    private static final String LANE_ARTIST_SQL = """
+            SELECT s.* FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.title IS NOT NULL AND s.platform IN (:platforms)
+              AND s.tags_json::jsonb<>'["non-music"]'::jsonb AND s.id NOT IN (:excluded)
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
+              AND (CAST(:explore AS boolean)=FALSE OR (
+                qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                                WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h2 WHERE h2.uid=:uid AND h2.song_id=s.id)))
+              AND qt_rec_artist_keys(s.artists_json) @> CAST(:artist AS jsonb)
+            ORDER BY s.play_count DESC,s.id LIMIT 30
+            """;
+
+    private static final String LANE_POPULAR_SQL = """
+            SELECT s.* FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.title IS NOT NULL AND s.platform IN (:platforms)
+              AND s.tags_json::jsonb<>'["non-music"]'::jsonb AND s.id NOT IN (:excluded)
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
+              AND (CAST(:explore AS boolean)=FALSE OR (
+                qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                                WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h2 WHERE h2.uid=:uid AND h2.song_id=s.id)))
+            ORDER BY s.play_count DESC,s.id LIMIT 160
+            """;
+
+    private static final String LANE_NEWEST_SQL = """
+            SELECT s.* FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.title IS NOT NULL AND s.platform IN (:platforms)
+              AND s.tags_json::jsonb<>'["non-music"]'::jsonb AND s.id NOT IN (:excluded)
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
+              AND (CAST(:explore AS boolean)=FALSE OR (
+                qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                                WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h2 WHERE h2.uid=:uid AND h2.song_id=s.id)))
+            ORDER BY s.id DESC LIMIT 80
+            """;
+
+    private static final String LANE_TAG_SQL = """
+            SELECT s.* FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.title IS NOT NULL AND s.platform IN (:platforms)
+              AND s.tags_json::jsonb<>'["non-music"]'::jsonb AND s.id NOT IN (:excluded)
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
+              AND (CAST(:explore AS boolean)=FALSE OR (
+                qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                                WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h2 WHERE h2.uid=:uid AND h2.song_id=s.id)))
+              AND s.tags_json::jsonb @> CAST(:tag AS jsonb)
+            ORDER BY s.play_count DESC,s.id LIMIT 80
+            """;
+
+    private static final String LANE_ENERGY_SQL = """
+            SELECT s.* FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.title IS NOT NULL AND s.platform IN (:platforms)
+              AND s.tags_json::jsonb<>'["non-music"]'::jsonb AND s.id NOT IN (:excluded)
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
+              AND (CAST(:explore AS boolean)=FALSE OR (
+                qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                                WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h2 WHERE h2.uid=:uid AND h2.song_id=s.id)))
+              AND s.energy=:energy
+            ORDER BY s.play_count DESC,s.id LIMIT 60
+            """;
+
+    private static final String LANE_PIVOT_GE_SQL = """
+            SELECT s.* FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.title IS NOT NULL AND s.platform IN (:platforms)
+              AND s.tags_json::jsonb<>'["non-music"]'::jsonb AND s.id NOT IN (:excluded)
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
+              AND (CAST(:explore AS boolean)=FALSE OR (
+                qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                                WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h2 WHERE h2.uid=:uid AND h2.song_id=s.id)))
+              AND s.id>=:pivot
+            ORDER BY s.id LIMIT 80
+            """;
+
+    private static final String LANE_PIVOT_LT_SQL = """
+            SELECT s.* FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.title IS NOT NULL AND s.platform IN (:platforms)
+              AND s.tags_json::jsonb<>'["non-music"]'::jsonb AND s.id NOT IN (:excluded)
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
+              AND (CAST(:explore AS boolean)=FALSE OR (
+                qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                                WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h2 WHERE h2.uid=:uid AND h2.song_id=s.id)))
+              AND s.id<:pivot
+            ORDER BY s.id LIMIT 80
+            """;
+
+    private static final String LANE_IDS_SQL = """
+            SELECT s.* FROM qt_rec_song s
+            WHERE s.catalog_active=TRUE AND s.title IS NOT NULL AND s.platform IN (:platforms)
+              AND s.tags_json::jsonb<>'["non-music"]'::jsonb AND s.id NOT IN (:excluded)
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
+              AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
+              AND (CAST(:explore AS boolean)=FALSE OR (
+                qt_rec_artist_keys(s.artists_json)<>'[]'::jsonb
+                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(qt_rec_artist_keys(s.artists_json)) a(value)
+                                WHERE jsonb_exists(CAST(:knownArtists AS jsonb),a.value))
+                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h2 WHERE h2.uid=:uid AND h2.song_id=s.id)))
+              AND s.id IN (:ids)
             """;
 
     private Set<Long> discoverableSnapshot(long uid, List<Recommended> items) {
@@ -251,8 +405,18 @@ public class RecommendationService {
                 .addValue(
                         "ids",
                         items.stream().map(s -> Long.parseLong(s.songId())).toList());
+        return new HashSet<>(
+                new NamedParameterJdbcTemplate(store.getJdbc()).queryForList(DISCOVERABLE_SQL, args, Long.class));
+    }
+
+    private Set<Long> activeSongIds(List<Recommended> items) {
+        if (items.isEmpty()) return Set.of();
+        List<Long> ids =
+                items.stream().map(item -> Long.parseLong(item.songId())).toList();
+        var args = new MapSqlParameterSource("ids", ids);
         return new HashSet<>(new NamedParameterJdbcTemplate(store.getJdbc())
-                .queryForList("SELECT s.id FROM qt_rec_song s WHERE s.id IN (:ids) " + EXPLORABLE, args, Long.class));
+                .queryForList(
+                        "SELECT id FROM qt_rec_song WHERE catalog_active=TRUE AND id IN (:ids)", args, Long.class));
     }
 
     private List<Interest> profile(long uid, RuleState rules, List<Long> favorites) {
@@ -304,16 +468,38 @@ public class RecommendationService {
     }
 
     public UserAnalysis userAnalysis(long uid) {
+        return userAnalysis(uid, 1, 100);
+    }
+
+    public UserAnalysis userAnalysis(long uid, int pageNum, int pageSize) {
+        RecommendContract.require(uid > 0, "valid user required");
+        RecommendContract.require(pageNum >= 1, "pageNum must be positive");
+        RecommendContract.require(pageSize >= 1 && pageSize <= 100, "pageSize must be 1..100");
         List<Interest> history = profile(uid, store.rules(), favorites(uid));
-        return new UserAnalysis(
-                Long.toString(uid),
-                history.size(),
-                interests(history),
-                history.stream()
-                        .sorted(Comparator.comparingLong(Interest::lastPlayedAt).reversed())
-                        .limit(100)
-                        .map(h -> new History(view(h.song()), h.plays(), h.listenedMs(), h.lastPlayedAt()))
-                        .toList());
+        long total =
+                store.getJdbc().queryForObject("SELECT count(*) FROM qt_rec_user_song WHERE uid=?", Long.class, uid);
+        List<History> page = store.getJdbc()
+                .query(
+                        """
+                        SELECT s.*,h.play_count AS history_play_count,h.listened_ms AS history_listened_ms,
+                               h.completed_count AS history_completed_count,h.last_played_at AS history_last_played_at
+                        FROM qt_rec_user_song h JOIN qt_rec_song s ON s.id=h.song_id
+                        WHERE h.uid=? ORDER BY h.last_played_at DESC,h.song_id LIMIT ? OFFSET ?
+                        """,
+                        (rs, rowNum) -> {
+                            QtRecSong song = BeanPropertyRowMapper.newInstance(QtRecSong.class)
+                                    .mapRow(rs, rowNum);
+                            return new History(
+                                    view(song),
+                                    rs.getLong("history_play_count"),
+                                    rs.getLong("history_listened_ms"),
+                                    rs.getLong("history_completed_count"),
+                                    rs.getLong("history_last_played_at"));
+                        },
+                        uid,
+                        pageSize,
+                        (long) (pageNum - 1) * pageSize);
+        return new UserAnalysis(Long.toString(uid), history.size(), interests(history), page, pageNum, pageSize, total);
     }
 
     private Recommendation rank(long uid, String mode, Selection request, RuleState rules, String seed, long expires) {
@@ -323,6 +509,7 @@ public class RecommendationService {
         Map<String, Long> artistPlays = artistHistory(uid);
         boolean familiar = "familiar".equals(request.taste());
         boolean explore = "explore".equals(request.taste());
+        boolean preview = "preview".equals(mode);
         boolean coldStart = familiar ? artistPlays.values().stream().noneMatch(p -> p > 0) : history.isEmpty();
         if (request.platforms().isEmpty()) return result(mode, request.taste(), rules, coldStart, List.of(), expires);
         List<Interest> anchors = history.stream()
@@ -349,18 +536,13 @@ public class RecommendationService {
                 .addValue("uid", uid)
                 .addValue("cutoff", now - 86400000)
                 .addValue("excluded", excluded.isEmpty() ? List.of(0L) : excluded)
-                .addValue("knownArtists", RecommendContract.json(artistPlays));
+                .addValue("knownArtists", RecommendContract.json(artistPlays))
+                .addValue("explore", explore);
         // Eligibility is applied BEFORE every lane's LIMIT, so a crowded familiar catalog cannot hide discoveries.
-        String base = """
-                SELECT s.* FROM qt_rec_song s WHERE s.title IS NOT NULL AND s.platform IN (:platforms)
-                AND s.id NOT IN (:excluded)
-                AND NOT EXISTS (SELECT 1 FROM qt_rec_preference p WHERE p.uid=:uid AND p.song_id=s.id AND p.value='block')
-                AND NOT EXISTS (SELECT 1 FROM qt_rec_user_song h WHERE h.uid=:uid AND h.song_id=s.id AND h.last_played_at>:cutoff)
-                """ + (explore ? EXPLORABLE : "");
         ConsumerRows retrieval = new ConsumerRows(named, args, candidates);
         if ("heart".equals(request.taste()) && !saved.isEmpty()) {
             args.addValue("saved", saved.stream().limit(200).toList());
-            retrieval.add(base + " AND s.id IN (:saved) ORDER BY s.play_count DESC,s.id LIMIT 200");
+            retrieval.add(LANE_SAVED_SQL);
         }
         if (familiar) {
             for (String artist : artistPlays.entrySet().stream()
@@ -369,16 +551,14 @@ public class RecommendationService {
                     .map(Map.Entry::getKey)
                     .toList()) {
                 args.addValue("artist", RecommendContract.json(List.of(artist)));
-                retrieval.add(base + " AND qt_rec_artist_keys(s.artists_json) @> CAST(:artist AS jsonb) "
-                        + "ORDER BY s.play_count DESC,s.id LIMIT 30");
+                retrieval.add(LANE_ARTIST_SQL);
             }
         }
-        retrieval.add(base + " ORDER BY s.play_count DESC,s.id LIMIT 160");
-        retrieval.add(base + " ORDER BY s.id DESC LIMIT 80");
+        retrieval.add(LANE_POPULAR_SQL);
+        retrieval.add(LANE_NEWEST_SQL);
         for (String tag : tags.keySet().stream().limit(6).toList()) {
             args.addValue("tag", RecommendContract.json(List.of(tag)));
-            retrieval.add(
-                    base + " AND s.tags_json::jsonb @> CAST(:tag AS jsonb) ORDER BY s.play_count DESC,s.id LIMIT 80");
+            retrieval.add(LANE_TAG_SQL);
         }
         for (String energy : anchors.stream()
                 .map(h -> h.song().getEnergy())
@@ -387,19 +567,24 @@ public class RecommendationService {
                 .limit(2)
                 .toList()) {
             args.addValue("energy", energy);
-            retrieval.add(base + " AND s.energy=:energy ORDER BY s.play_count DESC,s.id LIMIT 60");
+            retrieval.add(LANE_ENERGY_SQL);
         }
-        Long max = store.getJdbc().queryForObject("SELECT max(id) FROM qt_rec_song", Long.class);
+        Long max =
+                store.getJdbc().queryForObject("SELECT max(id) FROM qt_rec_song WHERE catalog_active=TRUE", Long.class);
         if (max != null && max > 0) {
-            Long min = store.getJdbc().queryForObject("SELECT min(id) FROM qt_rec_song", Long.class);
-            args.addValue("pivot", min + Math.floorMod(seed.hashCode(), max - min + 1));
-            retrieval.add(base + " AND s.id>=:pivot ORDER BY s.id LIMIT 80");
-            retrieval.add(base + " AND s.id<:pivot ORDER BY s.id LIMIT 80");
+            Long min = store.getJdbc()
+                    .queryForObject("SELECT min(id) FROM qt_rec_song WHERE catalog_active=TRUE", Long.class);
+            long span = max - min + 1;
+            long pivotOffset =
+                    Long.parseUnsignedLong(RecommendContract.hash(seed).substring(0, 8), 16) % span;
+            args.addValue("pivot", min + pivotOffset);
+            retrieval.add(LANE_PIVOT_GE_SQL);
+            retrieval.add(LANE_PIVOT_LT_SQL);
         }
         Map<Long, Integer> coListen = coListening(uid, anchors);
         if (!coListen.isEmpty()) {
             args.addValue("ids", coListen.keySet());
-            retrieval.add(base + " AND s.id IN (:ids)");
+            retrieval.add(LANE_IDS_SQL);
         }
         Set<Long> heard = new HashSet<>();
         if (!candidates.isEmpty()) {
@@ -430,21 +615,33 @@ public class RecommendationService {
                     / Math.max(1, maxArtist);
             double collaborative = Math.min(1, coListen.getOrDefault(song.getId(), 0) / 5d);
             double popularity = Math.min(1, Math.log1p(song.getPlayCount()) / 12);
-            double jitter = Math.floorMod((seed + ":" + song.getId()).hashCode(), 10000) / 10000d;
+            // Use a cryptographic digest instead of String.hashCode: the seed is a prefix, and
+            // hashCode would only shift every song by a constant, leaving the order unchanged.
+            double jitter = Math.floorMod(
+                            Integer.parseUnsignedInt(
+                                    RecommendContract.hash(seed + ":" + song.getId())
+                                            .substring(0, 8),
+                                    16),
+                            10000)
+                    / 10000d;
             double score;
             String reason;
             if (familiar) {
-                score = .55 * artist + .3 * affinity + .07 * collaborative + .05 * popularity + .03 * jitter;
+                score = .55 * artist
+                        + .3 * affinity
+                        + .07 * collaborative
+                        + .05 * popularity
+                        + (preview ? .18 : .03) * jitter;
                 reason = artist > 0 ? "familiar_artist" : affinity > .25 ? "taste" : "popular";
             } else if (explore) {
-                score = .5 * affinity + .15 * collaborative + .1 * popularity + .25 * jitter;
+                score = .5 * affinity + .15 * collaborative + .1 * popularity + (preview ? .3 : .25) * jitter;
                 reason = "explore";
             } else {
                 score = .45 * affinity
                         + (favoriteIds.contains(song.getId()) ? .35 : 0)
                         + .1 * collaborative
                         + .06 * popularity
-                        + .04 * jitter;
+                        + (preview ? .18 : .04) * jitter;
                 reason = favoriteIds.contains(song.getId())
                         ? "favorite"
                         : affinity > .25 ? "taste" : collaborative > 0 ? "co_listen" : "popular";
@@ -472,6 +669,7 @@ public class RecommendationService {
                     v.title(),
                     v.artists(),
                     v.album(),
+                    v.picUrl(),
                     v.durationMs(),
                     v.recordingVersion(),
                     v.isrc(),
@@ -508,7 +706,7 @@ public class RecommendationService {
         for (Interest seed : anchors.stream().limit(10).toList()) {
             store.getJdbc()
                     .queryForList(
-                            "SELECT uid FROM qt_rec_user_song WHERE song_id=? AND uid<>? ORDER BY play_count DESC,uid LIMIT 20",
+                            "SELECT uid FROM qt_rec_user_song WHERE song_id=? AND uid>0 AND uid<>? ORDER BY play_count DESC,uid LIMIT 20",
                             Long.class,
                             seed.song().getId(),
                             uid)
@@ -605,6 +803,7 @@ public class RecommendationService {
                 s.getTitle(),
                 artists(s),
                 s.getAlbum(),
+                s.getPicUrl(),
                 s.getDurationMs(),
                 s.getRecordingVersion(),
                 s.getIsrc(),

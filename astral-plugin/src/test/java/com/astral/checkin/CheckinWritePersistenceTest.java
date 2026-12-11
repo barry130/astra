@@ -95,7 +95,7 @@ class CheckinWritePersistenceTest {
         String url = "jdbc:postgresql://127.0.0.1:" + System.getProperty("audit.postgres.port") + "/postgres";
         admin = new JdbcTemplate(new DriverManagerDataSource(url, "astral_audit", ""));
         schema = "checkin_write_" + UUID.randomUUID().toString().replace("-", "");
-        admin.execute("CREATE SCHEMA " + SqlIdentifiers.requireSafe(schema));
+        admin.execute(String.format("CREATE SCHEMA %s", SqlIdentifiers.requireSafe(schema)));
         try {
             var source = new DriverManagerDataSource(url + "?currentSchema=" + schema, "astral_audit", "");
             jdbc = new JdbcTemplate(source);
@@ -212,7 +212,7 @@ class CheckinWritePersistenceTest {
                     definitions,
                     session.getMapper(JobOutboxMapper.class));
         } catch (RuntimeException | Error failure) {
-            admin.execute("DROP SCHEMA " + SqlIdentifiers.requireSafe(schema) + " CASCADE");
+            admin.execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(schema)));
             schema = null;
             throw failure;
         }
@@ -220,7 +220,7 @@ class CheckinWritePersistenceTest {
 
     @AfterEach
     void clean() {
-        if (schema != null) admin.execute("DROP SCHEMA " + SqlIdentifiers.requireSafe(schema) + " CASCADE");
+        if (schema != null) admin.execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(schema)));
     }
 
     @Test

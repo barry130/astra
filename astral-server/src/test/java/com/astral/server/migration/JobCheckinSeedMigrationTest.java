@@ -68,7 +68,7 @@ class JobCheckinSeedMigrationTest {
                             "SELECT d.dict_value FROM sys_dict_data d JOIN sys_dict_type t ON t.id=d.dict_type_id WHERE t.dict_code='checkin_proxy_strategy'",
                             String.class)));
             assertEquals(
-                    Set.of("SYSTEM_RETENTION"),
+                    Set.of("SYSTEM_RETENTION", "QT_RECOMMEND_EMPTY_TAG_CLEANUP"),
                     Set.copyOf(f.jdbc.queryForList(
                             "SELECT d.dict_value FROM sys_dict_data d JOIN sys_dict_type t ON t.id=d.dict_type_id WHERE t.dict_code='job_handler_type'",
                             String.class)));
@@ -199,14 +199,17 @@ class JobCheckinSeedMigrationTest {
             migration.createStatement().execute(f.sql);
             writer.createStatement().execute("SET lock_timeout='150ms'");
             for (String table : TABLES) {
+                String safeTable = SqlIdentifiers.requireSafe(table);
                 SQLException targetLock = assertThrows(
                         SQLException.class,
-                        () -> writer.createStatement().execute("LOCK TABLE " + table + " IN ROW EXCLUSIVE MODE"));
+                        () -> writer.createStatement()
+                                .execute(String.format("LOCK TABLE %s IN ROW EXCLUSIVE MODE", safeTable)));
                 // LOCK TABLE needs an explicit transaction, so use an UPDATE for the actual writer below.
                 assertEquals("25P01", targetLock.getSQLState());
                 SQLException blocked = assertThrows(
                         SQLException.class,
-                        () -> writer.createStatement().execute("UPDATE " + table + " SET id=id WHERE false"));
+                        () -> writer.createStatement()
+                                .execute(String.format("UPDATE %s SET id=id WHERE false", safeTable)));
                 assertEquals("55P03", blocked.getSQLState());
             }
             SQLException segmentBlocked = assertThrows(

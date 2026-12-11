@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -51,6 +51,7 @@ import SourceReleasesTab from './SourceReleasesTab';
 import { PageHeader } from '@/components/page-header';
 import { StatCard } from '@/components/stat-card';
 import { AdminLoadingNotice } from '@/components/admin/AdminLoadNotice';
+import { overviewTabFirst } from '@/lib/tab-order';
 
 const RecommendationPanel = dynamic(
   () => import('@/components/qt-recommendation/recommendation-panel'),
@@ -88,6 +89,9 @@ function QtAdminContent() {
   const searchParams = useSearchParams();
   const [overview, setOverview] = useState<QtOverview | null>(null);
   const [loading, setLoading] = useState(false);
+  const loadedTabsRef = useRef<Set<string>>(new Set());
+  const dictLoadedRef = useRef(false);
+  const overviewStaleRef = useRef(false);
 
   // 版本更新
   const [updates, setUpdates] = useState<QtUpdate[]>([]);
@@ -121,6 +125,7 @@ function QtAdminContent() {
   const availableTabs = [
     ...(canEdit ? ['updates', 'source-releases', 'github-accels'] : []),
     ...(canRecommend ? ['recommendations'] : []),
+    ...(canEdit ? ['overview'] : []),
   ];
   const requestedTab = searchParams.get('tab');
   const qtTab = availableTabs.find((key) => key === requestedTab) ?? availableTabs[0];
@@ -165,14 +170,16 @@ function QtAdminContent() {
     [updatePublishOpts],
   );
 
-  const loadOverview = () => {
+  const loadOverview = useCallback(() => {
+    setLoading(true);
     return qtAdminApi
       .overview()
       .then((res) => {
         if (res.code === 200) setOverview(res.data);
       })
-      .catch(() => {});
-  };
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
 
   const loadUpdates = useCallback(
     (page = updatePage) => {
@@ -207,27 +214,62 @@ function QtAdminContent() {
   );
 
   const refresh = () => {
-    setLoading(true);
-    Promise.all([loadOverview(), loadUpdates(), loadAccels()]).finally(() => setLoading(false));
+    if (qtTab === 'overview') {
+      overviewStaleRef.current = false;
+      void loadOverview();
+      return;
+    }
+    if (qtTab === 'updates') {
+      setLoading(true);
+      void loadUpdates().finally(() => setLoading(false));
+      return;
+    }
+    if (qtTab === 'github-accels') {
+      setLoading(true);
+      void loadAccels().finally(() => setLoading(false));
+    }
   };
 
   useEffect(() => {
-    if (!canEdit) return;
-    loadOverview();
-    loadUpdates(1);
-    loadAccels(1);
-    fetchDictOptions([
-      'qt_update_platform',
-      'qt_update_type',
-      'qt_update_channel',
-      'qt_update_publish',
-      'qt_update_arch',
-    ])
-      .then(setDict)
-      .catch(() => {});
-    // 获得轻听管理权限后加载；分页回调不作为依赖，避免翻页时重置列表。
+    if (!canEdit || !qtTab) return;
+    if (qtTab === 'updates') {
+      if (!dictLoadedRef.current) {
+        dictLoadedRef.current = true;
+        fetchDictOptions([
+          'qt_update_platform',
+          'qt_update_type',
+          'qt_update_channel',
+          'qt_update_publish',
+          'qt_update_arch',
+        ])
+          .then(setDict)
+          .catch(() => {
+            dictLoadedRef.current = false;
+          });
+      }
+      if (!loadedTabsRef.current.has('updates')) {
+        loadedTabsRef.current.add('updates');
+        void loadUpdates(1);
+      }
+      return;
+    }
+    if (qtTab === 'github-accels') {
+      if (!loadedTabsRef.current.has('github-accels')) {
+        loadedTabsRef.current.add('github-accels');
+        void loadAccels(1);
+      }
+      return;
+    }
+    if (qtTab === 'overview') {
+      if (!loadedTabsRef.current.has('overview') || overviewStaleRef.current) {
+        loadedTabsRef.current.add('overview');
+        overviewStaleRef.current = false;
+        void loadOverview();
+      }
+    }
+    // 仅在切入对应页签时按需拉取；分页回调不作为依赖，避免翻页时重置列表。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canEdit]);
+  }, [canEdit, qtTab]);
 
   // ==================== 版本更新 ====================
   /**
@@ -294,6 +336,7 @@ function QtAdminContent() {
       if (res.code !== 200) throw new Error(res.msg || '操作失败');
       message.success(editing ? '版本信息已更新' : '版本信息已创建');
       setUpdateModal(false);
+      overviewStaleRef.current = true;
       loadUpdates();
     } catch (error: unknown) {
       // validateFields 失败时抛出的是 { values, errorFields } 普通对象，没有 message 字段
@@ -530,6 +573,7 @@ function QtAdminContent() {
               onConfirm={async () => {
                 await qtAdminApi.deleteUpdate(record.id!);
                 message.success('已删除');
+                overviewStaleRef.current = true;
                 loadUpdates();
               }}
             >
@@ -559,42 +603,13 @@ function QtAdminContent() {
         title="轻听 API 管理"
         description="管理轻听的版本更新、音源包、下载加速与曲风推荐。"
         actions={
-          qtTab !== 'recommendations' && (
+          (qtTab === 'updates' || qtTab === 'github-accels' || qtTab === 'overview') && (
             <Button icon={<ReloadOutlined spin={loading} />} onClick={refresh}>
               刷新
             </Button>
           )
         }
       />
-
-      {canEdit && qtTab !== 'recommendations' && (
-        <Row gutter={[16, 16]} className="shrink-0" style={{ marginBottom: 4 }}>
-          <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
-            <StatCard
-              size="compact"
-              label="用户数"
-              value={overview?.userCount ?? '-'}
-              icon={<UserOutlined />}
-            />
-          </Col>
-          <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
-            <StatCard
-              size="compact"
-              label="签到记录"
-              value={overview?.dakaCount ?? '-'}
-              icon={<CalendarOutlined />}
-            />
-          </Col>
-          <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
-            <StatCard
-              size="compact"
-              label="版本更新"
-              value={overview?.updateCount ?? '-'}
-              icon={<CloudDownloadOutlined />}
-            />
-          </Col>
-        </Row>
-      )}
 
       <Tabs
         fillHeight
@@ -631,79 +646,115 @@ function QtAdminContent() {
             </Space>
           ) : null
         }
-        items={[
-          {
-            key: 'updates',
-            label: '版本更新',
-            children: (
-              <Card
-                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
-                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-              >
-                <ResizableTable
-                  rowKey="id"
-                  columns={updateColumns}
-                  dataSource={updates}
-                  loading={updatesLoading}
-                  scroll={{ x: 'max-content' }}
-                  pagination={{
-                    current: updatePage,
-                    total: updateTotal,
-                    pageSize: 10,
-                    onChange: (p) => {
-                      setUpdatePage(p);
-                      loadUpdates(p);
-                    },
-                  }}
-                />
-              </Card>
-            ),
-          },
-          {
-            key: 'source-releases',
-            label: '音源包',
-            children: (
-              <Card
-                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
-                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-              >
-                <SourceReleasesTab />
-              </Card>
-            ),
-          },
-          {
-            key: 'github-accels',
-            label: 'GitHub 加速节点',
-            children: (
-              <Card
-                className="md:flex md:min-h-0 md:flex-1 md:flex-col"
-                bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-              >
-                <ResizableTable
-                  rowKey="id"
-                  columns={accelColumns}
-                  dataSource={accels}
-                  loading={accelsLoading}
-                  scroll={{ x: 'max-content' }}
-                  pagination={{
-                    current: accelPage,
-                    total: accelTotal,
-                    pageSize: 20,
-                    onChange: (p) => {
-                      setAccelPage(p);
-                      loadAccels(p);
-                    },
-                  }}
-                />
-              </Card>
-            ),
-          },
-          {
-            key: 'recommendations',
-            label: '曲风与推荐',
-            children: <RecommendationPanel />,
-          },
-        ].filter((item) => availableTabs.includes(item.key))}
+        items={overviewTabFirst(
+          [
+            {
+              key: 'updates',
+              label: '版本更新',
+              children: (
+                <Card
+                  className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                  bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                >
+                  <ResizableTable
+                    rowKey="id"
+                    columns={updateColumns}
+                    dataSource={updates}
+                    loading={updatesLoading}
+                    scroll={{ x: 'max-content' }}
+                    pagination={{
+                      current: updatePage,
+                      total: updateTotal,
+                      pageSize: 10,
+                      onChange: (p) => {
+                        setUpdatePage(p);
+                        loadUpdates(p);
+                      },
+                    }}
+                  />
+                </Card>
+              ),
+            },
+            {
+              key: 'source-releases',
+              label: '音源包',
+              children: (
+                <Card
+                  className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                  bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                >
+                  <SourceReleasesTab />
+                </Card>
+              ),
+            },
+            {
+              key: 'github-accels',
+              label: 'GitHub 加速节点',
+              children: (
+                <Card
+                  className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                  bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+                >
+                  <ResizableTable
+                    rowKey="id"
+                    columns={accelColumns}
+                    dataSource={accels}
+                    loading={accelsLoading}
+                    scroll={{ x: 'max-content' }}
+                    pagination={{
+                      current: accelPage,
+                      total: accelTotal,
+                      pageSize: 20,
+                      onChange: (p) => {
+                        setAccelPage(p);
+                        loadAccels(p);
+                      },
+                    }}
+                  />
+                </Card>
+              ),
+            },
+            {
+              key: 'recommendations',
+              label: '曲风与推荐',
+              children: <RecommendationPanel />,
+            },
+            {
+              key: 'overview',
+              label: '概览',
+              children: (
+                <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
+                  <Row gutter={[16, 16]}>
+                    <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
+                      <StatCard
+                        size="compact"
+                        label="用户数"
+                        value={overview?.userCount ?? '-'}
+                        icon={<UserOutlined />}
+                      />
+                    </Col>
+                    <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
+                      <StatCard
+                        size="compact"
+                        label="签到记录"
+                        value={overview?.dakaCount ?? '-'}
+                        icon={<CalendarOutlined />}
+                      />
+                    </Col>
+                    <Col xs={{ span: 24 }} sm={{ span: 12 }} md={{ span: 8 }}>
+                      <StatCard
+                        size="compact"
+                        label="版本更新"
+                        value={overview?.updateCount ?? '-'}
+                        icon={<CloudDownloadOutlined />}
+                      />
+                    </Col>
+                  </Row>
+                </div>
+              ),
+            },
+          ].filter((item) => availableTabs.includes(item.key)),
+        )}
       />
 
       {/* 版本更新弹窗 */}

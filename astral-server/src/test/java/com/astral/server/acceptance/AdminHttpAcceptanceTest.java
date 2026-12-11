@@ -555,10 +555,7 @@ class AdminHttpAcceptanceTest {
                 200,
                 300,
                 "JOB_SETTINGS_MANAGED");
-        Long id = database.queryForObject(
-                "SELECT id FROM " + SqlIdentifiers.requireSafe(schema)
-                        + ".sys_config WHERE config_key='job.settings.v1'",
-                Long.class);
+        Long id = database.queryForObject("SELECT id FROM sys_config WHERE config_key='job.settings.v1'", Long.class);
         assertError(
                 request(
                         "PUT",
@@ -572,9 +569,7 @@ class AdminHttpAcceptanceTest {
         assertEquals(
                 1,
                 database.queryForObject(
-                        "SELECT count(*) FROM " + SqlIdentifiers.requireSafe(schema)
-                                + ".job_audit_event WHERE action='SETTINGS_SAVED'",
-                        Integer.class));
+                        "SELECT count(*) FROM job_audit_event WHERE action='SETTINGS_SAVED'", Integer.class));
     }
 
     @Test
@@ -757,18 +752,15 @@ class AdminHttpAcceptanceTest {
         assertEquals(
                 1,
                 database.queryForObject(
-                        "SELECT COUNT(*) FROM " + SqlIdentifiers.requireSafe(schema)
-                                + ".job_definition WHERE id=? AND owner_namespace='checkin' AND status='DRAFT' "
-                                + "AND job_code=? AND params_json::jsonb ->> 'accountId'=?",
-                        Integer.class,
-                        definitionId,
-                        "account:" + accountId,
-                        Long.toString(accountId)));
+                        """
+                        SELECT COUNT(*) FROM job_definition
+                        WHERE id=? AND owner_namespace='checkin' AND status='DRAFT'
+                          AND job_code=? AND params_json::jsonb ->> 'accountId'=?
+                        """, Integer.class, definitionId, "account:" + accountId, Long.toString(accountId)));
         assertEquals(
                 1,
                 database.queryForObject(
-                        "SELECT max_concurrent FROM " + SqlIdentifiers.requireSafe(schema)
-                                + ".job_resource WHERE resource_key=?",
+                        "SELECT max_concurrent FROM job_resource WHERE resource_key=?",
                         Integer.class,
                         "checkin:account:" + accountId));
         Map<String, Object> update = Map.of(
@@ -823,24 +815,15 @@ class AdminHttpAcceptanceTest {
         assertFalse(archived.body().path("data").path("enabled").asBoolean());
         assertEquals(
                 "ARCHIVED",
-                database.queryForObject(
-                        "SELECT status FROM " + SqlIdentifiers.requireSafe(schema) + ".job_definition WHERE id=?",
-                        String.class,
-                        definitionId));
-        assertEquals(
-                1,
-                database.queryForObject(
-                        "SELECT COUNT(*) FROM " + SqlIdentifiers.requireSafe(schema)
-                                + ".job_audit_event WHERE namespace='checkin' AND target_type='ACCOUNT' AND target_ref=? AND action='UPDATE'",
-                        Integer.class,
-                        Long.toString(accountId)));
-        assertEquals(
-                1,
-                database.queryForObject(
-                        "SELECT COUNT(*) FROM " + SqlIdentifiers.requireSafe(schema)
-                                + ".job_audit_event WHERE namespace='checkin' AND target_type='ACCOUNT' AND target_ref=? AND action='ARCHIVE'",
-                        Integer.class,
-                        Long.toString(accountId)));
+                database.queryForObject("SELECT status FROM job_definition WHERE id=?", String.class, definitionId));
+        assertEquals(1, database.queryForObject("""
+                        SELECT COUNT(*) FROM job_audit_event
+                        WHERE namespace='checkin' AND target_type='ACCOUNT' AND target_ref=? AND action='UPDATE'
+                        """, Integer.class, Long.toString(accountId)));
+        assertEquals(1, database.queryForObject("""
+                        SELECT COUNT(*) FROM job_audit_event
+                        WHERE namespace='checkin' AND target_type='ACCOUNT' AND target_ref=? AND action='ARCHIVE'
+                        """, Integer.class, Long.toString(accountId)));
     }
 
     @Test
@@ -898,7 +881,6 @@ class AdminHttpAcceptanceTest {
         assertReply(created, 200, 200);
         long accountId = created.body().path("data").path("id").asLong();
         long definitionId = created.body().path("data").path("jobDefinitionId").asLong();
-        String tables = SqlIdentifiers.requireSafe(schema) + ".";
         long sourceId = 900101L;
         java.time.Instant businessEnd = java.time.Instant.now().plusSeconds(1800);
         Map<String, Object> policy = com.astral.job.config.JobPolicyRules.defaults();
@@ -914,14 +896,18 @@ class AdminHttpAcceptanceTest {
         frozen.put("workflowHash", "frozen-historical-workflow");
         String snapshot = json.writeValueAsString(frozen);
         // A retained terminal execution is the fixture; the dispatcher stays disabled throughout this HTTP test.
-        database.update("UPDATE " + tables + "job_definition SET status='ACTIVE' WHERE id=?", definitionId);
+        database.update("UPDATE job_definition SET status='ACTIVE' WHERE id=?", definitionId);
         database.update(
-                "INSERT INTO " + tables + "job_execution(id,definition_id,execution_key,dedup_kind,source,"
-                        + "scheduled_for,available_at,deadline_at,state,definition_version,snapshot_json,business_date,"
-                        + "retention_snapshot_json,create_time,update_time,finished_at) VALUES(?,?,?,'MANUAL','MANUAL',"
-                        + "CURRENT_TIMESTAMP AT TIME ZONE 'UTC',CURRENT_TIMESTAMP AT TIME ZONE 'UTC',?,'CANCELLED',1,?,"
-                        + "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date,?,CURRENT_TIMESTAMP AT TIME ZONE 'UTC',"
-                        + "CURRENT_TIMESTAMP AT TIME ZONE 'UTC',CURRENT_TIMESTAMP AT TIME ZONE 'UTC')",
+                """
+                INSERT INTO job_execution(
+                  id,definition_id,execution_key,dedup_kind,source,scheduled_for,available_at,deadline_at,
+                  state,definition_version,snapshot_json,business_date,retention_snapshot_json,
+                  create_time,update_time,finished_at)
+                VALUES(?,?,?,'MANUAL','MANUAL',
+                  CURRENT_TIMESTAMP AT TIME ZONE 'UTC',CURRENT_TIMESTAMP AT TIME ZONE 'UTC',?,'CANCELLED',1,?,
+                  (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date,?,CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                  CURRENT_TIMESTAMP AT TIME ZONE 'UTC',CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+                """,
                 sourceId,
                 definitionId,
                 "MANUAL:" + definitionId + ":http-original:" + UUID.randomUUID(),
@@ -961,8 +947,7 @@ class AdminHttpAcceptanceTest {
         assertTrue(childId != sourceId);
         assertEquals(
                 snapshot,
-                database.queryForObject(
-                        "SELECT snapshot_json FROM " + tables + "job_execution WHERE id=?", String.class, childId));
+                database.queryForObject("SELECT snapshot_json FROM job_execution WHERE id=?", String.class, childId));
         assertEquals(
                 Long.toString(sourceId),
                 readData("/api/v1/admin/job/executions/" + childId, admin)
@@ -977,8 +962,8 @@ class AdminHttpAcceptanceTest {
                 200,
                 300,
                 "JOB_REQUEST_ID_CONFLICT");
-        database.update("UPDATE " + tables + "job_execution SET version=version+1 WHERE id=?", sourceId);
-        database.update("UPDATE " + tables + "job_definition SET status='PAUSED' WHERE id=?", definitionId);
+        database.update("UPDATE job_execution SET version=version+1 WHERE id=?", sourceId);
+        database.update("UPDATE job_definition SET status='PAUSED' WHERE id=?", definitionId);
         var repeated = new java.util.LinkedHashMap<>(command);
         repeated.put("reason", "Different explanatory text must not create another execution");
         Reply replay = request("POST", path, repeated, admin.headers(true));
@@ -988,13 +973,11 @@ class AdminHttpAcceptanceTest {
         assertEquals(
                 1,
                 database.queryForObject(
-                        "SELECT COUNT(*) FROM " + tables + "job_execution WHERE retry_of_execution_id=?",
-                        Integer.class,
-                        sourceId));
+                        "SELECT COUNT(*) FROM job_execution WHERE retry_of_execution_id=?", Integer.class, sourceId));
         assertEquals(
                 1,
                 database.queryForObject(
-                        "SELECT COUNT(*) FROM " + tables + "job_audit_event WHERE action='RERUN' AND target_ref=?",
+                        "SELECT COUNT(*) FROM job_audit_event WHERE action='RERUN' AND target_ref=?",
                         Integer.class,
                         Long.toString(sourceId)));
     }
@@ -1051,11 +1034,10 @@ class AdminHttpAcceptanceTest {
                 300);
         assertEquals(
                 3,
-                database.queryForObject(
-                        "SELECT COUNT(*) FROM " + SqlIdentifiers.requireSafe(schema)
-                                + ".job_audit_event WHERE namespace='checkin' AND target_type='PROVIDER' AND target_ref=?",
-                        Integer.class,
-                        provider.path("id").asText()));
+                database.queryForObject("""
+                        SELECT COUNT(*) FROM job_audit_event
+                        WHERE namespace='checkin' AND target_type='PROVIDER' AND target_ref=?
+                        """, Integer.class, provider.path("id").asText()));
     }
 
     @Test

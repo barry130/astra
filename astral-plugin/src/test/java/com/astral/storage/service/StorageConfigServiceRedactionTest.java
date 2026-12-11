@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 class StorageConfigServiceRedactionTest {
 
     private static final String ENVELOPE_JSON =
-            "{\"schemaVersion\":1,\"profile\":{},\"credentials\":[{\"name\":\"apiKey\",\"value\":\"s3cr3t-value\"}]}";
+            "{\"schemaVersion\":1,\"profile\":{},\"credentials\":[{\"name\":\"apiKey\",\"value\":\"fixture-value\"}]}";
 
     private StorageConfigMapper configMapper;
 
@@ -78,7 +78,7 @@ class StorageConfigServiceRedactionTest {
         config.setConfigVersion(3L);
         config.setIsDefault(1);
         config.setProviderOptions("{\"endpoint\":\"https://acc.r2.cloudflarestorage.com\","
-                + "\"bucket\":\"b\",\"accessKeyId\":\"AK-1\",\"secretAccessKey\":\"sk-live-1\"}");
+                + "\"bucket\":\"b\",\"accessKeyId\":\"AK-1\",\"secretAccessKey\":\"fixture-value\"}");
         return config;
     }
 
@@ -151,17 +151,17 @@ class StorageConfigServiceRedactionTest {
         StorageConfigEntity config = r2();
         config.setProviderOptions("{\"endpoint\":\"https://acc.r2.cloudflarestorage.com\","
                 + "\"bucket\":\"b\",\"accessKeyId\":\"AK-1\",\"secretId\":\"SID-1\","
-                + "\"clientSecret\":\"unknown-secret\",\"apiToken\":\"unknown-token\","
-                + "\"secretAccessKey\":\"sk-live-1\"}");
+                + "\"clientSecret\":\"fixture-client\",\"apiToken\":\"fixture-token\","
+                + "\"secretAccessKey\":\"fixture-value\"}");
         when(configMapper.selectById(2002L)).thenReturn(config);
 
         StorageConfigEntity safe = service.getById(2002L);
 
         assertTrue(safe.getProviderOptions().contains("AK-1"));
         assertTrue(safe.getProviderOptions().contains("SID-1"));
-        assertTrue(!safe.getProviderOptions().contains("unknown-secret"));
-        assertTrue(!safe.getProviderOptions().contains("unknown-token"));
-        assertTrue(!safe.getProviderOptions().contains("sk-live-1"));
+        assertTrue(!safe.getProviderOptions().contains("fixture-client"));
+        assertTrue(!safe.getProviderOptions().contains("fixture-token"));
+        assertTrue(!safe.getProviderOptions().contains("fixture-value"));
         assertTrue(safe.getProviderOptions().contains("******"));
     }
 
@@ -169,17 +169,17 @@ class StorageConfigServiceRedactionTest {
     void redactsSensitiveKeysInsideNestedObjectsAndArrays() {
         StorageConfigEntity config = r2();
         config.setProviderOptions("{\"endpoint\":\"https://acc.r2.cloudflarestorage.com\","
-                + "\"bucket\":\"b\",\"accessKeyId\":\"AK-1\",\"secretAccessKey\":\"top-secret\","
-                + "\"nested\":{\"clientSecret\":\"nested-secret\",\"privateKey\":\"private-key\",\"keep\":\"visible\"},"
-                + "\"items\":[{\"apiToken\":\"array-token\",\"apiKey\":\"api-key\"}]}");
+                + "\"bucket\":\"b\",\"accessKeyId\":\"AK-1\",\"secretAccessKey\":\"fixture-a\","
+                + "\"nested\":{\"clientSecret\":\"fixture-b\",\"privateKey\":\"fixture-c\",\"keep\":\"visible\"},"
+                + "\"items\":[{\"apiToken\":\"fixture-d\",\"apiKey\":\"fixture-e\"}]}");
         when(configMapper.selectById(2002L)).thenReturn(config);
 
         StorageConfigEntity safe = service.getById(2002L);
 
         assertTrue(safe.getProviderOptions().contains("AK-1"));
         assertTrue(safe.getProviderOptions().contains("visible"));
-        assertTrue(!safe.getProviderOptions().contains("nested-secret"));
-        assertTrue(!safe.getProviderOptions().contains("array-token"));
+        assertTrue(!safe.getProviderOptions().contains("fixture-b"));
+        assertTrue(!safe.getProviderOptions().contains("fixture-d"));
         assertTrue(safe.getProviderOptions().contains("******"));
     }
 

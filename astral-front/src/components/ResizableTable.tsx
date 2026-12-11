@@ -75,6 +75,11 @@ interface ResizableTableProps<T> {
   /** 容器类名 */
   className?: string;
   /**
+   * 表格工具条左侧操作（例如「刷新」），与「列设置」同排展示。
+   * 桌面端叠在表头行右端，不再额外占用一行高度。
+   */
+  toolbarActions?: React.ReactNode;
+  /**
    * 兼容签名：antd Table 的 onChange（分页/筛选/排序变化）。
    * 翻页时以 antd 形状回抛 `({ current, pageSize }, undefined, undefined)`。
    * 注意与 pagination.onChange 是两条并存入口（组件内合流，见 resolvedPagination），
@@ -158,6 +163,7 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
     dataSource,
     rowKey,
     onRow,
+    toolbarActions,
     onChange: onTableChange,
   } = props;
   /** 表体纵向滚动高度（x 由本组件接管，忽略） */
@@ -451,10 +457,13 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
 
   // 桌面表格的「列设置」收进表头行最右端（rt-table--cols，见 globals.css），不再单独占一行
   const hasColsSetting = visibleCols.length >= COLS_SETTING_MIN;
+  /** 有页面操作时也渲染工具条，即使列数不足以显示「列设置」 */
+  const showToolbar = hasColsSetting || Boolean(toolbarActions);
   const wrapperClass = [
     'rt-table',
     `rt-table--${mode}`,
     hasColsSetting && mode !== 'card' ? 'rt-table--cols' : '',
+    toolbarActions ? 'rt-table--toolbar' : '',
     size === 'small' ? 'rt-table--sm' : '',
     'flex min-h-0 flex-1 flex-col',
     className ?? '',
@@ -465,6 +474,27 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
   if (!isLoading && !dataSource?.length) {
     return (
       <div className={wrapperClass} ref={wrapRef} style={style}>
+        {showToolbar ? (
+          <div className="rt-toolbar">
+            {toolbarActions}
+            {hasColsSetting ? (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-7 rounded-md text-[color:var(--color-text-tertiary)]"
+                    aria-label="列设置"
+                    title="列设置"
+                  >
+                    <SlidersHorizontal className="size-3.5" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end">{colSettingsPanel}</PopoverContent>
+              </Popover>
+            ) : null}
+          </div>
+        ) : null}
         {emptyNode}
         {resolvedPagination &&
           ((resolvedPagination.total ?? 0) > 0 || (resolvedPagination.current ?? 1) > 1) && (
@@ -480,21 +510,24 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
   if (mode === 'card') {
     return (
       <div className={wrapperClass} ref={wrapRef}>
-        {visibleCols.length >= COLS_SETTING_MIN ? (
+        {showToolbar ? (
           <div className="rt-toolbar">
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-md text-[12.5px] text-[color:var(--color-text-tertiary)]"
-                >
-                  <SlidersHorizontal className="size-3.5" />
-                  列设置
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end">{colSettingsPanel}</PopoverContent>
-            </Popover>
+            {toolbarActions}
+            {hasColsSetting ? (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="rounded-md text-[12.5px] text-[color:var(--color-text-tertiary)]"
+                  >
+                    <SlidersHorizontal className="size-3.5" />
+                    列设置
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end">{colSettingsPanel}</PopoverContent>
+              </Popover>
+            ) : null}
           </div>
         ) : null}
         <TableCardList<T>
@@ -510,22 +543,25 @@ export function ResizableTable<T extends object>(props: ResizableTableProps<T>) 
 
   return (
     <div className={wrapperClass} ref={wrapRef} style={style}>
-      {visibleCols.length >= COLS_SETTING_MIN ? (
+      {showToolbar ? (
         <div className="rt-toolbar">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="size-7 rounded-md text-[color:var(--color-text-tertiary)]"
-                aria-label="列设置"
-                title="列设置"
-              >
-                <SlidersHorizontal className="size-3.5" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end">{colSettingsPanel}</PopoverContent>
-          </Popover>
+          {toolbarActions}
+          {hasColsSetting ? (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="size-7 rounded-md text-[color:var(--color-text-tertiary)]"
+                  aria-label="列设置"
+                  title="列设置"
+                >
+                  <SlidersHorizontal className="size-3.5" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end">{colSettingsPanel}</PopoverContent>
+            </Popover>
+          ) : null}
         </div>
       ) : null}
       <DataTable<T>

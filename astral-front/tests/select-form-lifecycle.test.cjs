@@ -124,3 +124,55 @@ test('uncontrolled native adapter follows browser selection when asynchronous op
     await act(async () => root.unmount());
   }
 });
+
+test('select triggers keep single-row flex layout even when callers pass block className', async () => {
+  const load = createSourceLoader();
+  const { SearchableNativeSelect } = load('components/ui/searchable-native-select.tsx');
+  const { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } = load(
+    'components/ui/select.tsx',
+  );
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => {
+      root.render(
+        React.createElement(
+          'div',
+          null,
+          React.createElement(
+            SearchableNativeSelect,
+            { className: 'mt-1 block h-9 w-full', defaultValue: 'qq', 'aria-label': '原生平台' },
+            React.createElement('option', { value: 'qq' }, 'QQ音乐'),
+          ),
+          React.createElement(
+            Select,
+            { defaultValue: 'qq' },
+            React.createElement(
+              SelectTrigger,
+              { className: 'block w-36', 'aria-label': '组合平台' },
+              React.createElement(SelectValue),
+            ),
+            React.createElement(
+              SelectContent,
+              null,
+              React.createElement(SelectItem, { value: 'qq' }, 'QQ音乐'),
+            ),
+          ),
+        ),
+      );
+      await flush();
+    });
+    for (const label of ['原生平台', '组合平台']) {
+      const classes = container.querySelector(`[aria-label="${label}"]`).className.split(/\s+/);
+      assert.ok(classes.includes('flex'), `${label} should keep flex`);
+      assert.ok(!classes.includes('block'), `${label} should not fall back to block`);
+      assert.ok(classes.includes('items-center'), `${label} should vertically center chevron`);
+      assert.ok(classes.includes('justify-between'), `${label} should keep chevron at right edge`);
+      assert.ok(classes.includes('whitespace-nowrap'), `${label} should stay single-line`);
+    }
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});

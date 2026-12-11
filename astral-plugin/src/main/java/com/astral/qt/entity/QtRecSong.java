@@ -25,6 +25,10 @@ public class QtRecSong {
 
     private String album;
 
+    private String picUrl;
+
+    private Boolean catalogActive;
+
     private Long durationMs;
 
     private String recordingVersion;

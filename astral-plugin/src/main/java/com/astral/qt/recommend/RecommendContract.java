@@ -1,6 +1,8 @@
 package com.astral.qt.recommend;
 
 import com.astral.common.exception.BusinessException;
+import java.net.InetAddress;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -9,6 +11,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -41,7 +44,14 @@ public final class RecommendContract {
             "latin",
             "classical",
             "soundtrack",
-            "instrumental");
+            "instrumental",
+            "brass-military",
+            "children",
+            "folk-world-country",
+            "funk-soul",
+            "hip-hop",
+            "non-music",
+            "stage-screen");
     public static final JsonMapper JSON = JsonMapper.builder().build();
 
     private RecommendContract() {}
@@ -62,6 +72,7 @@ public final class RecommendContract {
             String title,
             List<String> artists,
             String album,
+            String picUrl,
             Long durationMs,
             String recordingVersion,
             String isrc) {}
@@ -103,6 +114,7 @@ public final class RecommendContract {
             String reportId,
             String platform,
             String trackId,
+            String picUrl,
             String analyzedAt,
             String featureVersion,
             String source,
@@ -135,6 +147,17 @@ public final class RecommendContract {
     }
 
     public record Preference(String platform, String trackId, String value) {}
+
+    public record CatalogEdit(
+            String title,
+            List<String> artists,
+            String album,
+            String picUrl,
+            Long durationMs,
+            String recordingVersion,
+            String isrc) {}
+
+    public record HistoryEdit(Long playCount, Long listenedMs, Long completedCount) {}
 
     public record Rules(
             double calmMax,
@@ -233,11 +256,157 @@ public final class RecommendContract {
         key(t.platform(), t.trackId(), platforms);
         text(t.title(), 512, false, "title");
         text(t.album(), 512, false, "album");
+        imageUrl(t.picUrl());
         text(t.recordingVersion(), 128, false, "recordingVersion");
         text(t.isrc(), 32, false, "isrc");
         require(size(t.artists()) <= 20, "too many artists");
         list(t.artists()).forEach(a -> text(a, 256, true, "artist"));
         duration(t.durationMs());
+    }
+
+    public static void validate(CatalogEdit input) {
+        require(input != null, "catalog edit required");
+        text(input.title(), 512, false, "title");
+        text(input.album(), 512, false, "album");
+        imageUrl(input.picUrl());
+        text(input.recordingVersion(), 128, false, "recordingVersion");
+        text(input.isrc(), 32, false, "isrc");
+        require(size(input.artists()) <= 20, "too many artists");
+        list(input.artists()).forEach(artist -> text(artist, 256, true, "artist"));
+        duration(input.durationMs());
+    }
+
+    public static void validate(HistoryEdit input) {
+        require(input != null, "history edit required");
+        require(
+                input.playCount() != null && input.playCount() >= 1 && input.playCount() <= 1_000_000_000L,
+                "invalid playCount");
+        require(
+                input.listenedMs() != null && input.listenedMs() >= 0 && input.listenedMs() <= 1_000_000_000_000L,
+                "invalid listenedMs");
+        require(
+                input.completedCount() != null
+                        && input.completedCount() >= 0
+                        && input.completedCount() <= input.playCount(),
+                "invalid completedCount");
+    }
+
+    private static void imageUrl(String value) {
+        text(value, 2048, false, "picUrl");
+        if (value == null) return;
+        for (int index = 0; index < value.length(); index++) {
+            char ch = value.charAt(index);
+            require(ch > 0x20 && ch != 0x7f, "invalid picUrl");
+        }
+        try {
+            URI uri = URI.create(value);
+            require(
+                    ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                            && uri.getRawUserInfo() == null
+                            && uri.getHost() != null
+                            && isPublicImageHost(uri.getHost()),
+                    "invalid picUrl");
+        } catch (IllegalArgumentException ex) {
+            throw invalid("invalid picUrl");
+        }
+    }
+
+    private static boolean isPublicImageHost(String rawHost) {
+        String host = rawHost.toLowerCase(Locale.ROOT);
+        if (host.startsWith("[") && host.endsWith("]") && host.length() > 2) {
+            host = host.substring(1, host.length() - 1);
+        }
+        while (host.endsWith(".")) {
+            host = host.substring(0, host.length() - 1);
+        }
+        if (host.isEmpty()) return false;
+        if ("localhost".equals(host)
+                || host.endsWith(".localhost")
+                || host.endsWith(".local")
+                || host.endsWith(".internal")
+                || host.endsWith(".lan")
+                || host.endsWith(".home.arpa")) {
+            return false;
+        }
+        if (host.indexOf(':') >= 0) {
+            return isPublicIpLiteral(host);
+        }
+        if (host.indexOf('.') < 0) {
+            return false;
+        }
+        if (looksLikeNumericHost(host)) {
+            return isPublicIpLiteral(host);
+        }
+        return true;
+    }
+
+    private static boolean looksLikeNumericHost(String host) {
+        String[] parts = host.split("\\.", -1);
+        for (String part : parts) {
+            if (part.isEmpty()) return true;
+            boolean decimal = true;
+            boolean hex = part.startsWith("0x") && part.length() > 2;
+            for (int index = hex ? 2 : 0; index < part.length(); index++) {
+                char ch = part.charAt(index);
+                if (hex) {
+                    if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) {
+                        hex = false;
+                        decimal = false;
+                        break;
+                    }
+                } else if (ch < '0' || ch > '9') {
+                    decimal = false;
+                    break;
+                }
+            }
+            if (!decimal && !hex) return false;
+        }
+        return true;
+    }
+
+    private static boolean isPublicIpLiteral(String host) {
+        if (host.indexOf(':') < 0) {
+            String[] parts = host.split("\\.", -1);
+            if (parts.length != 4) return false;
+            for (String part : parts) {
+                if (part.isEmpty() || (part.length() > 1 && part.charAt(0) == '0')) return false;
+            }
+        }
+        InetAddress address;
+        try {
+            address = InetAddress.ofLiteral(host);
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+        if (address.isAnyLocalAddress()
+                || address.isLoopbackAddress()
+                || address.isLinkLocalAddress()
+                || address.isSiteLocalAddress()
+                || address.isMulticastAddress()) {
+            return false;
+        }
+        byte[] bytes = address.getAddress();
+        if (bytes.length == 4) {
+            int b0 = bytes[0] & 0xff;
+            int b1 = bytes[1] & 0xff;
+            if (b0 == 0 || b0 >= 240) return false;
+            if (b0 == 100 && (b1 & 0xc0) == 64) return false;
+            if (b0 == 198 && (b1 == 18 || b1 == 19)) return false;
+            return true;
+        }
+        if (bytes.length == 16) {
+            if ((bytes[0] & 0xfe) == 0xfc) return false;
+            boolean mappedV4 = true;
+            for (int index = 0; index < 10; index++) {
+                if (bytes[index] != 0) {
+                    mappedV4 = false;
+                    break;
+                }
+            }
+            if (mappedV4 && (bytes[10] & 0xff) == 0xff && (bytes[11] & 0xff) == 0xff) return false;
+            return true;
+        }
+        return false;
     }
 
     public static void duration(Long n) {
@@ -292,20 +461,23 @@ public final class RecommendContract {
 
     public static void validate(Feature f, Set<String> platforms) {
         key(f.platform(), f.trackId(), platforms);
+        imageUrl(f.picUrl());
         text(f.reportId(), 64, true, "reportId");
         time(f.analyzedAt());
         source(f.source(), true);
         require(!"text_hint".equals(f.source()), "text_hint is only allowed for language");
         require(f.featureVersion() == null || "acoustic-v1".equals(f.featureVersion()), "unsupported featureVersion");
         if (f.modelId() != null) {
-            require(Set.of("ced-tiny", "apple-sound-analysis").contains(f.modelId()), "unsupported modelId");
+            require(
+                    Set.of("ced-tiny", "apple-sound-analysis", "discogs-effnet").contains(f.modelId()),
+                    "unsupported modelId");
             text(f.modelVersion(), 128, true, "modelVersion");
         } else require(f.modelVersion() == null, "modelId required");
         if (f.style() != null) {
             // An empty style carries no claim to attribute; acoustic/BPM reports remain useful.
             source(f.style().source(), size(f.style().candidates()) == 0);
             require(!"text_hint".equals(f.style().source()), "text cannot infer genre");
-            require(size(f.style().candidates()) <= 3, "at most 3 style candidates");
+            require(size(f.style().candidates()) <= 15, "at most 15 style candidates");
             Set<String> seen = new java.util.HashSet<>();
             for (Candidate c : list(f.style().candidates())) {
                 require(

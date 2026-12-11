@@ -25,6 +25,9 @@ class AuthInterceptorZoneTest {
     void recommendationRoutesRequireActiveLoginIncludingMatrixParameterPaths() {
         assertEquals(RequestZone.APP_USER, AuthInterceptor.classify("/api/v1/app/recommend/daily", null));
         assertEquals(
+                RequestZone.APP_PUBLIC,
+                AuthInterceptor.classify("/api/v1/app/recommend/listens/anonymous-batch", null));
+        assertEquals(
                 RequestZone.APP_USER,
                 AuthInterceptor.classify(RequestPathSupport.normalize("/api/v1/app/recommend;x/listens/batch"), null));
         assertEquals(RequestZone.APP_PUBLIC, AuthInterceptor.classify("/api/v1/app/recommendations", null));

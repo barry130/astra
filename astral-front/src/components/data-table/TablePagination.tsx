@@ -80,7 +80,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
         className,
       )}
     >
-      <span className="text-muted-foreground tabular-nums">
+      <span className="text-muted-foreground whitespace-nowrap tabular-nums">
         {pagination.showTotal
           ? pagination.showTotal(total, [
               total === 0 ? 0 : Math.min((current - 1) * pageSize + 1, total),
@@ -91,12 +91,13 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
       </span>
 
       {pagination.showSizeChanger && (
-        <label className="text-muted-foreground flex items-center gap-1.5">
+        <label className="text-muted-foreground flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           每页
           <SearchableNativeSelect
             value={String(pageSize)}
+            searchable={false}
             onChange={(e) => changePageSize(Number(e.target.value))}
-            className="bg-card h-8 cursor-pointer rounded-md border border-[color:var(--color-border)] px-2 text-[13px] text-[color:var(--color-text)] transition-colors outline-none hover:border-[color:color-mix(in_srgb,var(--color-brand)_30%,var(--color-border))] focus-visible:border-[color:var(--color-brand)] focus-visible:ring-[3px] focus-visible:ring-[color:color-mix(in_srgb,var(--color-brand)_18%,transparent)]"
+            className="h-8 w-auto min-w-[4.5rem] gap-1.5 rounded-md px-2.5 text-[13px] tabular-nums"
             aria-label="每页条数"
           >
             {pageSizes.map((s) => (
@@ -182,7 +183,7 @@ export function TablePagination({ pagination, total, className }: TablePaginatio
           </Button>
 
           {pagination.showQuickJumper && (
-            <label className="text-muted-foreground ml-1 flex items-center gap-1.5">
+            <label className="text-muted-foreground ml-1 flex shrink-0 items-center gap-1.5 whitespace-nowrap">
               跳至
               <Input
                 className="h-8 w-14 rounded-md text-center text-[13px] tabular-nums"

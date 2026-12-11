@@ -60,6 +60,24 @@
       "length": 512
     },
     {
+      "columnName": "pic_url",
+      "fieldName": "picUrl",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "pic_url",
+      "isRequired": false,
+      "length": 2048
+    },
+    {
+      "columnName": "catalog_active",
+      "fieldName": "catalogActive",
+      "fieldType": "Boolean",
+      "jdbcType": "BOOLEAN",
+      "comment": "catalog_active",
+      "isRequired": true,
+      "defaultValue": "true"
+    },
+    {
       "columnName": "duration_ms",
       "fieldName": "durationMs",
       "fieldType": "Long",
@@ -204,6 +222,37 @@
       "indexName": "idx_qt_rec_song_global_popular",
       "columns": [
         "play_count",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_qt_rec_song_active_popular",
+      "columns": [
+        "platform",
+        "play_count",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_qt_rec_song_active_id",
+      "columns": [
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_qt_rec_song_active_rule",
+      "columns": [
+        "rule_version",
+        "id"
+      ],
+      "isUnique": false
+    },
+    {
+      "indexName": "idx_qt_rec_song_empty_tag_archival",
+      "columns": [
         "id"
       ],
       "isUnique": false

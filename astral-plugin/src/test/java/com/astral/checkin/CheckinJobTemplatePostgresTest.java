@@ -653,7 +653,7 @@ class CheckinJobTemplatePostgresTest {
         @Override
         public void close() {
             validation.close();
-            admin.execute("DROP SCHEMA " + SqlIdentifiers.requireSafe(schema) + " CASCADE");
+            admin.execute(String.format("DROP SCHEMA %s CASCADE", SqlIdentifiers.requireSafe(schema)));
         }
     }
 

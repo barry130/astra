@@ -148,4 +148,72 @@ class FeatureAnalysisTest {
                 .replace("\"air\":0.06", "\"air\":0.8"));
         assertThrows(RuntimeException.class, () -> RecommendContract.validate(bad, java.util.Set.of("qq")));
     }
+
+    @Test
+    void discogsEffNetAcceptsAllFifteenRootStyleLabels() {
+        var labels = List.of(
+                "blues",
+                "brass-military",
+                "children",
+                "classical",
+                "electronic",
+                "folk-world-country",
+                "funk-soul",
+                "hip-hop",
+                "jazz",
+                "latin",
+                "non-music",
+                "pop",
+                "reggae",
+                "rock",
+                "stage-screen");
+        String candidates = labels.stream()
+                .map(label -> "{\"value\":\"" + label + "\",\"score\":0.5}")
+                .collect(java.util.stream.Collectors.joining(","));
+        var f = report("\"modelId\":\"discogs-effnet\",\"modelVersion\":\"v1\","
+                + "\"style\":{\"source\":\"model\",\"candidates\":[" + candidates + "]}");
+        RecommendContract.validate(f, java.util.Set.of("qq"));
+        var analysis = FeatureAnalysis.aggregate(
+                List.of(f), new RecommendContract.RuleState(1, RecommendContract.Rules.defaults()));
+        assertEquals(15, analysis.labels().size());
+        assertTrue(analysis.labels().containsKey("funk-soul"));
+    }
+
+    @Test
+    void imageUrlAllowsPublicHttpAndHttpsAndRejectsInternalOrMalformedUrls() {
+        for (String valid : List.of(
+                "https://p1.music.126.net/cover.jpg",
+                "http://y.gtimg.cn/music/photo_new/T002R300x300M000abc.jpg",
+                "https://8.8.8.8/cover.png")) {
+            var track =
+                    new RecommendContract.Track("qq", "1", "Song", List.of("Artist"), null, valid, 200000L, null, null);
+            RecommendContract.validate(track, java.util.Set.of("qq"));
+            var feature = report("\"picUrl\":\"" + valid + "\"");
+            RecommendContract.validate(feature, java.util.Set.of("qq"));
+        }
+        for (String invalid : List.of(
+                "https://user:pass@images.example/a.jpg",
+                "http://localhost/a.jpg",
+                "http://sub.localhost/a.jpg",
+                "http://printer.local/a.jpg",
+                "http://metadata/latest",
+                "http://127.0.0.1/a.jpg",
+                "http://0177.0.0.1/a.jpg",
+                "http://10.0.0.1/a.jpg",
+                "http://192.168.1.1/a.jpg",
+                "http://169.254.169.254/latest/meta-data/",
+                "http://100.64.0.1/a.jpg",
+                "http://[::1]/a.jpg",
+                "http://[fc00::1]/a.jpg",
+                "http://[::ffff:127.0.0.1]/a.jpg",
+                "file:///etc/passwd",
+                "javascript:alert(1)",
+                "https://images.example/a b.jpg",
+                "https://images.example/a\nb.jpg")) {
+            var track = new RecommendContract.Track(
+                    "qq", "1", "Song", List.of("Artist"), null, invalid, 200000L, null, null);
+            assertThrows(
+                    BusinessException.class, () -> RecommendContract.validate(track, java.util.Set.of("qq")), invalid);
+        }
+    }
 }

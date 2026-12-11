@@ -100,7 +100,7 @@ public class WorkerCachePurgeService {
         try {
             long timestamp = Instant.now().getEpochSecond();
             String nonce = UUID.randomUUID().toString();
-            String canonical = "DELETE\n" + path + "\n" + timestamp + "\n" + nonce;
+            String canonical = String.join("\n", "DELETE", path, Long.toString(timestamp), nonce);
             String signature = StorageHmac.sign(secret.getBytes(StandardCharsets.UTF_8), canonical);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(stripTrailingSlash(base) + path))
