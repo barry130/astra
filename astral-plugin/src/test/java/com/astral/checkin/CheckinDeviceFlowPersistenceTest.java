@@ -504,7 +504,7 @@ class CheckinDeviceFlowPersistenceTest {
             long accountId = fixture.seedDeviceAccount();
             fixture.connector.enqueueJson(200, BEGIN_JSON);
             AttemptView first = fixture.service.startDeviceFlow(accountId, ACTOR, "start-replay", 1);
-            fixture.jdbc.update("UPDATE checkin_account SET version=version+1 WHERE id=?", accountId);
+            fixture.jdbc.update("UPDATE checkin_account SET version=version+? WHERE id=?", 1, accountId);
             when(fixture.checkins.deviceFlowAdmission(accountId))
                     .thenReturn(new DeviceFlowAdmission(DeviceFlowAvailability.DISABLED));
             assertEquals(

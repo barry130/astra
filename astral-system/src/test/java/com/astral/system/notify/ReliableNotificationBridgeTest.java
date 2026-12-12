@@ -79,12 +79,14 @@ class ReliableNotificationBridgeTest {
         try (Fixture f = new Fixture(null)) {
             String reason = "$" + "{reason}";
             String user = "$" + "{userId}";
-            f.jdbc.update("UPDATE sys_mail_template SET subject=? WHERE id=3", reason + " / " + user);
+            String templateSubject = String.join(" / ", reason, user);
+            String expectedTitle = String.join(" / ", user, reason);
+            f.jdbc.update("UPDATE sys_mail_template SET subject=? WHERE id=?", templateSubject, 3L);
             var target = f.bridge
                     .plan("jobExecutionFailed", Map.of("reason", user, "userId", reason))
                     .getFirst();
             f.tx.executeWithoutResult(status -> f.bridge.sendOnce(target, "literal:0"));
-            assertEquals(user + " / " + reason, f.jdbc.queryForObject("SELECT title FROM sys_notice", String.class));
+            assertEquals(expectedTitle, f.jdbc.queryForObject("SELECT title FROM sys_notice", String.class));
         }
     }
 
@@ -136,11 +138,13 @@ class ReliableNotificationBridgeTest {
             var target =
                     f.bridge.plan("jobExecutionFailed", Map.of("userId", "41")).getFirst();
             for (int i = 0; i < 1001; i++) {
+                long userId = Math.addExact(20_000L, i);
+                String username = "member%d".formatted(i);
                 f.jdbc.update(
                         "INSERT INTO sys_user(id,username,status,deleted,user_type) VALUES(?,?,1,0,'ADMIN')",
-                        20000L + i,
-                        "member" + i);
-                f.jdbc.update("INSERT INTO sys_user_role(id,user_id,role_id) VALUES(?,?,5)", 20000L + i, 20000L + i);
+                        userId,
+                        username);
+                f.jdbc.update("INSERT INTO sys_user_role(id,user_id,role_id) VALUES(?,?,5)", userId, userId);
             }
             assertThrows(IllegalStateException.class, () -> f.bridge.plan("jobExecutionFailed", Map.of()));
             assertTrue(f.bridge.eligible(target), "population growth does not replace the previously frozen plan");

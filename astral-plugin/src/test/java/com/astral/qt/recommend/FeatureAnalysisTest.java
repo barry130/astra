@@ -150,7 +150,7 @@ class FeatureAnalysisTest {
     }
 
     @Test
-    void discogsEffNetAcceptsAllFifteenRootStyleLabels() {
+    void discogsEffNetAcceptsFifteenRootStylesButKeepsFiveStableLabels() {
         var labels = List.of(
                 "blues",
                 "brass-military",
@@ -170,13 +170,57 @@ class FeatureAnalysisTest {
         String candidates = labels.stream()
                 .map(label -> "{\"value\":\"" + label + "\",\"score\":0.5}")
                 .collect(java.util.stream.Collectors.joining(","));
-        var f = report("\"modelId\":\"discogs-effnet\",\"modelVersion\":\"v1\","
+        var legacyReport = report("\"modelId\":\"discogs-effnet\",\"modelVersion\":\"v1\","
                 + "\"style\":{\"source\":\"model\",\"candidates\":[" + candidates + "]}");
-        RecommendContract.validate(f, java.util.Set.of("qq"));
+        RecommendContract.validate(legacyReport, java.util.Set.of("qq"));
         var analysis = FeatureAnalysis.aggregate(
-                List.of(f), new RecommendContract.RuleState(1, RecommendContract.Rules.defaults()));
-        assertEquals(15, analysis.labels().size());
-        assertTrue(analysis.labels().containsKey("funk-soul"));
+                List.of(legacyReport), new RecommendContract.RuleState(1, RecommendContract.Rules.defaults()));
+        assertEquals(labels.subList(0, 5), List.copyOf(analysis.labels().keySet()));
+
+        var tooMany = report("\"modelId\":\"discogs-effnet\",\"modelVersion\":\"v1\","
+                + "\"style\":{\"source\":\"model\",\"candidates\":[" + candidates
+                + ",{\"value\":\"metal\",\"score\":0.5}]}");
+        assertThrows(BusinessException.class, () -> RecommendContract.validate(tooMany, java.util.Set.of("qq")));
+    }
+
+    @Test
+    void positiveScoresBelowOldCutoffSurviveAndTopFiveAreSelectedAfterMerging() {
+        var lowConfidence = report("\"modelId\":\"discogs-effnet\",\"modelVersion\":\"v1\","
+                + "\"style\":{\"source\":\"model\",\"candidates\":["
+                + "{\"value\":\"rock\",\"score\":0.1},"
+                + "{\"value\":\"pop\",\"score\":0.12},"
+                + "{\"value\":\"jazz\",\"score\":0.14},"
+                + "{\"value\":\"blues\",\"score\":0.16},"
+                + "{\"value\":\"latin\",\"score\":0.18}]}");
+        RecommendContract.validate(lowConfidence, java.util.Set.of("qq"));
+        var rules = new RecommendContract.RuleState(1, RecommendContract.Rules.defaults());
+        var lowAnalysis = FeatureAnalysis.aggregate(List.of(lowConfidence), rules);
+        assertEquals(
+                List.of("latin", "blues", "jazz", "pop", "rock"),
+                List.copyOf(lowAnalysis.labels().keySet()));
+
+        var extra = report("""
+                "style":{"source":"tag","candidates":[{"value":"reggae","score":0.7},
+                  {"value":"rock","score":0.9},{"value":"electronic","score":0.4}]}
+                """);
+        RecommendContract.validate(extra, java.util.Set.of("qq"));
+        for (var reports : List.of(List.of(lowConfidence, extra), List.of(extra, lowConfidence))) {
+            var merged = FeatureAnalysis.aggregate(reports, rules);
+            assertEquals(
+                    List.of("reggae", "rock", "electronic", "latin", "blues"),
+                    List.copyOf(merged.labels().keySet()));
+        }
+    }
+
+    @Test
+    void legacyZeroScoreIsAcceptedButDoesNotCreateARecommendationLabel() {
+        var zeroScore = report("""
+                "style":{"source":"tag","candidates":[{"value":"pop","score":0}]}
+                """);
+        RecommendContract.validate(zeroScore, java.util.Set.of("qq"));
+        var analysis = FeatureAnalysis.aggregate(
+                List.of(zeroScore), new RecommendContract.RuleState(1, RecommendContract.Rules.defaults()));
+        assertTrue(analysis.labels().isEmpty());
     }
 
     @Test

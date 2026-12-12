@@ -12,6 +12,7 @@ import com.astral.common.util.SqlIdentifiers;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.time.Duration;
 import java.time.Instant;
@@ -58,8 +59,8 @@ class CheckinCoverageReplayPostgresTest {
         try (Fixture f = new Fixture(DAY, "UTC", false)) {
             f.changeAt(
                     "12:00:00",
-                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+1 WHERE id=2"));
-            assertTrue(f.jdbc.queryForObject("SELECT enabled FROM checkin_account WHERE id=2", Boolean.class));
+                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+? WHERE id=?", 1, 2L));
+            assertTrue(f.jdbc.queryForObject("SELECT enabled FROM checkin_account WHERE id=?", Boolean.class, 2L));
             Result result = f.replay();
             assertTrue(result.reconstructable(), result.reason());
             assertFalse(result.cohort().getFirst().planned());
@@ -71,11 +72,12 @@ class CheckinCoverageReplayPostgresTest {
         try (Fixture f = new Fixture(DAY, "UTC", true)) {
             f.changeAt(
                     "12:00:00",
-                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=FALSE,version=version+1 WHERE id=2"));
+                    () -> f.jdbc.update(
+                            "UPDATE checkin_account SET enabled=FALSE,version=version+? WHERE id=?", 1, 2L));
             Result result = f.replay();
             assertTrue(result.reconstructable(), result.reason());
             assertTrue(result.cohort().getFirst().planned());
-            assertFalse(f.jdbc.queryForObject("SELECT enabled FROM checkin_account WHERE id=2", Boolean.class));
+            assertFalse(f.jdbc.queryForObject("SELECT enabled FROM checkin_account WHERE id=?", Boolean.class, 2L));
         }
     }
 
@@ -83,8 +85,9 @@ class CheckinCoverageReplayPostgresTest {
     void atomicTransactionDoesNotExposeEnabledAccountWithAnIntermediateActiveTrigger() throws Exception {
         try (Fixture f = new Fixture(DAY, "UTC", false)) {
             f.changeAt("08:00:00", () -> {
-                f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+1 WHERE id=2");
-                f.jdbc.update("UPDATE job_trigger SET status='PAUSED',schedule_version=schedule_version+1 WHERE id=4");
+                f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+? WHERE id=?", 1, 2L);
+                f.jdbc.update(
+                        "UPDATE job_trigger SET status='PAUSED',schedule_version=schedule_version+? WHERE id=?", 1, 4L);
             });
             assertEquals(2, f.changes().size());
             assertEquals(f.changes().get(0).txId(), f.changes().get(1).txId());
@@ -149,7 +152,7 @@ class CheckinCoverageReplayPostgresTest {
         try (Fixture f = new Fixture(DAY, "UTC", false)) {
             f.changeAt(
                     "08:00:00",
-                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+1 WHERE id=?", 2L));
+                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+? WHERE id=?", 1, 2L));
             Change source = f.changes().getFirst();
             var missing = new Change(
                     source.eventId(),
@@ -189,7 +192,7 @@ class CheckinCoverageReplayPostgresTest {
                     "UPDATE sequence_segment SET max_value=max_value+1000 WHERE biz_key='checkin_coverage_event_id'");
             f.changeAt(
                     "08:00:00",
-                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+1 WHERE id=2"));
+                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+? WHERE id=?", 1, 2L));
             assertTrue(f.changes().getFirst().eventId() - f.changes().getFirst().predecessorEventId() > 1);
             Result result = f.replay();
             assertTrue(result.reconstructable(), result.reason());
@@ -222,7 +225,8 @@ class CheckinCoverageReplayPostgresTest {
                             "UPDATE job_trigger SET type='DAILY_WINDOW',expression=NULL,window_start='08:00',window_end='10:00',schedule_version=schedule_version+1 WHERE id=4"));
             f.changeAt(
                     "09:00:00",
-                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=FALSE,version=version+1 WHERE id=2"));
+                    () -> f.jdbc.update(
+                            "UPDATE checkin_account SET enabled=FALSE,version=version+? WHERE id=?", 1, 2L));
             Result random = f.replay();
             assertFalse(random.reconstructable());
             assertFalse(random.cohort().getFirst().planned());
@@ -234,7 +238,8 @@ class CheckinCoverageReplayPostgresTest {
         try (Fixture f = new Fixture(DAY, "UTC", true)) {
             f.changeAt(
                     "08:59:00",
-                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=FALSE,version=version+1 WHERE id=2"));
+                    () -> f.jdbc.update(
+                            "UPDATE checkin_account SET enabled=FALSE,version=version+? WHERE id=?", 1, 2L));
             List<Change> changes = f.changes();
             Map<Long, Instant> upper = new HashMap<>();
             for (Change event : changes)
@@ -251,7 +256,7 @@ class CheckinCoverageReplayPostgresTest {
         try (Fixture f = new Fixture(DAY, "UTC", false)) {
             f.changeAt(
                     "08:00:00",
-                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+1 WHERE id=2"));
+                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=TRUE,version=version+? WHERE id=?", 1, 2L));
             Change original = f.changes().getFirst();
             Change yesterday = new Change(
                     original.eventId(),
@@ -282,7 +287,8 @@ class CheckinCoverageReplayPostgresTest {
         try (Fixture f = new Fixture(DAY, "UTC", true)) {
             f.changeAt(
                     "23:59:00",
-                    () -> f.jdbc.update("UPDATE checkin_account SET enabled=FALSE,version=version+1 WHERE id=2"));
+                    () -> f.jdbc.update(
+                            "UPDATE checkin_account SET enabled=FALSE,version=version+? WHERE id=?", 1, 2L));
             List<Change> events = f.changes();
             Map<Long, Instant> upper = new HashMap<>();
             for (Change event : events)
@@ -301,8 +307,11 @@ class CheckinCoverageReplayPostgresTest {
                 Connection writer = f.jdbc.getDataSource().getConnection()) {
             writer.setAutoCommit(false);
             try {
-                try (Statement statement = writer.createStatement()) {
-                    statement.executeUpdate("UPDATE checkin_account SET enabled=FALSE,version=version+1 WHERE id=2");
+                try (PreparedStatement statement = writer.prepareStatement(
+                        "UPDATE checkin_account SET enabled=FALSE,version=version+? WHERE id=?")) {
+                    statement.setInt(1, 1);
+                    statement.setLong(2, 2L);
+                    statement.executeUpdate();
                 }
                 Long visibleBefore =
                         f.jdbc.queryForObject("SELECT COALESCE(MAX(id),0) FROM checkin_coverage_event", Long.class);

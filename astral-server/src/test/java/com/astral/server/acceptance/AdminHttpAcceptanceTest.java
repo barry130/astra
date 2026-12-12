@@ -962,7 +962,7 @@ class AdminHttpAcceptanceTest {
                 200,
                 300,
                 "JOB_REQUEST_ID_CONFLICT");
-        database.update("UPDATE job_execution SET version=version+1 WHERE id=?", sourceId);
+        database.update("UPDATE job_execution SET version=version+? WHERE id=?", 1, sourceId);
         database.update("UPDATE job_definition SET status='PAUSED' WHERE id=?", definitionId);
         var repeated = new java.util.LinkedHashMap<>(command);
         repeated.put("reason", "Different explanatory text must not create another execution");

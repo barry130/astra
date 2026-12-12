@@ -1306,7 +1306,10 @@ class JobDeliveryPostgresTest {
                     org.springframework.transaction.support.TransactionSynchronizationManager
                             .isActualTransactionActive());
             if (inapp)
-                jdbc.update("INSERT INTO sys_notice(id,title) VALUES(?,?)", 9000L + sent, "Local notice fixture");
+                jdbc.update(
+                        "INSERT INTO sys_notice(id,title) VALUES(?,?)",
+                        Math.addExact(9_000L, sent),
+                        "Local notice fixture");
             if (throwOnSend) throw new IllegalStateException("transport fixture");
             afterSend.run();
             return outcomes.isEmpty()

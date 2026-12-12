@@ -232,8 +232,8 @@ class JobArtifactPostgresTest {
     @Test
     void uploadCannotPublishAfterCapturedExecutionEpochWasRevoked() {
         try (Fixture f = new Fixture(7)) {
-            f.store.afterPut =
-                    () -> f.jdbc.update("UPDATE job_execution SET owner_epoch=owner_epoch+1 WHERE id=?", f.executionId);
+            f.store.afterPut = () ->
+                    f.jdbc.update("UPDATE job_execution SET owner_epoch=owner_epoch+? WHERE id=?", 1, f.executionId);
             assertEquals(
                     "JOB_LEASE_LOST",
                     assertThrows(BusinessException.class, () -> f.create("late-upload"))
@@ -554,8 +554,8 @@ class JobArtifactPostgresTest {
     @Test
     void staleUploadCannotPublishStorageRegistrationAfterEpochLoss() {
         try (Fixture f = new Fixture(7)) {
-            f.store.afterPut =
-                    () -> f.jdbc.update("UPDATE job_execution SET owner_epoch=owner_epoch+1 WHERE id=?", f.executionId);
+            f.store.afterPut = () ->
+                    f.jdbc.update("UPDATE job_execution SET owner_epoch=owner_epoch+? WHERE id=?", 1, f.executionId);
             assertEquals(
                     "JOB_LEASE_LOST",
                     assertThrows(BusinessException.class, () -> f.create("publish-stale"))

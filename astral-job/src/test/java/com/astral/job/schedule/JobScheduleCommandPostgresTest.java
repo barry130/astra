@@ -137,7 +137,7 @@ class JobScheduleCommandPostgresTest {
                                     "replay-failed", 1, 1, f.event("EXECUTION_FAILED", upstream), null),
                             1001L));
 
-            f.jdbc.update("UPDATE job_trigger SET version=version+1 WHERE id=?", trigger);
+            f.jdbc.update("UPDATE job_trigger SET version=version+? WHERE id=?", 1, trigger);
             f.jdbc.update("DELETE FROM job_outbox WHERE event_id=?", event);
             assertEquals(
                     response,
@@ -199,7 +199,7 @@ class JobScheduleCommandPostgresTest {
             assertEquals("CANCELLED", f.text("SELECT state FROM job_execution WHERE id=?", scheduled));
             assertEquals("SUCCEEDED", f.text("SELECT state FROM job_execution WHERE id=?", done));
 
-            f.jdbc.update("UPDATE job_calendar SET version=version+1 WHERE id=?", calendar);
+            f.jdbc.update("UPDATE job_calendar SET version=version+? WHERE id=?", 1, calendar);
             Map<String, Object> repeated = f.commands.cancelCalendarExecutions(
                     calendar,
                     new JobScheduleCommandService.CalendarCancel("cancel-once", 1, hash, "calendar replaced"),

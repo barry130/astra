@@ -153,6 +153,45 @@ class RecommendationPostgresTest {
     }
 
     @Test
+    void topFiveMigrationRecoversLowScoringLabelsBeforeEmptyTagCleanup() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            var upload = song("low-score", "pop");
+            var candidate = upload.featureReports().getFirst().at("/style/candidates/0");
+            ((tools.jackson.databind.node.ObjectNode) candidate).put("score", .12);
+            fixture.ingest.ingest(1, upload);
+            var before = fixture.store.rules();
+            fixture.jdbc.update("""
+                    UPDATE qt_rec_song SET tags_json='[]',
+                      analysis_json=jsonb_set(analysis_json::jsonb, '{labels}', '{}')::text
+                    WHERE track_id='low-score'
+                    """);
+            assertEquals(1L, fixture.store.emptyTagSongCount());
+            fixture.jdbc.execute(Files.readString(Path.of(
+                    System.getProperty("basedir"),
+                    "..",
+                    "astral-server",
+                    "src",
+                    "main",
+                    "resources",
+                    "db",
+                    "migration",
+                    "V20261212001__qt_recommendation_top_five_labels.sql")));
+            assertEquals(before.version() + 1, fixture.store.rules().version());
+            assertEquals(before.rules(), fixture.store.rules().rules());
+            assertEquals(0L, fixture.store.emptyTagSongCount());
+            assertEquals(new RecommendStore.ArchiveBatch(0, 0), fixture.store.archiveEmptyTagSongs(10));
+            assertEquals(1, fixture.store.reanalyze(100));
+            var restored = fixture.store.song("qq", "low-score");
+            assertTrue(restored.getCatalogActive());
+            assertEquals("[\"pop\"]", restored.getTagsJson());
+            assertEquals(.12, RecommendationService.analysis(restored).labels().get("pop"), 1e-12);
+            assertEquals(0, fixture.store.reanalyze(100));
+            assertEquals(1L, fixture.number("SELECT sum(play_count) FROM qt_rec_user_song"));
+            assertEquals(1L, fixture.number("SELECT count(*) FROM qt_rec_evidence"));
+        }
+    }
+
+    @Test
     void featureReconciliationRecoversAcousticsWithoutInventingPlaysOrExposingAnotherAccount() throws Exception {
         try (Fixture f = new Fixture()) {
             var ref = new RecommendContract.FeatureRef("qq", "cached:P2", "cached-report");
@@ -841,8 +880,9 @@ class RecommendationPostgresTest {
                     "UPDATE qt_rec_user_song SET play_count=30,last_played_at=?",
                     Instant.now().toEpochMilli());
             for (int i = 0; i < 8; i++) {
-                f.ingest.ingest(2, song("band-" + i, "rock"));
-                f.jdbc.update("UPDATE qt_rec_song SET artists_json='[\"ac/dc\"]' WHERE track_id=?", "band-" + i);
+                String trackId = "band-%d".formatted(i);
+                f.ingest.ingest(2, song(trackId, "rock"));
+                f.jdbc.update("UPDATE qt_rec_song SET artists_json=? WHERE track_id=?", "[\"ac/dc\"]", trackId);
                 f.ingest.ingest(2, song("stranger-" + i, "rock"));
             }
             var familiar = f.recommend.preview(1, new Selection(null, List.of(), 6, List.of(), "familiar"));
@@ -883,12 +923,12 @@ class RecommendationPostgresTest {
             assertTrue(f.recommend.userAnalysis(1).history().stream()
                     .noneMatch(h -> h.song().trackId().equals("history-0")));
             f.ingest.ingest(2, platformSong("bd", "old-artist-new-song"));
-            f.jdbc.update("UPDATE qt_rec_song SET artists_json='[\" OLD ARTIST \"]' WHERE platform='bd'");
+            f.jdbc.update("UPDATE qt_rec_song SET artists_json=? WHERE platform=?", "[\" OLD ARTIST \"]", "bd");
             f.ingest.ingest(2, song("collaboration", "rock"));
             f.jdbc.update(
                     "UPDATE qt_rec_song SET artists_json='[\"New singer\",\"old artist\"]' WHERE track_id='collaboration'");
             f.ingest.ingest(2, song("missing-artist", "rock"));
-            f.jdbc.update("UPDATE qt_rec_song SET artists_json=NULL WHERE track_id='missing-artist'");
+            f.jdbc.update("UPDATE qt_rec_song SET artists_json=NULL WHERE track_id=?", "missing-artist");
             f.ingest.ingest(2, song("discovery", "rock"));
             f.ingest.ingest(2, song("discovery-other", "rock"));
             f.jdbc.update(
@@ -954,7 +994,7 @@ class RecommendationPostgresTest {
                     f.recommend
                             .fm(1, new Selection("next", List.of(), 5, List.of(), "explore"))
                             .taste());
-            f.jdbc.update("UPDATE qt_rec_song SET artists_json='[]'");
+            f.jdbc.update("UPDATE qt_rec_song SET artists_json=?", "[]");
             assertTrue(f.recommend.daily(3, List.of(), 5, "explore").items().isEmpty());
             assertTrue(f.recommend.daily(3, List.of(), 5, "familiar").coldStart());
         }

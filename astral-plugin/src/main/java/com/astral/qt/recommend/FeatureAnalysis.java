@@ -15,6 +15,8 @@ import java.util.stream.Collectors;
 
 /** Cheap, versioned heuristics. Acoustic proximity is not a semantic embedding. */
 public final class FeatureAnalysis {
+    private static final int MAX_RECOMMENDATION_LABELS = 5;
+
     private FeatureAnalysis() {}
 
     public record Analysis(
@@ -55,7 +57,12 @@ public final class FeatureAnalysis {
             });
         }
         labels.replaceAll((k, v) -> v / weights.get(k));
-        labels.entrySet().removeIf(e -> e.getValue() < .25);
+        Map<String, Double> topLabels = labels.entrySet().stream()
+                .filter(entry -> entry.getValue() > 0)
+                .sorted(Map.Entry.<String, Double>comparingByValue().reversed().thenComparing(Map.Entry::getKey))
+                .limit(MAX_RECOMMENDATION_LABELS)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, Map.Entry::getValue, (left, right) -> left, LinkedHashMap::new));
         List<Acoustic> familyAcoustics = new ArrayList<>();
         for (List<Feature> family : families.values()) {
             var inputs = family.stream()
@@ -97,7 +104,7 @@ public final class FeatureAnalysis {
                 : energy < r.calmMax() ? "calm" : energy < r.energeticMin() ? "moderate" : "energetic";
         String tempo = bpm == null ? "unknown" : bpm.value() < 90 ? "slow" : bpm.value() <= 125 ? "mid" : "fast";
         return new Analysis(
-                labels,
+                topLabels,
                 a,
                 bpm,
                 vocal,

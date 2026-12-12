@@ -318,10 +318,10 @@ class JobArtifactStorageBridgePostgresTest {
             f.bridge.put(f.request, upload, f.content);
             var verified = f.bridge.verify(f.request, upload).orElseThrow();
             int sent = f.requests.size();
-            f.jdbc.update("UPDATE sys_storage_config SET config_version=config_version+1");
+            f.jdbc.update("UPDATE sys_storage_config SET config_version=config_version+?", 1);
             assertThrows(BusinessException.class, () -> f.persist(upload, verified));
             assertEquals("ORPHAN_POSSIBLE", f.jdbc.queryForObject("SELECT status FROM sys_storage_file", String.class));
-            f.jdbc.update("UPDATE sys_storage_config SET config_version=config_version-1");
+            f.jdbc.update("UPDATE sys_storage_config SET config_version=config_version-?", 1);
             f.jdbc.update("UPDATE sys_storage_file SET status='DELETING'");
             assertThrows(BusinessException.class, () -> f.persist(upload, verified));
             assertEquals("DELETING", f.jdbc.queryForObject("SELECT status FROM sys_storage_file", String.class));

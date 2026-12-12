@@ -74,6 +74,8 @@ platform 以服务端启用的「推荐音源平台」字典（qt_rec_platform�
 
 统一32标签（原25标签 + 7个 Discogs 风格组标签）：pop, ballad, rock, metal, punk, indie, electronic, dance, lofi, ambient, hiphop, rnb, soul, funk, folk, country, guofeng, acg, jazz, blues, reggae, latin, classical, soundtrack, instrumental, brass-military, children, folk-world-country, funk-soul, hip-hop, non-music, stage-screen。多维多标签，非互斥分类。每报告0–15个已过客户端门槛的候选，score [0,1]；不凑数量。若曲目分析后仅包含 `["non-music"]` 单一标签，则不进入音乐推荐候选。
 
+- PC 的 Discogs-EffNet 曲风报告按大类去重，同类取最高分，按分数降序一次提交最多 5 个有效正分候选。全部未知或零分时跳过曲风报告，合格播放仍独立上报。v2 接口保留原有 0–15 个候选的兼容范围。
+- 服务端合并各来源证据后，从正分标签中按分数降序取前 5 个，同分按标签 ID 升序排列。取消原先的 0.25 截断，不补造标签。能量和速度分别依赖声学特征与可信 BPM，缺少相应证据时仍显示未知。
 - 未识别到曲风时，`style` 可省略/null，也可传 `{"source":null,"candidates":[]}`（空候选也允许省略source）。候选非空时必须有合法source；空候选仍拒绝manual/server/text_hint等非法曲风来源。没有曲风候选不影响有效acoustic/BPM等字段的接收与分析。
 - acg、guofeng 仅允许明确tag；DSP不允许 instrumental / 人声整曲判定。未知人声为 `{"value":"unknown","source":null,"score":null}`。
 - source 顶层可省略，各字段仍保留来源；自动来源允许tag/model/dsp，language另允许text_hint。manual/server 在任何自动来源字段均拒绝，避免共享标签循环确认。个人手动标签继续留客户端。
@@ -161,7 +163,9 @@ score是排序分数而非准确率；reason为taste/co_listen/popular/explore/f
 
 每批上传仅查询一次平台字典，各条目复用同一集合；推荐/筛选每请求查询一次，无进程白名单缓存。每日推荐/FM不传platforms或传空数组时使用当前全部启用平台，传入非空数组时校验字典项，数量上限跟随字典。FM使用同一requestId重试时，默认平台集合新增不会造成参数冲突，已停用平台会从旧快照中过滤。前端平台下拉复用该字典，点击「刷新分析」即可更新。`bd`只负责曲目身份与推荐筛选，媒体解析由客户端实现。
 
-规则version乐观锁防并发覆盖，调整后每分钟分批重算100首（仅重算 `catalog_active=TRUE` 的活跃曲目）；PG advisory lock协调多实例。过期快照每分钟最多清理500行。系统内置定时任务 `system:qt-recommend-empty-tag-cleanup`（处理器 `QT_RECOMMEND_EMPTY_TAG_CLEANUP`，每6小时触发一次，每批扫描最多200首并按需 `YIELD` 续跑）将已完成分析但无推荐标签（`analysis_json IS NOT NULL AND tags_json = '[]'`）的共享曲目软归档（`catalog_active = FALSE`），保留历史播放与幂等账本；后续新特征分析若产生有效标签，会自动恢复活跃。字典负责展示32标签及平台、速度、能量、来源、推荐原因，显示名称可改，协议ID不改。
+规则version乐观锁防并发覆盖，调整后每分钟分批重算100首（仅重算 `catalog_active=TRUE` 的活跃曲目）；PG advisory lock协调多实例。过期快照每分钟最多清理500行。系统内置定时任务 `system:qt-recommend-empty-tag-cleanup`（处理器 `QT_RECOMMEND_EMPTY_TAG_CLEANUP`，每6小时触发一次，每批扫描最多200首并按需 `YIELD` 续跑）将已按当前规则完成分析但无推荐标签（`analysis_json IS NOT NULL AND tags_json = '[]'`）的共享曲目软归档（`catalog_active = FALSE`），保留历史播放与幂等账本；后续新特征分析若产生有效标签，会自动恢复活跃。字典负责展示32标签及平台、速度、能量、来源、推荐原因，显示名称可改，协议ID不改。
+
+`V20261212001` 递增已有规则版本，触发活跃曲目按新规则分批重算。保留原规则参数、原始证据、历史播放和已归档状态。等待重算的曲目不参加空标签清理。
 
 Flyway新增V20261208001/V20261208002/V20261208003（波点字典初始项）/V20261208004（三种推荐口味索引与原因）/V20261208005（咪咕、汽水字典初始项）/V20261208006（置信度选取修正：仅递增已有规则版本，保留参数与历史，让存量分析进入分批重算）/V20261211001（匿名上报与按安装实例隔离的去重/资格/证据表、封面 `pic_url`、`catalog_active` 软归档及部分索引、7个 Discogs 标签字典项、无标签曲库定时归档任务），基础七表均有plugin schema JSON、宿主序列INPUT实体与Mapper。正常部署自动迁移，不需要外部密钥或新基础设施。字典迁移只补缺失项，保留现有名称、排序、启停状态和ID。客户端需要完成真实时长计时、按账号持久化队列、逐项确认、接口功能开关及平台播放解析后才能端到端启用。
 

@@ -188,13 +188,10 @@ public class RecommendationAdminService {
         return store.transaction().execute(tx -> {
             QtRecSong song = activeSong(songId);
             store.lock("song:" + song.getPlatform() + ":" + song.getTrackId());
-            int changed = store.getJdbc()
-                    .update(
-                            """
+            int changed = store.getJdbc().update("""
                             UPDATE qt_rec_song SET catalog_active=FALSE,update_time=CURRENT_TIMESTAMP
                             WHERE id=? AND catalog_active=TRUE
-                            """,
-                            songId);
+                            """, songId);
             RecommendContract.require(changed == 1, "song already archived");
             return true;
         });
@@ -209,15 +206,10 @@ public class RecommendationAdminService {
             QtRecUserSong history = store.history(uid, songId);
             RecommendContract.require(history != null, "history not found");
             int changed = store.getJdbc()
-                    .update(
-                            """
+                    .update("""
                             UPDATE qt_rec_user_song SET play_count=?,listened_ms=?,completed_count=?,
                               update_time=CURRENT_TIMESTAMP WHERE id=?
-                            """,
-                            input.playCount(),
-                            input.listenedMs(),
-                            input.completedCount(),
-                            history.getId());
+                            """, input.playCount(), input.listenedMs(), input.completedCount(), history.getId());
             RecommendContract.require(changed == 1, "history changed; reload before saving");
             QtRecSong song = store.one(QtRecSong.class, "SELECT * FROM qt_rec_song WHERE id=?", songId);
             RecommendContract.require(song != null, "song not found");

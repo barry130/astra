@@ -305,8 +305,8 @@ class JobExecutionKernelPostgresTest {
                 f.jdbc.queryForObject(
                         "SELECT id FROM job_execution WHERE id=? FOR UPDATE", Long.class, lease.executionId());
                 context.log("STALE_DETAIL", "INFO", Map.of("note", "discarded"));
-                f.jdbc.update("UPDATE job_execution SET owner_epoch=owner_epoch+1 WHERE id=?", lease.executionId());
-                f.jdbc.update("UPDATE job_attempt SET owner_epoch=owner_epoch+1 WHERE id=?", lease.attemptId());
+                f.jdbc.update("UPDATE job_execution SET owner_epoch=owner_epoch+? WHERE id=?", 1, lease.executionId());
+                f.jdbc.update("UPDATE job_attempt SET owner_epoch=owner_epoch+? WHERE id=?", 1, lease.attemptId());
             });
             org.awaitility.Awaitility.await()
                     .atMost(java.time.Duration.ofSeconds(3))
@@ -1795,8 +1795,8 @@ class JobExecutionKernelPostgresTest {
                     1,
                     f.jdbc.queryForObject(
                             "SELECT definition_version FROM job_execution WHERE id=?", Integer.class, childId));
-            f.jdbc.update("UPDATE job_execution SET version=version+1 WHERE id=?", source);
-            f.jdbc.update("UPDATE job_definition SET status='PAUSED',version=version+1 WHERE id=?", definition);
+            f.jdbc.update("UPDATE job_execution SET version=version+? WHERE id=?", 1, source);
+            f.jdbc.update("UPDATE job_definition SET status='PAUSED',version=version+? WHERE id=?", 1, definition);
             var replay = f.adminService.retry(
                     source,
                     new JobExecutionAdminService.Command(

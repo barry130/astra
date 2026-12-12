@@ -90,22 +90,19 @@ public class RecommendStore {
               update_time=CURRENT_TIMESTAMP WHERE id=?
             """;
 
-    private static final String EMPTY_TAG_COUNT_SQL = """
-            SELECT count(*) FROM qt_rec_song
-            WHERE catalog_active=TRUE AND analysis_json IS NOT NULL AND tags_json::jsonb='[]'::jsonb
+    private static final String EMPTY_TAG_CONDITION = """
+            catalog_active=TRUE AND analysis_json IS NOT NULL AND tags_json::jsonb='[]'::jsonb
+              AND rule_version=(SELECT version FROM qt_rec_rule WHERE rule_key='active')
             """;
 
-    private static final String EMPTY_TAG_PENDING_SQL = """
-            SELECT * FROM qt_rec_song
-            WHERE catalog_active=TRUE AND analysis_json IS NOT NULL AND tags_json::jsonb='[]'::jsonb
-            ORDER BY id LIMIT ?
-            """;
+    private static final String EMPTY_TAG_COUNT_SQL = "SELECT count(*) FROM qt_rec_song WHERE " + EMPTY_TAG_CONDITION;
 
-    private static final String EMPTY_TAG_ARCHIVE_SQL = """
-            UPDATE qt_rec_song SET catalog_active=FALSE,update_time=CURRENT_TIMESTAMP
-            WHERE id=? AND catalog_active=TRUE AND analysis_json IS NOT NULL
-              AND tags_json::jsonb='[]'::jsonb
-            """;
+    private static final String EMPTY_TAG_PENDING_SQL =
+            "SELECT * FROM qt_rec_song WHERE " + EMPTY_TAG_CONDITION + " ORDER BY id LIMIT ?";
+
+    private static final String EMPTY_TAG_ARCHIVE_SQL =
+            "UPDATE qt_rec_song SET catalog_active=FALSE,update_time=CURRENT_TIMESTAMP WHERE id=? AND "
+                    + EMPTY_TAG_CONDITION;
 
     private final JdbcTemplate jdbc;
     private final QtRecSongMapper songs;
@@ -131,11 +128,11 @@ public class RecommendStore {
     }
 
     public void lock(String key) {
-        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> {}, "qt-recommend:" + key);
+        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(concat('qt-recommend:', ?), 0))", rs -> {}, key);
     }
 
     public void lockUser(long uid) {
-        lock("user:" + uid);
+        lock(String.format("user:%d", uid));
     }
 
     public <T> List<T> query(Class<T> type, String sql, Object... args) {

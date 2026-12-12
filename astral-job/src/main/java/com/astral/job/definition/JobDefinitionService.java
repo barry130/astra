@@ -116,7 +116,8 @@ public final class JobDefinitionService {
         if (!org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
             throw new IllegalStateException("An owning transaction is required");
         if (namespace == null || namespace.isBlank()) throw new IllegalArgumentException("Invalid owner namespace");
-        jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", "astral:job:graph:" + namespace);
+        jdbc.queryForList(
+                "SELECT pg_advisory_xact_lock(hashtextextended(concat('astral:job:graph:', ?),0))", namespace);
         List<Long> calendars = jdbc.queryForList(
                 "SELECT DISTINCT calendar_id FROM job_trigger WHERE definition_id=? AND calendar_id IS NOT NULL ORDER BY calendar_id",
                 Long.class,

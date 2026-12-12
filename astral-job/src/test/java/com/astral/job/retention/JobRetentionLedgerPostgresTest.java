@@ -247,7 +247,7 @@ class JobRetentionLedgerPostgresTest {
         try (Fixture f = new Fixture()) {
             long execution = f.execution("FAILED", 90);
             var preview = f.history.preview(List.of(Long.toString(execution)), f.historyPolicy());
-            f.jdbc.update("UPDATE job_execution SET version=version+1 WHERE id=?", execution);
+            f.jdbc.update("UPDATE job_execution SET version=version+? WHERE id=?", 1, execution);
             assertEquals(
                     "JOB_PREVIEW_STALE",
                     assertThrows(

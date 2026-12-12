@@ -148,8 +148,8 @@ class CheckinDeviceExecutionPostgresTest {
     @Test
     void revokedBearerBeforeActionLeavesNotSentOperationAndNoDailyResult() throws Exception {
         try (Fixture fixture = new Fixture()) {
-            fixture.onFirstTodayAnswered = () ->
-                    fixture.jdbc.update("UPDATE checkin_account SET credential_version=2,version=version+1 WHERE id=2");
+            fixture.onFirstTodayAnswered = () -> fixture.jdbc.update(
+                    "UPDATE checkin_account SET credential_version=?,version=version+? WHERE id=?", 2, 1, 2L);
             JobResult result = fixture.handler.execute(fixture.context());
             assertEquals(Outcome.AUTH_REQUIRED, result.outcome());
             assertEquals("CREDENTIALS_UNAVAILABLE", result.reasonCode());
