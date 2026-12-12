@@ -597,7 +597,9 @@ function QtAdminContent() {
   if (!qtTab) return <Alert type="info" showIcon message="暂无轻听管理或推荐分析权限。" />;
 
   return (
-    <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
+    <div
+      className={`flex flex-col gap-4 md:min-h-0 md:flex-1 ${qtTab === 'recommendations' ? 'qt-recommend-workspace min-h-0 flex-1 overflow-hidden' : ''}`}
+    >
       <PageHeader
         className="shrink-0"
         title="轻听 API 管理"

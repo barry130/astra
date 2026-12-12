@@ -6,6 +6,7 @@ import {
   recommendationAdminApi,
   type HistoryEdit,
   type RecommendationHistory,
+  type RecommendationSong,
   type UserMusicAnalysis,
   type RecommendationPreview,
   type RecommendationTaste,
@@ -36,6 +37,27 @@ import {
 } from '@/components/ui/table';
 
 export type RecommendationDictionaries = Record<string, DictOption[]>;
+
+export function SongSound({
+  song,
+  dictionaries,
+}: {
+  song: RecommendationSong;
+  dictionaries: RecommendationDictionaries;
+}) {
+  const analysis = song.analysis;
+  const parts: string[] = [];
+  if (analysis?.energy && analysis.energy !== 'unknown') {
+    parts.push(dictLabel(dictionaries.qt_rec_energy, analysis.energy));
+  }
+  if (analysis?.bpm?.value) {
+    parts.push(`${Math.round(analysis.bpm.value)} BPM`);
+  } else if (analysis?.tempoBand && analysis.tempoBand !== 'unknown') {
+    parts.push(dictLabel(dictionaries.qt_rec_tempo, analysis.tempoBand));
+  }
+  return parts.length ? parts.join(' · ') : <span title="暂无能量或速度数据">—</span>;
+}
+
 export function AnalysisMessage({
   children,
   error = false,
@@ -59,13 +81,16 @@ export function UserMusicPanel({
   dictionaries,
   revision,
   editable = false,
+  platformFilter,
 }: {
   uid: string;
   platform: string;
   dictionaries: RecommendationDictionaries;
   revision: number;
   editable?: boolean;
+  platformFilter?: React.ReactNode;
 }) {
+  const [showHistory, setShowHistory] = useState(false);
   const [data, setData] = useState<UserMusicAnalysis | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -109,62 +134,99 @@ export function UserMusicPanel({
   const interests = Object.entries(data?.interests ?? {});
   const historyTotal = data?.historyTotal ?? data?.history.length ?? 0;
   return (
-    <div className="space-y-5">
-      {error ? (
-        <AnalysisMessage error>{error}</AnalysisMessage>
-      ) : !data ? (
-        <AnalysisMessage>正在分析用户兴趣…</AnalysisMessage>
-      ) : (
-        <SectionCard
-          title="兴趣分布"
-          description={`画像覆盖 ${data.sampledSongs} 首近期、高频及主动喜欢的歌曲，保留多个兴趣方向。`}
-        >
-          {interests.length === 0 ? (
-            <AnalysisMessage>
-              暂时没有足够的曲风证据，推荐将使用全站热门与探索候选。
-            </AnalysisMessage>
-          ) : (
-            <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-              {interests.map(([label, score]) => (
-                <div key={label}>
-                  <div className="mb-1 flex justify-between text-xs">
-                    <span>{dictLabel(dictionaries.qt_rec_label, label)}</span>
-                    <span className="tabular-nums">{(score * 100).toFixed(1)}%</span>
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label="用户详情" className="flex gap-1">
+          <Button
+            size="sm"
+            variant={showHistory ? 'ghost' : 'secondary'}
+            aria-pressed={!showHistory}
+            onClick={() => setShowHistory(false)}
+          >
+            兴趣与预览
+          </Button>
+          <Button
+            size="sm"
+            variant={showHistory ? 'secondary' : 'ghost'}
+            aria-pressed={showHistory}
+            onClick={() => setShowHistory(true)}
+          >
+            收听记录{data ? ` (${historyTotal})` : ''}
+          </Button>
+        </div>
+        {!showHistory && platformFilter}
+      </div>
+      <div
+        className={
+          showHistory ? 'hidden' : 'min-h-0 flex-1 space-y-4 overflow-auto overscroll-contain pr-1'
+        }
+      >
+        {error ? (
+          <AnalysisMessage error>{error}</AnalysisMessage>
+        ) : !data ? (
+          <AnalysisMessage>正在分析用户兴趣…</AnalysisMessage>
+        ) : (
+          <SectionCard
+            title="兴趣分布"
+            description={`根据近期播放、常听和收藏的 ${data.sampledSongs} 首歌估算曲风偏好。`}
+          >
+            {interests.length === 0 ? (
+              <AnalysisMessage>
+                暂时没有足够的曲风证据，推荐将使用全站热门与探索候选。
+              </AnalysisMessage>
+            ) : (
+              <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                {interests.map(([label, score]) => (
+                  <div key={label}>
+                    <div className="mb-1 flex justify-between text-xs">
+                      <span>{dictLabel(dictionaries.qt_rec_label, label)}</span>
+                      <span className="tabular-nums">{(score * 100).toFixed(1)}%</span>
+                    </div>
+                    <div
+                      role="meter"
+                      aria-label={dictLabel(dictionaries.qt_rec_label, label)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={score * 100}
+                      className="bg-muted h-1.5 overflow-hidden rounded"
+                    >
+                      <div className="bg-foreground h-full" style={{ width: `${score * 100}%` }} />
+                    </div>
                   </div>
-                  <div
-                    role="meter"
-                    aria-label={dictLabel(dictionaries.qt_rec_label, label)}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={score * 100}
-                    className="bg-muted h-1.5 overflow-hidden rounded"
-                  >
-                    <div className="bg-foreground h-full" style={{ width: `${score * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </SectionCard>
-      )}
-      <UserRecommendationPreview
-        uid={uid}
-        platform={platform}
-        dictionaries={dictionaries}
-        revision={revision}
-      />
-      {notice && <AnalysisMessage>{notice}</AnalysisMessage>}
-      {data && (
+                ))}
+              </div>
+            )}
+          </SectionCard>
+        )}
+        <UserRecommendationPreview
+          uid={uid}
+          platform={platform}
+          dictionaries={dictionaries}
+          revision={revision + reload}
+        />
+      </div>
+      {showHistory && (
         <SectionCard
+          className="min-h-0 flex-1 gap-2 overflow-hidden py-3"
+          headerClassName="hidden shrink-0 sm:flex"
+          contentClassName="flex min-h-0 flex-1 flex-col px-3 sm:px-4"
           title="收听与曲风证据"
-          description="次数来自去重后的合格播放；播放次数、收听时长与完成次数可人工修正。"
+          description="仅统计播放至少 30 秒的记录。"
         >
-          {!data.history.length ? (
-            <AnalysisMessage>该用户尚无合格收听记录。</AnalysisMessage>
-          ) : (
-            <div className={`space-y-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-              <Table>
-                <TableHeader>
+          <div
+            key={`${data?.historyPageNum}:${data?.historyPageSize}`}
+            className="min-h-0 flex-1 overflow-auto overscroll-contain"
+          >
+            {notice && <AnalysisMessage>{notice}</AnalysisMessage>}
+            {error ? (
+              <AnalysisMessage error>{error}</AnalysisMessage>
+            ) : !data ? (
+              <AnalysisMessage>正在加载收听记录…</AnalysisMessage>
+            ) : !data.history.length ? (
+              <AnalysisMessage>该用户尚无合格收听记录。</AnalysisMessage>
+            ) : (
+              <Table className={`min-w-[520px] transition-opacity ${loading ? 'opacity-60' : ''}`}>
+                <TableHeader className="bg-card sticky top-0 z-10">
                   <TableRow>
                     <TableHead>歌曲</TableHead>
                     <TableHead>标签</TableHead>
@@ -179,8 +241,16 @@ export function UserMusicPanel({
                     return (
                       <TableRow key={song.songId}>
                         <TableCell>
-                          <div className="font-medium">{song.title ?? song.trackId}</div>
-                          <div className="text-muted-foreground text-xs">
+                          <div
+                            className="max-w-72 truncate font-medium"
+                            title={song.title ?? song.trackId}
+                          >
+                            {song.title ?? song.trackId}
+                          </div>
+                          <div
+                            className="text-muted-foreground max-w-72 truncate text-xs"
+                            title={song.artists.join(' / ')}
+                          >
                             {song.artists.join(' / ')} ·{' '}
                             {dictLabel(dictionaries.qt_rec_platform, song.platform)}
                           </div>
@@ -192,19 +262,12 @@ export function UserMusicPanel({
                                 {dictLabel(dictionaries.qt_rec_label, tag)}
                               </Badge>
                             ))}
-                            {!Object.keys(song.analysis?.labels ?? {}).length && '未知'}
+                            {!Object.keys(song.analysis?.labels ?? {}).length &&
+                              (song.analysis ? '暂无标签' : '待分析')}
                           </div>
                         </TableCell>
                         <TableCell>
-                          {dictLabel(
-                            dictionaries.qt_rec_energy,
-                            song.analysis?.energy ?? 'unknown',
-                          )}
-                          <div className="text-muted-foreground text-xs">
-                            {song.analysis?.bpm?.value
-                              ? `${Math.round(song.analysis.bpm.value)} BPM`
-                              : '速度未知'}
-                          </div>
+                          <SongSound song={song} dictionaries={dictionaries} />
                         </TableCell>
                         <TableCell className="text-right tabular-nums">{plays}</TableCell>
                         {editable && (
@@ -229,23 +292,23 @@ export function UserMusicPanel({
                   })}
                 </TableBody>
               </Table>
-              {historyTotal > 0 && (
-                <TablePagination
-                  className="mt-3"
-                  pagination={{
-                    current: pageNum,
-                    pageSize,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    onChange: (nextPage, nextSize) => {
-                      setPageNum(nextPage);
-                      if (nextSize !== pageSize) setPageSize(nextSize);
-                    },
-                  }}
-                  total={historyTotal}
-                />
-              )}
-            </div>
+            )}
+          </div>
+          {historyTotal > 0 && (
+            <TablePagination
+              className="mt-2 shrink-0 gap-x-2 pb-0"
+              pagination={{
+                current: pageNum,
+                pageSize,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                onChange: (nextPage, nextSize) => {
+                  setPageNum(nextPage);
+                  if (nextSize !== pageSize) setPageSize(nextSize);
+                },
+              }}
+              total={historyTotal}
+            />
           )}
         </SectionCard>
       )}
@@ -446,7 +509,11 @@ function DeleteHistoryDialog({
 }
 
 const tastes: { value: RecommendationTaste; label: string; hint: string }[] = [
-  { value: 'heart', label: '心动模式', hint: '从已同步的收藏与最近在听出发，寻找相近口味。' },
+  {
+    value: 'heart',
+    label: '心动模式',
+    hint: '根据收藏和收听偏好匹配曲风，收藏过或听过的歌也可入选。',
+  },
   {
     value: 'familiar',
     label: '常听模式',
@@ -519,7 +586,7 @@ function UserRecommendationPreview({
   return (
     <SectionCard
       title="推荐预览"
-      description="基于全站共享曲库；预览不会记入用户的 FM 已推送列表。"
+      description="从全站共享曲库选歌。预览不会记入私人 FM 已推送列表。"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="推荐口味" className="flex flex-wrap gap-2">

@@ -25,6 +25,16 @@ const reply = (config, data) => ({
 });
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
+function assertFixedPagination(container, content) {
+  const footer = container.querySelector('[data-slot="table-pagination"]');
+  assert.ok(footer.classList.contains('shrink-0'));
+  assert.ok(footer.parentElement.classList.contains('flex-col'));
+  assert.ok(!footer.closest('.overflow-auto, .overflow-y-auto'));
+  const scroller = content.closest('.overflow-auto, .overflow-y-auto');
+  assert.ok(scroller && scroller.classList.contains('flex-1'));
+  assert.ok(!scroller.contains(footer));
+}
+
 test('recommendation API whitelists rules and preview parameters and preserves opaque user IDs', async () => {
   const load = createSourceLoader();
   const api = load('api/qt-recommendation.ts').recommendationAdminApi;
@@ -242,7 +252,15 @@ test('history evidence uses shared server pagination and keeps its own page stat
       );
       await flush();
     });
+    await act(async () => {
+      const details = container.querySelector('[aria-label="用户详情"]');
+      [...details.querySelectorAll('button')]
+        .find((button) => button.textContent.startsWith('收听记录'))
+        .click();
+      await flush();
+    });
     assert.match(container.textContent, /第一页证据/);
+    assertFixedPagination(container, container.querySelector('table'));
     assert.ok(container.querySelector('[aria-label="每页条数"]'));
     assert.ok(container.querySelector('[aria-label="跳至页码"]'));
     await act(async () => {
@@ -424,8 +442,8 @@ test('catalog renders cover image with no-referrer/lazy, retains rows during rel
               picUrl: 'https://cdn.example.com/cover.jpg',
               analysis: {
                 labels: { pop: 0.9 },
-                energy: 'mid',
-                tempoBand: 'mid',
+                energy: 'unknown',
+                tempoBand: 'unknown',
                 evidenceCount: 1,
                 ruleVersion: 1,
                 evidenceFamilies: ['model:discogs-effnet'],
@@ -488,6 +506,11 @@ test('catalog renders cover image with no-referrer/lazy, retains rows during rel
     });
     const img = container.querySelector('img[data-slot="avatar-image"]');
     assert.ok(img, 'expected cover image to render');
+    assertFixedPagination(container, img);
+    const row = img.closest('tr');
+    assert.match(row.textContent, /pop/);
+    assert.doesNotMatch(row.textContent, /unknown|未知/);
+    assert.equal(row.querySelector('[title="暂无能量或速度数据"]').textContent, '—');
     assert.equal(img.getAttribute('src'), 'https://cdn.example.com/cover.jpg');
     assert.equal(img.getAttribute('referrerpolicy'), 'no-referrer');
     assert.equal(img.getAttribute('loading'), 'lazy');
@@ -574,6 +597,7 @@ test('users sidebar pagination uses the shared size changer and quick jumper and
       await flush();
     });
     assert.ok(container.querySelector('[aria-label="每页条数"]'), 'expected shared size changer');
+    assertFixedPagination(container, container.querySelector('button[aria-pressed]'));
     assert.ok(container.querySelector('[aria-label="跳至页码"]'), 'expected shared quick jumper');
     await act(async () => {
       container.querySelector('button[aria-label="下一页"]').click();

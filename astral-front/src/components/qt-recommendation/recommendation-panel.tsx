@@ -17,6 +17,7 @@ import { SectionCard } from '@/components/section-card';
 import { StatCard } from '@/components/stat-card';
 import {
   AnalysisMessage,
+  SongSound,
   UserMusicPanel,
   type RecommendationDictionaries,
 } from '@/components/qt-recommendation/user-analysis';
@@ -99,9 +100,9 @@ export default function RecommendationPanel() {
   }, [allowed, activeTab, revision]);
   if (!allowed) return <AnalysisMessage error>无用户曲风推荐分析权限。</AnalysisMessage>;
   return (
-    <div className="flex min-w-0 flex-col gap-4 md:min-h-0 md:flex-1">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden">
       {error && <AnalysisMessage error>{error}</AnalysisMessage>}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-0 md:flex-1">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-0 flex-1 gap-3">
         <div className="flex shrink-0 items-center justify-between gap-3 shadow-[inset_0_-1px_0_var(--border)]">
           <TabsList className="w-auto flex-1 shadow-none">
             <TabsTrigger value="statistics">统计</TabsTrigger>
@@ -144,7 +145,7 @@ export default function RecommendationPanel() {
             editable={can(QT_PERMISSIONS.recommendationEdit)}
           />
         </TabsContent>
-        <TabsContent value="catalog" className="min-h-0 flex-1 overflow-y-auto">
+        <TabsContent value="catalog" className="flex min-h-0 flex-col overflow-hidden">
           <Catalog
             dictionaries={dictionaries}
             revision={revision}
@@ -175,7 +176,7 @@ function PlatformSelect({
 }) {
   return (
     <Select value={value || 'all'} onValueChange={(v) => onChange(v === 'all' ? '' : v)}>
-      <SelectTrigger aria-label="音源平台" className="w-36">
+      <SelectTrigger aria-label="音源平台" className="w-32 sm:w-36">
         <SelectValue placeholder="全部平台" />
       </SelectTrigger>
       <SelectContent>
@@ -231,14 +232,15 @@ function Users({
     return () => controller.abort();
   }, [query, pageNum, pageSize, revision]);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 pt-3 xl:grid xl:grid-cols-[clamp(340px,26vw,440px)_minmax(0,1fr)] xl:items-stretch">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 xl:grid xl:grid-cols-[clamp(340px,26vw,440px)_minmax(0,1fr)] xl:grid-rows-1">
       <SectionCard
-        className="flex min-h-0 flex-col overflow-hidden"
-        contentClassName="flex min-h-0 flex-1 flex-col"
+        className={`min-h-0 flex-1 flex-col gap-3 overflow-hidden py-3 ${uid ? 'hidden xl:flex' : 'flex'}`}
+        headerClassName="shrink-0"
+        contentClassName="flex min-h-0 flex-1 flex-col px-3 sm:px-4"
         title="选择用户"
       >
         <form
-          className="mb-4 flex shrink-0 gap-2"
+          className="mb-2 flex shrink-0 gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             setPageNum(1);
@@ -257,37 +259,38 @@ function Users({
             搜索
           </Button>
         </form>
-        {error ? (
-          <AnalysisMessage error>{error}</AnalysisMessage>
-        ) : (
-          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-            {!page && loading ? (
-              <AnalysisMessage>正在加载用户…</AnalysisMessage>
-            ) : !page?.items.length ? (
-              <AnalysisMessage>没有匹配的收听用户。</AnalysisMessage>
-            ) : (
-              <div className={`space-y-1 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-                {page.items.map((user) => (
-                  <button
-                    key={user.uid}
-                    type="button"
-                    aria-pressed={uid === user.uid}
-                    onClick={() => setUid(user.uid)}
-                    className={`hover:bg-muted w-full rounded-md px-3 py-3 text-left transition-colors focus-visible:outline-2 ${uid === user.uid ? 'bg-muted ring-border ring-1' : ''}`}
-                  >
-                    <div className="truncate text-sm font-medium">{user.username}</div>
-                    <div className="text-muted-foreground mt-1 text-xs">
-                      {user.songs} 首歌曲 · {user.plays} 次收听
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        <div
+          key={`${query}:${page?.pageNum}:${page?.pageSize}`}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1"
+        >
+          {error ? (
+            <AnalysisMessage error>{error}</AnalysisMessage>
+          ) : !page && loading ? (
+            <AnalysisMessage>正在加载用户…</AnalysisMessage>
+          ) : !page?.items.length ? (
+            <AnalysisMessage>没有匹配的收听用户。</AnalysisMessage>
+          ) : (
+            <div className={`space-y-1 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+              {page.items.map((user) => (
+                <button
+                  key={user.uid}
+                  type="button"
+                  aria-pressed={uid === user.uid}
+                  onClick={() => setUid(user.uid)}
+                  className={`hover:bg-muted w-full rounded-md px-3 py-3 text-left transition-colors focus-visible:outline-2 ${uid === user.uid ? 'bg-muted ring-border ring-1' : ''}`}
+                >
+                  <div className="truncate text-sm font-medium">{user.username}</div>
+                  <div className="text-muted-foreground mt-1 text-xs">
+                    {user.songs} 首歌曲 · {user.plays} 次收听
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         {page && page.total > 0 && (
           <TablePagination
-            className="mt-3 shrink-0"
+            className="mt-2 shrink-0 gap-x-2 pb-0"
             pagination={{
               current: pageNum,
               pageSize,
@@ -302,18 +305,28 @@ function Users({
           />
         )}
       </SectionCard>
-      <div className="flex min-h-0 min-w-0 flex-col gap-4">
+      <div className={`min-h-0 min-w-0 flex-1 flex-col gap-3 ${uid ? 'flex' : 'hidden xl:flex'}`}>
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-          <span className="text-muted-foreground text-sm">
+          <Button className="xl:hidden" size="sm" variant="outline" onClick={() => setUid('')}>
+            切换用户
+          </Button>
+          <span className="text-muted-foreground hidden text-sm sm:inline">
             {uid ? `用户 ID ${uid}` : '选择用户查看兴趣与推荐依据'}
           </span>
-          <PlatformSelect value={platform} onChange={setPlatform} dictionaries={dictionaries} />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {uid ? (
             <UserMusicPanel
+              key={uid}
               uid={uid}
               platform={platform}
+              platformFilter={
+                <PlatformSelect
+                  value={platform}
+                  onChange={setPlatform}
+                  dictionaries={dictionaries}
+                />
+              }
               dictionaries={dictionaries}
               revision={revision}
               editable={editable}
@@ -321,7 +334,7 @@ function Users({
           ) : (
             <SectionCard>
               <AnalysisMessage>
-                从左侧选择用户。推荐会结合曲风、声学相似度、共同收听和探索候选。
+                从左侧选择用户，查看兴趣分布、收听记录和共享曲库的推荐结果。
               </AnalysisMessage>
             </SectionCard>
           )}
@@ -376,9 +389,13 @@ function Catalog({
   return (
     <>
       <SectionCard
-        className="mt-3"
+        className="min-h-0 flex-1 gap-3 overflow-hidden py-3"
+        headerClassName="shrink-0 gap-2 px-3 sm:px-4"
+        contentClassName="flex min-h-0 flex-1 flex-col px-3 sm:px-4"
         title="全站共享曲库"
-        description="平台与歌曲 ID 独立保留；分析结果不包含播放地址。"
+        description={
+          <span className="hidden md:inline">日推、私人 FM 和推荐预览都从这里选歌。</span>
+        }
         actions={
           <>
             <PlatformSelect
@@ -396,7 +413,7 @@ function Catalog({
                 setPageNum(1);
               }}
             >
-              <SelectTrigger className="w-36" aria-label="曲风标签">
+              <SelectTrigger className="w-32 sm:w-36" aria-label="曲风标签">
                 <SelectValue placeholder="全部标签" />
               </SelectTrigger>
               <SelectContent>
@@ -411,100 +428,111 @@ function Catalog({
           </>
         }
       >
-        {error ? (
-          <AnalysisMessage error>{error}</AnalysisMessage>
-        ) : !page && loading ? (
-          <AnalysisMessage>正在加载曲库…</AnalysisMessage>
-        ) : !page?.items.length ? (
-          <AnalysisMessage>当前筛选下没有歌曲，等待客户端上报。</AnalysisMessage>
-        ) : (
-          <Table className={`transition-opacity ${loading ? 'opacity-60' : ''}`}>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-14">封面</TableHead>
-                <TableHead>歌曲 / 平台 ID</TableHead>
-                <TableHead>推荐标签</TableHead>
-                <TableHead>听感</TableHead>
-                <TableHead>证据 / 规则</TableHead>
-                {editable && <TableHead className="w-24 text-right">操作</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {page.items.map((song) => (
-                <TableRow key={song.songId}>
-                  <TableCell>
-                    <Avatar className="border-border/60 size-10 rounded-md border">
-                      {song.picUrl ? (
-                        <AvatarImage
-                          src={song.picUrl}
-                          alt=""
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                        />
-                      ) : null}
-                      <AvatarFallback className="rounded-md">
-                        <Music2 className="size-4" aria-hidden="true" />
-                      </AvatarFallback>
-                    </Avatar>
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-medium">{song.title ?? '元数据待补充'}</div>
-                    <div
-                      className="text-muted-foreground max-w-80 truncate text-xs"
-                      title={song.trackId}
-                    >
-                      {song.artists.join(' / ')} ·{' '}
-                      {dictLabel(dictionaries.qt_rec_platform, song.platform)} / {song.trackId}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {Object.keys(song.analysis?.labels ?? {}).map((tag) => (
-                        <Badge variant="outline" key={tag}>
-                          {dictLabel(dictionaries.qt_rec_label, tag)}
-                        </Badge>
-                      ))}
-                      {!Object.keys(song.analysis?.labels ?? {}).length && '未知'}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {dictLabel(dictionaries.qt_rec_energy, song.analysis?.energy ?? 'unknown')} /{' '}
-                    {dictLabel(dictionaries.qt_rec_tempo, song.analysis?.tempoBand ?? 'unknown')}
-                  </TableCell>
-                  <TableCell>
-                    <div>
-                      {song.analysis?.evidenceCount ?? 0} 份证据 · v
-                      {song.analysis?.ruleVersion ?? 0}
-                    </div>
-                    <div className="text-muted-foreground text-xs">
-                      {song.analysis?.evidenceFamilies.join(', ') || '待补传'}
-                    </div>
-                  </TableCell>
-                  {editable && (
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
-                        <ActionIcon
-                          label="编辑歌曲"
-                          icon={<Pencil className="size-4" />}
-                          onClick={() => setEditing(song)}
-                        />
-                        <ActionIcon
-                          label="删除歌曲"
-                          icon={<Trash2 className="size-4" />}
-                          destructive
-                          onClick={() => setDeleting(song)}
-                        />
+        <div
+          key={`${platform}:${label}:${page?.pageNum}:${page?.pageSize}`}
+          className="min-h-0 flex-1 overflow-auto overscroll-contain"
+        >
+          {error ? (
+            <AnalysisMessage error>{error}</AnalysisMessage>
+          ) : !page && loading ? (
+            <AnalysisMessage>正在加载曲库…</AnalysisMessage>
+          ) : !page?.items.length ? (
+            <AnalysisMessage>当前筛选下没有歌曲，等待客户端上报。</AnalysisMessage>
+          ) : (
+            <Table className={`min-w-[700px] transition-opacity ${loading ? 'opacity-60' : ''}`}>
+              <TableHeader className="bg-card sticky top-0 z-10">
+                <TableRow>
+                  <TableHead className="w-14">封面</TableHead>
+                  <TableHead>歌曲 / 平台 ID</TableHead>
+                  <TableHead>推荐标签</TableHead>
+                  <TableHead>听感</TableHead>
+                  <TableHead>证据 / 规则</TableHead>
+                  {editable && <TableHead className="w-24 text-right">操作</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {page.items.map((song) => (
+                  <TableRow key={song.songId}>
+                    <TableCell>
+                      <Avatar className="border-border/60 size-10 rounded-md border">
+                        {song.picUrl ? (
+                          <AvatarImage
+                            src={song.picUrl}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                          />
+                        ) : null}
+                        <AvatarFallback className="rounded-md">
+                          <Music2 className="size-4" aria-hidden="true" />
+                        </AvatarFallback>
+                      </Avatar>
+                    </TableCell>
+                    <TableCell>
+                      <div
+                        className="max-w-80 truncate font-medium"
+                        title={song.title ?? undefined}
+                      >
+                        {song.title ?? '元数据待补充'}
+                      </div>
+                      <div
+                        className="text-muted-foreground max-w-80 truncate text-xs"
+                        title={song.trackId}
+                      >
+                        {song.artists.join(' / ')} ·{' '}
+                        {dictLabel(dictionaries.qt_rec_platform, song.platform)} / {song.trackId}
                       </div>
                     </TableCell>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {Object.keys(song.analysis?.labels ?? {}).map((tag) => (
+                          <Badge variant="outline" key={tag}>
+                            {dictLabel(dictionaries.qt_rec_label, tag)}
+                          </Badge>
+                        ))}
+                        {!Object.keys(song.analysis?.labels ?? {}).length &&
+                          (song.analysis ? '暂无标签' : '待分析')}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <SongSound song={song} dictionaries={dictionaries} />
+                    </TableCell>
+                    <TableCell>
+                      <div>
+                        {song.analysis
+                          ? `${song.analysis.evidenceCount} 份证据 · v${song.analysis.ruleVersion}`
+                          : '等待特征上报'}
+                      </div>
+                      <div className="text-muted-foreground text-xs">
+                        {song.analysis?.evidenceFamilies.join(', ')}
+                      </div>
+                    </TableCell>
+                    {editable && (
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-1">
+                          <ActionIcon
+                            label="编辑歌曲"
+                            icon={<Pencil className="size-4" />}
+                            onClick={() => setEditing(song)}
+                          />
+                          <ActionIcon
+                            label="删除歌曲"
+                            icon={<Trash2 className="size-4" />}
+                            destructive
+                            onClick={() => setDeleting(song)}
+                          />
+                        </div>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </div>
         {page && page.total > 0 && (
           <TablePagination
-            className="mt-3"
+            className="mt-2 shrink-0 gap-x-2 pb-0"
             pagination={{
               current: pageNum,
               pageSize,

@@ -841,7 +841,7 @@ class RecommendationPostgresTest {
     }
 
     @Test
-    void heartUsesSyncedFavoritesWithoutInventingListensAndHonorsRemovalAndBlocks() throws Exception {
+    void heartUsesFavoritesAsTasteSignalsWithoutInventingListensAndHonorsRemovalAndBlocks() throws Exception {
         try (Fixture f = new Fixture()) {
             f.ingest.ingest(2, song("saved", "jazz"));
             f.ingest.ingest(2, song("similar", "jazz"));
@@ -849,10 +849,12 @@ class RecommendationPostgresTest {
             f.jdbc.update("INSERT INTO qt_like_song(uid,platform,sid) VALUES(1,'qq','saved'),(1,'qq','saved')");
             f.jdbc.update(
                     "INSERT INTO qt_like_song(uid,platform,sid,deleted_at) VALUES(1,'qq','deleted',CURRENT_TIMESTAMP)");
-            var request = new Selection(null, List.of(), 1, List.of(), "heart");
+            var request = new Selection(null, List.of(), 3, List.of(), "heart");
             var heart = f.recommend.preview(1, request);
-            assertEquals("saved", heart.items().getFirst().trackId());
-            assertEquals("favorite", heart.items().getFirst().reason());
+            assertEquals(3, heart.items().size());
+            assertTrue(heart.items().stream().anyMatch(item -> item.trackId().equals("saved")));
+            assertTrue(heart.items().stream().noneMatch(item -> item.reason().equals("favorite")));
+            assertEquals("taste", heart.items().getFirst().reason());
             assertFalse(heart.coldStart());
             assertEquals(1, f.recommend.userAnalysis(1).sampledSongs());
             assertEquals(0, f.number("SELECT count(*) FROM qt_rec_user_song WHERE uid=1"));
@@ -861,13 +863,64 @@ class RecommendationPostgresTest {
             assertEquals(0, f.recommend.userAnalysis(1).sampledSongs());
             f.recommend.preference(1, new Preference("qq", "saved", "like"));
             assertEquals(
-                    "favorite",
-                    f.recommend.preview(1, request).items().getFirst().reason());
+                    "taste", f.recommend.preview(1, request).items().getFirst().reason());
+            assertTrue(f.recommend.userAnalysis(1).interests().containsKey("jazz"));
             f.jdbc.update("UPDATE qt_like_song SET deleted_at=NULL WHERE sid='saved'");
             f.recommend.preference(1, new Preference("qq", "saved", "block"));
             assertTrue(f.recommend.preview(1, request).items().stream()
                     .noneMatch(s -> s.trackId().equals("saved")));
             assertEquals(0, f.recommend.userAnalysis(1).sampledSongs());
+        }
+    }
+
+    @Test
+    void recentPlaysAndFavoritesRemainEligibleFromTheActiveSharedCatalog() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            fixture.ingest.ingest(1, song("recent", "rock"));
+            fixture.ingest.ingest(2, song("shared", "rock"));
+            fixture.ingest.ingest(2, song("archived", "rock"));
+            fixture.jdbc.update("UPDATE qt_rec_song SET catalog_active=FALSE WHERE track_id='archived'");
+            fixture.jdbc.update(
+                    "UPDATE qt_rec_user_song SET last_played_at=? WHERE uid=1",
+                    Instant.now().toEpochMilli());
+            fixture.jdbc.update("""
+                    INSERT INTO qt_like_song(uid,platform,sid)
+                    VALUES (1,'qq','recent'),(1,'qq','archived'),(1,'qq','private-only')
+                    """);
+            var request = new Selection("shared-pool", List.of("qq"), 5, List.of(), "heart");
+            for (var result : List.of(
+                    fixture.recommend.daily(1, List.of("qq"), 5),
+                    fixture.recommend.fm(1, request),
+                    fixture.recommend.preview(1, request, "shared-pool"),
+                    fixture.recommend.preview(1, new Selection(null, List.of(), 5, List.of(), "familiar")))) {
+                assertEquals(
+                        List.of("recent", "shared"),
+                        result.items().stream()
+                                .map(RecommendationService.Recommended::trackId)
+                                .sorted()
+                                .toList());
+            }
+            assertTrue(fixture.recommend
+                    .fm(1, new Selection("next", List.of(), 5, List.of()))
+                    .items()
+                    .isEmpty());
+        }
+    }
+
+    @Test
+    void heartPrefersTheDominantStyleWhenBothNewSongsMatchAnInterest() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            for (int index = 0; index < 8; index++) fixture.ingest.ingest(1, song("rock-" + index, "rock"));
+            fixture.ingest.ingest(1, song("jazz", "jazz"));
+            fixture.ingest.ingest(2, song("new-jazz", "jazz"));
+            fixture.ingest.ingest(2, song("new-rock", "rock"));
+            var daily = fixture.recommend.daily(1, List.of("qq"), 20);
+            assertEquals(
+                    List.of("new-rock", "new-jazz"),
+                    daily.items().stream()
+                            .map(RecommendationService.Recommended::trackId)
+                            .filter(track -> track.startsWith("new-"))
+                            .toList());
         }
     }
 
@@ -890,14 +943,16 @@ class RecommendationPostgresTest {
             assertEquals(
                     4,
                     familiar.items().stream()
-                            .filter(s -> s.artists().contains("ac/dc"))
+                            .filter(item -> item.artists().stream()
+                                    .anyMatch(artist -> artist.trim().equalsIgnoreCase("ac/dc")))
                             .count());
             assertEquals(6, familiar.items().size());
             var heart = f.recommend.preview(1, new Selection(null, List.of(), 10, List.of(), "heart"));
             assertEquals(
                     2,
                     heart.items().stream()
-                            .filter(s -> s.artists().contains("ac/dc"))
+                            .filter(item -> item.artists().stream()
+                                    .anyMatch(artist -> artist.trim().equalsIgnoreCase("ac/dc")))
                             .count());
             var explore = f.recommend.preview(1, new Selection(null, List.of(), 10, List.of(), "explore"));
             assertTrue(explore.items().stream().allMatch(s -> s.trackId().startsWith("stranger-")));
